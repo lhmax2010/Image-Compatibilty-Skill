@@ -141,3 +141,19 @@ The full VD dry run still needs ClineSR's independent replay. RC3 adds
 byte-identity proof, grouped weak-export decisions and compact reports.
 All three report size budgets passed on the reconciled synthetic RPM
 fixture. Native volume and duplicate-origin data remain pending. [WP-5 report](work-packages/WP-5/REPORT.md)
+
+## WP-5 RC3 acceptance and first complete native full-repository run
+
+The PM verified and accepted v1.5.3-rc3 at
+`5c47feffd45815db0660a1d2b22376af5d3b408e`. On ClineSR with Python 3.10.22,
+the suite receipt reports 401 tests run and zero failures.
+
+This was the first complete full-repository VD run. Each side contained
+5,689 common RPMs. Exit was 1 after 2,111 seconds with 9,800 MB peak RSS.
+The complete report measured 2,674,646,899 bytes. The result closes
+**RPT-SIZE-4** and **DUP-CRASH** on native data. The report is within the
+3 GB target and the comparison reached a compatibility verdict.
+
+KIT-9 is a separate P1 defect in the offline measurement kit. Revision 8
+could not finish reading this completed report. Revision 9 adds bounded
+report and manifest readers and publishes additional name-free counts.

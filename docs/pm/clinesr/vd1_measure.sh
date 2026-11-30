@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# VD-1 measurement kit (revision 8). FOR CLINESR ONLY. Measurement only, not acceptance.
+# VD-1 measurement kit (revision 9). FOR CLINESR ONLY. Measurement only, not acceptance.
 #
 # Usage, from the ClineSR workspace root:
 #   bash .local-work/vd1_measure.sh check
@@ -12,6 +12,7 @@
 #   extraction-error breakdowns and more fixed readelf diagnostic classes.
 #   Revision 7: reads v1.5.3-rc1 reports (gzip manifests/evidence, symbol references in findings,
 #   reason-code-based classification, owner-review and copy-relocation counts).
+#   Revision 9: streams RC3 compact reports and manifests, with name-free distributions.
 #
 # Revision 5 adds 'rerun' (same sample, another published tool commit) and 'detail'
 # (name-free breakdowns of one report). Existing WORK directories from revision 4.2 remain valid.
@@ -253,6 +254,7 @@ REASONS = set("""
     VERSION_RECORDS_INCONSISTENT HEADER_FIELDS_MISSING OBJECT_INCOMPLETE COPY_RELOC_SIZE_CHANGED
     SYMBOL_BINDING_WEAKENED SYMBOL_BINDING_STRENGTHENED DYNAMIC_WEAK_SEMANTICS
     WEAK_CXX_EXPORT_REMOVED_UNREFERENCED WEAK_CXX_EXPORT_REMOVAL_ACCEPTED WEAK_CXX_EXPORT_REMOVAL_REJECTED
+    BYTE_IDENTICAL_OBJECT PROVIDER_BYTE_IDENTICAL REQUIREMENT_SATISFIED COVERAGE_UNIT_FAILED DUPLICATE_REQUIRED_CHECK_ID
 """.split())
 
 def fixed(value, choices):
@@ -277,6 +279,443 @@ def state(row):
 
 def dimension(row):
     return fixed(row.get('dimension'), DIMENSIONS)
+
+import collections
+import csv
+import json
+import os
+import re
+
+C = collections.Counter
+JSON_STRUCTURE = re.compile(r'["{}\[\]]')
+STRING_STRUCTURE = re.compile(r'["\\]')
+CHUNK = 256 * 1024
+MAX_RECORD = 64 * 1024 * 1024
+csv.field_size_limit(MAX_RECORD)
+
+
+class ReportReader:
+    """Stream selected JSON members without retaining skipped inventories."""
+
+    def __init__(self, stream):
+        self.stream = stream
+        self.buffer = ''
+        self.pos = 0
+        self.eof = False
+        self.decoder = json.JSONDecoder()
+
+    def refill(self,size=CHUNK):
+        tail = self.buffer[self.pos:]
+        self.pos = 0
+        if len(tail) >= MAX_RECORD:
+            raise ValueError('report record exceeds decoder limit')
+        block = self.stream.read(min(size, MAX_RECORD-len(tail)))
+        self.eof = not block
+        self.buffer = tail + block
+
+    def peek(self):
+        while True:
+            while self.pos < len(self.buffer):
+                char = self.buffer[self.pos]
+                if char not in ' \t\n\r':
+                    return char
+                self.pos += 1
+            if self.eof:
+                return ''
+            self.refill()
+
+    def take(self, expected):
+        if self.peek() != expected:
+            raise ValueError('unexpected report JSON separator')
+        self.pos += 1
+
+    def value(self):
+        self.peek()
+        size = CHUNK
+        while True:
+            try:
+                value, end = self.decoder.raw_decode(self.buffer, self.pos)
+            except json.JSONDecodeError:
+                if self.eof:
+                    raise
+            else:
+                suffix = self.buffer[end:end+1]
+                partial_number = type(value) in (int,float) and suffix in ('.','e','E')
+                if (suffix and not partial_number) or self.eof:
+                    self.pos = end
+                    return value
+            self.refill(size)
+            size = min(size*2,16*1024*1024)
+
+    def token(self, pattern):
+        while not self.eof or self.pos < len(self.buffer):
+            match = pattern.search(self.buffer, self.pos)
+            if match:
+                self.pos = match.end()
+                return match[0]
+            self.pos = len(self.buffer)
+            self.refill()
+        raise ValueError('unterminated skipped report JSON value')
+
+    def skip_string(self):
+        while self.token(STRING_STRUCTURE) != '"':
+            if self.pos == len(self.buffer):
+                self.refill()
+            if self.pos == len(self.buffer):
+                raise ValueError('unterminated JSON escape')
+            self.pos += 1
+
+    def skip(self):
+        char = self.peek()
+        if char == '"':
+            self.pos += 1
+            self.skip_string()
+            return
+        if char not in ('{','['):
+            self.value()
+            return
+        closing = {'{':'}', '[':']'}
+        pending = [closing[char]]
+        self.pos += 1
+        while pending:
+            char = self.token(JSON_STRUCTURE)
+            if char == '"':
+                self.skip_string()
+            elif char in closing:
+                if len(pending) >= 128:
+                    raise ValueError('report JSON nesting limit exceeded')
+                pending.append(closing[char])
+            elif char != pending.pop():
+                raise ValueError('unbalanced skipped report JSON value')
+
+    def array(self, handler):
+        count = 0
+        self.take('[')
+        if self.peek() != ']':
+            while True:
+                if handler is None:
+                    self.skip()
+                else:
+                    handler(self.value())
+                count += 1
+                if self.peek() != ',':
+                    break
+                self.pos += 1
+        self.take(']')
+        return count
+
+    def scan(self, fields, arrays):
+        branches = {p[:i] for p in (*fields, *arrays) for i in range(1, len(p))}
+        selected = {}
+
+        def walk(prefix):
+            self.take('{')
+            if self.peek() != '}':
+                while True:
+                    key = self.value()
+                    if not isinstance(key, str):
+                        raise ValueError('invalid report JSON key')
+                    self.take(':')
+                    path = (*prefix,key)
+                    if path in fields:
+                        selected[path] = self.value()
+                    elif path in arrays:
+                        selected[path] = self.array(arrays[path])
+                    elif path in branches and self.peek() == '{':
+                        walk(path)
+                    else:
+                        self.skip()
+                    if self.peek() != ',':
+                        break
+                    self.pos += 1
+            self.take('}')
+
+        walk(())
+        if self.peek():
+            raise ValueError('trailing report JSON data')
+        return selected
+
+
+def scan_json(path, fields=(), arrays=None):
+    reader = gzip.open if path.endswith('.gz') else open
+    with reader(path,'rt',encoding='utf-8') as stream:
+        return ReportReader(stream).scan(set(fields), arrays or {})
+
+
+def mapping(value):
+    return value if isinstance(value,dict) else {}
+
+
+def number_map(value, names):
+    data = mapping(value)
+    return {name:numeric(data.get(name)) for name in names}
+
+
+def manifest_path(root, side, files=None):
+    allowed = tuple(f'{side}-manifest.json{ext}' for ext in ('.gz',''))
+    hint = mapping(files).get(side)
+    # The report may only name one of its two standard manifest files.
+    names = ([hint] if hint in allowed else []) + [n for n in allowed if n != hint]
+    return next((os.path.join(root,name) for name in names if os.path.isfile(os.path.join(root,name))),None)
+
+
+def read_manifest(root, side, manifest_files, handler):
+    path = manifest_path(root, side, manifest_files)
+    if path is None:
+        return None
+    return scan_json(path, fields={('repository','counts')}, arrays={('elf_objects',):handler})
+
+
+def requirement_counts(metadata):
+    req = mapping(metadata.get(('repository','requirements')))
+    by_kind = mapping(req.get('by_kind'))
+    return {kind:number_map(by_kind[kind],('failed','satisfied','unknown')) for kind in sorted(by_kind) if kind in KINDS}
+
+
+def path_owner(row, names):
+    owner = row.get('id')
+    for item in mapping(row.get('owned_interfaces')).get('elf', []):
+        if isinstance(item.get('path'),str) and isinstance(owner,str):
+            names[item['path']].add(owner)
+
+
+def base(name):
+    return name.split('@',1)[0] if isinstance(name,str) else ''
+
+
+def symbol_name(value):
+    if not isinstance(value,dict):
+        return None
+    ref = value.get('$symbol')
+    if isinstance(ref,list) and len(ref)==2 and isinstance(ref[1],str):
+        return ref[1]
+    return value.get('name')
+
+
+def kind(f):
+    interface = f.get('interface')
+    i = interface if isinstance(interface,str) else ''
+    b, c = f.get('baseline'), f.get('candidate')
+    rc = reason(f)
+    if rc == 'BYTE_IDENTICAL_OBJECT': return 'BYTE_IDENTICAL_OBJECT'
+    if i.startswith('version definition:'): return 'VERSION_DEFINITION'
+    if i.endswith(':default lookup') or rc == 'DEFAULT_VERSION_LOOKUP_LOST': return 'DEFAULT_LOOKUP'
+    if i.endswith(':default symbol version'): return 'DEFAULT_SYMBOL_VERSION'
+    if rc in ('EXPORT_REMOVED', 'EXPORT_NOT_OBSERVED', 'WEAK_CXX_EXPORT_REMOVED_UNREFERENCED',
+              'WEAK_CXX_EXPORT_REMOVAL_ACCEPTED', 'WEAK_CXX_EXPORT_REMOVAL_REJECTED') or f.get('removal_context'):
+        return 'EXPORT_REMOVED'
+    if c is None and isinstance(b,dict) and i == symbol_name(b): return 'EXPORT_REMOVED'
+    if b is None and isinstance(c,dict) and i == symbol_name(c): return 'EXPORT_ADDED'
+    field = i.rsplit(':',1)[-1] if ':' in i else ''
+    if field in ('type','binding','visibility','size') and not isinstance(b,dict): return 'FIELD_'+field.upper()
+    if i in ('ELF availability', 'dynamic export collection coverage', 'dynamic export applicability',
+             'dynamic interface surface', 'collection coverage', 'DWARF type/layout ABI',
+             'duplicate dynamic symbol identities'):
+        return 'META:' + i
+    return 'OTHER'
+
+
+ELF_FIELDS = {
+    'FIELD_TYPE': {'NOTYPE','OBJECT','FUNC','SECTION','FILE','COMMON','TLS','IFUNC','GNU_IFUNC'},
+    'FIELD_BINDING': {'LOCAL','GLOBAL','WEAK','UNIQUE','GNU_UNIQUE'},
+    'FIELD_VISIBILITY': {'DEFAULT','INTERNAL','HIDDEN','PROTECTED'},
+}
+
+
+def elf_field(field, value):
+    return fixed(value, ELF_FIELDS[field])
+
+
+def cxx(name):
+    if not name.startswith('_Z'): return 'c'
+    for prefix, label in (('_ZTV','vtable'),('_ZTI','typeinfo'),('_ZTS','typeinfo_name'),('_ZTT','vtt'),
+                          ('_ZGV','guard'),('_ZTh','thunk'),('_ZTv','thunk'),('_ZTc','thunk')):
+        if name.startswith(prefix): return label
+    return 'cxx_template' if 'I' in name[2:] and 'E' in name else 'cxx_other'
+
+
+class FindingStats:
+    def __init__(self, detail):
+        self.detail = detail
+        self.by_state = C()
+        self.by_reason = C()
+        self.incompatible = C()
+        self.by_dimension_status = C()
+        self.unknown = C()
+        self.abi = C()
+        self.fields = collections.defaultdict(C)
+        self.removed = C()
+        self.removed_types = C()
+        self.removed_classes = C()
+        self.removed_versioned = 0
+        self.imported = {side:C() for side in ('baseline','candidate')}
+        self.lookup_importers = {side:collections.defaultdict(C) for side in self.imported}
+        self.object_counts = {code:C() for code in ('EXPORT_REMOVED','DEFAULT_VERSION_LOOKUP_LOST')}
+        self.missing_components = C()
+        self.owners = collections.defaultdict(set)
+        self.repository_owners = collections.defaultdict(set)
+        self.text_refs = 0
+        self.max_text_ref = -1
+
+    def finding(self, row):
+        d, s, r = dimension(row), state(row), reason(row)
+        if row.get('reason_code'):
+            self.by_reason[r] += 1
+        self.by_state[s,r] += 1
+        if s == 'INCOMPATIBLE':
+            self.incompatible[d,r] += 1
+        if 'text_ref' in row:
+            ref = row['text_ref']
+            if type(ref) is not int or ref < 0:
+                raise ValueError('invalid report text reference')
+            self.text_refs += 1
+            self.max_text_ref = max(self.max_text_ref,ref)
+        if d == 'abi' and r in self.object_counts:
+            component = row.get('component')
+            if isinstance(component,str) and component:
+                self.object_counts[r][component] += 1
+            else:
+                self.missing_components[r] += 1
+        if not self.detail:
+            return
+        self.by_dimension_status[f'{d}/{s}'] += 1
+        if s == 'UNKNOWN':
+            self.unknown[f'{d}/{r}'] += 1
+        if d != 'abi':
+            return
+        category = kind(row)
+        self.abi[f'{category}/{s}/{r}'] += 1
+        b, c = row.get('baseline'), row.get('candidate')
+        if category == 'FIELD_SIZE':
+            if numeric(b) is None or numeric(c) is None:
+                label = 'other'
+            else:
+                label = 'decrease' if c < b else 'increase' if c > b else 'same'
+            self.fields[category][f'{label}/{s}'] += 1
+        elif category in ELF_FIELDS:
+            self.fields[category][f'{elf_field(category,b)}->{elf_field(category,c)}'] += 1
+        elif category == 'EXPORT_REMOVED':
+            ctx = mapping(row.get('removal_context'))
+            sym = mapping(b)
+            name = symbol_name(b) or row.get('interface') or ''
+            if not isinstance(name,str):
+                name = ''
+            binding = elf_field('FIELD_BINDING',ctx.get('binding',sym.get('binding')))
+            typ = elf_field('FIELD_TYPE',ctx.get('type',sym.get('type')))
+            self.removed[f'{s}/{r}'] += 1
+            self.removed_types[f'{binding}/{typ}'] += 1
+            self.removed_versioned += bool(ctx.get('versioned', '@' in (name or '')))
+            self.removed_classes[fixed(ctx.get('cxx_class') or cxx(base(name)),CXX)] += 1
+            observed = mapping(ctx.get('observed_importers'))
+            for side in self.imported:
+                count = numeric(observed.get(side))
+                if count is None and base(name):
+                    self.lookup_importers[side][base(name)][binding] += 1
+                elif count:
+                    self.imported[side][binding] += 1
+
+    def pair(self, row):
+        component, owner = row.get('component'), row.get('baseline_package_id')
+        if isinstance(component,str) and isinstance(owner,str):
+            self.repository_owners[component].add(owner)
+
+    def package(self, row):
+        path_owner(row,self.owners)
+
+    def importers(self, side, obj):
+        target = self.lookup_importers[side]
+        if target:
+            for symbol in obj.get('imports') or ():
+                bind = target.pop(base(symbol.get('base_name') or symbol.get('name')),None)
+                if bind:
+                    self.imported[side].update(bind)
+
+    def print_targets(self):
+        for code, objects in self.object_counts.items():
+            distribution = C(objects.values())
+            owner_sets = [self.repository_owners.get(obj) or self.owners.get(obj,()) for obj in objects]
+            owners = {owner for group in owner_sets if len(group)==1 for owner in group}
+            print('finding_concentration', code, 'findings', objects.total()+self.missing_components[code],
+                  'distinct_objects', len(objects), 'missing_object_rows', self.missing_components[code],
+                  'distinct_packages', len(owners), 'unattributed_objects', sum(not group for group in owner_sets),
+                  'ambiguous_package_objects', sum(len(group)>1 for group in owner_sets),
+                  'findings_per_object_top_10', sorted(distribution.items(),reverse=True)[:10])
+
+
+def read_results(root, stats):
+    if not os.path.isfile(os.path.join(root,'results.json')):
+        return {}
+    fields = {(name,) for name in ('status','summary','manifest_files','coverage_details_file','review')}
+    fields |= {('quality_gate','status')}
+    fields |= {('repository',name) for name in ('inventory_states','comparison_validity','instrumentation_downgrades','requirements')}
+    fields |= {('repository','symbol_differences','by_role')}
+    values = scan_json(os.path.join(root,'results.json'), fields, {
+        ('findings',):stats.finding, ('repository','elf_pairs'):stats.pair, ('package_results',):stats.package,
+        ('texts',):None, ('report_values',):None, ('repository','confounders'):None,
+    })
+    if ('findings',) not in values:
+        raise ValueError('report findings array missing')
+    if stats.max_text_ref >= values.get(('texts',),0):
+        raise ValueError('report text reference out of range')
+    return values
+
+
+def print_coverage(root, metadata, stats, *, detail=False):
+    print('  compact_tables', 'texts', metadata.get(('texts',),0),
+          'values', metadata.get(('report_values',),0), 'findings_with_text_ref', stats.text_refs)
+    leaf = metadata.get(('coverage_details_file',))
+    if leaf is None:
+        return
+    path = os.path.join(root,'coverage-details.json.gz')
+    if leaf != 'coverage-details.json.gz' or not os.path.isfile(path):
+        raise ValueError('report coverage sidecar missing or unsupported')
+    if detail:
+        counts = scan_json(path, arrays={(dimension,):None for dimension in DIMENSIONS})
+        print('  coverage_sidecar_units', {key[0]:count for key,count in sorted(counts.items())})
+    print('  coverage_sidecar_bytes', os.path.getsize(path))
+
+
+def print_review(root, metadata):
+    rv = mapping(metadata.get(('review',)))
+    runfile = os.path.join(root,'run-summary.json')
+    if not rv and os.path.isfile(runfile):
+        rv = mapping(scan_json(runfile, fields={('review',)}).get(('review',)))
+    if rv:
+        print('review', number_map(rv,('required','accepted','rejected','pending','unmatched','groups_required','groups_pending'))
+              | {'status': fixed(rv.get('status'), {'NONE','PENDING','COMPLETE'})})
+    group_file = os.path.join(root, 'weak-export-review.csv')
+    detail_file = os.path.join(root, 'weak-export-review-details.csv')
+    group_sizes, legacy_groups, classes = C(), C(), C()
+    demangled = 0
+    if os.path.isfile(group_file):
+        with open(group_file,newline='',encoding='utf-8',errors='replace') as stream:
+            rows = csv.DictReader(stream)
+            if 'symbols' in (rows.fieldnames or ()):
+                for row in rows:
+                    value = row.get('symbols') or ''
+                    if not re.fullmatch(r'[1-9][0-9]{0,11}', value):
+                        raise ValueError('invalid review group size')
+                    group_sizes[int(value)] += 1
+            else:
+                for row in rows:
+                    classes[fixed(row.get('cxx_class'), CXX)] += 1
+                    demangled += bool(row.get('demangled'))
+                    obj = row.get('soname') or row.get('path')
+                    if obj:
+                        legacy_groups[row.get('package'),obj] += 1
+                group_sizes.update(legacy_groups.values())
+    if os.path.isfile(detail_file):
+        with open(detail_file,newline='',encoding='utf-8',errors='replace') as stream:
+            for row in csv.DictReader(stream):
+                classes[fixed(row.get('cxx_class'), CXX)] += 1
+                demangled += bool(row.get('demangled'))
+    if os.path.isfile(group_file):
+        print('review_groups', group_sizes.total(), 'symbols_in_groups',
+              sum(size*groups for size,groups in group_sizes.items()),
+              'symbols_per_group_distribution', sorted(group_sizes.items()))
+    if classes or os.path.isfile(detail_file):
+        print('weak_review_rows', classes.total(), 'by_cxx_class', dict(classes.most_common(10)),
+              'demangled_filled', demangled)
 PYTHON
 }
 
@@ -288,11 +727,12 @@ cmd_summary() {
   local t; for t in "$@"; do [[ "$t" =~ ^[0-9a-f]{7}$ ]] || stop "tags must be 7 hex characters"; done
   python3 -c "$(report_safety)
 $(cat <<'EOF'
-import collections, json, os, re, sys
+import sys
 w, *tags = sys.argv[1:]
+tags = list(dict.fromkeys(tags))
 def size(p):
     return sum(os.path.getsize(os.path.join(r, f)) for r, _, fs in os.walk(p) for f in fs)
-print('VD-1 RESULT (revision 8, sample, counts only)')
+print('VD-1 RESULT (revision 9, counts only)')
 print('sample: base_rpms', len(os.listdir(f'{w}/base')), 'cand_rpms', len(os.listdir(f'{w}/cand')),
       'base_bytes', size(f'{w}/base'), 'cand_bytes', size(f'{w}/cand'))
 for tag in tags:
@@ -303,50 +743,67 @@ for tag in tags:
     if not re.fullmatch(rf'{tag} exit=-?\d+ wall_seconds=\d+\.\d+ peak_rss_mb=\d+\.\d+', metrics):
         sys.exit('invalid metrics record')
     print(f'=== {tag}', metrics, 'report_bytes', size(r))
-    if not os.path.exists(f'{r}/results.json'):
+    stats = FindingStats(detail=False)
+    res = read_results(r,stats)
+    if not res:
         stderr = f'{w}/run-{tag}.private.stderr'
         if not os.path.isfile(stderr):
-            stderr = f'{w}/run-{tag}.stderr'  # Existing revision 4.2 WORK.
-        with open(stderr, errors='replace') as diagnostics:
-            print('no results.json; stderr_lines', sum(1 for _ in diagnostics))
+            stderr = f'{w}/run-{tag}.stderr'
+        if os.path.isfile(stderr):
+            with open(stderr, errors='replace') as diagnostics:
+                print('no results.json; stderr_lines', sum(1 for _ in diagnostics))
+        else:
+            print('no results.json; stderr unavailable')
         continue
     for side in ('baseline', 'candidate'):
-        m = json.load(open(f'{r}/{side}-manifest.json') if os.path.isfile(f'{r}/{side}-manifest.json') else __import__('gzip').open(f'{r}/{side}-manifest.json.gz', 'rt'))
-        o = m['elf_objects']; c = m['repository']['counts']
+        metrics_counts = collections.defaultdict(C)
+        asan = [0]
+        def collect(obj):
+            for field, choices in (('machine',MACHINES),('class',CLASSES),('elf_runtime_role',ROLES),('export_inventory_status',STATES)):
+                metrics_counts[field][fixed(obj.get(field),choices)] += 1
+            if obj.get('export_inventory_status') == 'UNKNOWN':
+                code = obj.get('export_inventory_reason_code')
+                label = fixed(code,REASONS) if code else 'limit' if 'limit' in str(obj.get('error','')) else 'other'
+                metrics_counts['incomplete'][label] += 1
+            asan[0] += any(isinstance(name,str) and 'asan' in name for name in obj.get('needed') or ())
+        m = read_manifest(r,side,res.get(('manifest_files',)),collect)
+        if m is None:
+            print(f'## {side} manifest unavailable')
+            continue
+        c = mapping(m.get(('repository','counts')))
         print(f'## {side}', 'rpm_total', numeric(c.get('rpm_total')), 'metadata_complete', numeric(c.get('metadata_complete')),
               'extracted', numeric(c.get('extracted')), 'extraction_failed', numeric(c.get('extraction_failed')))
-        print('  elf_objects', len(o), 'elf_complete', numeric(c.get('elf_complete')),
+        print('  elf_objects', m.get(('elf_objects',)), 'elf_complete', numeric(c.get('elf_complete')),
               'export_inventories_complete', numeric(c.get('export_inventories_complete')))
-        print('  machines', dict(collections.Counter(fixed(x.get('machine'), MACHINES) for x in o)),
-              'classes', dict(collections.Counter(fixed(x.get('class'), CLASSES) for x in o)))
-        print('  roles', dict(collections.Counter(fixed(x.get('elf_runtime_role'), ROLES) for x in o)))
-        print('  export_status', dict(collections.Counter(fixed(x.get('export_inventory_status'), STATES) for x in o)))
-        print('  incomplete_reason_codes', dict(collections.Counter(
-            fixed(x.get('export_inventory_reason_code'), REASONS) if x.get('export_inventory_reason_code') else ('limit' if 'limit' in str(x.get('error', '')) else 'other')
-            for x in o if x.get('export_inventory_status') == 'UNKNOWN')))
-        print('  asan_objects', sum(any('asan' in n for n in x.get('needed', [])) for x in o),
-              'exports_total', numeric(c.get('exports')), 'imports_total', numeric(c.get('imports')))
-    res = json.load(open(f'{r}/results.json'))
-    rr = res.get('repository', {})
-    print('## result status', state(res), 'gate', state(res['quality_gate']), 'findings', numeric(res['summary']['findings']))
-    print('  by_status', counts(res['summary']['by_status'], STATES))
-    print('  inventory_states', counts(rr.get('inventory_states'), INVENTORY))
-    print('  comparison_validity', fixed(rr.get('comparison_validity'), {'COMPARABLE','CONFOUNDED'}), 'confounder_count', len(rr.get('confounders') or []))
-    print('  instrumentation_downgrades', counts(rr.get('instrumentation_downgrades'), REASONS))
-    req = rr.get('requirements') or {}
-    print('  requirements_by_kind', {k: counts(v, {'satisfied','failed','unknown'}) for k,v in (req.get('by_kind') or {}).items() if k in KINDS})
+        for label, key in (('machines','machine'),('classes','class'),('roles','elf_runtime_role'),
+                           ('export_status','export_inventory_status'),('incomplete_reason_codes','incomplete')):
+            print('  '+label, dict(metrics_counts[key]))
+        print('  asan_objects',asan[0],'exports_total',numeric(c.get('exports')),'imports_total',numeric(c.get('imports')))
+    head = mapping(res.get(('summary',)))
+    print('## result status', fixed(res.get(('status',)),STATES), 'gate', fixed(res.get(('quality_gate','status')),STATES),
+          'findings', res[('findings',)])
+    print('  by_status', counts(head.get('by_status'), STATES))
+    print('  inventory_states', counts(res.get(('repository','inventory_states')), INVENTORY))
+    print('  comparison_validity', fixed(res.get(('repository','comparison_validity')), {'COMPARABLE','CONFOUNDED'}),
+          'confounder_count', res.get(('repository','confounders'),0))
+    print('  instrumentation_downgrades', counts(res.get(('repository','instrumentation_downgrades')), REASONS))
+    req = mapping(res.get(('repository','requirements')))
+    print('  requirements_by_kind', requirement_counts(res))
     print('  requirements_by_reason', counts(req.get('by_reason'), REASONS))
-    sd = rr.get('symbol_differences') or {}
-    print('  symbol_differences_by_role', {k: counts(v.get('by_change'), CHANGES) for k, v in (sd.get('by_role') or {}).items() if k in {'EXPORT','IMPORT'}})
-    rc = collections.Counter(reason(f) for f in res['findings'] if f.get('reason_code'))
-    print('  reason_codes', dict(rc.most_common(20)))
-    inc = collections.Counter((dimension(f), reason(f)) for f in res['findings']
-                              if f['status'] == 'INCOMPATIBLE')
-    print('  incompatible_by_dimension_reason', {f'{a}/{b}': n for (a, b), n in inc.most_common(15)})
-    if os.path.exists(f'{r}/run-summary.json'):
-        s = json.load(open(f'{r}/run-summary.json'))
-        print('  run_summary', {k: fixed(s.get(k), STATES | {'EXPORT_SYMBOLS','PACKAGE_INVENTORY','STATIC_REPORT'}) for k in ('requested_objective', 'objective_completion',
-              'execution_status', 'compatibility_status', 'coverage_status', 'ci_gate_status')})
+    print('  symbol_differences_by_role', {k: counts(v.get('by_change'), CHANGES)
+          for k,v in mapping(res.get(('repository','symbol_differences','by_role'))).items() if k in {'EXPORT','IMPORT'}})
+    print('  reason_codes', dict(stats.by_reason.most_common(20)))
+    print('  incompatible_by_dimension_reason', {f'{a}/{b}': n for (a,b),n in stats.incompatible.most_common(15)})
+    print('  linking_incompatible_by_reason', {b:n for (a,b),n in stats.incompatible.items() if a=='linking'})
+    stats.print_targets()
+    print_review(r,res)
+    print_coverage(r,res,stats)
+    run_path = f'{r}/run-summary.json'
+    if os.path.isfile(run_path):
+        keys = ('requested_objective','objective_completion','execution_status','compatibility_status','coverage_status','ci_gate_status')
+        run = scan_json(run_path,fields={(key,) for key in keys})
+        print('  run_summary', {key:fixed(run.get((key,)),STATES | {'EXPORT_SYMBOLS','PACKAGE_INVENTORY','STATIC_REPORT'})
+              for key in keys})
 print('END OF VD-1 RESULT')
 EOF
 )" "$W" "${V151:0:7}" "${FIX:0:7}" "$@" 2>"$log" || stop "summary failed (see private summary log in WORK; do not share it)"
@@ -360,13 +817,13 @@ cmd_detail() {
   log=$(mktemp "$W/detail.private.XXXXXXXX.log") || stop "could not create private detail log"
   python3 -c "$(report_safety)
 $(cat <<'EOF'
-import collections, json, os, re, sys
+import sys
 w, tag = sys.argv[1:]
 r = f'{w}/report-{tag}'
 C = collections.Counter
 def top(counter, n=15):
     return dict(counter.most_common(n))
-print(f'VD-1 DETAIL (revision 8, tag {tag}, counts only)')
+print(f'VD-1 DETAIL (revision 9, tag {tag}, counts only)')
 # Full repositories, from the header scan made by 'prepare' (no names printed).
 maps = {}
 for side in ('BASE', 'CAND'):
@@ -390,7 +847,8 @@ known_entries = {
     'elf-symbol-summary.csv', 'evidence/', 'extraction-errors.csv', 'findings.csv',
     'index.html', 'linking-details.csv', 'package-symbol-summary.csv', 'packages.csv',
     'requirement-findings.csv', 'results.json', 'rpm-repository.json', 'run-summary.json',
-    'summary.md', 'symbol-differences.csv', 'test-results.csv',
+    'summary.md', 'symbol-differences.csv', 'test-results.csv', 'coverage-details.json.gz',
+    'weak-export-review-details.csv',
 }
 sizes = C()
 for entry in os.scandir(r):
@@ -401,96 +859,20 @@ for entry in os.scandir(r):
         b, key = entry.stat(follow_symlinks=False).st_size, entry.name
     sizes[key if key in known_entries else 'other'] += b
 print('report_bytes_by_entry', top(sizes, 15))
-res = json.load(open(f'{r}/results.json'))
-F = res['findings']
-print('findings', len(F), 'by_dimension_status', top(C(f"{dimension(f)}/{state(f)}" for f in F), 20))
-print('unknown_by_dimension_reason', top(C(f"{dimension(f)}/{reason(f)}" for f in F if f['status'] == 'UNKNOWN'), 20))
-def kind(f):
-    i, b, c = f.get('interface') or '', f.get('baseline'), f.get('candidate')
-    if i.startswith('version definition:'): return 'VERSION_DEFINITION'
-    if i.endswith(':default lookup'): return 'DEFAULT_LOOKUP'
-    if i.endswith(':default symbol version'): return 'DEFAULT_SYMBOL_VERSION'
-    rc = f.get('reason_code') or ''
-    if rc in ('EXPORT_REMOVED', 'EXPORT_NOT_OBSERVED', 'WEAK_CXX_EXPORT_REMOVED_UNREFERENCED',
-              'WEAK_CXX_EXPORT_REMOVAL_ACCEPTED', 'WEAK_CXX_EXPORT_REMOVAL_REJECTED') or f.get('removal_context'):
-        return 'EXPORT_REMOVED'
-    if isinstance(b, dict) and c is None and i == b.get('name'): return 'EXPORT_REMOVED'
-    if b is None and isinstance(c, dict) and (i == c.get('name') or '$symbol' in c): return 'EXPORT_ADDED'
-    field = i.rsplit(':', 1)[-1] if ':' in i else ''
-    if field in ('type', 'binding', 'visibility', 'size') and not isinstance(b, dict): return 'FIELD_' + field.upper()
-    if i in ('ELF availability', 'dynamic export collection coverage', 'dynamic export applicability',
-             'dynamic interface surface', 'collection coverage', 'DWARF type/layout ABI',
-             'duplicate dynamic symbol identities'):
-        return 'META:' + i
-    return 'OTHER'
-abi = [f for f in F if f['dimension'] == 'abi']
-print('abi_by_kind_status_reason', top(C(f"{kind(f)}/{state(f)}/{reason(f)}" for f in abi), 25))
-elf_fields = {
-    'FIELD_TYPE': {'NOTYPE', 'OBJECT', 'FUNC', 'SECTION', 'FILE', 'COMMON', 'TLS', 'IFUNC', 'GNU_IFUNC'},
-    'FIELD_BINDING': {'LOCAL', 'GLOBAL', 'WEAK', 'UNIQUE', 'GNU_UNIQUE'},
-    'FIELD_VISIBILITY': {'DEFAULT', 'INTERNAL', 'HIDDEN', 'PROTECTED'},
-}
-def elf_field(kind, value):
-    return value if isinstance(value, str) and value in elf_fields[kind] else 'OTHER'
-fields = collections.defaultdict(C)
-for f in abi:
-    k = kind(f)
-    if k.startswith('FIELD_'):
-        b, c = f.get('baseline'), f.get('candidate')
-        if k == 'FIELD_SIZE':
-            label = ('decrease' if (c or 0) < (b or 0) else 'increase') + '/' + state(f)
-        else:
-            label = f'{elf_field(k, b)}->{elf_field(k, c)}'
-        fields[k][re.sub(r'[^A-Za-z_>/-]', '', label)[:40]] += 1
-for k in sorted(fields):
-    print(f'  {k.lower()}_pairs', top(fields[k], 12))
-def manifest(side):
-    import gzip
-    p = f'{r}/{side}-manifest.json'
-    return json.load(open(p) if os.path.isfile(p) else gzip.open(p + '.gz', 'rt'))['elf_objects']
-objs = {side: manifest(side) for side in ('baseline', 'candidate')}
-def base(n):
-    return n.split('@', 1)[0]
-imported = {side: C(s.get('base_name') or base(s['name']) for o in objs[side] for s in (o.get('imports') or []))
-            for side in objs}
-removed = [f for f in abi if kind(f) == 'EXPORT_REMOVED']
-def cxx(n):
-    if not n.startswith('_Z'): return 'c'
-    for p, label in (('_ZTV', 'vtable'), ('_ZTI', 'typeinfo'), ('_ZTS', 'typeinfo_name'), ('_ZTT', 'vtt'),
-                     ('_ZGV', 'guard'), ('_ZTh', 'thunk'), ('_ZTv', 'thunk'), ('_ZTc', 'thunk')):
-        if n.startswith(p): return label
-    return 'cxx_template' if 'I' in n[2:] and 'E' in n else 'cxx_other'
-def rctx(f):
-    x = f.get('removal_context') or {}
-    b = f.get('baseline') if isinstance(f.get('baseline'), dict) and 'name' in f.get('baseline') else {}
-    name = b.get('base_name') or base(b.get('name') or f.get('interface') or '')
-    return {'binding': x.get('binding', b.get('binding')), 'type': x.get('type', b.get('type')),
-            'versioned': x.get('versioned', '@' in (b.get('name') or '')),
-            'cxx': x.get('cxx_class') or cxx(name), 'name': name,
-            'imp_b': (x.get('observed_importers') or {}).get('baseline'),
-            'imp_c': (x.get('observed_importers') or {}).get('candidate')}
-R = [(f, rctx(f)) for f in removed]
-print('removed_exports', len(removed), 'by_status_reason', top(C(f"{state(f)}/{reason(f)}" for f, _ in R), 10))
-print('  by_binding_type', top(C(f"{elf_field('FIELD_BINDING', x['binding'])}/{elf_field('FIELD_TYPE', x['type'])}" for _, x in R), 12))
-print('  versioned', sum(bool(x['versioned']) for _, x in R), 'by_cxx_class',
-      top(C(fixed(x['cxx'], CXX) for _, x in R), 10))
-ib = [(f, x) for f, x in R if (x['imp_b'] if x['imp_b'] is not None else imported['baseline'][x['name']])]
-ic = [(f, x) for f, x in R if (x['imp_c'] if x['imp_c'] is not None else imported['candidate'][x['name']])]
-print('  imported_by_some_baseline_object', len(ib), 'by_binding', dict(C(elf_field('FIELD_BINDING', x['binding']) for _, x in ib)),
-      'imported_by_some_candidate_object', len(ic))
-print('reason_by_status', top(C(f"{state(f)}/{reason(f)}" for f in F if f['status'] != 'COMPATIBLE'), 25))
-print('compatible_reasons', top(C(reason(f) for f in F if f['status'] == 'COMPATIBLE'), 10))
-try:
-    rv = json.load(open(f'{r}/run-summary.json')).get('review')
-    print('review', {k: numeric(rv.get(k)) for k in ('required', 'accepted', 'rejected', 'pending', 'unmatched')} | {'status': fixed(rv.get('status'), {'NONE','PENDING','COMPLETE'})} if isinstance(rv, dict) else None)
-except Exception:
-    print('review unreadable')
-wr = f'{r}/weak-export-review.csv'
-if os.path.isfile(wr):
-    import csv
-    rows = list(csv.DictReader(open(wr, newline='', errors='replace')))
-    print('weak_review_rows', len(rows), 'by_cxx_class', top(C(fixed(x.get('cxx_class'), CXX) for x in rows), 10),
-          'demangled_filled', sum(bool(x.get('demangled')) for x in rows))
+stats = FindingStats(detail=True)
+res = read_results(r,stats)
+if not res:
+    sys.exit('report results unavailable')
+print('findings', res[('findings',)], 'by_dimension_status', top(stats.by_dimension_status,20))
+print('unknown_by_dimension_reason', top(stats.unknown,20))
+print('abi_by_kind_status_reason', top(stats.abi,25))
+for field, pairs in sorted(stats.fields.items()):
+    print(f'  {field.lower()}_pairs', top(pairs,12))
+print_coverage(r,res,stats,detail=True)
+stats.print_targets()
+print('linking_incompatible_by_reason', {b:n for (a,b),n in stats.incompatible.items() if a=='linking'})
+print('requirements_by_kind', requirement_counts(res))
+print_review(r,res)
 # Export inventory incompleteness: name-free flags plus sanitized readelf diagnostic signatures.
 def signature(line):
     # Emit a fixed template. Masking tokens cannot reliably identify short names.
@@ -528,22 +910,39 @@ def elf_type(obj):
     return fixed(str(obj.get('type') or '').split(' ', 1)[0], TYPES)
 def ident(o):
     return (o.get('package_path') or o.get('path'), o.get('build_id'), o.get('size'))
-same = {side: {ident(o) for o in objs[other] if o.get('build_id')}
-        for side, other in (('baseline', 'candidate'), ('candidate', 'baseline'))}
-for side in ('baseline', 'candidate'):
-    allo = objs[side]
-    print(f'identical_build_id_and_size_{side}', sum(ident(o) in same[side] for o in allo), 'of', len(allo),
-          'without_build_id', sum(not o.get('build_id') for o in allo))
-    print(f'copy_relocations_{side}', 'objects', sum(bool(o.get('copy_relocations')) for o in allo),
-          'entries', sum(len(o.get('copy_relocations') or []) for o in allo))
-    print(f'objects_{side}', len(allo), 'by_role_type', top(C(f"{fixed(o.get('elf_runtime_role'), ROLES)}/{elf_type(o)}" for o in allo), 10),
-          'by_path_class', top(C(path_class(o.get('package_path') or o.get('path')) for o in allo), 10))
-    bad = [o for o in objs[side] if o.get('export_inventory_status') == 'UNKNOWN']
-    print(f'  export_incomplete_{side}_shape', top(C(f"{fixed(o.get('elf_runtime_role'), ROLES)}/{elf_type(o)}/{path_class(o.get('package_path') or o.get('path'))}/"
-          + ('exports' if o.get('exports') else 'no_exports') + '/'
-          + fixed(o.get('export_inventory_reason_code'), REASONS) for o in bad), 12))
-    flags, sigs = C(), C()
-    for o in bad:
+class ManifestStats:
+    def __init__(self, side):
+        self.side = side
+        self.total = self.without_build = self.reloc_objects = self.reloc_entries = self.bad = 0
+        self.identities, self.bad_identities = C(), C()
+        self.role_type, self.path_class, self.shape = C(), C(), C()
+        self.flags, self.sigs = C(), C()
+        self.unflagged = C()
+
+    def collect(self,o):
+        self.total += 1
+        relocs = o.get('copy_relocations') or ()
+        self.reloc_objects += bool(relocs)
+        self.reloc_entries += len(relocs)
+        identity = ident(o) if o.get('build_id') else None
+        if identity:
+            self.identities[identity] += 1
+        else:
+            self.without_build += 1
+        stats.importers(self.side,o)
+        role = fixed(o.get('elf_runtime_role'),ROLES)
+        typ = elf_type(o)
+        pc = path_class(o.get('package_path') or o.get('path'))
+        self.role_type[f'{role}/{typ}'] += 1
+        self.path_class[pc] += 1
+        if o.get('export_inventory_status') != 'UNKNOWN':
+            return
+        self.bad += 1
+        if identity:
+            self.bad_identities[identity] += 1
+        exp = 'exports' if o.get('exports') else 'no_exports'
+        self.shape[f"{role}/{typ}/{pc}/{exp}/{fixed(o.get('export_inventory_reason_code'),REASONS)}"] += 1
+        flags, sigs = self.flags, self.sigs
         defs = {v.get('name') for v in o.get('version_definitions') or []}
         reqs = {v.get('name') for v in o.get('version_requirements') or []}
         f = set()
@@ -554,7 +953,6 @@ for side in ('baseline', 'candidate'):
         if any(s.get('version') and s.get('version_index') is not None and not s.get('version_file') for s in o.get('imports') or []):
             f.add('import_version_file_missing')
         if o.get('export_inventory_reason_code'): f.add('code:' + fixed(o['export_inventory_reason_code'], REASONS))
-        if ident(o) in same[side]: f.add('identical_on_other_side')
         dups = set(o.get('duplicate_dynsym_identities') or [])
         if dups:
             norm = lambda n: re.sub(r'(?<=\S) \(\d+\)$', '', n or '')
@@ -589,17 +987,51 @@ for side in ('baseline', 'candidate'):
                 if diagnostic:
                     warned = True; sigs[signature(diagnostic[1])] += 1
         if warned: f.add('readelf_diagnostic')
-        for x in f or {'no_flag'}:
-            flags[x] += 1
-    print(f'export_incomplete_{side}', len(bad), 'flags', dict(flags))
-    if sigs:
-        print(f'  readelf_signatures_{side}', top(sigs, 8))
+        flags.update(f)
+        if not f:
+            self.unflagged[identity] += 1
+
+    def describe(self, other):
+        side = self.side
+        print(f'identical_build_id_and_size_{side}', sum(count for key,count in self.identities.items() if key in other.identities),
+              'of', self.total, 'without_build_id', self.without_build)
+        print(f'copy_relocations_{side}', 'objects',self.reloc_objects,'entries',self.reloc_entries)
+        print(f'objects_{side}', self.total, 'by_role_type', top(self.role_type,10), 'by_path_class', top(self.path_class,10))
+        print(f'  export_incomplete_{side}_shape', top(self.shape,12))
+        identical = sum(count for key,count in self.bad_identities.items() if key in other.identities)
+        if identical:
+            self.flags['identical_on_other_side'] = identical
+        unflagged = sum(count for key,count in self.unflagged.items() if not key or key not in other.identities)
+        if unflagged:
+            self.flags['no_flag'] = unflagged
+        print(f'export_incomplete_{side}', self.bad, 'flags', dict(self.flags))
+        if self.sigs:
+            print(f'  readelf_signatures_{side}', top(self.sigs,8))
+
+manifests = {side:ManifestStats(side) for side in ('baseline','candidate')}
+for side, source in manifests.items():
+    if read_manifest(r,side,res.get(('manifest_files',)),source.collect) is None:
+        print('manifest_unavailable',side)
+print('removed_exports', stats.removed.total(), 'by_status_reason',top(stats.removed,10))
+print('  by_binding_type',top(stats.removed_types,12))
+print('  versioned', stats.removed_versioned,'by_cxx_class',top(stats.removed_classes,10))
+print('  imported_by_some_baseline_object', stats.imported['baseline'].total(),'by_binding',dict(stats.imported['baseline']),
+      'imported_by_some_candidate_object',stats.imported['candidate'].total())
+print('reason_by_status',top(C({f'{s}/{r}':n for (s,r),n in stats.by_state.items() if s!='COMPATIBLE'}),25))
+print('compatible_reasons',top(C({r:n for (s,r),n in stats.by_state.items() if s=='COMPATIBLE'}),10))
+for side,other in (('baseline','candidate'),('candidate','baseline')):
+    manifests[side].describe(manifests[other])
 ee = f'{r}/extraction-errors.csv'
 if os.path.isfile(ee):
-    import csv
-    rows = list(csv.DictReader(open(ee, newline='', errors='replace')))
-    print('extraction_errors', len(rows), 'by_side_stage_code_tool',
-          top(C(f"{fixed(x.get('side'), {'baseline','candidate'})}/{fixed(x.get('stage'), {'metadata','extraction','payload','elf','identity'})}/{fixed(x.get('reason_code'), REASONS) if x.get('reason_code') else 'NONE'}/{fixed(os.path.basename(x.get('tool') or '') or 'none', {'rpm','rpm2cpio','readelf','llvm-readelf','cpio','none'})}" for x in rows), 12))
+    errors = C()
+    with open(ee,newline='',encoding='utf-8',errors='replace') as stream:
+        for x in csv.DictReader(stream):
+            side = fixed(x.get('side'),{'baseline','candidate'})
+            stage = fixed(x.get('stage'),{'metadata','extraction','payload','elf','identity'})
+            code = fixed(x.get('reason_code'),REASONS) if x.get('reason_code') else 'NONE'
+            tool = fixed(os.path.basename(x.get('tool') or '') or 'none',{'rpm','rpm2cpio','readelf','llvm-readelf','cpio','none'})
+            errors[f'{side}/{stage}/{code}/{tool}'] += 1
+    print('extraction_errors',errors.total(),'by_side_stage_code_tool',top(errors,12))
 print('END OF VD-1 DETAIL')
 EOF
 )" "$W" "$tag" 2>"$log" || stop "detail failed (see private detail log in WORK; do not share it)"

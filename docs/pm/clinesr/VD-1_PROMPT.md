@@ -69,3 +69,47 @@ Use the read-only Git workflow above and verify the published digest `2b7e115299
 Revision 8 adds duplicate-source, build-ID/size and dynsym sh_info counts.
 Extraction-error reasons use a fixed allowlist before any output can be shared.
 Build-ID/size matches are diagnostic counts. SHA-256 establishes byte identity.
+
+## Revision 9
+
+Published kit SHA-256 `fd3244ced6221d4fd12c87f919649d6b64d1adefc0b1dbc0d42cfee939376c3a`.
+
+Run `summary` and `detail` against the existing WORK directory and tag. The kit
+reads RC3 compact results, recognizes the coverage sidecar, and streams
+plain or gzip manifests. The WP-3b, RC1 and RC2 formats remain readable.
+
+The new histograms use pairs of counts. `symbols_per_group_distribution`
+pairs the symbol count with the number of groups of that size.
+`findings_per_object_top_10` lists up to ten distinct finding counts,
+largest first, with the number of objects sharing each count. Distinct
+package totals count unambiguously attributed baseline packages.
+Unattributed and ambiguous objects are counted separately. Requirement
+totals come from the run's available-set accounting and include rows that
+the detail CSV omits. Linking incompatibility counts come from Finding rows.
+
+Only aggregate counters and fixed labels appear in shareable output. Text
+references are counted and range-checked. Their prose and unrelated large
+inventories are skipped. The detail command reads the sidecar to count
+stored coverage units. The parser retains at most one selected record at a
+time, with a limit of 64 × 1,024 × 1,024 decoded characters per record,
+plus maps for distinct objects,
+packages and legacy importer lookups.
+
+### Verification
+
+Both commands completed on the RC3 synthetic RPM report and archived WP-3b,
+RC1 and RC2 reports. Local revision 8 controls demonstrated the manifest
+memory failure under a 64 MiB address-space limit. Revision 9 completed
+that control and an 82,645,566-byte results file under the same limit.
+The small unmodified RC3 control also completed with revision 8. The
+native revision 8 traceback was not supplied.
+
+The RC3 fixture yielded 60 export-removal objects in 60 packages, 60
+review groups of 30 symbols each, and 3,060 satisfied available-set
+requirements. The focused tests additionally cover default-version loss,
+nonzero Linking incompatibility, reference errors and name redaction.
+
+```bash
+PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s docs/pm/clinesr/tests -v
+bash -n docs/pm/clinesr/vd1_measure.sh
+```
