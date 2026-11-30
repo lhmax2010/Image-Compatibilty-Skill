@@ -70,9 +70,9 @@ Revision 8 adds duplicate-source, build-ID/size and dynsym sh_info counts.
 Extraction-error reasons use a fixed allowlist before any output can be shared.
 Build-ID/size matches are diagnostic counts. SHA-256 establishes byte identity.
 
-## Revision 9
+## Revision 9 initial publication
 
-Published kit SHA-256 `fd3244ced6221d4fd12c87f919649d6b64d1adefc0b1dbc0d42cfee939376c3a`.
+Superseded kit SHA-256 `fd3244ced6221d4fd12c87f919649d6b64d1adefc0b1dbc0d42cfee939376c3a`.
 
 Run `summary` and `detail` against the existing WORK directory and tag. The kit
 reads RC3 compact results, recognizes the coverage sidecar, and streams
@@ -112,4 +112,62 @@ nonzero Linking incompatibility, reference errors and name redaction.
 ```bash
 PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s docs/pm/clinesr/tests -v
 bash -n docs/pm/clinesr/vd1_measure.sh
+```
+
+## Revision 9 full-repository triage
+
+Current kit SHA-256 `63bb6583d26599e25829f4a9e7be199439d650b8a2e35bbdd162101ab1b3cc40`.
+
+Run both readers on the existing WORK directory and tag. `summary` reads
+`run-summary.json` when present. Legacy WORK without a receipt uses a bounded
+reader for selected aggregates. `detail` streams the Finding and associated
+CSVs. It uses incremental JSON for original removal-context fields and
+repository pair identities absent from CSV. Manifests are decoded one ELF
+record at a time. Working storage includes targeted Finding, symbol and object
+keys. Unrelated Finding payloads and manifests do not accumulate in memory.
+
+INCOMPATIBLE triage covers `EXPORT_REMOVED` and `DEFAULT_VERSION_LOOKUP_LOST`.
+The cross-tab groups object kind, binding, C++ class, versioning, observed
+importers and the fixed test-path flag. Importer counts describe the saved
+observation when present, otherwise the collected version-qualified imports
+and copy relocations on either side. The original providers are excluded
+when known. Missing evidence is reported as unknown. The test-path flag
+checks exact path segments and basename suffixes and is case-sensitive.
+Top-10 and top-50 shares use all triaged Findings of that reason as their
+denominator. Package counts use unambiguous baseline attribution. Duplicate
+sources are counted per object and one object can contribute to several
+sources. Byte identity uses matching path and SHA-256. The build-ID/size
+count remains a separate diagnostic.
+
+### Full-size memory verification
+
+The synthetic report contained 2,818,687,900 bytes, including
+2,080,009,853 CSV bytes and 736,169,909 JSON bytes. It contained 1.5 million
+Findings, 20,279 targeted INCOMPATIBLE rows, and 24,000 ELF objects on each
+side. The two manifests decode to 142,851,932 bytes total. Verified outputs
+include both targeted reason totals, 698 review groups with 146,072 symbols,
+and 343 duplicate-identity objects per side. Test artifacts stayed local.
+
+| Reader | Wall time | Maximum RSS | Exit |
+| --- | ---: | ---: | ---: |
+| `summary` | 0.07 s | 13,256 KiB | 0 |
+| `detail` | 117.22 s | 69,916 KiB | 0 |
+
+GNU time recorded both processes under a 1,953,125 KiB address-space
+ceiling. Both peaks are below 2 GB. This is a controlled synthetic
+measurement. The native full VD report remains a ClineSR validation input.
+Local RC3 RPM, WP-3b, RC1 and RC2 report controls passed both commands.
+Five focused tests covered CSV triage, sanitization, legacy reading,
+report selection, test-path boundaries and failure log permissions.
+
+```bash
+work="$PWD/.local-work/kit9-scale-new"
+python3 -B docs/pm/clinesr/tests/make_kit9_scale.py "$work"
+for reader in summary detail; do
+  (
+    ulimit -v 1953125
+    /usr/bin/time -v -o "$work/$reader.time" \
+      bash docs/pm/clinesr/vd1_measure.sh "$reader" "$work" f000009 > "$work/$reader.txt"
+  )
+done
 ```

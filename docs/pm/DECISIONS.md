@@ -154,6 +154,15 @@ The complete report measured 2,674,646,899 bytes. The result closes
 **RPT-SIZE-4** and **DUP-CRASH** on native data. The report is within the
 3 GB target and the comparison reached a compatibility verdict.
 
+The native run summary reported 610,656 satisfied consumer requirements
+and zero failed. Incompatible findings included 19,022 `EXPORT_REMOVED`
+and 1,257 `DEFAULT_VERSION_LOOKUP_LOST`. Owner review covers 146,072 weak
+C++ removals in 698 groups. The duplicate-identity triage input is 343
+objects per side, as reported by the PM.
+
 KIT-9 is a separate P1 defect in the offline measurement kit. Revision 8
-could not finish reading this completed report. Revision 9 adds bounded
-report and manifest readers and publishes additional name-free counts.
+stopped in both readers without a Python traceback in the private logs.
+Its whole-report and whole-manifest loads are consistent with memory
+pressure. The native process termination cause is unconfirmed. The updated
+revision 9 reads the aggregate receipt, streams detail inputs and reports
+name-free triage. [Kit verification](clinesr/VD-1_PROMPT.md#revision-9-full-repository-triage)

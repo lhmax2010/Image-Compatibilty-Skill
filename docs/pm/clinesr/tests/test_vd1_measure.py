@@ -1,4 +1,5 @@
 """Offline integration tests for the standalone ClineSR kit."""
+import csv
 import gzip
 import json
 from pathlib import Path
@@ -70,10 +71,26 @@ class MeasurementKitTests(unittest.TestCase):
             component = f'/{PRIVATE_LABEL}/{index}'
             pairs.append({'component': component, 'baseline_package_id': f'{PRIVATE_LABEL}-{index // 4}'})
             findings.extend(finding('EXPORT_REMOVED', component) for _ in range(index + 1))
-        for component in ('/other-a', '/other-b', '/other-b'):
-            findings.append(finding('DEFAULT_VERSION_LOOKUP_LOST', component))
-        pairs.extend({'component': component, 'baseline_package_id': PRIVATE_LABEL}
-                     for component in ('/other-a', '/other-b'))
+        side_paths = (f'/test/{PRIVATE_LABEL}_ut', f'/bin/{PRIVATE_LABEL}')
+        decorated = f'{PRIVATE_LABEL}@@V'
+        for component in (side_paths[0], side_paths[1], side_paths[1]):
+            row = finding('DEFAULT_VERSION_LOOKUP_LOST',component)
+            row['baseline'] = decorated
+            findings.append(row)
+        pairs.extend({'component':component,'baseline_package_id':PRIVATE_LABEL,
+                      'baseline_object':component,'candidate_object':component} for component in side_paths)
+        for side in ('baseline','candidate'):
+            files = path / f'{side}-manifest.json.gz'
+            details = [{'path':side_paths[0],'type':'DYN (Shared object file)','interpreter':'/ignored',
+                        'exports':[{'name':decorated,'binding':'WEAK'},{'name':PRIVATE_LABEL,'binding':'GLOBAL'}],
+                        'imports':[{'name':PRIVATE_LABEL}],
+                        'export_inventory_reason_code':'DUPLICATE_DYNSYM_IDENTITY',
+                        'export_inventory_status':'UNKNOWN','sha256':'a'*64,
+                        'duplicate_dynsym_identities':[PRIVATE_LABEL], 'elf_runtime_role':'RUNTIME'},
+                       {'path':side_paths[1],'type':'EXEC','exports':[{'name':decorated,'binding':'GNU_UNIQUE'}],
+                        'imports':[{'name':decorated}]}]
+            with gzip.open(files,'wt',encoding='utf-8') as stream:
+                json.dump({'elf_objects':details},stream)
         findings += [finding('UNVERSIONED_SYMBOL_NOT_IN_CLOSURE', '/link', 'linking'),
                      finding(PRIVATE_LABEL, '/link', 'linking'), finding('BYTE_IDENTICAL_OBJECT', '/same')]
         report = {
@@ -85,27 +102,50 @@ class MeasurementKitTests(unittest.TestCase):
             'repository': {'elf_pairs': pairs, 'requirements': {'by_kind':
                 {'UNVERSIONED_IMPORT': {'failed': 2, 'satisfied': 3, 'unknown': 4}}}},
         }
+        for index,row in enumerate(findings):
+            row['id'] = f'F{index}'
         (path / 'results.json').write_text(json.dumps(report, ensure_ascii=False))
+        (path / 'run-summary.json').write_text(json.dumps({
+            'statistics':{'baseline':{'rpm_total':3},'candidate':{'rpm_total':3},
+                          'requirements':report['repository']['requirements']},
+            'finding_counts':{'INCOMPATIBLE':84},'removed_exports':{'by_reason':{'EXPORT_REMOVED':78}},
+            'errors':[{'collector':'rpm','side':'baseline','error_count':2,'reason':PRIVATE_LABEL}],
+            'linking_summary':{PRIVATE_LABEL:{'count':1,'check_count':2,'next_action':PRIVATE_LABEL}},
+            'review':{'groups_required':3,'required':7,'status':'PENDING'}}))
+        columns = ('id','dimension','component','interface','baseline','candidate','status','reason_code','text_ref')
+        with (path/'findings.csv').open('w',newline='') as stream:
+            writer = csv.DictWriter(stream,fieldnames=columns)
+            writer.writeheader()
+            for row in findings:
+                writer.writerow({k:json.dumps(row[k]) if isinstance(row[k],dict) else row[k] for k in columns})
         with gzip.open(path / 'coverage-details.json.gz', 'wt', encoding='utf-8') as stream:
             json.dump({'abi': [{'required_checks': [PRIVATE_LABEL], 'limitations': []}]}, stream)
         (path / 'weak-export-review.csv').write_text(f'review_id,symbols,examples\na,2,{PRIVATE_LABEL}\nb,2,{PRIVATE_LABEL}\nc,3,{PRIVATE_LABEL}\n')
         (path / 'weak-export-review-details.csv').write_text(f'cxx_class,demangled\n{PRIVATE_LABEL},{PRIVATE_LABEL}\n')
         (path / 'extraction-errors.csv').write_text(f'side,stage,reason_code,tool\nbaseline,elf,{PRIVATE_LABEL},/{PRIVATE_LABEL}\n')
-        for command, marker in (('summary', 'RESULT'), ('detail', 'DETAIL')):
-            with self.subTest(command=command):
-                out = self.run_kit(command, '555aaaa').stdout
-                self.assertTrue(out.endswith(f'END OF VD-1 {marker}\n'))
-                self.assertIn('review_groups 3 symbols_in_groups 7 symbols_per_group_distribution [(2, 2), (3, 1)]', out)
-                self.assertIn('EXPORT_REMOVED findings 78 distinct_objects 12 missing_object_rows 0 distinct_packages 3', out)
-                self.assertIn('[(12, 1), (11, 1), (10, 1), (9, 1), (8, 1), (7, 1), (6, 1), (5, 1), (4, 1), (3, 1)]', out)
-                self.assertIn('DEFAULT_VERSION_LOOKUP_LOST findings 3 distinct_objects 2 missing_object_rows 0 distinct_packages 1', out)
-                self.assertIn("linking_incompatible_by_reason {'UNVERSIONED_SYMBOL_NOT_IN_CLOSURE': 1, 'OTHER': 1}", out)
-                self.assertIn("'UNVERSIONED_IMPORT': {'failed': 2, 'satisfied': 3, 'unknown': 4}", out)
-                self.assertIn('BYTE_IDENTICAL_OBJECT', out)
-                self.assertIn('compact_tables texts 1 values 1 findings_with_text_ref 84', out)
-                if command == 'detail':
-                    self.assertIn("coverage_sidecar_units {'abi': 1}", out)
-                    self.assertIn('baseline/elf/OTHER/OTHER', out)
+        summary = self.run_kit('summary','555aaaa').stdout
+        self.assertTrue(summary.endswith('END OF VD-1 RESULT\n'))
+        self.assertIn("finding_counts {'INCOMPATIBLE': 84}",summary)
+        self.assertIn("removed_by_reason {'EXPORT_REMOVED': 78}",summary)
+        self.assertIn("errors_by_collector {'baseline/rpm': 2}",summary)
+        self.assertIn("linking_summary {'OTHER': {'count': 1, 'check_count': 2}}",summary)
+
+        out = self.run_kit('detail','555aaaa').stdout
+        self.assertTrue(out.endswith('END OF VD-1 DETAIL\n'))
+        self.assertIn('review_groups 3 symbols_in_groups 7 symbols_per_group_distribution [(2, 2), (3, 1)]',out)
+        self.assertIn('EXPORT_REMOVED findings 78 distinct_objects 12 distinct_packages 3',out)
+        self.assertIn("{'1': 1, '2-9': 8, '10-99': 3, '100-999': 0, '1000+': 0}",out)
+        self.assertIn("top_10 {'findings': 75, 'percent': 96.1538} top_50 {'findings': 78, 'percent': 100.0}",out)
+        self.assertIn('DEFAULT_VERSION_LOOKUP_LOST findings 3 distinct_objects 2 distinct_packages 1',out)
+        self.assertIn("executable/WEAK/c/yes/more/test",out)
+        self.assertIn("executable/UNIQUE/c/yes/more/non_test",out)
+        self.assertIn("test_path_counts DEFAULT_VERSION_LOOKUP_LOST {'test': 1, 'non_test': 2, 'unknown': 0}",out)
+        self.assertIn("duplicate_source {'export+import': 1} byte_identical_on_other_side 1",out)
+        self.assertIn("linking_incompatible_by_reason {'OTHER': 1, 'UNVERSIONED_SYMBOL_NOT_IN_CLOSURE': 1}",out)
+        self.assertIn("'UNVERSIONED_IMPORT': {'failed': 2, 'satisfied': 3, 'unknown': 4}",out)
+        self.assertIn('findings_with_text_ref 84',out)
+        self.assertIn("coverage_sidecar_units {'abi': 1}",out)
+        self.assertIn('baseline/elf/OTHER/OTHER',out)
 
     def test_legacy_rootfs_without_repository_or_reference_tables(self):
         path = self.report('1234567')
@@ -115,21 +155,44 @@ class MeasurementKitTests(unittest.TestCase):
             'findings': [{'status': 'UNKNOWN', 'dimension': 'abi', 'component': f'/{PRIVATE_LABEL}',
                           'interface': PRIVATE_LABEL, 'baseline': {'name': PRIVATE_LABEL}}]}))
         summary = self.run_kit('summary', '1234567').stdout
-        self.assertIn('## baseline rpm_total None', summary)
+        self.assertIn('## baseline {}', summary)
         self.assertIn('END OF VD-1 RESULT', summary)
         detail = self.run_kit('detail', '1234567').stdout
-        self.assertIn('imported_by_some_baseline_object 1', detail)
+        self.assertIn('findings 1', detail)
         self.assertIn('END OF VD-1 DETAIL', detail)
 
-    def test_invalid_reference_stops_and_keeps_private_log(self):
+    def test_duplicate_finding_stops_and_keeps_private_log(self):
         path = self.report('0000000')
-        (path / 'results.json').write_text(json.dumps({'texts': [],
-            'findings': [{'text_ref': 0, 'component': PRIVATE_LABEL}]}))
-        result = self.run_kit('detail', '0000000', expected=1)
-        self.assertIn('STOP: detail failed', result.stderr)
+        row = {'id':PRIVATE_LABEL,'component':PRIVATE_LABEL,'dimension':'abi',
+               'status':'INCOMPATIBLE','reason_code':'EXPORT_REMOVED','baseline':PRIVATE_LABEL}
+        (path / 'results.json').write_text(json.dumps({'findings':[row,row]}))
+        result = self.run_kit('detail','0000000',expected=1)
+        self.assertIn('STOP: detail failed',result.stderr)
         (log,) = self.work.glob('detail.private.*.log')
-        self.assertEqual(stat.S_IMODE(log.stat().st_mode), 0o600)
-        self.assertIn('report text reference out of range', log.read_text())
+        self.assertEqual(stat.S_IMODE(log.stat().st_mode),0o600)
+        self.assertIn('duplicate triage Finding ID',log.read_text())
+
+    def test_test_path_flag_boundaries(self):
+        helper = KIT.read_text().split("report_safety() {\ncat <<'PYTHON'\n",1)[1].split('\nPYTHON\n',1)[0]
+        namespace = {}
+        exec(compile(helper,str(KIT),'exec'),namespace)
+        test_path = namespace['test_path']
+        for segment in ('testcase','test','tests','unittest','unittests','gtest'):
+            with self.subTest(segment=segment):
+                self.assertTrue(test_path(f'/root/{segment}/leaf'))
+        for suffix in ('-ut','_ut','-test','_test','unittests','-tests'):
+            with self.subTest(suffix=suffix):
+                self.assertTrue(test_path(f'/root/leaf{suffix}'))
+        for path in ('/root/testing/leaf','/root/testcase2/leaf','/root/leaf-ut.extra','/root/leaf_tests'):
+            with self.subTest(path=path):
+                self.assertFalse(test_path(path))
+
+    def test_summary_uses_receipt_without_opening_results(self):
+        path = self.report('0000001')
+        (path/'results.json').write_text('invalid')
+        (path/'run-summary.json').write_text(json.dumps({'finding_counts':{'UNKNOWN':4}}))
+        out = self.run_kit('summary','0000001').stdout
+        self.assertIn("finding_counts {'UNKNOWN': 4}",out)
 
 
 if __name__ == '__main__':

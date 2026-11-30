@@ -78,7 +78,7 @@ Owner: technical PM (Claude). Maintained by Codex from PM decisions. Baseline co
 | IDENT | PM | P1 | CONFIRMED-exec | ELF byte identity and available-set checks | Matching objects retained unnecessary export diffs | Accept | Use SHA-256 of the bytes and keep inventory limits visible | WP-5 | Local fixture and RPM reconciliation passed |
 | REVIEW-GROUP | VD owner | P1 | CONFIRMED-exec | weak export review | Per-symbol review is too large to curate unaided | Accept | Group decisions with existing symbol IDs and overrides | WP-5 | Local CLI review passed |
 | RPT-SIZE-4 | VD-2 planning | P1 | CONFIRMED-exec | report serialization | RC2 native sample measured 620 MB | Accept | Share report fields and preserve full row recovery | WP-5 | Closed on native data. Full RC3 report was 2,674,646,899 bytes |
-| KIT-9 | ClineSR | P1 | CONFIRMED-exec | VD measurement kit | Revision 8 reporting stops on the full RC3 repository output | Accept | Stream large JSON and produce fixed-label distributions | Revision 9 | Passed local RC3, legacy and memory-bound controls. Native kit rerun pending |
+| KIT-9 | ClineSR | P1 | CONFIRMED-exec | VD measurement kit | Revision 8 reporting stops on the full RC3 repository output | Accept | Stream large JSON and produce fixed-label distributions | Revision 9 | Passed local RC3, legacy and 2.82 GB synthetic controls. Detail peaked at 69,916 KiB. Native kit rerun pending |
 | DUP-ID | VD-1c | P1 | CONFIRMED-exec | dynamic symbol inventory | Symmetric duplicate identities need origin evidence | Prepare fixtures | Record export+export, import+import and mixed shapes | WP-5 | Fixtures passed. Grading deferred pending PM decision |
 
 ## Deferred / owner-decided
