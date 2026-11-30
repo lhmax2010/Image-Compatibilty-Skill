@@ -6,6 +6,7 @@ from itertools import islice
 import csv
 import html
 import json
+import tempfile
 from pathlib import Path
 from typing import Any
 from .coverage import coverage_report
@@ -68,6 +69,9 @@ def build_results(a: dict[str, Any], b: dict[str, Any], findings: list[dict[str,
             views.append(manifest | {'elf_objects':[obj | {'path':names.get(obj['path'],obj['path'])}
                                                      for obj in manifest['elf_objects']]})
     coverage, gate = coverage_report(*views, findings, tests, matrix, config, linking_details=linking_details)
+    units = [unit for dimension in coverage.values() for unit in dimension['units']]
+    duplicate_checks = sum(check.get('occurrences', 1) > 1 for unit in units for check in unit['required_checks'])
+    unit_failures = Counter(unit['failure_class'] for unit in units if 'failure_class' in unit)
     execution = collector_execution(a, b, config)
     execution_gate = 'FAIL' if execution['status'] == 'FAILED' and execution['fail_on_collector_failure'] else 'PASS'
     gate['execution_status'] = execution_gate
@@ -84,6 +88,7 @@ def build_results(a: dict[str, Any], b: dict[str, Any], findings: list[dict[str,
     profile = repository if repository is not None else comparison_profile(a['elf_objects'], b['elf_objects'])
     return {'package_inventory': package_inventory, 'package_results': package_results,
         **{key: profile[key] for key in ('comparison_validity', 'confounders', 'build_profile')},
+        'coverage_duplicate_check_ids': duplicate_checks, 'coverage_unit_failures': dict(unit_failures),
         'execution': execution, 'linking_summary': summarize_unknowns(findings),
         **({'linking_detail_counts': linking_details.counts} if linking_details is not None else {}),
         'export_incomplete_by_reason': {side: incomplete_exports(manifest['elf_objects'])
@@ -116,13 +121,21 @@ def build_results(a: dict[str, Any], b: dict[str, Any], findings: list[dict[str,
             'Header comments and token-separating whitespace are normalized; macro values and conditionals are retained.']}
 
 
+def save_manifests(output, a, b, compressed=True):
+    suffix = '.json.gz' if compressed else '.json'
+    names = {side: side+'-manifest'+suffix for side in ('baseline', 'candidate')}
+    with tempfile.TemporaryDirectory(prefix='.manifest-', dir=output) as scratch:
+        for side, manifest in (('baseline', a), ('candidate', b)):
+            write_json(Path(scratch) / names[side], manifest, compact=True)
+        for name in names.values():
+            (Path(scratch) / name).replace(output / name)
+    return names
+
+
 def generate(output: Path, a: dict[str, Any], b: dict[str, Any], results: dict[str, Any], config: dict[str, Any],
-             *, objective=None, reused=False, tools=None) -> None:
+             *, objective=None, reused=False, tools=None, checkpoint_manifests=None) -> None:
     report = config['report']
-    suffix = '.json.gz' if report['compress_manifests'] else '.json'
-    for side, manifest in (('baseline', a), ('candidate', b)):
-        write_json(output / (side+'-manifest'+suffix), manifest, compact=True)
-    results['manifest_files'] = {side:side+'-manifest'+suffix for side in ('baseline','candidate')}
+    results['manifest_files'] = checkpoint_manifests or save_manifests(output, a, b, report['compress_manifests'])
     results['symbol_differences_mode'] = report.get('symbol_differences', 'changes')
     review_groups = weak_review.export(output, results['findings'], tools, write_csv=report['csv'])
     review_classes = Counter(row['cxx_class'] for rows in review_groups.values() for row in rows)

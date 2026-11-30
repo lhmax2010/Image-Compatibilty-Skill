@@ -118,6 +118,8 @@ def make_summary(a, b, result, config, objective=None, reused=False):
             'linking_detail_counts':result.get('linking_detail_counts', {}),
             'export_incomplete_by_reason':result.get('export_incomplete_by_reason', {}),
             'removed_exports':result.get('removed_exports', {}),
+            'coverage_duplicate_check_ids':result.get('coverage_duplicate_check_ids',0),
+            'coverage_unit_failures':result.get('coverage_unit_failures',{}),
             'review_gate':result.get('review', {}).get('status', 'NONE'),
             'review':{k:v for k,v in result.get('review', {}).items() if k != 'review_unmatched'},
             'missing_reason_codes':result.get('finding_integrity', {}).get('missing_reason_codes', 0),

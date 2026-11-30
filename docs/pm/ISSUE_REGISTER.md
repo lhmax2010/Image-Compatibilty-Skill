@@ -74,6 +74,8 @@ Owner: technical PM (Claude). Maintained by Codex from PM decisions. Baseline co
 | REV-HEAD | PM WP-4 RC1 | P1 | CONFIRMED-exec | Report and CLI headlines | Owner review pending was hidden below the headline | Accept | Pending notices and a separate review gate | WP-4 B | Implemented. Local PENDING, NONE and COMPLETE tests pass |
 | MEM-SCALE | VD-1c | P2 | CONFIRMED-exec | RPM ELF inventory retention | Full repository RSS projects to about 14 GB under WP-3b | Measure. Fits VD-2 server capacity | Compact live collected symbol arrays per ELF object | WP-4 B | Synthetic reduction reconciled. Native RSS measurement and larger changes are non-blocking |
 
+| DUP-CRASH | PM VD-2 dry run | P0 | CONFIRMED-exec | coverage.py and CLI | Duplicate required check IDs abort full analysis after collection | Accept | Merge conservative coverage records, isolate unit failures and save reusable manifests first | WP-5 A | Fixed locally. Native rerun pending |
+
 ## Deferred / owner-decided
 
 | Issue | Source | Sev | Decision | Target |

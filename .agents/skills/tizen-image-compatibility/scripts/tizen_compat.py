@@ -19,7 +19,7 @@ from compat.images import Image
 from compat.flash import PreparationError
 from compat.preparation import identity, prepared_input
 from compat.report_io import open_payload
-from compat.report import build_results, generate
+from compat.report import build_results, generate, save_manifests
 from compat.run_summary import OBJECTIVES, blocked_summary, save
 from compat.weak_review import Review, pending_headline
 from compat.testing import run_matrix
@@ -75,6 +75,8 @@ def main(argv: list[str] | None = None) -> int:
     claimed = False
     finalized = False
     failure = None
+    stage = 'input_validation'
+    checkpoint_manifests = None
     try:
         if args.reuse:
             if any((args.baseline, args.candidate, args.baseline_manifest, args.candidate_manifest)):
@@ -131,6 +133,7 @@ def main(argv: list[str] | None = None) -> int:
         except FileExistsError as exc:
             raise InputError('Output directory was claimed by another run; choose a new directory') from exc
         claimed = True
+        stage = 'collection'
         save(output, blocked_summary(args.objective, 'RUNNING', 'Analysis is in progress; no completion receipt yet.'))
         tools = Tools(output, config, compress_evidence=True)
         tools.discover()
@@ -205,6 +208,11 @@ def main(argv: list[str] | None = None) -> int:
                 raise InputError('Legacy RPM manifests lack repository scope; compare the original archives again')
             if any(repo_inputs) and not all(repo_inputs):
                 raise InputError('Compare two RPM repositories or two runtime Rootfs inputs; their scopes differ')
+            stage = 'manifest_checkpoint'
+            if all(repo_inputs):
+                a['cross_matrix'] = b['cross_matrix'] = []
+            checkpoint_manifests = save_manifests(output, a, b)
+            stage = 'comparison'
             if all(repo_inputs):
                 from compat.repository import compare_repository
                 repo,findings = compare_repository(a,b,config,output,review=review)
@@ -249,12 +257,15 @@ def main(argv: list[str] | None = None) -> int:
                         cell.get('runtime_reason', cell.get('reason', 'Incomplete matrix')), 'UNKNOWN', 'INFO'))
             findings = finalize(findings, config)
             a['cross_matrix'] = b['cross_matrix'] = matrix
+            stage = 'coverage'
             result = build_results(a, b, findings, tests, matrix, config, repository=repo, linking_details=linking_details)
             result['review'] = review.summary(findings)
             result['scope'] = repo['scope'] if repo else 'RUNTIME_ROOTFS'
             if repo:
                 result['repository'] = repo
-            generate(output, a, b, result, config, objective=args.objective, reused=bool(args.baseline_manifest), tools=tools)
+            stage = 'report'
+            generate(output, a, b, result, config, objective=args.objective, reused=bool(args.baseline_manifest),
+                     tools=tools, checkpoint_manifests=checkpoint_manifests if repo is not None and config['report']['compress_manifests'] else None)
             save(output, result['run_summary'])
             finalized = True
             review_notice = pending_headline(result['review'])
@@ -267,10 +278,15 @@ def main(argv: list[str] | None = None) -> int:
             fail |= config['ci']['strict'] and (any(f['status'] == 'UNKNOWN' for f in findings) or any(c['unknown'] for c in result['coverage'].values()))
             fail |= result['quality_gate']['status'] == 'FAIL'
             return 1 if fail else 0
-    except (InputError, ValueError, tarfile.TarError) as exc:
+    except (InputError, tarfile.TarError) as exc:
         failure = ('FAILED', exc)
         print(f'Input error: {exc}', file=sys.stderr)
         return 2
+    except ValueError as exc:
+        failure = ('FAILED', exc)
+        internal = stage != 'input_validation'
+        print(f'{"Internal" if internal else "Input"} error: {exc}', file=sys.stderr)
+        return 3 if internal else 2
     except (OSError, InfrastructureError) as exc:
         failure = ('FAILED', exc)
         print(f'Infrastructure error: {exc}', file=sys.stderr)
@@ -285,7 +301,12 @@ def main(argv: list[str] | None = None) -> int:
         if claimed and not finalized:
             phase, reason = failure or ('FAILED', 'Analysis ended without a completion receipt.')
             try:
-                save(output, blocked_summary(args.objective, phase, reason))
+                receipt = blocked_summary(args.objective, phase, reason)
+                receipt.update(failed_stage=stage, manifests_reusable=bool(checkpoint_manifests))
+                if checkpoint_manifests:
+                    receipt['report_paths'].update(checkpoint_manifests)
+                    receipt['next_step'] = 'The collected manifests are reusable with --reuse and a new output directory.'
+                save(output, receipt)
             except OSError as exc:
                 print(f'Could not persist the failure summary: {exc}', file=sys.stderr)
 

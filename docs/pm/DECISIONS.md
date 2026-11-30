@@ -114,3 +114,16 @@ The PM reports that ClineSR ran `run_suite.sh` on `da3792506c99e2b437957cf883c04
 The VD-2 server has 94 GB RAM, 72 GB available RAM, 32 cores, and 146 GB free disk. The approximately 14 GB peak RSS projected from VD-1c fits the available memory. The PM lowered MEM-SCALE to P2 and removed it from the RC2 gates. Native peak RSS remains a measurement. RPT-SIZE-3 still needs native report sizing.
 
 B1 kit revision 7 and B3 REV-HEAD remain required and were delivered. RC2 passed the local 392-test suite. The reconciled compact symbol storage reduced the synthetic RSS slope from 1,079.52 to 310.50 KiB per package per side. Larger memory changes are deferred. If native profiling identifies coverage assembly as a bottleneck, evaluate streaming coverage rows with exact JSON, CSV, finding ID, and evidence reconciliation. [Addendum B verification](work-packages/WP-4/ADDENDUM_B_REPORT.md)
+
+## WP-5 Addendum A DUP-CRASH
+
+The PM reported 5,689 common RPMs per side in the RC2 full VD-2 dry run.
+After 1,620 seconds at a peak of 9,629 MB RSS, the tool returned exit 2 on
+a duplicate required check ID. Evidence, the requirements CSV and the failed
+run summary were available. There were no reusable collection manifests.
+The local duplicate-export replay reproduced exit 2 before the fix.
+
+DUP-CRASH is P0. Merge duplicate required checks conservatively, isolate an
+unexpected coverage unit failure, and checkpoint the collected manifests
+before analysis. Internal ValueError after input validation uses exit 3.
+[PM instructions](work-packages/WP-5/ADDENDUM_A.md)
