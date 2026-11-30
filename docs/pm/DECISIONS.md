@@ -127,3 +127,9 @@ DUP-CRASH is P0. Merge duplicate required checks conservatively, isolate an
 unexpected coverage unit failure, and checkpoint the collected manifests
 before analysis. Internal ValueError after input validation uses exit 3.
 [PM instructions](work-packages/WP-5/ADDENDUM_A.md)
+
+## WP-5 RC2 acceptance and VD-2
+
+The PM accepted RC2 `fe5b1b3`, including 392 tests, the pending review headline and kit revision 7. ClineSR independently ran the RC2 suite on Python 3.10.22 with 392 tests, 13 skips, zero errors and zero failures.
+
+The 600-package sample measured 248 seconds, 926 MB peak RSS, and a 620 MB report. There were 1,386 incompatible findings, 21,078 pending owner reviews and zero failures among 51,387 satisfiable requirements. Full repository report size projects to about 5.9 GB. Formal VD-2 uses RC3. The symmetric duplicate-inventory and extraction findings remain under investigation. [Full PM evidence](work-packages/WP-4/PM_REVIEW.md#rc2-acceptance-and-native-vd-evidence)
