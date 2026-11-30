@@ -105,10 +105,12 @@ def make_summary(a, b, result, config, objective=None, reused=False):
     if detail:
         paths.update({name:name for name in ('elf-symbol-summary.csv','symbol-differences.csv')})
     if config['report']['csv'] and 'review' in result:
-        paths['weak-export-review.csv'] = 'weak-export-review.csv'
+        paths.update({name:name for name in ('weak-export-review.csv','weak-export-review-details.csv')})
     if result.get('linking_detail_counts', {}).get('csv_written'):
         paths['linking-details.csv'] = 'linking-details.csv'
     paths.update({name:name for name in result.get('manifest_files', {}).values()})
+    if detail_file := result.get('coverage_details_file'):
+        paths[detail_file] = detail_file
     paths.update({'run-summary.json':'run-summary.json','evidence':'evidence/'})
     summary = {'schema':SCHEMA, 'scope':scope, 'requested_objective':objective, 'objective_completion':completion,
             'execution_status':execution, 'compatibility_status':result['status'], 'coverage_status':coverage,
@@ -118,6 +120,8 @@ def make_summary(a, b, result, config, objective=None, reused=False):
             'linking_detail_counts':result.get('linking_detail_counts', {}),
             'export_incomplete_by_reason':result.get('export_incomplete_by_reason', {}),
             'removed_exports':result.get('removed_exports', {}),
+            'identical_objects':result.get('identical_objects',0),
+            'identical_objects_with_incomplete_inventory':result.get('identical_objects_with_incomplete_inventory',0),
             'coverage_duplicate_check_ids':result.get('coverage_duplicate_check_ids',0),
             'coverage_unit_failures':result.get('coverage_unit_failures',{}),
             'review_gate':result.get('review', {}).get('status', 'NONE'),

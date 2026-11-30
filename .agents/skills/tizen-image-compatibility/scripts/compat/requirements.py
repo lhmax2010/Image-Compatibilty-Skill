@@ -2,7 +2,7 @@
 from collections import Counter, defaultdict, deque
 
 from .core import canonical, finding
-from .elf import duplicate_dynsym_names, dynamic_exports, normalize_version, symbol_identity, version_nodes
+from .elf import content_digest, duplicate_dynsym_names, dynamic_exports, normalize_version, symbol_identity, version_nodes
 from .packed_rows import PackedRows
 from .profile import runtime_object
 from .report_io import csv_rows
@@ -27,6 +27,7 @@ class Providers:
         self.copy_sizes = Counter()
         self.copy_objects = Counter()
         self.ambiguous_copy_objects = set()
+        self.hashes = defaultdict(set)
         self.default_by_provider = defaultdict(Counter)
         self.edges = defaultdict(set)
         self.closures = {}
@@ -40,6 +41,7 @@ class Providers:
                 continue
             seen.add(unique)
             self.total[key] += 1
+            self.hashes[key].add(content_digest(obj))
             self.edges[key].update(obj.get('needed', []))
             if obj.get('export_inventory_complete') is not True or duplicate_dynsym_names(obj):
                 continue
@@ -116,6 +118,30 @@ class Providers:
                 'INCOMPLETE' if self.complete[bucket] != total else 'MISSING')
 
 
+def identical_provider(left, right, abi, needed, requirement):
+    kind, soname, _, _, _ = requirement
+    if kind != 'UNVERSIONED_IMPORT':
+        pending = deque([(soname,1)])
+    else:
+        pending = deque((name,1) for name in needed)
+    checked = set()
+    while pending:
+        name, depth = pending.popleft()
+        if name in checked:
+            continue
+        key = (abi,name)
+        before, after = left.hashes.get(key), right.hashes.get(key)
+        if depth > DEPTH_LIMIT or not before or before != after or None in before:
+            return False
+        checked.add(name)
+        if kind == 'UNVERSIONED_IMPORT':
+            # Resolve unqualified imports only in an equal provider closure.
+            if left.edges[key] != right.edges[key]:
+                return False
+            pending.extend((child,depth+1) for child in left.edges[key] if child not in checked)
+    return bool(checked)
+
+
 def obligations(obj):
     rows = {('DT_NEEDED',soname,None,None,False) for soname in obj.get('needed', [])}
     rows.update(('VERSION_NODE',r['file'],normalize_version(r['name']),None,False) for r in obj.get('version_requirements', []))
@@ -170,16 +196,18 @@ def aggregate_consumer(rows):
             anchor['suppressed_dependents'] = anchor.get('suppressed_dependents', 0) + 1
 
 
-def check_available_set(dictionaries, owners, components, complete, output=None, *, include_satisfied=False):
+def check_available_set(dictionaries, owners, components, complete, output=None, *, include_satisfied=False, row_mode='changes'):
     left, right = (Providers(objects.values()) for objects in dictionaries)
     examples, by_reason, by_kind = [], Counter(), defaultdict(Counter)
     emitted_by_reason = Counter()
     satisfied_written = 0
+    identical_satisfied = 0
+    omitted_rows = 0
     limitation = ('AVAILABLE_SET checks only objects present in the repository payloads. '
                   'Installed sets, loader scope and runtime resolution remain unverified.')
 
     def rows():
-        nonlocal satisfied_written
+        nonlocal satisfied_written, identical_satisfied, omitted_rows
         for path,obj in dictionaries[0].items():
             if not runtime_object(obj):
                 continue
@@ -195,13 +223,15 @@ def check_available_set(dictionaries, owners, components, complete, output=None,
                 if usable:
                     needed = obj.get('needed', [])
                     before = left.evaluate(abi, needed, req)
-                    after = right.evaluate(abi, needed, req)
+                    same_provider = before == 'SATISFIED' and identical_provider(left,right,abi,needed,req)
+                    after = 'SATISFIED' if same_provider else right.evaluate(abi, needed, req)
                     outcome = classify(req,before,after,complete[1])
                 else:
                     before = after = 'INCOMPLETE'
                     outcome = 'UNKNOWN','MEDIUM','CONSUMER_INVENTORY_INCOMPLETE'
                 if outcome is None:
                     by_kind[kind]['satisfied'] += 1
+                    identical_satisfied += same_provider
                     if include_satisfied and output is not None:
                         satisfied_written += 1
                         identity = {'soname':soname,'version':version,'symbol':symbol}
@@ -209,7 +239,7 @@ def check_available_set(dictionaries, owners, components, complete, output=None,
                             identity['copy_size'] = criterion
                         item = finding('linking', components[path], 'AVAILABLE_SET '+kind+' '+canonical(list(identity.values())),
                                        before, after, 'COMPATIBLE','INFO','repository available-set requirement comparison',
-                                       obj.get('evidence'),limitation,reason_code='REQUIREMENT_SATISFIED')
+                                       obj.get('evidence'),limitation,reason_code='PROVIDER_BYTE_IDENTICAL' if same_provider else 'REQUIREMENT_SATISFIED')
                         yield item | dict(scope='AVAILABLE_SET',consumer=path,package_id=package_id,
                                           package_nevra=nevra,kind=kind,**identity)
                     continue
@@ -233,7 +263,10 @@ def check_available_set(dictionaries, owners, components, complete, output=None,
                     emitted_by_reason[code] += 1
                     if emitted_by_reason[code] <= EXAMPLE_LIMIT:
                         examples.append(item)
-                yield item
+                if row_mode == 'changes' and item['reason_code'] == 'ALSO_UNSATISFIED_IN_BASELINE':
+                    omitted_rows += 1
+                else:
+                    yield item
 
     if output is None:
         for _ in rows():
@@ -244,6 +277,6 @@ def check_available_set(dictionaries, owners, components, complete, output=None,
                                                   for kind,counts in sorted(by_kind.items())},
                'by_reason':dict(sorted(by_reason.items())), 'finding_count':sum(by_reason.values()),
                'emitted_count':sum(emitted_by_reason.values()),
-               'satisfied_rows_written':satisfied_written, 'stored_examples':len(examples), 'example_limit_per_reason':EXAMPLE_LIMIT,
+               'omitted_baseline_unsatisfied_rows':omitted_rows, 'satisfied_rows_written':satisfied_written,'satisfied_by_identical_provider':identical_satisfied, 'stored_examples':len(examples), 'example_limit_per_reason':EXAMPLE_LIMIT,
                'limitations':limitation}
     return summary, examples

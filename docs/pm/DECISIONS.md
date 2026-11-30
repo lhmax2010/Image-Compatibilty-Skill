@@ -133,3 +133,11 @@ before analysis. Internal ValueError after input validation uses exit 3.
 The PM accepted RC2 `fe5b1b3`, including 392 tests, the pending review headline and kit revision 7. ClineSR independently ran the RC2 suite on Python 3.10.22 with 392 tests, 13 skips, zero errors and zero failures.
 
 The 600-package sample measured 248 seconds, 926 MB peak RSS, and a 620 MB report. There were 1,386 incompatible findings, 21,078 pending owner reviews and zero failures among 51,387 satisfiable requirements. Full repository report size projects to about 5.9 GB. Formal VD-2 uses RC3. The symmetric duplicate-inventory and extraction findings remain under investigation. [Full PM evidence](work-packages/WP-4/PM_REVIEW.md#rc2-acceptance-and-native-vd-evidence)
+
+## WP-5 RC3 delivery
+
+Local DUP-CRASH controls pass at `abce5c5a4ee24da3007164b963ba27daf3825785`.
+The full VD dry run still needs ClineSR's independent replay. RC3 adds
+byte-identity proof, grouped weak-export decisions and compact reports.
+All three report size budgets passed on the reconciled synthetic RPM
+fixture. Native volume and duplicate-origin data remain pending. [WP-5 report](work-packages/WP-5/REPORT.md)

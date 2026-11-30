@@ -233,7 +233,13 @@ def collect(image: Image, name: str, label: str, mode: str, tools: Tools,
     def elf_job(job: tuple[Path, str]) -> dict[str, Any]:
         path, virtual = job
         cap = tools.config['analysis']['max_readelf_bytes']
-        key = digest(canonical([VERSION, CACHE_REVISION, ELF_INVENTORY_REVISION, cap, mode, virtual, hash_file(path),
+        def stamp():
+            metadata = path.stat()
+            return (metadata.st_ino, metadata.st_dev, metadata.st_size, metadata.st_mtime_ns, metadata.st_ctime_ns)
+
+        before = stamp()
+        content_sha256 = hash_file(path)
+        key = digest(canonical([VERSION, CACHE_REVISION, ELF_INVENTORY_REVISION, cap, mode, virtual, content_sha256,
                                 tools.versions.get('readelf'), tools.versions.get('nm')]).encode())
         cache_file = cache / (key + '.json') if cache else None
         if cache_file:
@@ -252,10 +258,18 @@ def collect(image: Image, name: str, label: str, mode: str, tools: Tools,
                     if digest(blob) != Path(ref).stem:
                         raise ValueError('Cache evidence digest mismatch')
                     tools.store_evidence(io.BytesIO(blob), Path(ref).stem)
-                return stored
+                if stamp() != before:
+                    raise ValueError('ELF source changed during collection')
+                return stored | {'sha256':content_sha256}
             except (OSError, ValueError):
                 pass
         obj = collect_elf(path, virtual, tools, mode)
+        if stamp() == before:
+            obj['sha256'] = content_sha256
+        else:
+            obj.update(complete=False, resolution_metadata_complete=False, export_inventory_complete=False,
+                       export_inventory_status='UNKNOWN', export_inventory_reason_code='OBJECT_INCOMPLETE',
+                       error='ELF source changed during collection')
         if cache_file and obj['complete']:
             try:
                 for ref in obj.get('evidence', []):

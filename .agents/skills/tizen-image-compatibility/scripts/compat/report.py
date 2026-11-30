@@ -14,7 +14,8 @@ from .package_analysis import analyze_packages
 from .profile import comparison_profile
 from .observation import incomplete_exports, removed_exports, valid_reason_code
 from .linker import summarize_unknowns
-from . import weak_review
+from . import report_compact, weak_review
+from .symbol_references import compact_findings
 from .report_io import FINDING_DETAIL_COLUMNS, finding_cells
 from .core import DIMENSIONS, SCHEMA, STATUSES, canonical, expected_collectors, write_json
 
@@ -86,8 +87,11 @@ def build_results(a: dict[str, Any], b: dict[str, Any], findings: list[dict[str,
             or any(p['overall'] == 'INCOMPATIBLE' for p in package_results)):
         status = 'INCOMPATIBLE'
     profile = repository if repository is not None else comparison_profile(a['elf_objects'], b['elf_objects'])
+    identical = [f for f in findings if f.get('reason_code') == 'BYTE_IDENTICAL_OBJECT']
     return {'package_inventory': package_inventory, 'package_results': package_results,
         **{key: profile[key] for key in ('comparison_validity', 'confounders', 'build_profile')},
+        'identical_objects':len(identical),
+        'identical_objects_with_incomplete_inventory':sum(f['incomplete_inventory'] for f in identical),
         'coverage_duplicate_check_ids': duplicate_checks, 'coverage_unit_failures': dict(unit_failures),
         'execution': execution, 'linking_summary': summarize_unknowns(findings),
         **({'linking_detail_counts': linking_details.counts} if linking_details is not None else {}),
@@ -140,12 +144,19 @@ def generate(output: Path, a: dict[str, Any], b: dict[str, Any], results: dict[s
     review_groups = weak_review.export(output, results['findings'], tools, write_csv=report['csv'])
     review_classes = Counter(row['cxx_class'] for rows in review_groups.values() for row in rows)
     review_libraries = sorted(review_groups, key=lambda key: (-len(review_groups[key]), key))
+    compact = report['json'] and not report['inline_finding_text']
+    serialized = compact_findings(a, b, results) if report['json'] else []
+    tables = report_compact.ReportTables()
+    if compact:
+        serialized = [tables.encode(item) for item in serialized]
     if report['csv']:
         with (output / 'findings.csv').open('w', newline='') as stream:
-            writer = csv.DictWriter(stream, fieldnames=FINDING_DETAIL_COLUMNS)
+            columns = FINDING_DETAIL_COLUMNS + (('text_ref',) if compact else ())
+            writer = csv.DictWriter(stream, fieldnames=columns)
             writer.writeheader()
-            for finding in results['findings']:
-                writer.writerow(finding_cells(finding, FINDING_DETAIL_COLUMNS))
+            for index, finding in enumerate(results['findings']):
+                writer.writerow(report_compact.compact_csv_cells(finding,serialized[index],columns) if compact
+                                else finding_cells(finding,columns))
         test_columns = ('id', 'logical_id', 'name', 'compiler', 'image', 'kind', 'status', 'compile_status',
                         'link_status', 'deployment_status', 'execution_status', 'behavior_status', 'reference_image',
                         'returncode', 'runtime_reason', 'evidence')
@@ -174,12 +185,18 @@ def generate(output: Path, a: dict[str, Any], b: dict[str, Any], results: dict[s
     elif results.get('repository'):
         from .repository import count_symbol_differences
         count_symbol_differences(a, b, results)
+    coverage_view = results['coverage']
+    if compact and results.get('repository'):
+        coverage_view = report_compact.save_coverage(output, coverage_view)
+        results['coverage_details_file'] = report_compact.COVERAGE_FILE
     if results.get('scope'):
         from .run_summary import make_summary
         results['run_summary'] = make_summary(a, b, results, config, objective, reused)
     if report['json']:
-        from .symbol_references import compact_findings
-        write_json(output / 'results.json', results | {'findings':compact_findings(a, b, results)}, compact=True)
+        source = ({'texts': tables.texts,'report_values': tables.report_values} | results
+                  if compact else results)
+        write_json(output / 'results.json', source | {'findings':serialized,'coverage':coverage_view},
+                   compact=True, sort_keys=not compact)
     def esc(value: Any) -> str:
         return html.escape(value if isinstance(value, str) else json.dumps(value, ensure_ascii=False, sort_keys=True))
     def table(rows: list[list[Any]], headers: list[str]) -> str:
@@ -241,12 +258,12 @@ def generate(output: Path, a: dict[str, Any], b: dict[str, Any], results: dict[s
                       'See packages.csv, package-symbol-summary.csv, elf-symbol-summary.csv, symbol-differences.csv and extraction-errors.csv.']
             if repo.get('requirements'):
                 lines += ['Available-set requirements: '+canonical(repo['requirements']),
-                          'See requirement-findings.csv for all failed and unknown requirements when CSV is enabled.']
+                          'See requirement-findings.csv for published detail rows when CSV is enabled. Set report.requirement_rows to all to include pre-existing baseline failures.']
         if results.get('review', {}).get('pending'):
             lines += ['', '## '+weak_review.TITLE, '', weak_review.RATIONALE, '',
                       'Counts by C++ class', '', '| C++ class | Count |', '| --- | ---: |',
                       *(f'| {esc(name)} | {count} |' for name, count in sorted(review_classes.items())), '',
-                      ('Top 20 libraries by pending count. See weak-export-review.csv for individual decisions.'
+                      ('Top 20 libraries by pending count. See weak-export-review.csv for library decisions and weak-export-review-details.csv for individual decisions.'
                        if report['csv'] else 'Top 20 libraries by pending count. CSV output is disabled.')]
             lines += ['- '+esc((pkg+' ' if pkg else '')+lib.replace('\n',' '))+' — '+str(len(review_groups[pkg,lib]))
                       for pkg,lib in review_libraries[:20]]
@@ -260,6 +277,7 @@ def generate(output: Path, a: dict[str, Any], b: dict[str, Any], results: dict[s
         lines += ['', 'Excluded dimensions: ' + ', '.join(results['excluded_dimensions']), '', 'See index.html, results.json and evidence/ for details.']
         (output / 'summary.md').write_text('\n'.join(lines) + '\n')
     if report['html']:
+        finding_preview = 100 if compact and results.get('repository') else 1000
         exports_for_html = {(scope, obj['path']): obj.get('exports', ())
                             for scope, manifest in (('runtime', a), ('sdk', a.get('sdk_package_manifest', {})))
                             for obj in manifest.get('elf_objects', [])}
@@ -295,7 +313,7 @@ def generate(output: Path, a: dict[str, Any], b: dict[str, Any], results: dict[s
             if repo.get('requirements'):
                 content += '<p>Available-set requirements: '+esc(repo['requirements'])+'</p>'
                 if report['csv']:
-                    content += '<p><a href="requirement-findings.csv">Full available-set requirement findings</a></p>'
+                    content += '<p><a href="requirement-findings.csv">Available-set requirement detail rows</a></p>'
             content += '<p>Full tables: '+ ' · '.join('<a href="'+name+'">'+name+'</a>' for name in (
                 'packages.csv','package-symbol-summary.csv','elf-symbol-summary.csv','symbol-differences.csv','extraction-errors.csv'))+'</p>'
             content += table([[p[k] for k in ('name','arch','inventory_status','baseline_nevra','candidate_nevra','status')]
@@ -305,14 +323,14 @@ def generate(output: Path, a: dict[str, Any], b: dict[str, Any], results: dict[s
             content += '<h2>'+esc(weak_review.TITLE)+'</h2><p>'+esc(weak_review.RATIONALE)+'</p>'
             content += '<p>Counts by C++ class</p>' + table(sorted(review_classes.items()), ['C++ class', 'Count'])
             if report['csv']:
-                content += '<p><a href="weak-export-review.csv">Full review table</a></p>'
+                content += '<p><a href="weak-export-review.csv">Library decisions</a> · <a href="weak-export-review-details.csv">Symbol details</a></p>'
             for pkg, lib in review_libraries:
                 rows = review_groups[pkg,lib]
                 content += '<details><summary>'+esc(f'{pkg} {lib} ({len(rows)})')+'</summary>'
-                content += table([[r[k] for k in ('review_id','symbol','demangled','cxx_class')] for r in rows[:100]],
+                content += table([[r[k] for k in ('review_id','symbol','demangled','cxx_class')] for r in rows[:5]],
                                  ['Review ID','Symbol','Demangled','C++ class'])
-                if len(rows) > 100:
-                    content += '<p>First 100 shown. Remaining symbols are in the machine-readable report.</p>'
+                if len(rows) > 5:
+                    content += '<p>First 5 shown. Remaining symbols are in the machine-readable report.</p>'
                 content += '</details>'
         content += '<h2>Package compatibility</h2><p>Installed package counts: baseline=' + esc(inventory['baseline_package_count']) + '; candidate=' + esc(inventory['candidate_package_count']) + '. null means UNKNOWN. First 1000 packages shown; full records in JSON/CSV.</p>'
         content += '<input id="package-filter" aria-label="Filter packages" placeholder="Filter packages…">'
@@ -333,8 +351,8 @@ def generate(output: Path, a: dict[str, Any], b: dict[str, Any], results: dict[s
         content += '<p>Finding integrity: ' + esc({k:v for k,v in integrity.items() if k!='deduplicated'} |
                                                 {'deduplicated_ids':len(integrity['deduplicated'])}) + '</p>'
         content += '<h2>Detailed differences</h2><input id="filter" aria-label="Filter findings" placeholder="Filter findings…">'
-        content += '<p>First 1000 findings shown; complete details are in results.json and findings.csv.</p>'
-        for item in results['findings'][:1000]:
+        content += f'<p>First {finding_preview} findings shown. Complete details are in results.json and findings.csv.</p>'
+        for item in results['findings'][:finding_preview]:
             content += '<details class="finding" data-finding-id="' + esc(item['id']) + '" data-status="' + esc(item['status']) + '"><summary>' + esc(f"{item['severity']} · {item['status']} · {item['component']} · {item['interface']}") + '</summary>'
             content += table([[k, v] for k, v in item.items()], ['Field', 'Value'])
             content += '</details>'

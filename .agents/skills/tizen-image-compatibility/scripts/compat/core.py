@@ -55,7 +55,8 @@ DEFAULTS: dict[str, Any] = {
                           'include_dirs': ['usr/include'], 'probes': [], 'builds': {}, 'semantic_headers': False, 'target_abis': {}, 'runtime_objects': {}, 'sdk_package_manifests': {}},
     'performance': {'enabled': False, 'tolerance_percent': 10},
     'report': {'html': True, 'json': True, 'markdown': True, 'csv': True, 'symbol_differences': 'changes',
-               'compress_manifests': True, 'include_satisfied_requirements': False},
+               'compress_manifests': True, 'include_satisfied_requirements': False,
+               'inline_finding_text': False, 'requirement_rows': 'changes'},
     'ci': {'fail_on': 'HIGH', 'strict': False, 'minimum_coverage': {}, 'fail_on_collector_failure': True},
     'severity_overrides': {},
 }
@@ -89,12 +90,12 @@ def canonical(obj: Any) -> str:
     return json.dumps(obj, ensure_ascii=False, sort_keys=True, separators=(',', ':'), default=encode_packed_rows)
 
 
-def write_json(path: Path, obj: Any, *, compact=False) -> None:
+def write_json(path: Path, obj: Any, *, compact=False, sort_keys=True) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     # Stream large inventories rather than retaining a second full JSON copy.
     writer = gzip.open(path, 'wt', encoding='utf-8', compresslevel=3) if path.suffix == '.gz' else path.open('w', encoding='utf-8')
     with writer as stream:
-        json.dump(obj, stream, ensure_ascii=False, sort_keys=True, default=encode_packed_rows,
+        json.dump(obj, stream, ensure_ascii=False, sort_keys=sort_keys, default=encode_packed_rows,
                   indent=None if compact else 2, separators=(',', ':') if compact else None)
         stream.write('\n')
 
@@ -164,8 +165,9 @@ def validate_config(c: dict[str, Any]) -> None:
             'workers and header_limit must be integers')
     require(c['ci']['fail_on'] in SEVERITIES, 'Invalid fail_on severity')
     require(c['policy']['weak_cxx_export_removal'] in ('review', 'incompatible'), 'Invalid weak C++ export removal policy')
-    require(all(type(c['report'][key]) is bool for key in ('compress_manifests', 'include_satisfied_requirements')),
+    require(all(type(c['report'][key]) is bool for key in ('compress_manifests', 'include_satisfied_requirements', 'inline_finding_text')),
             'Report compression and satisfied requirement settings must be boolean')
+    require(c['report']['requirement_rows'] in ('changes', 'all'), 'report.requirement_rows must be changes or all')
     require(c['report']['symbol_differences'] in ('changes', 'all'),
             'report.symbol_differences must be changes or all')
     require(all(k in DIMENSIONS and v in SEVERITIES for k, v in c['severity_overrides'].items()),

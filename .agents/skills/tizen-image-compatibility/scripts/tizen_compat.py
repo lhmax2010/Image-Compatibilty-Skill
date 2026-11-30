@@ -54,7 +54,7 @@ def parser() -> argparse.ArgumentParser:
     p.add_argument('--candidate-rpm-fallback', type=Path, help='Candidate RPM input if EROFS preparation fails')
     p.add_argument('--output', type=Path, default=Path('compat-report'))
     p.add_argument('--config', type=Path)
-    p.add_argument('--review-decisions', type=Path, help='Apply owner decisions to matched weak export review IDs')
+    p.add_argument('--review-decisions', type=Path, action='append', help='Apply owner decisions to matched weak export review IDs')
     p.add_argument('--cache', type=Path, help='Optional incremental ELF cache outside source images')
     p.add_argument('--strict', action='store_true', help='Also fail on UNKNOWN checks, irrespective of severity')
     p.add_argument('--fail-on', choices=SEVERITIES)

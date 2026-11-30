@@ -10,7 +10,7 @@ from .linker import dependency_checks, loader_missing
 from .profile import INSTRUMENTATION_EXPORTS, instrumentation
 from .debuginfo import advanced_abi
 from .source import declaration_reachability, header_inventory_complete
-from .elf import normalized_symbol_name
+from .elf import byte_identical, normalized_symbol_name
 from .symbol_rules import classify_symbol_change
 from .observation import Importers
 
@@ -73,6 +73,15 @@ def compare_elf(a: dict[str, Any], b: dict[str, Any], *, importers=None, dynamic
                 impact='The baseline binary/library path is missing; aliases or replacement implementations need verification.'))
             continue
         ev = evidence(obj, other)
+        if byte_identical(obj, other):
+            incomplete = any(not o.get('complete') or o.get('export_inventory_complete') is not True
+                             or duplicate_dynsym_names(o) for o in (obj,other))
+            item = finding('abi', path, 'byte-identical ELF object', obj['sha256'], other['sha256'],
+                           'IDENTICAL', 'INFO', 'SHA-256 of collected ELF bytes', ev,
+                           impact='The paired ELF bytes are identical. Loader and deployment scope are evaluated separately.',
+                           reason_code='BYTE_IDENTICAL_OBJECT')
+            findings.append(item | {'incomplete_inventory':incomplete})
+            continue
         if not obj.get('complete') or not other.get('complete'):
             findings.append(finding('abi', path, 'collection coverage', obj.get('complete'), other.get('complete'), evidence=ev))
             continue

@@ -75,6 +75,10 @@ Owner: technical PM (Claude). Maintained by Codex from PM decisions. Baseline co
 | MEM-SCALE | VD-1c | P2 | CONFIRMED-exec | RPM ELF inventory retention | Full repository RSS projects to about 14 GB under WP-3b | Measure. Fits VD-2 server capacity | Compact live collected symbol arrays per ELF object | WP-4 B | Synthetic reduction reconciled. Native RSS measurement and larger changes are non-blocking |
 
 | DUP-CRASH | PM VD-2 dry run | P0 | CONFIRMED-exec | coverage.py and CLI | Duplicate required check IDs abort full analysis after collection | Accept | Merge conservative coverage records, isolate unit failures and save reusable manifests first | WP-5 A | Fixed locally. Native rerun pending |
+| IDENT | PM | P1 | CONFIRMED-exec | ELF byte identity and available-set checks | Matching objects retained unnecessary export diffs | Accept | Use SHA-256 of the bytes and keep inventory limits visible | WP-5 | Local fixture and RPM reconciliation passed |
+| REVIEW-GROUP | VD owner | P1 | CONFIRMED-exec | weak export review | Per-symbol review is too large to curate unaided | Accept | Group decisions with existing symbol IDs and overrides | WP-5 | Local CLI review passed |
+| RPT-SIZE-4 | VD-2 planning | P1 | CONFIRMED-exec | report serialization | RC2 native sample measured 620 MB | Accept | Share report fields and preserve full row recovery | WP-5 | Synthetic budgets and reconciliation passed. Native sizing pending |
+| DUP-ID | VD-1c | P1 | CONFIRMED-exec | dynamic symbol inventory | Symmetric duplicate identities need origin evidence | Prepare fixtures | Record export+export, import+import and mixed shapes | WP-5 | Fixtures passed. Grading deferred pending PM decision |
 
 ## Deferred / owner-decided
 

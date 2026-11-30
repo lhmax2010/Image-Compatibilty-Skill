@@ -251,7 +251,8 @@ def compare_repository(a,b,config,output=None,*,review=None):
         from .requirements import check_available_set
         requirements, examples = check_available_set(dictionaries, owners[0], components, payload_complete,
                                                       output if config['report']['csv'] else None,
-                                                      include_satisfied=config['report']['include_satisfied_requirements'])
+                                                      include_satisfied=config['report']['include_satisfied_requirements'],
+                                                      row_mode=config['report']['requirement_rows'])
         out.extend(examples)
     stats = [r['counts'] | symbol_counts(m['elf_objects']) for m,r in zip((a,b),repos)]
     for counts, complete, manifest in zip(stats,payload_complete,(a,b)):
@@ -409,6 +410,7 @@ def symbol_differences(results, objects, mode='all'):
     roles = {'EXPORT':Counter(),'IMPORT':Counter()}
     unsatisfied = written = 0
     omitted = Counter()
+    changed_written = Counter()
     address_only = 0
     for pair in results['repository']['elf_pairs']:
         o,p = (objects[i].get(pair[side+'_object'],{}) for i,side in enumerate(('baseline','candidate')))
@@ -427,12 +429,14 @@ def symbol_differences(results, objects, mode='all'):
             if (mode == 'all' or row['change'] not in ('MATCHED','CHANGED')
                     or row['change'] == 'CHANGED' and relevant):
                 written += 1
+                if row['change'] == 'CHANGED':
+                    changed_written.update(details)
                 yield row
             else:
                 omitted.update(details or {'MATCHED'})
     results['repository']['symbol_differences'] = {
         'rows':sum(changes.values()),'by_change':dict(sorted(changes.items())),
-        'written_rows':written,'address_only_changes':address_only,'omitted_by_detail':dict(sorted(omitted.items())),
+        'written_rows':written,'changed_rows_by_field':dict(sorted(changed_written.items())),'address_only_changes':address_only,'omitted_by_detail':dict(sorted(omitted.items())),
         'exports_baseline_unsatisfied':unsatisfied,
         'by_role':{role:{'rows':sum(counts.values()),'by_change':dict(sorted(counts.items()))}
                    for role,counts in roles.items()}}

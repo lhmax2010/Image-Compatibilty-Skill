@@ -53,4 +53,6 @@ def resolve_findings(source, results):
     def lookup(side, path):
         return {row['name']:row for row in objects(side).get(path, [])}
 
-    return [resolve_finding(item, lookup) for item in results['findings']]
+    from .report_compact import decode
+    return [resolve_finding(decode(item,results.get('texts',[]),results.get('report_values',[])), lookup)
+            for item in results['findings']]

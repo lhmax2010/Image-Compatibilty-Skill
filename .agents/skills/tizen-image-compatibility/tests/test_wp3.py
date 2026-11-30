@@ -178,7 +178,7 @@ class WP3Tests(Environment):
             if existed:
                 dictionaries[0]['/a'] = missing
             summary, rows = check_available_set(dictionaries, owner, dict.fromkeys(owner, '/component'),
-                                                (True, True), self.output)
+                                                (True, True), self.output, row_mode='all')
             anchor = next(row for row in rows if row['soname'] == 'libmissing.so.1')
             self.assertEqual(anchor['suppressed_dependents'], 31)
             self.assertEqual(anchor['reason_code'], 'NEEDED_SONAME_UNAVAILABLE' if existed else 'ALSO_UNSATISFIED_IN_BASELINE')

@@ -207,7 +207,14 @@ class RepositoryFixtures(unittest.TestCase):
                 rows=list(csv.DictReader(stream))
             details={(r['reason_code'],r['symbol'],r['version']) for r in rows}
             self.assertEqual(details,wants)
-            self.assertEqual(len(rows),result['repository']['requirements']['finding_count'])
+            requirements = result['repository']['requirements']
+            self.assertEqual(len(rows),requirements['finding_count'] - requirements['omitted_baseline_unsatisfied_rows'])
+            if label == 't07-control-fail':
+                self.assertEqual(requirements['by_reason']['ALSO_UNSATISFIED_IN_BASELINE'], 4)
+                self.assertEqual(requirements['omitted_baseline_unsatisfied_rows'], 4)
+                examples = [f for f in result['findings'] if f.get('reason_code') == 'ALSO_UNSATISFIED_IN_BASELINE']
+                self.assertTrue(examples)
+                self.assertTrue(all(f['status'] == 'UNKNOWN' and f['severity'] == 'LOW' for f in examples))
             self.assertGreater(sum(c['satisfied'] for c in status['statistics']['requirements']['by_kind'].values()),0)
             if rows:
                 self.assertTrue(all(r['scope']=='AVAILABLE_SET' and r['package_nevra'].startswith('application-') for r in rows))
@@ -222,10 +229,7 @@ class RepositoryFixtures(unittest.TestCase):
         missing=self.root/'baseline-incomplete-set'
         self.rpm(missing,'application',{'/usr/lib/app.so':client})
         self.rpm(missing,'providers',{'/usr/lib/libh.so.1':libh})
-        rows=case('t07-control-fail',missing,None,libh,0,{('ALSO_UNSATISFIED_IN_BASELINE','UNKNOWN','UNKNOWN'),
-            ('ALSO_UNSATISFIED_IN_BASELINE','UNKNOWN','X_1'),('ALSO_UNSATISFIED_IN_BASELINE','f','X_1'),
-            ('ALSO_UNSATISFIED_IN_BASELINE','g','X_1')})
-        self.assertTrue(all(r['status']=='UNKNOWN' and r['severity']=='LOW' for r in rows))
+        case('t07-control-fail',missing,None,libh,0,set())
         case('t07-satisfied',b,libx,libh,0,set())
 
     def test_t08_clang_asan_confound_and_plain_control(self):

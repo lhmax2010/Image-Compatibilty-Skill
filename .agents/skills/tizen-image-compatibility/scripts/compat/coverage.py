@@ -101,6 +101,11 @@ def assess_object(dim, path, obj, peer, fs, root_findings, linking_details):
             units.append(obligation(path + ':type-layout', [finding_check('DWARF type/layout ABI', layout)], layout))
             return units
         surface = [f for f in fs if f not in layout]
+        identical = [f for f in surface if f.get('reason_code') == 'BYTE_IDENTICAL_OBJECT']
+        if identical:
+            units.append(obligation(path+':exports', [finding_check('byte-identical ELF object', identical)], surface))
+            units.append(obligation(path+':type-layout', [finding_check('DWARF type/layout ABI', layout)], layout))
+            return units
         complete = bool(peer and obj.get('complete') and peer.get('complete')
                         and obj.get('export_inventory_complete') is True and peer.get('export_inventory_complete') is True)
         checks = [check('collection', 'COMPATIBLE' if complete else 'UNKNOWN')]

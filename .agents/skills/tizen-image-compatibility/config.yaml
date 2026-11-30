@@ -72,6 +72,8 @@ report:
   csv: true
   symbol_differences: changes # Use all to retain every collected row.
   compress_manifests: true # Reuse reads both compressed and legacy manifests.
+  inline_finding_text: false # Compact text/evidence references when JSON output is enabled.
+  requirement_rows: changes # Set all to retain baseline-unsatisfied detail rows.
   include_satisfied_requirements: false # Count these in the summary and optionally include their CSV rows.
 ci:
   fail_on: HIGH

@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.5.3-rc3
+
+- Checkpoint reusable manifests before analysis and recover duplicate or failed coverage checks without discarding findings.
+- Recognize byte-identical ELF objects and preserve independently satisfied requirements when the exact provider set is shared.
+- Add library-level weak export decisions with per-symbol overrides and retain a separate symbol detail CSV.
+- Share repeated report text and evidence, compress detailed repository coverage, and omit already-unsatisfied requirement rows by default.
+- Publish ClineSR kit revision 8 and retain duplicate-origin fixtures for independent review.
+
 ## v1.5.3-rc2
 
 - Surface pending weak C++ owner review in the console, report headlines and the separate `review_gate` field.

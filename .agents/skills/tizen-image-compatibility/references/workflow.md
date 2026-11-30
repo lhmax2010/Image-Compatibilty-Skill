@@ -46,12 +46,14 @@ relevant paths, loaded SONAME evidence or projected symbol lookup scope.
 Finding IDs for linking can change from older reports. Strict mode continues
 to fail when a required linking obligation is UNKNOWN or unexecuted.
 
-Repository `requirement-findings.csv` preserves the failed and unknown detail
-rows. A suppressed row points to the leading row by `suppressed_by`.
-`suppressed_dependents` is the number of represented detail rows.
-`by_kind`, `by_reason` and the legacy `finding_count` count individual
-requirements. `emitted_count` counts aggregate findings before the existing
-per-reason JSON preview limit. An anchor beyond that limit is still in CSV.
+Repository `requirement-findings.csv` preserves failed and unknown detail
+rows except those counted in `omitted_baseline_unsatisfied_rows`. Set
+`report.requirement_rows: all` to include those rows. A suppressed row points
+to the leading row by `suppressed_by`. `suppressed_dependents` is the number
+of represented detail rows. `by_kind`, `by_reason` and `finding_count`
+include individual requirements regardless of CSV mode. `emitted_count` counts
+aggregate findings before the per-reason JSON example limit. Example selection
+is independent of CSV output.
 
 The `analysis.timeout_seconds` short-tool default stays at 60 seconds.
 `extract_timeout_seconds` defaults to 3600 for SquashFS, RPM payloads and EROFS.
@@ -97,32 +99,63 @@ with exact name and version identities, excluding the provider itself.
 
 ## Owner review and report settings
 
-The static CLI writes `weak-export-review.csv`. Copy it, enter `ACCEPT` or
-`REJECT` with a reviewer and note, and run another comparison in an empty output
-directory with `--review-decisions path/to/review.csv`. Empty rows remain pending.
-The run summary records the input SHA-256 and review counts. Its separate
-`review_gate` is PENDING, COMPLETE or NONE. Existing CI gates and exit codes
-continue to describe collection, coverage and compatibility. The results list
-unmatched review IDs. Decisions apply only to the matching eligible review ID.
-An owner should check package variants and the full consumer set before accepting
-one. Set `policy.weak_cxx_export_removal: incompatible` for legacy grading.
+The static CLI writes one row per package and SONAME (or path) to
+`weak-export-review.csv` and one row per symbol to
+`weak-export-review-details.csv`. Copy the file you want to edit and fill
+`review_decision` with `ACCEPT` or `REJECT`, plus a reviewer and note.
+Repeat the flag to import both files in a new output directory.
+
+```bash
+python3 "$SKILL/scripts/tizen_compat.py" --reuse reports/first --output reports/reviewed \
+  --review-decisions owner-groups.csv --review-decisions owner-symbols.csv
+```
+
+A symbol decision overrides its group's decision. Blank symbol rows inherit
+a populated group decision. Rows without either decision stay pending, and
+unmatched IDs are reported with no effect. The WP-4 per-symbol CSV remains
+valid. The run summary records each input SHA-256 under
+`decision_files_sha256`, the symbol-level counts, `groups_required` and
+`groups_pending`. Its separate `review_gate` is PENDING, COMPLETE or NONE.
+Existing CI gates and exit codes continue to describe collection, coverage
+and compatibility. Owners should check package variants and the full consumer
+set. Set `policy.weak_cxx_export_removal: incompatible` for legacy grading.
 
 Loader profiles may set `ld_dynamic_weak: true` when the recorded loader context
 enables that glibc behavior. See [the comparison rules](correctness.md#wp-4-export-and-copy-relocation-policy).
 
 - `report.compress_manifests` defaults to true. Use the emitted
   `baseline-manifest.json.gz` and `candidate-manifest.json.gz` with the manifest
-  arguments, `--reuse path/to/report`, or the workflow reuse pair. Legacy `.json` manifests remain readable.
+  arguments, `--reuse path/to/report`, or the workflow reuse pair. Legacy
+  `.json` manifests remain readable. After a downstream failure, the
+  `failed_stage` and `manifests_reusable` receipt fields identify the failed
+  stage and indicate whether checkpointed manifests can be reused.
 - Evidence retains its logical `evidence/<raw-sha256>.txt` reference. The CLI
   stores `.txt.gz` and the enhanced browser serves the original content.
 - `report.symbol_differences: changes` omits MATCHED and code-size/address-only
   rows from the CSV. Counts remain in the summary. `all` emits the full CSV.
+  `changed_rows_by_field` counts published CHANGED rows per distinct changed
+  field. A row can contribute to multiple fields.
 - `report.include_satisfied_requirements: true` includes requirements satisfied
   on both sides in the available-set CSV. The default counts them in the summary.
-- A symbol in `results.json` may use `{"$symbol": [object_path, decorated_name]}`.
+  `PROVIDER_BYTE_IDENTICAL` records satisfaction inherited from a previously
+  satisfied available-set requirement proved by matching provider SHA-256.
+- `report.inline_finding_text` defaults to `false`. Compact `results.json`
+  uses zero-based `text_ref` indices in `texts` for repeated Finding prose.
+  It also uses `{"$value": index}` in `report_values` for repeated evidence,
+  ownership and review fields. `findings.csv` retains its existing columns,
+  empties the three prose columns, appends `text_ref` and can reference
+  `report_values` and manifest symbols in the evidence and before/after
+  columns. Copy the JSON and manifests with the CSV for resolution. Set
+  `inline_finding_text: true` for full prose and values in a stand-alone CSV.
+  CSV-only output uses the inline form.
+- A symbol in `results.json` can use `{"$symbol": [object_path, decorated_name]}`.
   Resolve it against the indicated baseline or candidate manifest's export list.
-  The enhanced index and `compat.symbol_references.resolve_findings` restore the
-  full record. The original findings CSV still carries the complete fields.
+  The enhanced index and `compat.symbol_references.resolve_findings(source, results)`
+  restore complete records from both compact and old formats. For compact
+  repository coverage, keep `coverage-details.json.gz` and use
+  `compat.report_compact.resolve_coverage(source, results)` to restore the
+  detailed checks and limitations. Coverage summary, unit identities and
+  Finding IDs are in `results.json`.
 - When a confined Bubblewrap lacks `--size`, standard EROFS extraction needs
   private disk scratch with three times the image size plus a free-space reserve.
   On a host with `mkfs.erofs`, create standard fixtures using

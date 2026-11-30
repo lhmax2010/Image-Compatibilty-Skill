@@ -16,6 +16,7 @@ from compat.core import DEFAULTS, SCHEMA, finding, write_json, digest
 from compat.compare import finalize
 from compat.report import build_results, generate
 from compat.source import parse_header
+from compat.symbol_references import resolve_findings
 
 
 class ReportHTML(HTMLParser):
@@ -63,7 +64,7 @@ def fixture(packages=2000, symbols=10):
 def verify_reports(output, expected_ids, package_count):
     """Read serialized reports independently; exact IDs/associations, not just lengths."""
     with (output / 'results.json').open() as stream: result = json.load(stream)
-    findings = result['findings']; packages = result['package_results']; inv = result['package_inventory']
+    findings = resolve_findings(output, result); packages = result['package_results']; inv = result['package_inventory']
     assert Counter(f['id'] for f in findings) == Counter(expected_ids), 'JSON dropped/duplicated findings'
     assert len(packages) == len({p['id'] for p in packages}) == package_count
     assert inv['baseline_package_count'] == inv['candidate_package_count'] == package_count

@@ -151,7 +151,7 @@ class Policies(Environment):
         result = build_results(a,b,rows,[],[],self.config)
         result.update(scope='RUNTIME_ROOTFS', review=review.summary(rows))
         generate(self.output,a,b,result,self.config,tools=self.tools)
-        with (self.output/'weak-export-review.csv').open() as stream:
+        with (self.output/'weak-export-review-details.csv').open() as stream:
             table = list(csv.DictReader(stream))
         self.assertEqual({r['symbol'] for r in table}, {'_Z5templIiEvv','_ZTV4Test','_Z3runv'})
         if shutil.which('c++filt'):
@@ -196,7 +196,7 @@ class Policies(Environment):
         self.assertIn('| cxx_other | 1 |',markdown)
         self.assertIn('<th>C++ class</th><th>Count</th>',html)
 
-        with (output/'weak-export-review.csv').open() as stream:
+        with (output/'weak-export-review-details.csv').open() as stream:
             row = next(csv.DictReader(stream))
         decision = self.base/'accept.csv'
         decision.write_text('review_id,review_decision,reviewer,review_note\n'

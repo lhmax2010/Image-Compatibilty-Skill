@@ -1,19 +1,17 @@
 # Codex checkpoint
 
-WP-4 RC1 was independently accepted. Addendum B packages v1.5.3-rc2.
-[PM verification](work-packages/WP-4/PM_REVIEW.md) · [RC2 report](work-packages/WP-4/ADDENDUM_B_REPORT.md)
+WP-5 prepares v1.5.3-rc3 on `main`. The work package starts from
+`c34ec353eb7b10ffe5602293d1b441ca7eeff4ff`.
 
-- Kit revision 7 is published at `068df39ee3ec05511fdaad144c5505512859f281`.
-  Published SHA-256
-  `4a8b6ae5d4442604a36cb2362690d0f344c186ec8a635f58980b9583a84cfb78`.
-  A follow-up documentation commit records both digests.
-- REV-HEAD and the COPY-REL base-name fix passed. The full local suite
-  ran 392 tests with 386 passed, six existing skips and zero failures.
-- ClineSR passed the RC1 suite on Python 3.10.22 with 391 run, 13 skipped,
-  zero failures, and zero errors. PORT-310 and the Python 3.10 gate are closed.
-- The reconciled synthetic MEM-SCALE slope fell 71.24%. The PM lowered
-  MEM-SCALE to P2 after confirming 72 GB available on the VD-2 server
-  against a 14 GB projection. Native RSS is a measurement and native
-  report sizing remains open. No Addendum B local jobs remain.
-- Backups and raw benchmark evidence remain workspace-local.
-  The final verified backup is selected by `.local-backups/LATEST`.
+- Kit revision 8 was pushed as `65990ec7ca994e1a96d030ec9e0f9250c70c6b99`.
+  Published SHA-256 is
+  `2b7e11529940345f71476b7ec37fcec8714e2e0aeac7111935ff1b09f24b0263`.
+- Addendum A was pushed separately as `abce5c5a4ee24da3007164b963ba27daf3825785`.
+  ClineSR can repeat the full VD dry run using that commit.
+- RC2 acceptance and native evidence were pushed at `cced16d760e6b4e34765604ce9335ed2b4811ac2`.
+- IDENT, grouped review, report compaction and DUP-ID preparation are covered
+  in the [WP-5 report](work-packages/WP-5/REPORT.md). The 61-RPM-per-side
+  control and compact reports reconciled. Verified backups are workspace-local.
+  The final backup is selected by `.local-backups/LATEST`.
+- Native P0 replay, native RC3 volume and RSS, real EROFS tool validation and
+  DUP-ID grading remain open. No native VD-2 job was started here.

@@ -135,6 +135,9 @@ class ExecutionTests(Environment):
         database = root / 'var/lib/rpm'
         database.mkdir(parents=True)
         (database / 'Packages').write_bytes(b'fixture')
+        candidate = self.base / 'candidate'
+        shutil.copytree(root, candidate)
+        (candidate / 'elf').write_bytes(binary.read_bytes() + b'1')
         failed = self.base / 'failed'
         failed.write_text('#!/bin/sh\nif [ "$1" = "--version" ]; then echo fixture; exit 0; fi\nexit 19\n')
         failed.chmod(0o755)
@@ -145,7 +148,7 @@ class ExecutionTests(Environment):
                 config.write_text(json.dumps({'tools': {'readelf': str(failed), 'rpm': str(failed)},
                     'ci': {'fail_on_collector_failure': opt_in, 'strict': strict, 'minimum_coverage': threshold}}))
                 output = self.base / f'run-{i}'
-                self.assertEqual(main(['--baseline', str(root), '--candidate', str(root), '--output', str(output),
+                self.assertEqual(main(['--baseline', str(root), '--candidate', str(candidate), '--output', str(output),
                                       '--config', str(config), '--fail-on', 'CRITICAL']), expected)
                 result = json.loads((output / 'results.json').read_text())
                 self.assertEqual(result['status'], 'UNKNOWN')

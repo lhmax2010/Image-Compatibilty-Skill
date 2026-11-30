@@ -11,6 +11,7 @@ import sqlite3
 import zlib
 
 from .elf import symbol_identity
+from .report_compact import compact_csv_cells, decode
 from .symbol_references import resolve_finding
 from .report_io import (FINDING_COLUMNS, FINDING_DETAIL_COLUMNS, ReportStream, canonical, digest,
                         evidence_path, finding_cells, manifest_path)
@@ -102,7 +103,7 @@ class Store:
         if csv_path.is_file():
             with csv_path.open(newline='') as stream:
                 self.finding_columns = tuple(next(csv.reader(stream), ()))
-            if self.finding_columns not in (FINDING_COLUMNS, FINDING_DETAIL_COLUMNS):
+            if self.finding_columns not in (FINDING_COLUMNS, FINDING_DETAIL_COLUMNS, FINDING_DETAIL_COLUMNS+('text_ref',)):
                 raise ValueError('Unsupported original finding CSV columns')
 
     def evidence_exists(self, ref):
@@ -236,7 +237,7 @@ class Store:
             self.db.executemany('INSERT INTO package_refs VALUES(?,?,?,?)',
                                 ((side, ident, fid, field) for fid in value.get(field, [])))
 
-    def _finding(self, value):
+    def _finding(self, value, encoded=None):
         self.finding_count += 1
         self.histogram[value['status']] += 1
         self.dimension_histogram[value['dimension'], value['status']] += 1
@@ -246,15 +247,17 @@ class Store:
                    'provider_path', 'consumer_image', 'root_consumer_image', 'baseline', 'candidate')}
             if 'search_context' in value:
                 key['search_context'] = value['search_context']
-            encoded = canonical(key)
+            group_key = canonical(key)
             group_id = 'LG-' + digest(key)[:32]
             self.db.execute('INSERT OR IGNORE INTO groups(id,key,reason,status,interface,provider) VALUES(?,?,?,?,?,?)',
-                            (group_id, encoded, value.get('resolution') or 'NOT_RECORDED', value['status'],
+                            (group_id, group_key, value.get('resolution') or 'NOT_RECORDED', value['status'],
                              value['interface'], value.get('provider_path')))
             # Collision checks use the full key; the short ID is never trusted alone.
-            if self.db.execute('SELECT key FROM groups WHERE id=?', (group_id,)).fetchone()[0] != encoded:
+            if self.db.execute('SELECT key FROM groups WHERE id=?', (group_id,)).fetchone()[0] != group_key:
                 raise ValueError('Linking group ID collision')
-        csv_hash = digest(finding_cells(value, self.finding_columns))
+        cells = (compact_csv_cells(value,encoded or value,self.finding_columns) if 'text_ref' in self.finding_columns
+                 else finding_cells(value, self.finding_columns))
+        csv_hash = digest(cells)
         ownership = value.get('package_ownership', {})
         required = [ownership.get('consumer', {})]
         roots = ownership.get('roots', [ownership.get('root_consumer', {})])
@@ -304,6 +307,8 @@ class Store:
         inventory_arrays = ('candidate_assessments', 'unassigned_finding_ids', 'unassigned_interfaces',
                             'provider_consumers', 'interface_findings')
         arrays = {('findings',), ('package_results',), ('missing_interfaces',), ('normalized_differences',), ('tests',), ('expected_tests',)}
+        arrays |= {('texts',),('report_values',)}
+        tables = {'texts':[], 'report_values':[]}
         arrays |= {('coverage', dim, 'units') for dim in dims}
         arrays |= {('package_inventory', key) for key in inventory_arrays}
         objects = {('coverage',), ('package_inventory',)} | {('coverage', dim) for dim in dims}
@@ -315,7 +320,10 @@ class Store:
 
         def record(path, value):
             if path == ('findings',):
-                self._finding(resolve_finding(value, lookup))
+                resolved = decode(value,tables['texts'],tables['report_values'])
+                self._finding(resolve_finding(resolved, lookup),value)
+            elif path[0] in tables:
+                tables[path[0]].append(value)
             elif path == ('package_results',):
                 self._package('baseline', value)
             elif path == ('package_inventory', 'candidate_assessments'):

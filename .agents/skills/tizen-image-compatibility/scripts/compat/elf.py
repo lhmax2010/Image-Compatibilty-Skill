@@ -346,6 +346,16 @@ def collect_elf(path: Path, virtual: str, tools: Tools, mode: str, *, bounded=Fa
     return obj
 
 
+def content_digest(obj):
+    value = obj.get('sha256')
+    return value if isinstance(value, str) and re.fullmatch(r'[a-f0-9]{64}', value) else None
+
+
+def byte_identical(left, right):
+    sha = content_digest(left)
+    return bool(sha and sha == content_digest(right))
+
+
 def version_nodes(obj):
     """The BASE record identifies the ELF itself, not a provided symbol version."""
     return {normalize_version(v['name']): v for v in obj.get('version_definitions', [])
