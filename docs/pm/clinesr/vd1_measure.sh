@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# VD-1 measurement kit (revision 7). FOR CLINESR ONLY. Measurement only, not acceptance.
+# VD-1 measurement kit (revision 8). FOR CLINESR ONLY. Measurement only, not acceptance.
 #
 # Usage, from the ClineSR workspace root:
 #   bash .local-work/vd1_measure.sh check
@@ -292,7 +292,7 @@ import collections, json, os, re, sys
 w, *tags = sys.argv[1:]
 def size(p):
     return sum(os.path.getsize(os.path.join(r, f)) for r, _, fs in os.walk(p) for f in fs)
-print('VD-1 RESULT (revision 7, sample, counts only)')
+print('VD-1 RESULT (revision 8, sample, counts only)')
 print('sample: base_rpms', len(os.listdir(f'{w}/base')), 'cand_rpms', len(os.listdir(f'{w}/cand')),
       'base_bytes', size(f'{w}/base'), 'cand_bytes', size(f'{w}/cand'))
 for tag in tags:
@@ -366,7 +366,7 @@ r = f'{w}/report-{tag}'
 C = collections.Counter
 def top(counter, n=15):
     return dict(counter.most_common(n))
-print(f'VD-1 DETAIL (revision 7, tag {tag}, counts only)')
+print(f'VD-1 DETAIL (revision 8, tag {tag}, counts only)')
 # Full repositories, from the header scan made by 'prepare' (no names printed).
 maps = {}
 for side in ('BASE', 'CAND'):
@@ -496,6 +496,7 @@ def signature(line):
     # Emit a fixed template. Masking tokens cannot reliably identify short names.
     level = 'Warning' if line.lstrip().startswith('Warning:') else 'Error'
     for pattern, label in (
+        (r'local symbol.*sh_info|sh_info value', 'local symbol beyond dynsym sh_info'),
         (r'program interpreter', 'interpreter unavailable'),
         (r'version (?:index|information|symbol|definition|need)', 'version metadata diagnostic'),
         (r'(?:dynamic|symbol) table', 'symbol table diagnostic'),
@@ -525,8 +526,14 @@ def path_class(p):
     return 'other'
 def elf_type(obj):
     return fixed(str(obj.get('type') or '').split(' ', 1)[0], TYPES)
+def ident(o):
+    return (o.get('package_path') or o.get('path'), o.get('build_id'), o.get('size'))
+same = {side: {ident(o) for o in objs[other] if o.get('build_id')}
+        for side, other in (('baseline', 'candidate'), ('candidate', 'baseline'))}
 for side in ('baseline', 'candidate'):
     allo = objs[side]
+    print(f'identical_build_id_and_size_{side}', sum(ident(o) in same[side] for o in allo), 'of', len(allo),
+          'without_build_id', sum(not o.get('build_id') for o in allo))
     print(f'copy_relocations_{side}', 'objects', sum(bool(o.get('copy_relocations')) for o in allo),
           'entries', sum(len(o.get('copy_relocations') or []) for o in allo))
     print(f'objects_{side}', len(allo), 'by_role_type', top(C(f"{fixed(o.get('elf_runtime_role'), ROLES)}/{elf_type(o)}" for o in allo), 10),
@@ -547,6 +554,20 @@ for side in ('baseline', 'candidate'):
         if any(s.get('version') and s.get('version_index') is not None and not s.get('version_file') for s in o.get('imports') or []):
             f.add('import_version_file_missing')
         if o.get('export_inventory_reason_code'): f.add('code:' + fixed(o['export_inventory_reason_code'], REASONS))
+        if ident(o) in same[side]: f.add('identical_on_other_side')
+        dups = set(o.get('duplicate_dynsym_identities') or [])
+        if dups:
+            norm = lambda n: re.sub(r'(?<=\S) \(\d+\)$', '', n or '')
+            ex = C(norm(x.get('name')) for x in o.get('exports') or [])
+            im = C(norm(x.get('name')) for x in o.get('imports') or [])
+            src = set()
+            for d in dups:
+                src.add('export+export' if ex[d] > 1 else 'import+import' if im[d] > 1 else 'export+import' if ex[d] and im[d] else 'unmatched')
+            for x in src: f.add('duplicates_' + x)
+            dex = [x for x in o.get('exports') or [] if norm(x.get('name')) in dups]
+            for x in {f"dup_export_{fixed(x.get('binding'), {'GLOBAL','WEAK','UNIQUE','GNU_UNIQUE'})}_{fixed(x.get('type'), {'FUNC','OBJECT','NOTYPE','TLS','IFUNC','GNU_IFUNC','COMMON'})}_{'versioned' if '@' in (x.get('name') or '') else 'unversioned'}" for x in dex}:
+                f.add(x)
+            f.add('duplicate_names_' + ('1' if len(dups) == 1 else '2-9' if len(dups) < 10 else '10-99' if len(dups) < 100 else '100+'))
         warned = False
         for ref in o.get('export_inventory_evidence') or []:
             if not re.fullmatch(r'evidence/[a-f0-9]{64}\.txt(\.gz)?', ref):
@@ -578,7 +599,7 @@ if os.path.isfile(ee):
     import csv
     rows = list(csv.DictReader(open(ee, newline='', errors='replace')))
     print('extraction_errors', len(rows), 'by_side_stage_code_tool',
-          top(C(f"{fixed(x.get('side'), {'baseline','candidate'})}/{fixed(x.get('stage'), {'metadata','extraction','payload','elf','identity'})}/{fixed(x.get('reason_code'), REASONS)}/{fixed(x.get('tool'), {'rpm','rpm2cpio','readelf','llvm-readelf'})}" for x in rows), 12))
+          top(C(f"{fixed(x.get('side'), {'baseline','candidate'})}/{fixed(x.get('stage'), {'metadata','extraction','payload','elf','identity'})}/{fixed(x.get('reason_code'), REASONS) if x.get('reason_code') else 'NONE'}/{fixed(os.path.basename(x.get('tool') or '') or 'none', {'rpm','rpm2cpio','readelf','llvm-readelf','cpio','none'})}" for x in rows), 12))
 print('END OF VD-1 DETAIL')
 EOF
 )" "$W" "$tag" 2>"$log" || stop "detail failed (see private detail log in WORK; do not share it)"

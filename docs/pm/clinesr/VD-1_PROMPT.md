@@ -61,3 +61,11 @@ The local privacy review restricted report keys and values to fixed output
 categories and bounded decompressed diagnostic reads. WP-3b, RC1 and the
 redaction fixture passed locally. Forward the counts-only output and retain
 the private logs on the server.
+
+## Revision 8
+
+The download matched `735ae9920d77605b8c0fd56c63bc2cb1a3bf36b2d35bdc1d56989f50b15c9057`.
+Use the read-only Git workflow above and verify the published digest `2b7e11529940345f71476b7ec37fcec8714e2e0aeac7111935ff1b09f24b0263`.
+Revision 8 adds duplicate-source, build-ID/size and dynsym sh_info counts.
+Extraction-error reasons use a fixed allowlist before any output can be shared.
+Build-ID/size matches are diagnostic counts. SHA-256 establishes byte identity.
