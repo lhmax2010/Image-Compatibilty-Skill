@@ -79,9 +79,14 @@ Owner: technical PM (Claude). Maintained by Codex from PM decisions. Baseline co
 | REVIEW-GROUP | VD owner | P1 | CONFIRMED-exec | weak export review | Per-symbol review is too large to curate unaided | Accept | Group decisions with existing symbol IDs and overrides | WP-5 | Local CLI review passed |
 | RPT-SIZE-4 | VD-2 planning | P1 | CONFIRMED-exec | report serialization | RC2 native sample measured 620 MB | Accept | Share report fields and preserve full row recovery | WP-5 | Closed on native data. Full RC3 report was 2,674,646,899 bytes |
 | KIT-9 | ClineSR | P1 | CONFIRMED-exec | VD measurement kit | Revision 8 reporting stops on the full RC3 repository output | Accept | Stream large JSON and produce fixed-label distributions | Revision 9 | Passed local RC3, legacy and 2.82 GB synthetic controls. Detail peaked at 69,916 KiB. Native kit rerun pending |
-| DUP-ID | VD-1c | P1 | CONFIRMED-exec | dynamic symbol inventory | Symmetric duplicate identities need origin evidence | Prepare fixtures | Record export+export, import+import and mixed shapes | WP-5 | Fixtures passed. Grading deferred pending PM decision |
+| DUP-ID | VD-1c | P1 | CONFIRMED-exec | dynamic symbol inventory | Symmetric duplicate identities need origin evidence | Prepare fixtures | Record export+export, import+import and mixed shapes | WP-5 | Native triage identified 341 import+import and two export+export objects per side. WP-6 implements the bounded exception |
 
-| ART-INTEGRITY | PM native RC3 | P0 | CONFIRMED-exec | gzip report artifacts | Full-length baseline manifest failed CRC and stopped kit revision 9 | Accept | Durable publication, verification and retry, exit 3 on persistent failure or reuse corruption | RC4 and kit 10 | Local regression and large-manifest verification pass. Native RC4 confirmation pending |
+| ART-INTEGRITY | PM native RC3 | P0 | CONFIRMED-exec | gzip report artifacts | Full-length baseline manifest failed CRC and stopped kit revision 9 | Accept | Durable publication, verification and retry, exit 3 on persistent failure or reuse corruption | RC4 and kit 10 | Closed. Full native RC4 verified both manifests, coverage and all 49,155 evidence files |
+
+| D-POL-TEST | Owner native triage | P1 | CONFIRMED-exec | Test objects | Test paths account for 9,319 removal findings | Accept | Report test binaries outside gating with configurable scope | WP-6 | Scheduled |
+| D-POL-UNIQUE | Owner native triage | P1 | CONFIRMED-exec | GNU unique C++ exports | 1,683 unimported removals in the exclusive triage | Accept | Owner review with retained import evidence | WP-6 | Scheduled |
+| D-POL-EXEC | Owner native triage | P1 | CONFIRMED-exec | Executable exports | 2,310 unimported removals in the exclusive triage | Accept | Owner review, preserve imported regressions | WP-6 | Scheduled |
+| D-DUP-IMPORT | PM native triage | P1 | CONFIRMED-exec | ELF inventory | Import duplicates account for 341 objects per side | Accept | Only reclassify import-only duplicate identities with the matching diagnostic class | WP-6 | Scheduled |
 
 ## Deferred / owner-decided
 

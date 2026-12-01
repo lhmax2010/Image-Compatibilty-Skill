@@ -180,3 +180,50 @@ RC4 verifies durable gzip publication and records per-artifact SHA-256 and
 lengths. Persistent write corruption or corruption in a reused report
 returns exit 3 with the artifact kind. Kit revision 10 reports corruption
 and continues reading healthy sections. [Reproduction and verification](work-packages/WP-5/RC4_ARTIFACT_INTEGRITY.md)
+
+## WP-6 Step 0 and native RC4 acceptance
+
+The PM accepted `d7a5436840f88e4ac35420d2393b67e36cc25a3b`. The suite
+passed, a flipped baseline gzip byte produced exit 3 with
+`ARTIFACT_INTEGRITY_FAILED: baseline_manifest`, and kit 10 reported
+`unreadable baseline_manifest BadGzipFile` while completing the other
+sections. The report included `artifact_integrity`.
+
+The full native run covered 5,689 common RPMs per side. It completed with
+exit 1 in 1,951.7 s at 9,776 MB peak RSS, producing 2,689,105,182 bytes.
+Both manifests, the coverage sidecar and all 49,155 evidence files passed
+integrity checks. Finding counts matched RC3. ClineSR Python 3.10.22 ran
+407 tests with zero failures. ART-INTEGRITY closes on native evidence.
+
+For the original RC3 artifact the complete deflate stream decoded to
+1,266,758,719 bytes, matching the recorded length. Its computed CRC was
+`0x2963c9a3` and the stored CRC was `0x1098398d`. The PM could not
+reproduce the failure and considers a transient host fault most likely.
+RC4's write verification is the mitigation.
+
+Native triage found 19,022 `EXPORT_REMOVED` findings across 1,584 objects
+and 1,084 packages. The top 50 objects held 57%. The rows below are
+mutually exclusive, in attribution order.
+
+| Bucket | Findings |
+| --- | ---: |
+| Test paths | 9,319, of which 9,301 were in executables |
+| Versioned shared-library exports | 1,232, including 1,045 in one object that lost versioning |
+| GNU unique C++ without observed importers | 1,683 |
+| Executable exports without observed importers | 2,310 |
+| Executable exports with observed importers | 556 |
+| Shared-library global C++ typeinfo, typeinfo name, vtable, guard or template without importers | 2,482 |
+| Shared-library global C or other without importers | 1,050 |
+| Shared-library weak C or imported exports | 390 |
+
+The 1,257 `DEFAULT_VERSION_LOOKUP_LOST` findings covered 13 objects and 10
+packages. The top ten objects held 99.4%, and 126 findings were in test
+paths. Each side had 343 duplicate-identity objects, of which 341 were
+import+import and two export+export. There were about 12,200 readelf
+diagnostics per side for local symbols beyond dynsym sh_info. Bytes differed
+across the builds for 342 duplicate-identity objects per side.
+
+The owner decided on November 30 to report test binaries outside gating
+and route unimported GNU unique C++ and executable removals to owner
+review. The PM approved the bounded import-duplicate exception.
+[Work package](work-packages/WP-6/PROMPT.md)
