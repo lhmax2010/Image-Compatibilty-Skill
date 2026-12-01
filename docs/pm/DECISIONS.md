@@ -166,3 +166,17 @@ Its whole-report and whole-manifest loads are consistent with memory
 pressure. The native process termination cause is unconfirmed. The updated
 revision 9 reads the aggregate receipt, streams detail inputs and reports
 name-free triage. [Kit verification](clinesr/VD-1_PROMPT.md#revision-9-full-repository-triage)
+
+
+## RC4 P0 ART-INTEGRITY
+
+The PM reported a full-length RC3 baseline gzip manifest (115 MB) that
+failed a CRC check at the completed native run. Kit revision 9 stopped
+on the artifact. The original native file was unavailable for local
+inspection. A one-byte CRC change in a synthetic report reproduced the
+failure and RC3 classified it as input error, exit 2.
+
+RC4 verifies durable gzip publication and records per-artifact SHA-256 and
+lengths. Persistent write corruption or corruption in a reused report
+returns exit 3 with the artifact kind. Kit revision 10 reports corruption
+and continues reading healthy sections. [Reproduction and verification](work-packages/WP-5/RC4_ARTIFACT_INTEGRITY.md)

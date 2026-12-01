@@ -81,6 +81,8 @@ Owner: technical PM (Claude). Maintained by Codex from PM decisions. Baseline co
 | KIT-9 | ClineSR | P1 | CONFIRMED-exec | VD measurement kit | Revision 8 reporting stops on the full RC3 repository output | Accept | Stream large JSON and produce fixed-label distributions | Revision 9 | Passed local RC3, legacy and 2.82 GB synthetic controls. Detail peaked at 69,916 KiB. Native kit rerun pending |
 | DUP-ID | VD-1c | P1 | CONFIRMED-exec | dynamic symbol inventory | Symmetric duplicate identities need origin evidence | Prepare fixtures | Record export+export, import+import and mixed shapes | WP-5 | Fixtures passed. Grading deferred pending PM decision |
 
+| ART-INTEGRITY | PM native RC3 | P0 | CONFIRMED-exec | gzip report artifacts | Full-length baseline manifest failed CRC and stopped kit revision 9 | Accept | Durable publication, verification and retry, exit 3 on persistent failure or reuse corruption | RC4 and kit 10 | Local regression and large-manifest verification pass. Native RC4 confirmation pending |
+
 ## Deferred / owner-decided
 
 | Issue | Source | Sev | Decision | Target |

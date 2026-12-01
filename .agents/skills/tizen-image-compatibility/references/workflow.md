@@ -129,6 +129,16 @@ enables that glibc behavior. See [the comparison rules](correctness.md#wp-4-expo
   `.json` manifests remain readable. After a downstream failure, the
   `failed_stage` and `manifests_reusable` receipt fields identify the failed
   stage and indicate whether checkpointed manifests can be reused.
+- The run summary's `artifact_integrity` ledger maps gzip artifact paths to
+  compressed-file SHA-256, compressed and decoded byte counts, CRC status and
+  artifact kind. The writer syncs the staged file and the publication directory
+  and streams a read-back check. It retries one failed publication from the
+  original collected data. Persistent corruption blocks the run with
+  `ARTIFACT_INTEGRITY_FAILED` and exit 3.
+- Manifest reuse checks compressed manifests, coverage details and evidence
+  in the source report. Older reports are checked against gzip trailers.
+  Available integrity ledger entries also check the saved digest and lengths.
+  Integrity failures leave the source read-only and exit 3.
 - Evidence retains its logical `evidence/<raw-sha256>.txt` reference. The CLI
   stores `.txt.gz` and the enhanced browser serves the original content.
 - `report.symbol_differences: changes` omits MATCHED and code-size/address-only

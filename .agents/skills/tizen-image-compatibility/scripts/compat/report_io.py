@@ -1,6 +1,7 @@
 """Bounded report-only I/O. This module never opens an image or runs a collector."""
 from __future__ import annotations
 
+from contextlib import contextmanager
 import csv
 import gzip
 import hashlib
@@ -10,6 +11,9 @@ import os
 from pathlib import Path
 import resource
 import time
+
+
+from .artifacts import gzip_errors
 
 
 def evidence_path(source, ref):
@@ -29,8 +33,14 @@ def evidence_path(source, ref):
     return relative.resolve()
 
 
+@contextmanager
 def open_payload(path):
-    return gzip.open(path, 'rb') if path.suffix == '.gz' else path.open('rb')
+    if path.suffix == '.gz':
+        with gzip_errors(path), gzip.open(path, 'rb') as stream:
+            yield stream
+    else:
+        with path.open('rb') as stream:
+            yield stream
 
 
 def manifest_path(path):

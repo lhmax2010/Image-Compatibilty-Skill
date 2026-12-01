@@ -125,21 +125,26 @@ def build_results(a: dict[str, Any], b: dict[str, Any], findings: list[dict[str,
             'Header comments and token-separating whitespace are normalized; macro values and conditionals are retained.']}
 
 
-def save_manifests(output, a, b, compressed=True):
+def save_manifests(output, a, b, compressed=True, artifacts=None):
     suffix = '.json.gz' if compressed else '.json'
     names = {side: side+'-manifest'+suffix for side in ('baseline', 'candidate')}
-    with tempfile.TemporaryDirectory(prefix='.manifest-', dir=output) as scratch:
+    if compressed:
         for side, manifest in (('baseline', a), ('candidate', b)):
-            write_json(Path(scratch) / names[side], manifest, compact=True)
-        for name in names.values():
-            (Path(scratch) / name).replace(output / name)
+            write_json(output / names[side], manifest, compact=True, artifacts=artifacts)
+    else:
+        with tempfile.TemporaryDirectory(prefix='.manifest-', dir=output) as scratch:
+            for side, manifest in (('baseline', a), ('candidate', b)):
+                write_json(Path(scratch) / names[side], manifest, compact=True)
+            for name in names.values():
+                (Path(scratch) / name).replace(output / name)
     return names
 
 
 def generate(output: Path, a: dict[str, Any], b: dict[str, Any], results: dict[str, Any], config: dict[str, Any],
              *, objective=None, reused=False, tools=None, checkpoint_manifests=None) -> None:
     report = config['report']
-    results['manifest_files'] = checkpoint_manifests or save_manifests(output, a, b, report['compress_manifests'])
+    artifacts = tools.artifact_integrity if tools is not None else None
+    results['manifest_files'] = checkpoint_manifests or save_manifests(output, a, b, report['compress_manifests'], artifacts)
     results['symbol_differences_mode'] = report.get('symbol_differences', 'changes')
     review_groups = weak_review.export(output, results['findings'], tools, write_csv=report['csv'])
     review_classes = Counter(row['cxx_class'] for rows in review_groups.values() for row in rows)
@@ -187,7 +192,7 @@ def generate(output: Path, a: dict[str, Any], b: dict[str, Any], results: dict[s
         count_symbol_differences(a, b, results)
     coverage_view = results['coverage']
     if compact and results.get('repository'):
-        coverage_view = report_compact.save_coverage(output, coverage_view)
+        coverage_view = report_compact.save_coverage(output, coverage_view, artifacts)
         results['coverage_details_file'] = report_compact.COVERAGE_FILE
     if results.get('scope'):
         from .run_summary import make_summary

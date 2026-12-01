@@ -2,6 +2,7 @@
 from itertools import islice
 import json
 
+from .artifacts import ArtifactIntegrityError
 from .core import atomic_output
 from .elf import dynamic_exports
 
@@ -141,6 +142,8 @@ def blocked_summary(objective, phase, reason):
     error = {'reason': message[:600]}
     if message.startswith('TOOL_TIMEOUT: '):
         error.update(reason_code='TOOL_TIMEOUT', tool=message.partition(': ')[2])
+    if isinstance(reason, ArtifactIntegrityError):
+        error.update(reason_code=reason.reason_code, artifact_kind=reason.kind)
     return {'schema':SCHEMA, 'scope':None, 'requested_objective':objective, 'objective_completion':'BLOCKED',
             'execution_status':phase, 'compatibility_status':'UNKNOWN', 'coverage_status':'NOT_EXECUTED',
             'review_gate':'NONE', 'statistics':{}, 'high_risk_findings':[], 'errors':[error], 'report_paths':{},

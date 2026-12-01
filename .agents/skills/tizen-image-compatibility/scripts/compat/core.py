@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import copy
 from contextlib import contextmanager
-import gzip
+import io
 import hashlib
 import json
 import os
@@ -18,6 +18,7 @@ import threading
 import time
 from typing import Any
 
+from .artifacts import write_gzip
 from .packed_rows import encode_packed_rows
 
 VERSION = (Path(__file__).resolve().parents[2] / 'VERSION').read_text(encoding='ascii').strip()
@@ -90,14 +91,21 @@ def canonical(obj: Any) -> str:
     return json.dumps(obj, ensure_ascii=False, sort_keys=True, separators=(',', ':'), default=encode_packed_rows)
 
 
-def write_json(path: Path, obj: Any, *, compact=False, sort_keys=True) -> None:
+def write_json(path: Path, obj: Any, *, compact=False, sort_keys=True, artifacts=None, relative=None):
     path.parent.mkdir(parents=True, exist_ok=True)
-    # Stream large inventories rather than retaining a second full JSON copy.
-    writer = gzip.open(path, 'wt', encoding='utf-8', compresslevel=3) if path.suffix == '.gz' else path.open('w', encoding='utf-8')
-    with writer as stream:
+
+    def emit(stream):
         json.dump(obj, stream, ensure_ascii=False, sort_keys=sort_keys, default=encode_packed_rows,
                   indent=None if compact else 2, separators=(',', ':') if compact else None)
         stream.write('\n')
+
+    if path.suffix == '.gz':
+        def compressed_payload(writer):
+            with io.TextIOWrapper(io.BufferedWriter(writer), encoding='utf-8') as stream:
+                emit(stream)
+        return write_gzip(path, compressed_payload, records=artifacts, relative=relative or path.name)
+    with path.open('w', encoding='utf-8') as stream:
+        emit(stream)
 
 
 def hash_file(path: Path) -> str:
@@ -333,6 +341,8 @@ class Tools:
         self.raw.mkdir(parents=True, exist_ok=True)
         self.config = config
         self.lock = threading.Lock()
+        self.artifact_integrity = {}
+        self.evidence_locks = tuple(threading.Lock() for _ in range(64))
         self.records: list[dict[str, Any]] = []
         self.versions: dict[str, Any] = {}
         self.aliases: dict[str, str] = {}
@@ -344,13 +354,21 @@ class Tools:
     def store_evidence(self, source, raw_id):
         name = raw_id + '.txt'
         path = self.raw / (name + '.gz' if self.compress_evidence else name)
-        if not path.is_file():
+        if self.compress_evidence:
+            relative = 'evidence/' + path.name
+            lock = self.evidence_locks[int(raw_id[:2], 16) % len(self.evidence_locks)]
+            with lock:
+                if relative not in self.artifact_integrity:
+                    position = source.tell()
+
+                    def emit(writer):
+                        source.seek(position)
+                        shutil.copyfileobj(source, writer, 1024 * 1024)
+
+                    write_gzip(path, emit, records=self.artifact_integrity, relative=relative, expected_payload=raw_id)
+        elif not path.is_file():
             with atomic_output(path) as out:
-                if self.compress_evidence:
-                    with gzip.GzipFile(fileobj=out, mode='wb', filename='', mtime=0, compresslevel=3) as compressed:
-                        shutil.copyfileobj(source, compressed, 1024 * 1024)
-                else:
-                    shutil.copyfileobj(source, out, 1024 * 1024)
+                shutil.copyfileobj(source, out, 1024 * 1024)
         return 'evidence/' + name
 
     def normalize(self, text: str) -> str:

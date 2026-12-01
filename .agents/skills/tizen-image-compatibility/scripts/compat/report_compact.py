@@ -78,7 +78,7 @@ def compact_csv_cells(original, encoded, columns):
     return finding_cells(row,columns)
 
 
-def save_coverage(output, coverage):
+def save_coverage(output, coverage, artifacts=None):
     """Retain all required checks and limitations in a bounded report artifact."""
     detail = {}
     overview = {}
@@ -92,7 +92,7 @@ def save_coverage(output, coverage):
             detail[dimension].append({key:unit[key] for key in ('required_checks','limitations')})
             overview[dimension]['units'].append(unit | {'required_checks':{'$checks':len(detail[dimension])-1},
                                                           'limitations':{'$checks':len(detail[dimension])-1}})
-    write_json(output/COVERAGE_FILE,detail,compact=True)
+    write_json(output/COVERAGE_FILE,detail,compact=True,artifacts=artifacts)
     return overview
 
 

@@ -23,6 +23,7 @@ PATHS = ('baseline', 'candidate', 'baseline_manifest', 'candidate_manifest', 'ou
 KEYS = set(PATHS) | {'objective', 'rpm_mode', 'mode', 'same_build_confirmed'}
 TOOLS = ('readelf', 'rpm', 'rpm2cpio', 'fsck.erofs', 'mkfs.erofs', 'bwrap', 'tar', 'unsquashfs')
 MAX_JSON = 256 * 1024
+MAX_SUMMARY_JSON = 128 * 1024 * 1024
 
 
 def object_keys(pairs):
@@ -32,13 +33,13 @@ def object_keys(pairs):
     return data
 
 
-def read_json(path):
+def read_json(path, limit=MAX_JSON):
     if not path.is_file():
         raise InputError(f'File is missing or not regular: {path}')
     with path.open('rb') as stream:
-        data = stream.read(MAX_JSON+1)
-    if len(data) > MAX_JSON:
-        raise InputError('Workflow configuration or summary exceeds 256 KiB')
+        data = stream.read(limit+1)
+    if len(data) > limit:
+        raise InputError(f'Workflow JSON exceeds the {limit} byte limit')
     value = json.loads(data, object_pairs_hook=object_keys)
     if not isinstance(value, dict):
         raise InputError('Expected a JSON object')
@@ -168,7 +169,7 @@ def run(data):
     receipt = output/'run-summary.json'
     if code not in (0,1):
         return code
-    summary = read_json(receipt)
+    summary = read_json(receipt, MAX_SUMMARY_JSON)
     if index := data.get('index_output'):
         try:
             if (output/'rpm-repository.json').is_file():
@@ -197,7 +198,7 @@ def main(argv=None):
     args = parser.parse_args(argv)
     try:
         if args.command in ('status','summary'):
-            value = read_json(args.output/'run-summary.json')
+            value = read_json(args.output/'run-summary.json', MAX_SUMMARY_JSON)
             if value.get('schema')!=SCHEMA:
                 raise InputError('Unsupported run summary schema')
             if args.command=='status':

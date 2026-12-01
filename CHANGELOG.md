@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.5.3-rc4
+
+- Durably publish and stream-verify gzip manifests, coverage details and evidence. Record each compressed artifact in the run summary.
+- Retry a failed gzip publication once and report persistent write or reuse corruption as exit 3 with `ARTIFACT_INTEGRITY_FAILED`.
+- Publish measurement kit revision 10 with gzip pass/fail counts and recovery of unaffected sections.
+
 ## v1.5.3-rc3
 
 - Checkpoint reusable manifests before analysis and recover duplicate or failed coverage checks without discarding findings.

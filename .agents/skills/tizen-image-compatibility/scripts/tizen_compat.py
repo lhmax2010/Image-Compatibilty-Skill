@@ -11,6 +11,7 @@ import sys
 import tarfile
 import tempfile
 
+from compat.artifacts import ArtifactIntegrityError, reuse_integrity
 from compat.collect import collect
 from compat.compare import advanced_abi, compare_static, finalize
 from compat.core import (DIMENSIONS, SEVERITIES, InfrastructureError, InputError, Tools,
@@ -139,7 +140,9 @@ def main(argv: list[str] | None = None) -> int:
         tools.discover()
         if args.list_tools:
             print(json.dumps(tools.versions, indent=2))
-            save(output, blocked_summary(None, 'NOT_EXECUTED', 'Tool discovery only.'))
+            receipt = blocked_summary(None, 'NOT_EXECUTED', 'Tool discovery only.')
+            receipt['artifact_integrity'] = tools.artifact_integrity
+            save(output, receipt)
             finalized = True
             return 0
         sdk_sources = {}
@@ -153,6 +156,8 @@ def main(argv: list[str] | None = None) -> int:
             tools.aliases[str(workspace)] = '<workspace>'
             roots = None
             if args.baseline_manifest:
+                stage = 'reuse_integrity'
+                reuse_integrity((args.baseline_manifest, args.candidate_manifest))
                 a, b = read_manifest(args.baseline_manifest), read_manifest(args.candidate_manifest)
                 for label, manifest_path, manifest in zip(('baseline', 'candidate'),
                                                            (args.baseline_manifest, args.candidate_manifest), (a, b)):
@@ -163,11 +168,8 @@ def main(argv: list[str] | None = None) -> int:
                             if (len(name) == 68 and name.endswith('.txt')
                                     and all(c in '0123456789abcdef' for c in name[:-4])
                                     and item.is_file() and not item.is_symlink()):
-                                if item.suffix == '.gz':
-                                    shutil.copyfile(item, tools.raw / item.name)
-                                else:
-                                    with open_payload(item) as stream:
-                                        tools.store_evidence(stream, name[:-4])
+                                with open_payload(item) as stream:
+                                    tools.store_evidence(stream, name[:-4])
                     receipt = manifest['image'].get('extraction_manifest')
                     if receipt in ('baseline-extraction-manifest.json', 'candidate-extraction-manifest.json'):
                         original_receipt = manifest_path.parent / receipt
@@ -211,7 +213,7 @@ def main(argv: list[str] | None = None) -> int:
             stage = 'manifest_checkpoint'
             if all(repo_inputs):
                 a['cross_matrix'] = b['cross_matrix'] = []
-            checkpoint_manifests = save_manifests(output, a, b)
+            checkpoint_manifests = save_manifests(output, a, b, artifacts=tools.artifact_integrity)
             stage = 'comparison'
             if all(repo_inputs):
                 from compat.repository import compare_repository
@@ -266,6 +268,7 @@ def main(argv: list[str] | None = None) -> int:
             stage = 'report'
             generate(output, a, b, result, config, objective=args.objective, reused=bool(args.baseline_manifest),
                      tools=tools, checkpoint_manifests=checkpoint_manifests if repo is not None and config['report']['compress_manifests'] else None)
+            result['run_summary']['artifact_integrity'] = tools.artifact_integrity
             save(output, result['run_summary'])
             finalized = True
             review_notice = pending_headline(result['review'])
@@ -287,7 +290,7 @@ def main(argv: list[str] | None = None) -> int:
         internal = stage != 'input_validation'
         print(f'{"Internal" if internal else "Input"} error: {exc}', file=sys.stderr)
         return 3 if internal else 2
-    except (OSError, InfrastructureError) as exc:
+    except (OSError, InfrastructureError, ArtifactIntegrityError) as exc:
         failure = ('FAILED', exc)
         print(f'Infrastructure error: {exc}', file=sys.stderr)
         return 3
@@ -302,8 +305,10 @@ def main(argv: list[str] | None = None) -> int:
             phase, reason = failure or ('FAILED', 'Analysis ended without a completion receipt.')
             try:
                 receipt = blocked_summary(args.objective, phase, reason)
-                receipt.update(failed_stage=stage, manifests_reusable=bool(checkpoint_manifests))
-                if checkpoint_manifests:
+                reusable = bool(checkpoint_manifests) and not isinstance(reason, ArtifactIntegrityError)
+                receipt.update(failed_stage=stage, manifests_reusable=reusable,
+                               artifact_integrity=tools.artifact_integrity if tools else {})
+                if reusable:
                     receipt['report_paths'].update(checkpoint_manifests)
                     receipt['next_step'] = 'The collected manifests are reusable with --reuse and a new output directory.'
                 save(output, receipt)
