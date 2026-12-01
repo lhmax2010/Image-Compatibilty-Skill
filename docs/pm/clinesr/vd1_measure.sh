@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# VD-1 measurement kit (revision 12). FOR CLINESR ONLY. Measurement only, not acceptance.
+# VD-1 measurement kit (revision 13). FOR CLINESR ONLY. Measurement only, not acceptance.
 #
 # Usage, from the ClineSR workspace root:
 #   bash .local-work/vd1_measure.sh check
@@ -16,6 +16,7 @@
 #   Revision 10: checks gzip CRCs and keeps unaffected sections readable.
 #   Revision 11: counts test scope, export review kinds and informational inventory diagnostics.
 #   Revision 12: diagnoses the RC5 import-duplicate exception from saved report evidence.
+#   Revision 13: counts recorded import-duplicate exceptions and local relocation anchors.
 #
 # Revision 5 adds 'rerun' (same sample, another published tool commit) and 'detail'
 # (name-free breakdowns of one report). Existing WORK directories from revision 4.2 remain valid.
@@ -569,7 +570,8 @@ SUMMARY_STATES = {
 SUMMARY_FIELDS = (*SUMMARY_STATES, 'statistics','finding_counts','errors','linking_summary',
                   'linking_detail_counts','export_incomplete_by_reason','removed_exports','review',
                   'identical_objects','identical_objects_with_incomplete_inventory','coverage_duplicate_check_ids',
-                  'coverage_unit_failures','missing_reason_codes','test_scope','informational_inventory_diagnostics')
+                  'coverage_unit_failures','missing_reason_codes','test_scope','informational_inventory_diagnostics',
+                  'local_anchor_rows')
 
 
 def run_summary(root):
@@ -618,7 +620,8 @@ EXCEPTIONS = {'ValueError','RuntimeError','TypeError','KeyError','OSError','Inde
 TARGET_REASONS = ('EXPORT_REMOVED','DEFAULT_VERSION_LOOKUP_LOST')
 POLICY_REASONS = ('TEST_BINARY_SCOPE','UNIQUE_CXX_EXPORT_REMOVED_UNREFERENCED','EXECUTABLE_EXPORT_REMOVED_UNREFERENCED')
 REVIEW_KINDS = {'WEAK_CXX','UNIQUE_CXX','EXECUTABLE_EXPORT'}
-INFORMATIONAL_INVENTORY = {'IMPORT_DUPLICATE_ENTRIES','DYNSYM_SH_INFO_LOCAL'}
+IMPORT_DUPLICATE_DIAGNOSTICS = {'IMPORT_DUPLICATE_ENTRIES','DYNSYM_SH_INFO_LOCAL'}
+INFORMATIONAL_INVENTORY = IMPORT_DUPLICATE_DIAGNOSTICS | {'DYNSYM_LOCAL_ANCHOR_ROWS'}
 
 
 def print_summary(summary):
@@ -676,6 +679,8 @@ def print_policy(summary):
     if inventory:
         print('informational_inventory_diagnostics',
               {side:counts(inventory.get(side),INFORMATIONAL_INVENTORY) for side in SIDES})
+    if 'local_anchor_rows' in summary:
+        print('local_anchor_rows',number_map(mapping(summary['local_anchor_rows']),SIDES))
 
 
 def csv_cell(value):
@@ -992,7 +997,7 @@ w, *tags = sys.argv[1:]
 tags = list(dict.fromkeys(tags))
 def size(p):
     return sum(os.path.getsize(os.path.join(r, f)) for r, _, fs in os.walk(p) for f in fs)
-print('VD-1 RESULT (revision 12, counts only)')
+print('VD-1 RESULT (revision 13, counts only)')
 print('sample: base_rpms', len(os.listdir(f'{w}/base')), 'cand_rpms', len(os.listdir(f'{w}/cand')),
       'base_bytes', size(f'{w}/base'), 'cand_bytes', size(f'{w}/cand'))
 for tag in tags:
@@ -1034,7 +1039,7 @@ r = f'{w}/report-{tag}'
 C = collections.Counter
 def top(counter, n=15):
     return dict(counter.most_common(n))
-print(f'VD-1 DETAIL (revision 12, tag {tag}, counts only)')
+print(f'VD-1 DETAIL (revision 13, tag {tag}, counts only)')
 # Full repositories, from the header scan made by 'prepare' (no names printed).
 maps = {}
 for side in ('BASE', 'CAND'):
@@ -1201,11 +1206,14 @@ DYNSYM_ROW = re.compile(r'^[ \t]*(\d+):[ \t]+[0-9a-fA-F]+[ \t]+(?:0[xX][0-9a-fA-
 
 
 def dynsym_row_details(root, ref, failed):
-    # A marker determines the RC5 outcome. This read explains which row checks
+    # A saved marker determines the outcome. This read explains which row checks
     # failed, without retaining symbol rows or printing their contents.
-    details, advertised, tables, count, in_table = set(), 0, 0, 0, False
+    details, advertised, tables, count, section_count, in_table = set(), 0, 0, 0, 0, False
     for line in evidence_lines(root, ref, failed):
         if not in_table:
+            sections = re.fullmatch(r'\s*Number of section headers:[ \t]+(?:0[ \t]+\((\d+)\)|(\d+))[ \t]*', line)
+            if sections:
+                section_count = int(sections[1] or sections[2])
             if line.startswith("Symbol table '.dynsym' contains"):
                 tables += 1
                 header = DYNSYM_TABLE.fullmatch(line)
@@ -1228,8 +1236,17 @@ def dynsym_row_details(root, ref, failed):
         if count == 0 and ((typ,binding,visibility,section) != ('NOTYPE','LOCAL','DEFAULT','UND')
                            or (name or '').strip()):
             details.add('NULL_ROW_MISMATCH')
-        if count and not name:
+        if count and not (name or '').strip():
             details.add('UNNAMED_NONZERO_LOCAL_ROW' if binding == 'LOCAL' else 'UNNAMED_NONZERO_NONLOCAL_ROW')
+            if binding == 'LOCAL':
+                if section == 'UND':
+                    details.add('UNNAMED_NONZERO_LOCAL_UND_ROW')
+                elif (typ in ('SECTION','NOTYPE') and re.fullmatch(r'[0-9]+', section)
+                      and 0 < int(section) < section_count and visibility in
+                          ('DEFAULT','INTERNAL','HIDDEN','PROTECTED')):
+                    details.add('UNNAMED_NONZERO_LOCAL_ANCHOR_SHAPE')
+                else:
+                    details.add('UNNAMED_NONZERO_LOCAL_OTHER_ROW')
         if count and name and '[...]' in name:
             details.add('TRUNCATED_ROW_NAME')
         count += 1
@@ -1277,7 +1294,7 @@ def normalized_duplicate_name(row):
 
 
 def duplicate_predicate(obj, names, receipts, root, failed):
-    """Replay RC5 from persisted structural checks, tool receipts and raw stderr."""
+    """Replay from persisted structural checks, tool receipts and raw stderr."""
     blocked, unavailable, row_details = set(), set(), set()
     markers = obj.get('export_inventory_diagnostics')
     if not isinstance(markers, list):
@@ -1288,7 +1305,7 @@ def duplicate_predicate(obj, names, receipts, root, failed):
     if not all(obj.get(k) for k in ('machine','class','endianness','type')):
         blocked.add('HEADER_FIELDS_MISSING')
 
-    # RC5 stores exports after its version-node filtering, and imports with their
+    # The report stores exports after version-node filtering, and imports with their
     # observed section and version requirement mapping. Replay the same name key.
     exports = [row for row in obj.get('exports', ()) if normalized_duplicate_name(row) in names]
     imports = [row for row in obj.get('imports', ()) if normalized_duplicate_name(row) in names]
@@ -1353,6 +1370,7 @@ class ManifestStats:
         self.unflagged = C()
         self.dup_outcomes, self.dup_blocked, self.dup_unavailable, self.dup_templates = C(), C(), C(), C()
         self.dup_row_details, self.dup_blocker_sets = C(), C()
+        self.dup_anchor_rows = 0
 
     def collect(self,o):
         self.total += 1
@@ -1381,7 +1399,17 @@ class ManifestStats:
             if sha_key:
                 self.duplicate_bytes[sha_key] += 1
             blocked, unavailable, first, row_details = duplicate_predicate(o, dups, receipts, r, failed)
-            self.dup_outcomes['blocked' if blocked else 'unverified' if unavailable else 'eligible'] += 1
+            recorded = (o.get('export_inventory_complete') is True
+                        and o.get('export_inventory_status') == 'COMPLETE'
+                        and IMPORT_DUPLICATE_DIAGNOSTICS <= set(o.get('export_inventory_diagnostics') or ()))
+            if recorded and blocked:
+                unavailable.add('RECORDED_OUTCOME_CONFLICT')
+            if not (recorded or blocked or unavailable):
+                unavailable.add('APPLIED_OUTCOME_NOT_RECORDED')
+            self.dup_outcomes['blocked' if blocked else 'applied' if recorded else 'unverified'] += 1
+            rows = o.get('local_anchor_rows')
+            if type(rows) is int and rows >= 0:
+                self.dup_anchor_rows += rows
             self.dup_blocked.update(blocked)
             if blocked:
                 self.dup_blocker_sets['+'.join(sorted(blocked))] += 1
@@ -1482,6 +1510,7 @@ class ManifestStats:
         if self.duplicate_shapes:
             print('d_dup_import',side,'objects',self.duplicate_shapes.total(),
                   'outcomes',dict(sorted(self.dup_outcomes.items())),
+                  'local_anchor_rows',self.dup_anchor_rows,
                   'blocked_by',dict(sorted(self.dup_blocked.items())),
                   'top_blocker_combinations',top(self.dup_blocker_sets,12),
                   'unverified_by',dict(sorted(self.dup_unavailable.items())),

@@ -218,3 +218,17 @@ Send the two `d_dup_import` lines and the GNU readelf version line from
 counts the objects by confirmed blocker and missing evidence. It also
 counts fixed-vocabulary warning templates and, where available, the
 failed symbol-table row checks. [Interpretation and binutils comparison](../work-packages/WP-7/DUP_IMPORT_DIAGNOSTICS.md)
+
+## Revision 13
+
+Published kit SHA-256 `e5e5d5026efdb04c095a440e5d6f8afa6e3ca5176c9af003e36966978e2ac5b3`.
+
+Use `detail "$WORK" <rc6-tag>` on the report collected by RC6.
+`d_dup_import` shows recorded `applied` and `blocked` object outcomes,
+with `unverified` when the available evidence cannot establish either.
+It also totals `local_anchor_rows` among duplicate-identity objects.
+The separate run-summary `local_anchor_rows` line covers all collected
+objects. The saved RC5 report can also be replayed with `detail "$WORK"
+8c627ec` to distinguish valid anchor-shaped rows from unnamed UND and
+other LOCAL rows in the old `ROWS_INCONSISTENT` bucket.
+Share only the count lines.

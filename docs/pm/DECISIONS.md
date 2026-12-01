@@ -256,3 +256,20 @@ diagnostics on other objects. Warning-line counts cannot identify which
 RC5 condition failed for each object. WP-7 is P2 and keeps the RC5
 decision in force while Kit 12 collects the native blocker counts.
 [Replay procedure](work-packages/WP-7/DUP_IMPORT_DIAGNOSTICS.md)
+
+### Native Kit 12 results and D-LOCAL-ROWS (RC6)
+
+Kit revision 12 read the saved native RC5 report collected with GNU
+Binutils for Ubuntu 2.38. Results were identical per side. All 343
+objects were blocked. For 341 the only blocker was `ROWS_INCONSISTENT`
+with `UNNAMED_NONZERO_LOCAL_ROW`. Two had
+`DUPLICATE_DEFINED_ENTRY+SH_INFO_WARNING_MISSING`. There were no unmatched
+warning templates.
+
+The PM approved treating nameless LOCAL SECTION or NOTYPE rows with a
+valid defined section index as relocation anchors. RC6 exempts those
+rows from interface-name checks, keeps physical table reconciliation
+and records the anchor count. The import-only exception can apply when
+all its remaining checks pass. Export+export remains UNKNOWN. The Kit 12
+native breakdown did not retain the unnamed rows' section indices, so
+the actual RC6 applied count still needs native verification.
