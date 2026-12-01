@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# VD-1 measurement kit (revision 9). FOR CLINESR ONLY. Measurement only, not acceptance.
+# VD-1 measurement kit (revision 10). FOR CLINESR ONLY. Measurement only, not acceptance.
 #
 # Usage, from the ClineSR workspace root:
 #   bash .local-work/vd1_measure.sh check
@@ -13,6 +13,7 @@
 #   Revision 7: reads v1.5.3-rc1 reports (gzip manifests/evidence, symbol references in findings,
 #   reason-code-based classification, owner-review and copy-relocation counts).
 #   Revision 9: reads aggregate receipts and streams findings, manifests and legacy reports.
+#   Revision 10: checks gzip CRCs and keeps unaffected sections readable.
 #
 # Revision 5 adds 'rerun' (same sample, another published tool commit) and 'detail'
 # (name-free breakdowns of one report). Existing WORK directories from revision 4.2 remain valid.
@@ -75,7 +76,7 @@ need_work() {
 }
 
 cmd_check() {
-  for t in python3 rpm rpm2cpio readelf git tar sha256sum; do
+  for t in python3 rpm rpm2cpio readelf git tar sha256sum gzip; do
     command -v "$t" >/dev/null || stop "missing tool: $t"
   done
   python3 -c 'import sys; sys.exit(0 if sys.version_info >= (3,10) else 1)' || stop "Python 3.10+ required"
@@ -254,7 +255,7 @@ REASONS = set("""
     VERSION_RECORDS_INCONSISTENT HEADER_FIELDS_MISSING OBJECT_INCOMPLETE COPY_RELOC_SIZE_CHANGED
     SYMBOL_BINDING_WEAKENED SYMBOL_BINDING_STRENGTHENED DYNAMIC_WEAK_SEMANTICS
     WEAK_CXX_EXPORT_REMOVED_UNREFERENCED WEAK_CXX_EXPORT_REMOVAL_ACCEPTED WEAK_CXX_EXPORT_REMOVAL_REJECTED
-    BYTE_IDENTICAL_OBJECT PROVIDER_BYTE_IDENTICAL REQUIREMENT_SATISFIED COVERAGE_UNIT_FAILED DUPLICATE_REQUIRED_CHECK_ID
+    ARTIFACT_INTEGRITY_FAILED BYTE_IDENTICAL_OBJECT PROVIDER_BYTE_IDENTICAL REQUIREMENT_SATISFIED COVERAGE_UNIT_FAILED DUPLICATE_REQUIRED_CHECK_ID
 """.split())
 
 def fixed(value, choices):
@@ -285,6 +286,10 @@ import csv
 import json
 import os
 import re
+import subprocess
+import sys
+import traceback
+import zlib
 
 C = collections.Counter
 JSON_STRUCTURE = re.compile(r'["{}\[\]]')
@@ -442,6 +447,77 @@ def scan_json(path, fields=(), arrays=None):
         return ReportReader(stream).scan(set(fields), arrays or {})
 
 
+READ_ERRORS = (OSError, EOFError, ValueError, zlib.error, csv.Error, KeyError, TypeError, AttributeError)
+GZIP_KINDS = ('baseline_manifest','candidate_manifest','coverage_details','evidence','other')
+
+
+def section(kind, load, default=None):
+    try:
+        return load()
+    except READ_ERRORS as exc:
+        print('unreadable',kind,type(exc).__name__)
+        traceback.print_exc(file=sys.stderr)
+        return default
+
+
+def gzip_kind(root,path):
+    relative = os.path.relpath(path,root)
+    return {'baseline-manifest.json.gz':'baseline_manifest',
+            'candidate-manifest.json.gz':'candidate_manifest',
+            'coverage-details.json.gz':'coverage_details'}.get(
+                relative,'evidence' if relative.startswith('evidence/') else 'other')
+
+
+def gzip_integrity(root):
+    """Ask GNU gzip to validate every member, batching successful files."""
+    def test(paths):
+        return subprocess.run(['gzip','-t','--',*paths],stdout=subprocess.DEVNULL,
+                              stderr=subprocess.DEVNULL,check=False).returncode == 0
+
+    def diagnose(path):
+        try:
+            with gzip.open(path,'rb') as stream:
+                while stream.read(1024*1024):
+                    pass
+        except READ_ERRORS as exc:
+            return type(exc).__name__
+        return 'CalledProcessError'
+
+    checked = {kind:dict(passed=0,failed=0) for kind in GZIP_KINDS}
+    failed = set()
+    labels = set()
+
+    def batch(paths):
+        valid = test(paths)
+        for path in paths:
+            kind = gzip_kind(root,path)
+            passed = valid or (len(paths)>1 and test([path]))
+            checked[kind]['passed' if passed else 'failed'] += 1
+            if not passed:
+                failed.add(path)
+                labels.add((kind,diagnose(path)))
+
+    def walk_error(exc):
+        raise exc
+
+    paths = []
+    for directory,_,files in os.walk(root,followlinks=False,onerror=walk_error):
+        for leaf in files:
+            path = os.path.join(directory,leaf)
+            if not leaf.endswith('.gz') or os.path.islink(path):
+                continue
+            paths.append(path)
+            if len(paths)==64:
+                batch(paths)
+                paths.clear()
+    if paths:
+        batch(paths)
+    print('integrity',checked)
+    for kind,error in sorted(labels):
+        print('unreadable',kind,error)
+    return failed
+
+
 def mapping(value):
     return value if isinstance(value,dict) else {}
 
@@ -458,13 +534,15 @@ def csv_rows(root, filename):
             yield from csv.DictReader(stream)
 
 
-def read_manifest(root, side, files, handler):
+def read_manifest(root, side, files, handler, failed):
     allowed = (f'{side}-manifest.json.gz', f'{side}-manifest.json')
     hint = mapping(files).get(side)
     names = ([hint] if hint in allowed else []) + [n for n in allowed if n != hint]
     for leaf in names:
         path = os.path.join(root,leaf)
         if os.path.isfile(path):
+            if path in failed:
+                return None
             return scan_json(path, fields={('repository','counts')}, arrays={('elf_objects',):handler})
     return None
 
@@ -698,8 +776,14 @@ class FindingTriage:
         findings_path = os.path.join(root,'findings.csv')
         results_path = os.path.join(root,'results.json')
         csv_available = os.path.isfile(findings_path)
-        for row in csv_rows(root,'findings.csv'):
-            self.finding(row)
+        def load_csv():
+            for row in csv_rows(root,'findings.csv'):
+                self.finding(row)
+            return True
+
+        if csv_available and not section('findings_csv',load_csv,False):
+            self.__init__()
+            csv_available = False
         manifest_files = {}
         if os.path.isfile(results_path) and (self.target_rows or not csv_available):
             def record(row):
@@ -708,11 +792,14 @@ class FindingTriage:
                 self.context(row)
             # CSV is the authoritative row census. Stream the JSON for
             # original removal checks omitted from the CSV and exact pair IDs.
-            data = scan_json(results_path,{('manifest_files',)},
-                             {('findings',):record,('repository','elf_pairs'):self.pair})
-            manifest_files = data.get(('manifest_files',),{})
+            data = section('results',lambda:scan_json(results_path,{('manifest_files',)},
+                           {('findings',):record,('repository','elf_pairs'):self.pair}))
+            if data is not None:
+                manifest_files = data.get(('manifest_files',),{})
+            elif not csv_available:
+                self.__init__()
         elif not csv_available:
-            raise ValueError('report findings unavailable')
+            print('unreadable findings FileNotFoundError')
         for row in csv_rows(root,'elf-symbol-summary.csv'):
             component = row.get('component')
             if component not in self.targets_by_object:
@@ -871,7 +958,7 @@ w, *tags = sys.argv[1:]
 tags = list(dict.fromkeys(tags))
 def size(p):
     return sum(os.path.getsize(os.path.join(r, f)) for r, _, fs in os.walk(p) for f in fs)
-print('VD-1 RESULT (revision 9, counts only)')
+print('VD-1 RESULT (revision 10, counts only)')
 print('sample: base_rpms', len(os.listdir(f'{w}/base')), 'cand_rpms', len(os.listdir(f'{w}/cand')),
       'base_bytes', size(f'{w}/base'), 'cand_bytes', size(f'{w}/cand'))
 for tag in tags:
@@ -881,7 +968,8 @@ for tag in tags:
     metrics = open(f'{w}/run-{tag}.metrics').read().strip()
     if not re.fullmatch(rf'{tag} exit=-?\d+ wall_seconds=\d+\.\d+ peak_rss_mb=\d+\.\d+', metrics):
         sys.exit('invalid metrics record')
-    print(f'=== {tag}', metrics, 'report_bytes', size(r))
+    print(f'=== {tag}', metrics, 'report_bytes', section('report_size',lambda:size(r)))
+    section('integrity',lambda:gzip_integrity(r))
     if not any(os.path.isfile(os.path.join(r,name)) for name in ('run-summary.json','results.json')):
         stderr = f'{w}/run-{tag}.private.stderr'
         if not os.path.isfile(stderr):
@@ -892,7 +980,7 @@ for tag in tags:
         else:
             print('no report; stderr unavailable')
         continue
-    print_summary(run_summary(r))
+    section('run_summary',lambda:print_summary(run_summary(r)))
 print('END OF VD-1 RESULT')
 EOF
 )" "$W" "${V151:0:7}" "${FIX:0:7}" "$@" 2>"$log" || stop "summary failed (see private summary log in WORK; do not share it)"
@@ -912,7 +1000,7 @@ r = f'{w}/report-{tag}'
 C = collections.Counter
 def top(counter, n=15):
     return dict(counter.most_common(n))
-print(f'VD-1 DETAIL (revision 9, tag {tag}, counts only)')
+print(f'VD-1 DETAIL (revision 10, tag {tag}, counts only)')
 # Full repositories, from the header scan made by 'prepare' (no names printed).
 maps = {}
 for side in ('BASE', 'CAND'):
@@ -948,17 +1036,20 @@ for entry in os.scandir(r):
         b, key = entry.stat(follow_symlinks=False).st_size, entry.name
     sizes[key if key in known_entries else 'other'] += b
 print('report_bytes_by_entry', top(sizes, 15))
+failed = section('integrity',lambda:gzip_integrity(r),set())
 stats = FindingTriage()
-manifest_files = stats.read(r)
+manifest_files = section('findings',lambda:stats.read(r),{})
 print('findings',stats.findings,'by_dimension_status',top(stats.by_status,20))
 print('linking_incompatible_by_reason',dict(sorted(stats.linking.items())))
-print('requirements_by_kind',requirement_counts(run_summary(r)))
+section('run_summary',lambda:print('requirements_by_kind',requirement_counts(run_summary(r))))
 print('findings_with_text_ref',stats.text_refs)
 coverage = os.path.join(r,'coverage-details.json.gz')
-if os.path.isfile(coverage):
-    units = scan_json(coverage,arrays={(dim,):None for dim in DIMENSIONS})
-    print('coverage_sidecar_units',{key[0]:count for key,count in sorted(units.items())})
-print_review(r)
+if os.path.isfile(coverage) and coverage not in failed:
+    def coverage_units():
+        units = scan_json(coverage,arrays={(dim,):None for dim in DIMENSIONS})
+        print('coverage_sidecar_units',{key[0]:count for key,count in sorted(units.items())})
+    section('coverage_details',coverage_units)
+section('review',lambda:print_review(r))
 # Export inventory incompleteness: name-free flags plus sanitized readelf diagnostic signatures.
 def signature(line):
     # Emit a fixed template. Masking tokens cannot reliably identify short names.
@@ -1082,9 +1173,13 @@ class ManifestStats:
                 continue
             if not os.path.isfile(p) or os.path.getsize(p) > 1024 * 1024:
                 continue
-            reader = gzip.open if p.endswith('.gz') else open
-            with reader(p, 'rb') as evidence:
-                preview = evidence.read(1024 * 1024 + 1)
+            if p in failed:
+                continue
+            def preview_evidence():
+                reader = gzip.open if p.endswith('.gz') else open
+                with reader(p, 'rb') as evidence:
+                    return evidence.read(1024 * 1024 + 1)
+            preview = section('evidence',preview_evidence,b'')
             if len(preview) > 1024 * 1024:
                 continue
             for line in preview.decode('utf-8', 'replace').splitlines():
@@ -1123,24 +1218,26 @@ class ManifestStats:
 
 manifests = {side:ManifestStats(side) for side in SIDES}
 for side, source in manifests.items():
-    data = read_manifest(r,side,manifest_files,source.collect)
+    data = section(side+'_manifest',lambda:read_manifest(r,side,manifest_files,source.collect,failed))
     stats.available[side] = data is not None and ('elf_objects',) in data
     if not stats.available[side]:
         print('manifest_unavailable',side)
 stats.describe()
 for side,other in (('baseline','candidate'),('candidate','baseline')):
     manifests[side].describe(manifests[other])
-ee = f'{r}/extraction-errors.csv'
-if os.path.isfile(ee):
-    errors = C()
-    with open(ee,newline='',encoding='utf-8',errors='replace') as stream:
-        for x in csv.DictReader(stream):
-            side = fixed(x.get('side'),{'baseline','candidate'})
-            stage = fixed(x.get('stage'),{'metadata','extraction','payload','elf','identity'})
-            code = fixed(x.get('reason_code'),REASONS) if x.get('reason_code') else 'NONE'
-            tool = fixed(os.path.basename(x.get('tool') or '') or 'none',{'rpm','rpm2cpio','readelf','llvm-readelf','cpio','none'})
-            errors[f'{side}/{stage}/{code}/{tool}'] += 1
-    print('extraction_errors',errors.total(),'by_side_stage_code_tool',top(errors,12))
+def extraction_errors():
+    ee = f'{r}/extraction-errors.csv'
+    if os.path.isfile(ee):
+        errors = C()
+        with open(ee,newline='',encoding='utf-8',errors='replace') as stream:
+            for x in csv.DictReader(stream):
+                side = fixed(x.get('side'),{'baseline','candidate'})
+                stage = fixed(x.get('stage'),{'metadata','extraction','payload','elf','identity'})
+                code = fixed(x.get('reason_code'),REASONS) if x.get('reason_code') else 'NONE'
+                tool = fixed(os.path.basename(x.get('tool') or '') or 'none',{'rpm','rpm2cpio','readelf','llvm-readelf','cpio','none'})
+                errors[f'{side}/{stage}/{code}/{tool}'] += 1
+        print('extraction_errors',errors.total(),'by_side_stage_code_tool',top(errors,12))
+section('extraction_errors',extraction_errors)
 print('END OF VD-1 DETAIL')
 EOF
 )" "$W" "$tag" 2>"$log" || stop "detail failed (see private detail log in WORK; do not share it)"

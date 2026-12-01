@@ -161,16 +161,41 @@ class MeasurementKitTests(unittest.TestCase):
         self.assertIn('findings 1', detail)
         self.assertIn('END OF VD-1 DETAIL', detail)
 
-    def test_duplicate_finding_stops_and_keeps_private_log(self):
+    def test_duplicate_finding_isolated_and_logged_privately(self):
         path = self.report('0000000')
         row = {'id':PRIVATE_LABEL,'component':PRIVATE_LABEL,'dimension':'abi',
                'status':'INCOMPATIBLE','reason_code':'EXPORT_REMOVED','baseline':PRIVATE_LABEL}
         (path / 'results.json').write_text(json.dumps({'findings':[row,row]}))
-        result = self.run_kit('detail','0000000',expected=1)
-        self.assertIn('STOP: detail failed',result.stderr)
+        result = self.run_kit('detail','0000000')
+        self.assertIn('unreadable results ValueError',result.stdout)
+        self.assertIn('END OF VD-1 DETAIL',result.stdout)
         (log,) = self.work.glob('detail.private.*.log')
         self.assertEqual(stat.S_IMODE(log.stat().st_mode),0o600)
         self.assertIn('duplicate triage Finding ID',log.read_text())
+
+    def test_bad_manifest_does_not_hide_other_artifacts(self):
+        path = self.report('0000010')
+        self.manifests(path,compact=True)
+        baseline = path/'baseline-manifest.json.gz'
+        damaged = bytearray(baseline.read_bytes())
+        damaged[-8] ^= 1
+        baseline.write_bytes(damaged)
+        (path/'coverage-details.json.gz').write_bytes(gzip.compress(b'{"abi":[]}'))
+        (path/'run-summary.json').write_text(json.dumps({'finding_counts':{'UNKNOWN':1}}))
+        (path/'findings.csv').write_text('id,status,dimension\n1,UNKNOWN,abi\n')
+
+        for cmd,marker in (('summary','RESULT'),('detail','DETAIL')):
+            with self.subTest(cmd=cmd):
+                out = self.run_kit(cmd,'0000010').stdout
+                self.assertIn('unreadable baseline_manifest BadGzipFile',out)
+                self.assertIn("'baseline_manifest': {'passed': 0, 'failed': 1}",out)
+                self.assertIn("'candidate_manifest': {'passed': 1, 'failed': 0}",out)
+                self.assertIn("'coverage_details': {'passed': 1, 'failed': 0}",out)
+                self.assertIn(f'END OF VD-1 {marker}',out)
+                if cmd=='detail':
+                    self.assertIn('objects_candidate 1',out)
+                    self.assertIn("coverage_sidecar_units {'abi': 0}",out)
+        self.assertEqual(baseline.read_bytes(),damaged)
 
     def test_test_path_flag_boundaries(self):
         helper = KIT.read_text().split("report_safety() {\ncat <<'PYTHON'\n",1)[1].split('\nPYTHON\n',1)[0]

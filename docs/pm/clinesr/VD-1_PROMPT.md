@@ -171,3 +171,18 @@ for reader in summary detail; do
   )
 done
 ```
+
+## Revision 10
+
+Published kit SHA-256 `c3cf77ff2c43dd6f8076f6fa7dfe42990c4e9ff11b955bd1c04d3a9c1053a8c3`.
+
+Both readers report an `integrity` section with GNU `gzip -t` pass and
+fail counts by artifact kind. A damaged artifact prints a fixed kind
+and exception class, such as `unreadable baseline_manifest BadGzipFile`.
+The reader continues with the remaining sections. The kit leaves the
+source unchanged. Share the aggregate output and keep raw logs local.
+
+Six focused tests passed. Both readers also completed on the RC3 RPM
+fixture, the WP-3b fixture and a separate RC3 report with a flipped
+baseline CRC byte. The corrupted control counted one baseline failure,
+and its candidate manifest and coverage sidecar remained readable.
