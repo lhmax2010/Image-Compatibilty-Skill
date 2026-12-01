@@ -201,3 +201,20 @@ Both readers completed on a synthetic RC5 RPM repository report and the
 saved RC4 RPM report. The RC5 report exercised two configured test
 objects and two gated export regressions that moved to test scope. The
 name-free controls also covered all new reason and review labels.
+
+## Revision 12
+
+Published kit SHA-256 `fac0b1cc5e02cbbe7608e5aa5a21a5eb47a78f20fde6904c61fba035d9c8ff78`.
+
+Run `detail` on the existing RC5 WORK and tag. For the native full run
+produced by RC5 commit `8c627ec`, use:
+
+```bash
+bash docs/pm/clinesr/vd1_measure.sh detail "$WORK" 8c627ec
+```
+
+Send the two `d_dup_import` lines and the GNU readelf version line from
+`readelf --version`. Keep the report and private logs local. Each line
+counts the objects by confirmed blocker and missing evidence. It also
+counts fixed-vocabulary warning templates and, where available, the
+failed symbol-table row checks. [Interpretation and binutils comparison](../work-packages/WP-7/DUP_IMPORT_DIAGNOSTICS.md)

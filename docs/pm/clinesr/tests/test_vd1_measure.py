@@ -1,6 +1,7 @@
 """Offline integration tests for the standalone ClineSR kit."""
 import csv
 import gzip
+import hashlib
 import json
 from pathlib import Path
 import stat
@@ -238,6 +239,84 @@ class MeasurementKitTests(unittest.TestCase):
         for path in ('/root/testing/leaf','/root/testcase2/leaf','/root/leaf-ut.extra','/root/leaf_tests'):
             with self.subTest(path=path):
                 self.assertFalse(test_path(path))
+
+    def test_rc5_duplicate_import_replay_reports_object_blockers(self):
+        path = self.report('0000012')
+        (path/'evidence').mkdir()
+        receipts = []
+
+        def evidence(payload):
+            payload = payload.encode()
+            name = 'evidence/' + hashlib.sha256(payload).hexdigest() + '.txt'
+            (path/(name+'.gz')).write_bytes(gzip.compress(payload))
+            return name
+
+        def receipt(out, err, args=('--dyn-syms',), **fields):
+            pair = [evidence(out), evidence(err)]
+            receipts.append({'argv':['readelf',*args,PRIVATE_LABEL],'returncode':0,'error':'',
+                             'stdout_evidence':pair[0],'stderr_evidence':pair[1],
+                             'stdout_truncated':False,'stderr_truncated':False,**fields})
+            return pair
+
+        warning = "readelf: Warning: local symbol 3 found at index >= .dynsym's sh_info value of 1\n"
+        row_table = (
+            "Symbol table '.dynsym' contains 4 entries:\n"
+            ' 0: 0000 0 NOTYPE LOCAL DEFAULT UND\n'
+            f' 1: 0000 0 FUNC GLOBAL DEFAULT UND {PRIVATE_LABEL}\n'
+            f' 2: 0000 0 FUNC GLOBAL DEFAULT UND {PRIVATE_LABEL}\n'
+            ' 3: 0000 0 NOTYPE LOCAL DEFAULT UND\n\n'
+        )
+        duplicate = {'name':PRIVATE_LABEL, 'section':'UND'}
+
+        def obj(refs, markers=None, **fields):
+            return {'machine':'ARM','class':'ELF32','endianness':'little','type':'DYN',
+                    'duplicate_dynsym_identities':[PRIVATE_LABEL],
+                    'imports':[duplicate,duplicate],'exports':[],
+                    'export_inventory_diagnostics':markers or ['DUPLICATE_DYNSYM_IDENTITY'],
+                    'export_inventory_evidence':refs,**fields}
+
+        good = obj(receipt('primary ok',warning) + receipt('relocs','',('-r',)),
+                   ['IMPORT_DUPLICATE_ENTRIES','DYNSYM_SH_INFO_LOCAL'])
+        near = obj(receipt('near',warning.replace('>=', '>') + f'{PRIVATE_LABEL}: Warning: {PRIVATE_LABEL}\n'))
+        other = obj(receipt('other', warning) +
+                    receipt('relocs clipped',f'readelf: Error: invalid section {PRIVATE_LABEL}\n',
+                            ('-r',),stderr_truncated=True))
+        blank = obj(receipt(row_table,warning), ['DUPLICATE_DYNSYM_IDENTITY','DYNSYM_ROWS_INCONSISTENT'])
+        versioned = dict(duplicate, name=PRIVATE_LABEL+'@V (2)', version='V', version_index=2)
+        version = obj(receipt('version',warning), ['VERSION_RECORDS_INCONSISTENT'],
+                      duplicate_dynsym_identities=[PRIVATE_LABEL+'@V'],imports=[versioned,versioned])
+        defined = obj(receipt('defined',warning), imports=[duplicate],exports=[dict(duplicate,section='1')])
+        broken = receipt('broken','damaged evidence')
+        damaged = path/(broken[1]+'.gz')
+        damaged.write_bytes(gzip.compress(b'wrong digest'))
+        unverified = obj(broken)
+        stale = obj([evidence('unlogged stdout'),evidence(warning)])
+        redirected = receipt('redirected','')
+        alias = path/(redirected[1]+'.gz')
+        # The empty stderr is shared with the success case. Use another name to
+        # exercise an evidence symlink while leaving the success case intact.
+        redirect_target = path/(evidence('symlink payload')+'.gz')
+        redirected[1] = redirect_target.relative_to(path).as_posix()
+        redirect_target.unlink()
+        redirect_target.symlink_to(alias)
+        for side, objects in (('baseline',[good,near,other,blank,version,defined,unverified,stale]),
+                              ('candidate',[good,obj(redirected)])):
+            (path/(side+'-manifest.json.gz')).write_bytes(gzip.compress(json.dumps({'elf_objects':objects}).encode()))
+        (path/'collection.log').write_text(''.join(json.dumps(item)+'\n' for item in receipts))
+
+        output = self.run_kit('detail','0000012').stdout
+        baseline = next(line for line in output.splitlines() if line.startswith('d_dup_import baseline'))
+        self.assertIn("objects 8 outcomes {'blocked': 5, 'eligible': 1, 'unverified': 2}", baseline)
+        for reason in ('READELF_TEXT_UNMATCHED','RELOCATION_OUTPUT_TRUNCATED',
+                       'ROWS_INCONSISTENT','DUPLICATE_DEFINED_ENTRY','VERSION_RECORDS_INCONSISTENT',
+                       'DUPLICATE_VERSION_MISMATCH','READELF_EVIDENCE_UNAVAILABLE',
+                       'COLLECTOR_RECEIPT_UNAVAILABLE','UNNAMED_NONZERO_LOCAL_ROW'):
+            self.assertIn(f"'{reason}': 1",baseline)
+        self.assertIn("'OTHER_DIAGNOSTIC': 2",baseline)
+        self.assertIn("warning: local symbol <n> found at index > .dynsym's sh_info value of <n>",baseline)
+        self.assertIn('error: invalid section <text>',baseline)
+        self.assertIn("d_dup_import candidate objects 2 outcomes {'eligible': 1, 'unverified': 1}",output)
+        self.assertIn('END OF VD-1 DETAIL',output)
 
     def test_summary_uses_receipt_without_opening_results(self):
         path = self.report('0000001')

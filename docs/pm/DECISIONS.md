@@ -227,3 +227,32 @@ The owner decided on November 30 to report test binaries outside gating
 and route unimported GNU unique C++ and executable removals to owner
 review. The PM approved the bounded import-duplicate exception.
 [Work package](work-packages/WP-6/PROMPT.md)
+
+## WP-7 native RC5 acceptance and duplicate-import follow-up
+
+The PM verified and accepted v1.5.3-rc5 (`8c627ec`). The full ClineSR
+run completed with exit 1 in 1,886 s at 9,620 MB peak RSS and produced a
+2.61 GB report. On ClineSR, Python 3.10.22 ran 414 tests with zero failures.
+
+| Native RC5 observation | Count |
+| --- | ---: |
+| INCOMPATIBLE | 6,889 |
+| `EXPORT_REMOVED` | 5,756 |
+| `DEFAULT_VERSION_LOOKUP_LOST` | 1,131 |
+| `DATA_SIZE_DECREASED` | 1 |
+| `VERSION_DEFINITION_REMOVED` | 1 |
+| Review symbols | 87,725 |
+| Review groups | 756 |
+| `WEAK_CXX` review symbols | 83,779 |
+| `UNIQUE_CXX` review symbols | 1,683 |
+| `EXECUTABLE_EXPORT` review symbols | 2,263 |
+| Test-scope objects | 1,166 |
+
+`informational_inventory_diagnostics` was empty. Each side still had
+343 duplicate-dynsym objects, with 341 import+import and two export+export.
+The previous kit observed about 12,200 local-symbol-beyond-`sh_info`
+warning lines per side and a small number of section metadata and other
+diagnostics on other objects. Warning-line counts cannot identify which
+RC5 condition failed for each object. WP-7 is P2 and keeps the RC5
+decision in force while Kit 12 collects the native blocker counts.
+[Replay procedure](work-packages/WP-7/DUP_IMPORT_DIAGNOSTICS.md)

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# VD-1 measurement kit (revision 11). FOR CLINESR ONLY. Measurement only, not acceptance.
+# VD-1 measurement kit (revision 12). FOR CLINESR ONLY. Measurement only, not acceptance.
 #
 # Usage, from the ClineSR workspace root:
 #   bash .local-work/vd1_measure.sh check
@@ -15,6 +15,7 @@
 #   Revision 9: reads aggregate receipts and streams findings, manifests and legacy reports.
 #   Revision 10: checks gzip CRCs and keeps unaffected sections readable.
 #   Revision 11: counts test scope, export review kinds and informational inventory diagnostics.
+#   Revision 12: diagnoses the RC5 import-duplicate exception from saved report evidence.
 #
 # Revision 5 adds 'rerun' (same sample, another published tool commit) and 'detail'
 # (name-free breakdowns of one report). Existing WORK directories from revision 4.2 remain valid.
@@ -227,6 +228,7 @@ cmd_rerun() {
 report_safety() {
 cat <<'PYTHON'
 import gzip
+import hashlib
 
 STATES = set("COMPATIBLE INCOMPATIBLE IDENTICAL UNKNOWN NOT_APPLICABLE NOT_EXECUTED COMPLETE PARTIAL FAILED PASS FAIL PENDING NONE BLOCKED".split())
 DIMENSIONS = set("elf abi api headers linking compiler_runtime kernel ipc commands filesystem packages services security runtime hardware network performance".split())
@@ -990,7 +992,7 @@ w, *tags = sys.argv[1:]
 tags = list(dict.fromkeys(tags))
 def size(p):
     return sum(os.path.getsize(os.path.join(r, f)) for r, _, fs in os.walk(p) for f in fs)
-print('VD-1 RESULT (revision 11, counts only)')
+print('VD-1 RESULT (revision 12, counts only)')
 print('sample: base_rpms', len(os.listdir(f'{w}/base')), 'cand_rpms', len(os.listdir(f'{w}/cand')),
       'base_bytes', size(f'{w}/base'), 'cand_bytes', size(f'{w}/cand'))
 for tag in tags:
@@ -1032,7 +1034,7 @@ r = f'{w}/report-{tag}'
 C = collections.Counter
 def top(counter, n=15):
     return dict(counter.most_common(n))
-print(f'VD-1 DETAIL (revision 11, tag {tag}, counts only)')
+print(f'VD-1 DETAIL (revision 12, tag {tag}, counts only)')
 # Full repositories, from the header scan made by 'prepare' (no names printed).
 maps = {}
 for side in ('BASE', 'CAND'):
@@ -1123,6 +1125,221 @@ def elf_type(obj):
     return fixed(str(obj.get('type') or '').split(' ', 1)[0], TYPES)
 def ident(o):
     return (o.get('package_path') or o.get('path'), o.get('build_id'), o.get('size'))
+
+
+# Match the RC5 predicate exactly. The wider pattern only labels rejected text.
+RC5_SH_INFO = re.compile(
+    r"(?:[^:\s]*/)?(?:[\w.-]*readelf): Warning: local symbol \d+ found at index >= \.dynsym's sh_info value of \d+"
+)
+EVIDENCE_REF = re.compile(r'evidence/([a-f0-9]{64})\.txt(?:\.gz)?')
+WARNING_WORDS = frozenset((
+    'local', 'symbol', 'found', 'at', 'index', '>=', '>', '<=', '<', '=',
+    ".dynsym's", ".symtab's", '.dynsym', '.symtab', 'sh_info', 'value', 'of',
+    'is', 'in', 'the', 'section', 'header', 'size', 'offset', 'table',
+    'version', 'invalid', 'unexpected', 'missing', 'out', 'range',
+))
+
+
+def warning_template(line):
+    # Construct the public shape from fixed vocabulary only, even for malformed lines.
+    prefix = re.match(r'^\S*readelf\S*:\s*(Warning|Error):\s*', line, re.I)
+    level = prefix[1].lower() if prefix else 'unrecognized prefix'
+    message = line[prefix.end():] if prefix else line
+    words = []
+    for word in message.split()[:32]:
+        token = word.lower()
+        if word.isascii() and word.isdecimal():
+            words.append('<n>')
+        elif token in WARNING_WORDS:
+            words.append(token)
+        elif not words or words[-1] != '<text>':
+            words.append('<text>')
+    return level + ': ' + ' '.join(words)
+
+
+def evidence_lines(root, ref, failed):
+    match = EVIDENCE_REF.fullmatch(ref)
+    if not match:
+        raise ValueError('invalid evidence reference')
+    path = os.path.join(root, ref)
+    if not path.endswith('.gz') and not os.path.isfile(path):
+        path += '.gz'
+    if (os.path.realpath(path) != os.path.join(os.path.realpath(root), 'evidence', os.path.basename(path))
+            or os.path.islink(path) or not os.path.isfile(path) or path in failed):
+        raise ValueError('unavailable report evidence')
+    digest = hashlib.sha256()
+    opener = gzip.open if path.endswith('.gz') else open
+    with opener(path, 'rb') as stream:
+        while raw := stream.readline(CHUNK + 1):
+            if len(raw) > CHUNK:
+                raise ValueError('evidence line exceeds decoder limit')
+            digest.update(raw)
+            yield from raw.decode('utf-8', 'replace').splitlines()
+    if digest.hexdigest() != match[1]:
+        raise ValueError('evidence digest mismatch')
+
+
+def warning_evidence(root, ref, failed):
+    exact, first, rejected = False, None, set()
+    for line in evidence_lines(root, ref, failed):
+        line = line.strip()
+        if not line:
+            continue
+        if RC5_SH_INFO.fullmatch(line):
+            exact = True
+            continue
+        rejected.add('READELF_TEXT_UNMATCHED' if re.search(r'local\s+symbol|sh_info', line, re.I)
+                     else 'OTHER_DIAGNOSTIC')
+        if first is None:
+            first = warning_template(line)
+    return exact, rejected, first
+
+
+DYNSYM_TABLE = re.compile(r"Symbol table '\.dynsym' contains (\d+) entries:")
+DYNSYM_ROW = re.compile(r'^[ \t]*(\d+):[ \t]+[0-9a-fA-F]+[ \t]+(?:0[xX][0-9a-fA-F]+|\d+)'
+                        r'[ \t]+(\S+)[ \t]+(\S+)[ \t]+(\S+)[ \t]+(\S+)(?:[ \t](.*))?$')
+
+
+def dynsym_row_details(root, ref, failed):
+    # A marker determines the RC5 outcome. This read explains which row checks
+    # failed, without retaining symbol rows or printing their contents.
+    details, advertised, tables, count, in_table = set(), 0, 0, 0, False
+    for line in evidence_lines(root, ref, failed):
+        if not in_table:
+            if line.startswith("Symbol table '.dynsym' contains"):
+                tables += 1
+                header = DYNSYM_TABLE.fullmatch(line)
+                if tables == 1 and header:
+                    advertised, in_table = int(header[1]), True
+            continue
+        if not line:
+            in_table = False
+            continue
+        row = DYNSYM_ROW.fullmatch(line)
+        if not row:
+            continue
+        index, typ, binding, visibility, section, name = row.groups()
+        if int(index) != count:
+            details.add('INDEX_SEQUENCE_MISMATCH')
+        if (typ not in ('NOTYPE','OBJECT','FUNC','SECTION','FILE','COMMON','TLS','IFUNC','GNU_IFUNC')
+                or binding not in ('LOCAL','GLOBAL','WEAK','UNIQUE','GNU_UNIQUE')
+                or visibility not in ('DEFAULT','INTERNAL','HIDDEN','PROTECTED')):
+            details.add('UNSUPPORTED_ROW_FIELDS')
+        if count == 0 and ((typ,binding,visibility,section) != ('NOTYPE','LOCAL','DEFAULT','UND')
+                           or (name or '').strip()):
+            details.add('NULL_ROW_MISMATCH')
+        if count and not name:
+            details.add('UNNAMED_NONZERO_LOCAL_ROW' if binding == 'LOCAL' else 'UNNAMED_NONZERO_NONLOCAL_ROW')
+        if count and name and '[...]' in name:
+            details.add('TRUNCATED_ROW_NAME')
+        count += 1
+    if tables != 1 or not advertised or advertised != count:
+        details.add('TABLE_COUNT_MISMATCH')
+    return details or {'ROW_DETAIL_NOT_REPRODUCED'}
+
+
+def readelf_receipts(root):
+    receipts = {}
+    path = os.path.join(root, 'collection.log')
+    if not os.path.isfile(path):
+        return receipts
+    with open(path, encoding='utf-8') as stream:
+        while line := stream.readline(CHUNK + 1):
+            if len(line) > CHUNK:
+                raise ValueError('collection receipt exceeds decoder limit')
+            row = json.loads(line)
+            argv = row.get('argv') or ()
+            if not argv or not os.path.basename(argv[0]).endswith('readelf'):
+                continue
+            stage = 'PRIMARY' if '--dyn-syms' in argv else 'RELOCATION' if '-r' in argv else None
+            pair = (row.get('stdout_evidence'), row.get('stderr_evidence'))
+            if stage and all(isinstance(ref, str) and EVIDENCE_REF.fullmatch(ref) for ref in pair):
+                status = set()
+                code, error = row.get('returncode'), row.get('error')
+                if (type(code) is int and code != 0) or (isinstance(error, str) and error):
+                    status.add(stage + '_COLLECTION_FAILED')
+                if row.get('stdout_truncated') is True or row.get('stderr_truncated') is True:
+                    status.add(stage + '_OUTPUT_TRUNCATED')
+                if (type(code) is not int or not isinstance(error, str)
+                        or any(type(row.get(field)) is not bool for field in ('stdout_truncated','stderr_truncated'))):
+                    status.add('COLLECTOR_RECEIPT_UNAVAILABLE')
+                key = (stage, pair)
+                value = frozenset(status)
+                if key in receipts and receipts[key] != value:
+                    value = frozenset({'COLLECTOR_RECEIPT_AMBIGUOUS'})
+                receipts[key] = value
+    return receipts
+
+
+def normalized_duplicate_name(row):
+    name = row.get('name') or ''
+    return re.sub(r'(?<=\S) \(\d+\)$', '', name) if '@' in name else name
+
+
+def duplicate_predicate(obj, names, receipts, root, failed):
+    """Replay RC5 from persisted structural checks, tool receipts and raw stderr."""
+    blocked, unavailable, row_details = set(), set(), set()
+    markers = obj.get('export_inventory_diagnostics')
+    if not isinstance(markers, list):
+        unavailable.add('STRUCTURAL_CHECKS_UNAVAILABLE')
+        markers = ()
+    if 'DYNSYM_ROWS_INCONSISTENT' in markers:
+        blocked.add('ROWS_INCONSISTENT')
+    if not all(obj.get(k) for k in ('machine','class','endianness','type')):
+        blocked.add('HEADER_FIELDS_MISSING')
+
+    # RC5 stores exports after its version-node filtering, and imports with their
+    # observed section and version requirement mapping. Replay the same name key.
+    exports = [row for row in obj.get('exports', ()) if normalized_duplicate_name(row) in names]
+    imports = [row for row in obj.get('imports', ()) if normalized_duplicate_name(row) in names]
+    if exports or any(row.get('section') not in (None, 'UND') for row in imports):
+        blocked.add('DUPLICATE_DEFINED_ENTRY')
+    counts = C(normalized_duplicate_name(row) for row in exports + imports)
+    if (not names or counts.keys() != names or any(n < 2 for n in counts.values())
+            or any(row.get('section') is None for row in imports)):
+        unavailable.add('DUPLICATE_ROWS_UNAVAILABLE')
+    if 'VERSION_RECORDS_INCONSISTENT' in markers:
+        blocked.add('VERSION_RECORDS_INCONSISTENT')
+        definitions = {row.get('name') for row in obj.get('version_definitions', ())}
+        requirements = {row.get('name') for row in obj.get('version_requirements', ())}
+        if (any(row.get('version') and row['version'] not in definitions for row in exports)
+                or any(row.get('version') and (row['version'] not in requirements
+                       or (row.get('version_index') is not None and not row.get('version_file')))
+                       for row in imports)):
+            blocked.add('DUPLICATE_VERSION_MISMATCH')
+
+    refs = obj.get('export_inventory_evidence') or obj.get('evidence') or ()
+    exact, first, evidence_complete = False, None, True
+    if len(refs) not in (2, 4):
+        unavailable.add('READELF_EVIDENCE_UNAVAILABLE')
+        return blocked, unavailable, first, row_details
+    if 'ROWS_INCONSISTENT' in blocked:
+        try:
+            row_details = dynsym_row_details(root, refs[0], failed)
+        except READ_ERRORS:
+            unavailable.add('ROW_DETAIL_UNAVAILABLE')
+    for offset, stage in ((0, 'PRIMARY'), (2, 'RELOCATION'))[:len(refs)//2]:
+        pair = tuple(refs[offset:offset+2])
+        for code in receipts.get((stage, pair), ('COLLECTOR_RECEIPT_UNAVAILABLE',)):
+            (unavailable if code.startswith('COLLECTOR_RECEIPT_') else blocked).add(code)
+        try:
+            matched, rejected, template = warning_evidence(root, pair[1], failed)
+        except READ_ERRORS:
+            evidence_complete = False
+            unavailable.add('READELF_EVIDENCE_UNAVAILABLE')
+            continue
+        exact |= matched
+        blocked.update(rejected)
+        if first is None:
+            first = template
+    if evidence_complete and not exact and not blocked.intersection({'READELF_TEXT_UNMATCHED','OTHER_DIAGNOSTIC'}):
+        blocked.add('SH_INFO_WARNING_MISSING')
+    return blocked, unavailable, first, row_details
+
+
+receipts = section('collection_log',lambda:readelf_receipts(r),{})
+
+
 class ManifestStats:
     def __init__(self, side):
         self.side = side
@@ -1134,6 +1351,8 @@ class ManifestStats:
         self.role_type, self.path_class, self.shape = C(), C(), C()
         self.flags, self.sigs = C(), C()
         self.unflagged = C()
+        self.dup_outcomes, self.dup_blocked, self.dup_unavailable, self.dup_templates = C(), C(), C(), C()
+        self.dup_row_details, self.dup_blocker_sets = C(), C()
 
     def collect(self,o):
         self.total += 1
@@ -1161,6 +1380,16 @@ class ManifestStats:
             self.duplicate_paths[leaf] += 1
             if sha_key:
                 self.duplicate_bytes[sha_key] += 1
+            blocked, unavailable, first, row_details = duplicate_predicate(o, dups, receipts, r, failed)
+            self.dup_outcomes['blocked' if blocked else 'unverified' if unavailable else 'eligible'] += 1
+            self.dup_blocked.update(blocked)
+            if blocked:
+                self.dup_blocker_sets['+'.join(sorted(blocked))] += 1
+            self.dup_unavailable.update(unavailable)
+            self.dup_row_details.update(row_details)
+            if first is not None:
+                self.dup_templates[first if first in self.dup_templates or len(self.dup_templates) < 16
+                                   else 'additional templates'] += 1
         self.role_type[f'{role}/{typ}'] += 1
         self.path_class[pc] += 1
         if o.get('export_inventory_status') != 'UNKNOWN' and not dups:
@@ -1250,6 +1479,14 @@ class ManifestStats:
               'duplicate_source',dict(sorted(self.duplicate_sources.items())),
               'byte_identical_on_other_side',identical,'different_sha256_on_other_side',compared-identical,
               'identity_unverified',self.duplicate_shapes.total()-compared)
+        if self.duplicate_shapes:
+            print('d_dup_import',side,'objects',self.duplicate_shapes.total(),
+                  'outcomes',dict(sorted(self.dup_outcomes.items())),
+                  'blocked_by',dict(sorted(self.dup_blocked.items())),
+                  'top_blocker_combinations',top(self.dup_blocker_sets,12),
+                  'unverified_by',dict(sorted(self.dup_unavailable.items())),
+                  'row_details',dict(sorted(self.dup_row_details.items())),
+                  'first_unmatched_warning_templates',dict(sorted(self.dup_templates.items())))
 
 
 manifests = {side:ManifestStats(side) for side in SIDES}
