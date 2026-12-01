@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# VD-1 measurement kit (revision 10). FOR CLINESR ONLY. Measurement only, not acceptance.
+# VD-1 measurement kit (revision 11). FOR CLINESR ONLY. Measurement only, not acceptance.
 #
 # Usage, from the ClineSR workspace root:
 #   bash .local-work/vd1_measure.sh check
@@ -14,6 +14,7 @@
 #   reason-code-based classification, owner-review and copy-relocation counts).
 #   Revision 9: reads aggregate receipts and streams findings, manifests and legacy reports.
 #   Revision 10: checks gzip CRCs and keeps unaffected sections readable.
+#   Revision 11: counts test scope, export review kinds and informational inventory diagnostics.
 #
 # Revision 5 adds 'rerun' (same sample, another published tool commit) and 'detail'
 # (name-free breakdowns of one report). Existing WORK directories from revision 4.2 remain valid.
@@ -255,6 +256,9 @@ REASONS = set("""
     VERSION_RECORDS_INCONSISTENT HEADER_FIELDS_MISSING OBJECT_INCOMPLETE COPY_RELOC_SIZE_CHANGED
     SYMBOL_BINDING_WEAKENED SYMBOL_BINDING_STRENGTHENED DYNAMIC_WEAK_SEMANTICS
     WEAK_CXX_EXPORT_REMOVED_UNREFERENCED WEAK_CXX_EXPORT_REMOVAL_ACCEPTED WEAK_CXX_EXPORT_REMOVAL_REJECTED
+    TEST_BINARY_SCOPE UNIQUE_CXX_EXPORT_REMOVED_UNREFERENCED EXECUTABLE_EXPORT_REMOVED_UNREFERENCED
+    UNIQUE_CXX_EXPORT_REMOVAL_ACCEPTED UNIQUE_CXX_EXPORT_REMOVAL_REJECTED
+    EXECUTABLE_EXPORT_REMOVAL_ACCEPTED EXECUTABLE_EXPORT_REMOVAL_REJECTED UNCLASSIFIED
     ARTIFACT_INTEGRITY_FAILED BYTE_IDENTICAL_OBJECT PROVIDER_BYTE_IDENTICAL REQUIREMENT_SATISFIED COVERAGE_UNIT_FAILED DUPLICATE_REQUIRED_CHECK_ID
 """.split())
 
@@ -563,7 +567,7 @@ SUMMARY_STATES = {
 SUMMARY_FIELDS = (*SUMMARY_STATES, 'statistics','finding_counts','errors','linking_summary',
                   'linking_detail_counts','export_incomplete_by_reason','removed_exports','review',
                   'identical_objects','identical_objects_with_incomplete_inventory','coverage_duplicate_check_ids',
-                  'coverage_unit_failures','missing_reason_codes')
+                  'coverage_unit_failures','missing_reason_codes','test_scope','informational_inventory_diagnostics')
 
 
 def run_summary(root):
@@ -610,6 +614,9 @@ COLLECTORS = {'readelf','rpm','rpm2cpio','nm','abidiff','clang','pkg-config'}
 EXCEPTIONS = {'ValueError','RuntimeError','TypeError','KeyError','OSError','IndexError','AttributeError',
               'MemoryError','TimeoutError','AssertionError','OverflowError'}
 TARGET_REASONS = ('EXPORT_REMOVED','DEFAULT_VERSION_LOOKUP_LOST')
+POLICY_REASONS = ('TEST_BINARY_SCOPE','UNIQUE_CXX_EXPORT_REMOVED_UNREFERENCED','EXECUTABLE_EXPORT_REMOVED_UNREFERENCED')
+REVIEW_KINDS = {'WEAK_CXX','UNIQUE_CXX','EXECUTABLE_EXPORT'}
+INFORMATIONAL_INVENTORY = {'IMPORT_DUPLICATE_ENTRIES','DYNSYM_SH_INFO_LOCAL'}
 
 
 def print_summary(summary):
@@ -628,10 +635,7 @@ def print_summary(summary):
     for label, allowed in (('by_reason',REASONS),('by_binding',BINDINGS|{'LOCAL','UNKNOWN'}),
                            ('by_type',SYMBOL_TYPES),('by_cxx_class',CXX)):
         print('  removed_'+label,counts(removed.get(label),allowed))
-    review = mapping(summary.get('review'))
-    if review:
-        print('review',number_map(review,('required','accepted','rejected','pending','unmatched','groups_required','groups_pending'))
-              | {'status':fixed(review.get('status'),{'NONE','PENDING','COMPLETE'})})
+    print_policy(summary)
     print('identity_and_coverage',number_map(summary,('identical_objects','identical_objects_with_incomplete_inventory',
                                                    'coverage_duplicate_check_ids','missing_reason_codes')))
     print('coverage_unit_failures',counts(summary.get('coverage_unit_failures'),EXCEPTIONS))
@@ -651,6 +655,25 @@ def print_summary(summary):
     details = mapping(summary.get('linking_detail_counts'))
     print('linking_detail_counts', {key:counts(details.get(key),choices) for key,choices in
           (('by_status',STATES),('by_state',REASONS),('by_kind',KINDS | {'version','import','needed'})) if key in details})
+
+
+def print_policy(summary):
+    review = mapping(summary.get('review'))
+    if review:
+        print('review',number_map(review,('required','accepted','rejected','pending','unmatched','groups_required','groups_pending'))
+              | {'status':fixed(review.get('status'),{'NONE','PENDING','COMPLETE'})})
+        by_kind = {kind:number_map(value,('required','pending','accepted','rejected'))
+                   for kind,value in mapping(review.get('by_kind')).items() if kind in REVIEW_KINDS}
+        if by_kind:
+            print('review_by_kind',by_kind)
+    test_scope = mapping(summary.get('test_scope'))
+    if test_scope:
+        print('test_scope',number_map(test_scope,('objects','findings'))
+              | {'by_original_reason':counts(test_scope.get('by_original_reason'),REASONS)})
+    inventory = mapping(summary.get('informational_inventory_diagnostics'))
+    if inventory:
+        print('informational_inventory_diagnostics',
+              {side:counts(inventory.get(side),INFORMATIONAL_INVENTORY) for side in SIDES})
 
 
 def csv_cell(value):
@@ -686,7 +709,7 @@ def cxx(name):
     return 'template' if re.search(r'I.+E',name[2:]) else 'other'
 
 
-TEST_DIR = re.compile(r'(?:testcase|tests?|unittests?|gtest)')
+TEST_DIR = re.compile(r'(?:testcase|tests?|unittests?|gtest|usr-ut)')
 TEST_SUFFIX = re.compile(r'(?:-ut|_ut|-test|_test|unittests|-tests)$')
 
 
@@ -696,9 +719,10 @@ def test_path(path):
 
 
 def object_kind(obj):
-    typ = str(obj.get('type') or '').split(' ',1)[0]
-    pie = any('PIE' in flag.split() or flag.endswith(':PIE') for flag in obj.get('dynamic_flags') or ())
-    if typ == 'EXEC' or typ == 'DYN' and (obj.get('interpreter') or pie):
+    typ = (obj.get('type') or '').split(' ',1)[0]
+    pie = any(flag.startswith('FLAGS_1:') and 'PIE' in flag.split(':',1)[1].split()
+              for flag in obj.get('dynamic_flags') or ())
+    if typ == 'EXEC' or pie or (typ == 'DYN' and obj.get('interpreter') and not obj.get('soname')):
         return 'executable'
     if typ == 'DYN':
         return 'shared_library'
@@ -720,6 +744,7 @@ class FindingTriage:
         self.findings = 0
         self.by_status = C()
         self.linking = C()
+        self.policy_rows = C()
         self.text_refs = 0
         self.target_rows = {}
         self.targets_by_object = collections.defaultdict(set)
@@ -737,13 +762,17 @@ class FindingTriage:
         self.text_refs += row.get('text_ref') not in (None,'')
         if s == 'INCOMPATIBLE' and d == 'linking':
             self.linking[r] += 1
-        if s != 'INCOMPATIBLE' or d != 'abi' or r not in TARGET_REASONS:
+        if r in POLICY_REASONS:
+            self.policy_rows[f'{r}/{s}'] += 1
+        original = row.get('scope_original_reason')
+        policy_symbol = (r in POLICY_REASONS and (r != 'TEST_BINARY_SCOPE' or original in TARGET_REASONS))
+        if d != 'abi' or not (policy_symbol or s == 'INCOMPATIBLE' and r in TARGET_REASONS):
             return
         component = csv_cell(row.get('component'))
         name = symbol_value(row.get('baseline'))
         if not name:
             leaf = csv_cell(row.get('interface'))
-            if r == 'EXPORT_REMOVED':
+            if r == 'EXPORT_REMOVED' or original == 'EXPORT_REMOVED':
                 name = leaf
             elif leaf.endswith(':default lookup'):
                 name = leaf.removesuffix(':default lookup')
@@ -901,7 +930,10 @@ class FindingTriage:
                 objects[r][component] += 1
             else:
                 missing[r] += 1
-        for r in TARGET_REASONS:
+        print('policy_triage_by_reason_status',dict(sorted(self.policy_rows.items())))
+        for r in (*TARGET_REASONS, *POLICY_REASONS):
+            if r in POLICY_REASONS and r not in rows:
+                continue
             obj_counts = objects[r]
             histogram = C()
             for n in obj_counts.values():
@@ -913,7 +945,7 @@ class FindingTriage:
             def share(limit):
                 count = sum(n for _,n in tops[:limit])
                 return {'findings':count,'percent':round(100*count/total,4) if total else None}
-            print('incompatible_triage',r,'object_kind/binding/cxx_class/versioned/importers/test_path',dict(sorted(rows[r].items())))
+            print('incompatible_triage' if r in TARGET_REASONS else 'policy_triage',r,'object_kind/binding/cxx_class/versioned/importers/test_path',dict(sorted(rows[r].items())))
             print('test_path_counts',r,{flag:tests[r][flag] for flag in ('test','non_test','unknown')})
             print('finding_concentration',r,'findings',total,'distinct_objects',len(obj_counts),
                   'distinct_packages',len(owners),'unattributed_objects',sum(not group for group in owner_sets),
@@ -958,7 +990,7 @@ w, *tags = sys.argv[1:]
 tags = list(dict.fromkeys(tags))
 def size(p):
     return sum(os.path.getsize(os.path.join(r, f)) for r, _, fs in os.walk(p) for f in fs)
-print('VD-1 RESULT (revision 10, counts only)')
+print('VD-1 RESULT (revision 11, counts only)')
 print('sample: base_rpms', len(os.listdir(f'{w}/base')), 'cand_rpms', len(os.listdir(f'{w}/cand')),
       'base_bytes', size(f'{w}/base'), 'cand_bytes', size(f'{w}/cand'))
 for tag in tags:
@@ -1000,7 +1032,7 @@ r = f'{w}/report-{tag}'
 C = collections.Counter
 def top(counter, n=15):
     return dict(counter.most_common(n))
-print(f'VD-1 DETAIL (revision 10, tag {tag}, counts only)')
+print(f'VD-1 DETAIL (revision 11, tag {tag}, counts only)')
 # Full repositories, from the header scan made by 'prepare' (no names printed).
 maps = {}
 for side in ('BASE', 'CAND'):
@@ -1025,7 +1057,7 @@ known_entries = {
     'index.html', 'linking-details.csv', 'package-symbol-summary.csv', 'packages.csv',
     'requirement-findings.csv', 'results.json', 'rpm-repository.json', 'run-summary.json',
     'summary.md', 'symbol-differences.csv', 'test-results.csv', 'coverage-details.json.gz',
-    'weak-export-review-details.csv',
+    'weak-export-review-details.csv', 'test-scope-objects.csv',
 }
 sizes = C()
 for entry in os.scandir(r):
@@ -1041,7 +1073,11 @@ stats = FindingTriage()
 manifest_files = section('findings',lambda:stats.read(r),{})
 print('findings',stats.findings,'by_dimension_status',top(stats.by_status,20))
 print('linking_incompatible_by_reason',dict(sorted(stats.linking.items())))
-section('run_summary',lambda:print('requirements_by_kind',requirement_counts(run_summary(r))))
+def detail_summary():
+    summary = run_summary(r)
+    print('requirements_by_kind',requirement_counts(summary))
+    print_policy(summary)
+section('run_summary',detail_summary)
 print('findings_with_text_ref',stats.text_refs)
 coverage = os.path.join(r,'coverage-details.json.gz')
 if os.path.isfile(coverage) and coverage not in failed:

@@ -186,3 +186,18 @@ Six focused tests passed. Both readers also completed on the RC3 RPM
 fixture, the WP-3b fixture and a separate RC3 report with a flipped
 baseline CRC byte. The corrupted control counted one baseline failure,
 and its candidate manifest and coverage sidecar remained readable.
+
+## Revision 11
+
+Published kit SHA-256 `22682f935b764b69671299db526ab55af07eae9092a867adad0de25dfe055fbd`.
+
+The readers now print test-scope totals, counts for the three owner-review
+kinds and informational ELF inventory diagnostics. Detail triage recognizes
+the three new policy reasons. The built-in test-path flag includes
+`usr-ut`. Executable classification uses ET_EXEC, DF_1_PIE, or ET_DYN with
+an interpreter and no SONAME.
+
+Both readers completed on a synthetic RC5 RPM repository report and the
+saved RC4 RPM report. The RC5 report exercised two configured test
+objects and two gated export regressions that moved to test scope. The
+name-free controls also covered all new reason and review labels.

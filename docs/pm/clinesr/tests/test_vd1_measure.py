@@ -197,12 +197,39 @@ class MeasurementKitTests(unittest.TestCase):
                     self.assertIn("coverage_sidecar_units {'abi': 0}",out)
         self.assertEqual(baseline.read_bytes(),damaged)
 
+    def test_policy_counters_and_triage_are_name_free(self):
+        path = self.report('0000011')
+        self.manifests(path,compact=True)
+        reasons = ('TEST_BINARY_SCOPE','UNIQUE_CXX_EXPORT_REMOVED_UNREFERENCED',
+                   'EXECUTABLE_EXPORT_REMOVED_UNREFERENCED')
+        data = {
+            'test_scope':{'objects':1,'findings':1,'by_original_reason':{'EXPORT_REMOVED':1}},
+            'review':{'by_kind':{kind:{'required':1,'pending':1} for kind in ('WEAK_CXX','UNIQUE_CXX','EXECUTABLE_EXPORT')}},
+            'informational_inventory_diagnostics':{'baseline':{'IMPORT_DUPLICATE_ENTRIES':1,'DYNSYM_SH_INFO_LOCAL':1}},
+        }
+        data['review']['by_kind'][PRIVATE_LABEL] = {'required':1}
+        data['test_scope']['by_original_reason'][PRIVATE_LABEL] = 0
+        (path/'run-summary.json').write_text(json.dumps(data))
+        with (path/'findings.csv').open('w',newline='') as stream:
+            writer = csv.writer(stream)
+            writer.writerow(('id','dimension','status','reason_code','scope_original_reason','component','interface','baseline'))
+            for i,reason in enumerate(reasons):
+                writer.writerow((i,'abi','UNKNOWN',reason,'EXPORT_REMOVED',f'/usr-ut/{PRIVATE_LABEL}',PRIVATE_LABEL,PRIVATE_LABEL))
+        for cmd in ('summary','detail'):
+            output = self.run_kit(cmd,'0000011').stdout
+            self.assertIn("test_scope {'objects': 1, 'findings': 1",output)
+            self.assertIn('review_by_kind',output)
+            self.assertIn('informational_inventory_diagnostics',output)
+            if cmd=='detail':
+                self.assertTrue(all(f'{reason}/UNKNOWN' in output for reason in reasons))
+                self.assertIn('policy_triage TEST_BINARY_SCOPE',output)
+
     def test_test_path_flag_boundaries(self):
         helper = KIT.read_text().split("report_safety() {\ncat <<'PYTHON'\n",1)[1].split('\nPYTHON\n',1)[0]
         namespace = {}
         exec(compile(helper,str(KIT),'exec'),namespace)
         test_path = namespace['test_path']
-        for segment in ('testcase','test','tests','unittest','unittests','gtest'):
+        for segment in ('testcase','test','tests','unittest','unittests','gtest','usr-ut'):
             with self.subTest(segment=segment):
                 self.assertTrue(test_path(f'/root/{segment}/leaf'))
         for suffix in ('-ut','_ut','-test','_test','unittests','-tests'):
