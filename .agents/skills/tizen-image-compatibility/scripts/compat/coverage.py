@@ -205,19 +205,23 @@ def assess_obligation(name, checks, findings=()):
     return [obligation(name, checks, findings)]
 
 
-def coverage_report(a, b, findings, tests, matrix, config, *, linking_details=None):
+def coverage_report(a, b, findings, tests, matrix, config, *, linking_details=None, test_scope=None):
     grouped = defaultdict(list); root_findings = defaultdict(list)
     for f in findings:
+        if f.get('scope') == 'TEST':
+            continue
         grouped[(f['dimension'], f['component'])].append(f)
         if f['dimension'] == 'linking' and (f.get('root_consumer_image') == 'baseline' or 'baseline consumers on candidate' in f['interface']):
             for root in f.get('_root_paths', (f.get('root_consumer', f['component']),)):
                 root_findings[root].append(f)
     right = {key: {o.get('path', o.get('name')): o for o in b.get(key, [])} for key in set(SECTIONS.values())}
     output = {}
+    scoped_only = set()
     for dim in DIMENSIONS:
         if dim not in config['analysis']['modes']:
             output[dim] = summarize([], True); continue
         units = []
+        skipped_test = False
         if dim == 'linking':
             missing = [f for f in findings if f.get('reason_code') == 'LOADER_ENV_MISSING']
             if missing:
@@ -226,6 +230,9 @@ def coverage_report(a, b, findings, tests, matrix, config, *, linking_details=No
                 continue
         for obj in a.get(SECTIONS.get(dim, ''), []):
             path = obj.get('path') or (obj['name'] + ':' + obj['arch'] if dim == 'packages' else obj.get('name'))
+            if test_scope is not None and (test_scope.scoped(path) or test_scope.matches(obj.get('package_path'))):
+                skipped_test = True
+                continue
             fs = grouped[(dim, path)]
             peer = right.get(SECTIONS.get(dim), {}).get(obj.get('path', obj.get('name')))
             units.extend(guarded_units(path, fs, assess_object, dim, path, obj, peer, fs,
@@ -244,12 +251,15 @@ def coverage_report(a, b, findings, tests, matrix, config, *, linking_details=No
                 for e in m.get('expected_tests', []):
                     if e.get('compiler') == 'custom':
                         units.extend(guarded_units(e['id'], (), assess_obligation, e['id'], e['checks']))
+        if not units and skipped_test:
+            scoped_only.add(dim)
+            units = [obligation('test binaries', [check('test scope','NOT_APPLICABLE')])]
         if not units: units = [obligation('inventory/assessment unavailable', [check('inventory', reason='Applicability unknown; no complete inventory/assessment')])]
         output[dim] = summarize(units)
     failures = []
     for dim, minimum in config['ci']['minimum_coverage'].items():
         actual = output[dim]['coverage_percent']
-        if actual is None or actual < minimum: failures.append({'dimension': dim, 'minimum_percent': minimum, 'actual_percent': actual})
+        if dim not in scoped_only and (actual is None or actual < minimum): failures.append({'dimension': dim, 'minimum_percent': minimum, 'actual_percent': actual})
     threshold = SEVERITIES.index(config['ci']['fail_on'])
     incompatible = [f['id'] for f in findings if f['status'] == 'INCOMPATIBLE' and SEVERITIES.index(f['severity']) <= threshold]
     # Reused stage/obligation failures may have no surviving finding row. Treat these as HIGH.

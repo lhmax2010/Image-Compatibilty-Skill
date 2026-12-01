@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.5.3-rc5
+
+- Report test-path ELF and consumer Findings outside compatibility and coverage gating by default.
+- Extend owner review to unimported GNU unique C++ and executable export removals.
+- Keep structurally verified export inventories complete for import-only duplicates accompanied solely by the dynsym sh_info warning.
+- Publish measurement kit revision 11 with count-only policy and inventory diagnostics.
+
 ## v1.5.3-rc4
 
 - Durably publish and stream-verify gzip manifests, coverage details and evidence. Record each compressed artifact in the run summary.

@@ -83,10 +83,10 @@ Owner: technical PM (Claude). Maintained by Codex from PM decisions. Baseline co
 
 | ART-INTEGRITY | PM native RC3 | P0 | CONFIRMED-exec | gzip report artifacts | Full-length baseline manifest failed CRC and stopped kit revision 9 | Accept | Durable publication, verification and retry, exit 3 on persistent failure or reuse corruption | RC4 and kit 10 | Closed. Full native RC4 verified both manifests, coverage and all 49,155 evidence files |
 
-| D-POL-TEST | Owner native triage | P1 | CONFIRMED-exec | Test objects | Test paths account for 9,319 removal findings | Accept | Report test binaries outside gating with configurable scope | WP-6 | Scheduled |
-| D-POL-UNIQUE | Owner native triage | P1 | CONFIRMED-exec | GNU unique C++ exports | 1,683 unimported removals in the exclusive triage | Accept | Owner review with retained import evidence | WP-6 | Scheduled |
-| D-POL-EXEC | Owner native triage | P1 | CONFIRMED-exec | Executable exports | 2,310 unimported removals in the exclusive triage | Accept | Owner review, preserve imported regressions | WP-6 | Scheduled |
-| D-DUP-IMPORT | PM native triage | P1 | CONFIRMED-exec | ELF inventory | Import duplicates account for 341 objects per side | Accept | Only reclassify import-only duplicate identities with the matching diagnostic class | WP-6 | Scheduled |
+| D-POL-TEST | Owner native triage | P1 | CONFIRMED-exec | Test objects | Test paths account for 9,319 removal findings | Accept | Report test binaries outside gating with configurable scope | WP-6 | Implemented in RC5. Native RC5 replay pending |
+| D-POL-UNIQUE | Owner native triage | P1 | CONFIRMED-exec | GNU unique C++ exports | 1,683 unimported removals in the exclusive triage | Accept | Owner review with retained import evidence | WP-6 | Implemented in RC5. Native RC5 replay pending |
+| D-POL-EXEC | Owner native triage | P1 | CONFIRMED-exec | Executable exports | 2,310 unimported removals in the exclusive triage | Accept | Owner review, preserve imported regressions | WP-6 | Implemented in RC5. Native RC5 replay pending |
+| D-DUP-IMPORT | PM native triage | P1 | CONFIRMED-exec | ELF inventory | Import duplicates account for 341 objects per side | Accept | Only reclassify import-only duplicate identities with the matching diagnostic class | WP-6 | Implemented in RC5. Native RC5 replay pending |
 
 ## Deferred / owner-decided
 

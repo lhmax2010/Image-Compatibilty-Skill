@@ -43,7 +43,7 @@ class LinkingDetails:
         self.db.executescript('''
             CREATE TABLE checks(
                 n INTEGER PRIMARY KEY, id TEXT UNIQUE, anchor TEXT, image TEXT, consumer TEXT, check_id TEXT, state TEXT,
-                provider TEXT, context TEXT, status TEXT, direction TEXT, direct INTEGER
+                provider TEXT, context TEXT, status TEXT, direction TEXT, direct INTEGER, scope TEXT, original_reason TEXT
             );
             CREATE TABLE roots(check_no INTEGER, root_no INTEGER);
         ''')
@@ -95,13 +95,16 @@ class LinkingDetails:
                               else 'symbol checks', consumer_path=item['consumer_path'],
                               consumer_image=image, root_consumer_image=direction, resolution=item['resolution'],
                               search_context=group, provider_path=None)
+                if item.get('scope') == 'TEST':
+                    record['scope'] = 'TEST'
                 self.records[anchor] = record
         else:
             anchor = entry_id
-        added = self.db.execute('INSERT OR IGNORE INTO checks VALUES(NULL,?,?,?,?,?,?,?,?,?,?,?)',
+        added = self.db.execute('INSERT OR IGNORE INTO checks VALUES(NULL,?,?,?,?,?,?,?,?,?,?,?,?,?)',
                                 (entry_id, anchor, image, item['consumer_path'], item['check_id'], item['resolution'],
                                  item.get('provider_path'), context_hash, item['status'], direction,
-                                 int(root == item['consumer_path'] and direction == image)))
+                                 int(root == item['consumer_path'] and direction == image),
+                                 item.get('scope'),item.get('scope_original_reason')))
         check_no = added.lastrowid if added.rowcount else self.db.execute(
             'SELECT n FROM checks WHERE id=?', (entry_id,)).fetchone()[0]
         self.record_root(check_no, root)
@@ -150,10 +153,13 @@ class LinkingDetails:
             direct[consumer][status] = count
         self.direct = direct
         if csv_path is not None:
-            rows = self.db.execute("""
+            scoped = self.db.execute("SELECT 1 FROM checks WHERE scope='TEST' LIMIT 1").fetchone()
+            extra = ',scope,original_reason,status' if scoped else ''
+            columns = COLUMNS + (('scope','scope_original_reason','status') if scoped else ())
+            rows = self.db.execute(f"""
                 SELECT id,anchor,image,consumer,check_id,state,provider,
-                    (SELECT count(DISTINCT root_no) FROM roots WHERE check_no=checks.n),context
+                    (SELECT count(DISTINCT root_no) FROM roots WHERE check_no=checks.n),context{extra}
                 FROM checks ORDER BY id
             """)
-            csv_rows(csv_path, COLUMNS, (dict(zip(COLUMNS, row)) for row in rows))
+            csv_rows(csv_path, columns, (dict(zip(columns, row)) for row in rows))
         return list(self.records.values())

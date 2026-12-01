@@ -185,3 +185,32 @@ and copied size satisfies this requirement. A proven mismatch gives
 `COPY_RELOC_SIZE_CHANGED`. Missing or ambiguous provider and loader evidence
 use the existing conservative requirement rules. Recollect old incomplete ELF
 inventories to obtain the new relocation evidence.
+
+
+## WP-6 export policies
+
+GCC uses `STB_GNU_UNIQUE` for vague-linkage data such as template static
+members, function-local statics in inline functions, guard variables and
+some typeinfo. The dynamic linker keeps a single instance per process.
+Clang emits weak copies for these entities in the compiler transition
+covered by this policy. The GNU unique C++ review rule applies only to
+removed exports with complete inventories and zero observed importers
+on either side. Review outside consumers and `RTLD_LOCAL` plugins that
+could rely on the shared instance.
+
+Executables are ET_EXEC, DF_1_PIE objects, or ET_DYN with an interpreter
+and no SONAME. Plugins loaded by a program can call back through its
+dynamic exports. Unimported export removals and default-version lookup
+losses on these objects enter review. An observed importer keeps the
+confirmed incompatibility. Shared-library lookup loss retains ordinary
+grading.
+
+The dynsym collector accepts the narrow readelf sh_info warning for an
+otherwise validated inventory when every duplicate identity consists of
+undefined imports. The loader resolves each relocation through its own
+symbol-table entry. Identical undefined entries can resolve to the same
+definition. ld.so uses the dynamic segment's symbol hash tables for lookup.
+The section header's `sh_info` is irrelevant to that process. The raw
+undefined rows and diagnostics remain available. Extra diagnostic classes,
+truncation, export duplicates and mixed duplicates keep their existing
+completeness gates. Older manifests require recollection for this exception.

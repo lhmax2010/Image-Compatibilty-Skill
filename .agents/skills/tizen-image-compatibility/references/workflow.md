@@ -170,3 +170,37 @@ enables that glibc behavior. See [the comparison rules](correctness.md#wp-4-expo
   private disk scratch with three times the image size plus a free-space reserve.
   On a host with `mkfs.erofs`, create standard fixtures using
   `bash "$SKILL/scripts/make_erofs_fixture.sh" .local-work/erofs-fixtures`.
+
+
+## WP-6 test scope and owner review
+
+`scope.test_paths` is a list of regular expressions matched against the
+original package or Rootfs path. Defaults match the whole path segments
+`testcase`, `test`, `tests`, `unittest`, `unittests`, `gtest` and `usr-ut`,
+or a basename ending in `-ut`, `_ut`, `-test`, `_test`, `unittests` or
+`-tests`. Matching is case-sensitive. The receipt records the active patterns.
+
+- `scope.test_binaries: report` adds TEST scope. INCOMPATIBLE becomes UNKNOWN
+  with LOW severity and `TEST_BINARY_SCOPE`. `scope_original_reason` retains
+  the underlying failure. Existing UNKNOWN and COMPATIBLE statuses remain.
+  Direct consumer scope governs dependency Findings. These rows contribute
+  to diagnostic reporting outside the compatibility gates and owner review.
+- `gate` treats those paths as ordinary production scope. The independent
+  `policy` settings still apply.
+- `exclude` counts test objects and omits their comparison rows. Original
+  inventory and production consumers' provider evidence remain available.
+
+Full per-object scope data is in `test-scope-objects.csv` and `results.json`.
+`test_scope.findings` and its reason counts reconcile with retained Finding
+rows. Repository requirement totals and detail CSVs account for requirements
+independently of their Finding examples.
+
+Owner review adds `UNIQUE_CXX` and `EXECUTABLE_EXPORT` to the existing
+`WEAK_CXX` kind. Group CSV rows carry a count for each kind, and detail
+rows carry `review_kind`. Existing group and weak-symbol decision IDs remain
+readable. The report counts distinct review IDs, so a loss of a default
+lookup and its removed export share one decision when they have the same
+symbol and kind. A symbol decision overrides its group. Review selection
+uses the enabled symbol-specific GNU unique or weak C++ rule first,
+then the executable rule. Each setting supports `review` and `incompatible`.
+[Policy evidence and rationale](correctness.md#wp-6-export-policies)

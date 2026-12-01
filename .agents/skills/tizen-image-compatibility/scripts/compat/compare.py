@@ -5,7 +5,7 @@ from pathlib import Path
 from collections import defaultdict
 from typing import Any
 from .core import DIMENSIONS, SEVERITIES, Tools, canonical, digest, finding
-from .elf import duplicate_dynsym_names, dynamic_exports, symbol_identity, symbol_multimap, target_abi_matches, arm_abi, version_nodes
+from .elf import elf_object_kind, duplicate_dynsym_names, dynamic_exports, symbol_identity, symbol_multimap, target_abi_matches, arm_abi, version_nodes
 from .linker import dependency_checks, loader_missing
 from .profile import INSTRUMENTATION_EXPORTS, instrumentation
 from .debuginfo import advanced_abi
@@ -13,6 +13,7 @@ from .source import declaration_reachability, header_inventory_complete
 from .elf import byte_identical, normalized_symbol_name
 from .symbol_rules import classify_symbol_change
 from .observation import Importers
+from .test_scope import TestScope
 
 
 def index(items: list[dict[str, Any]], key: str = 'path') -> dict[str, dict[str, Any]]:
@@ -50,12 +51,15 @@ def runtime_requirements(obj):
             'unwind_sections': obj.get('unwind_sections', [])}
 
 
-def compare_elf(a: dict[str, Any], b: dict[str, Any], *, importers=None, dynamic_weak=False, review=None, package_for=None) -> list[dict[str, Any]]:
+def compare_elf(a: dict[str, Any], b: dict[str, Any], *, importers=None, dynamic_weak=False, review=None, package_for=None, test_scope=None, policy=None) -> list[dict[str, Any]]:
     if importers is None:
         importers = Importers(a['elf_objects'], b['elf_objects'])
     findings = []
     old, new = index(a['elf_objects']), index(b['elf_objects'])
     for path, obj in old.items():
+        scoped = test_scope is not None and test_scope.register(path,obj.get('package_path') or path)
+        if scoped and test_scope.mode == 'exclude':
+            continue
         other = new.get(path)
         if obj.get('elf_runtime_role') == 'DEBUG_ONLY':
             findings.append(finding('abi',path,'dynamic export applicability',None,None,'NOT_APPLICABLE','INFO',
@@ -137,6 +141,14 @@ def compare_elf(a: dict[str, Any], b: dict[str, Any], *, importers=None, dynamic
             versions.setdefault((identity['base_name'], identity['version']), []).append(exported)
             if identity['default_version'] or identity['version'] is None:
                 defaults.setdefault(identity['base_name'], []).append(exported)
+        def removal_info(symbol):
+            return importers.removal(symbol,obj.get('inventory_path',obj['path']),
+                                     other.get('inventory_path',other['path']))
+
+        def review_removal(item, symbol):
+            if review is not None and not scoped and old_exports_complete and new_exports_complete:
+                review.grade(item,obj,package_for(path) if package_for else '',policy=policy,symbol=symbol)
+
         for name, symbol in left.items():
             identity = symbol_identity(name)
             # Explicit version imports accept either default or non-default definition.
@@ -148,7 +160,11 @@ def compare_elf(a: dict[str, Any], b: dict[str, Any], *, importers=None, dynamic
                 default_candidates = defaults.get(identity['base_name'], [])
                 if not default_candidates:
                     findings.append(finding('abi', path, identity['base_name'] + ':default lookup', name, None,
-                        'INCOMPATIBLE' if new_exports_complete else 'UNKNOWN', 'HIGH', 'ELF default-version lookup', ev))
+                        'INCOMPATIBLE' if new_exports_complete else 'UNKNOWN',
+                        'HIGH', 'ELF default-version lookup', ev))
+                    if review is not None and not scoped and old_exports_complete and new_exports_complete and elf_object_kind(obj)=='executable':
+                        findings[-1]['removal_context'] = removal_info(symbol)
+                        review_removal(findings[-1],symbol)
                 elif normalized_symbol_name(default_candidates[0]['name']) != name:
                     findings.append(finding('abi', path, identity['base_name'] + ':default lookup', name, default_candidates[0]['name'],
                         'UNKNOWN', 'HIGH', 'ELF default-version lookup', ev) |
@@ -158,10 +174,8 @@ def compare_elf(a: dict[str, Any], b: dict[str, Any], *, importers=None, dynamic
                     'ELF dynamic export/version comparison', ev, 'Previously linkable symbol or default symbol version is absent.' if new_exports_complete else 'Symbol not observed in an incomplete dynamic export inventory; absence is unproven.',
                     'Restore the exported ABI/version or rebuild and validate all affected consumers.', 'high') |
                     {'reason_code': 'EXPORT_REMOVED' if new_exports_complete else 'EXPORT_NOT_OBSERVED',
-                     'removal_context': importers.removal(symbol, obj.get('inventory_path', obj['path']),
-                                                         other.get('inventory_path', other['path']))})
-                if review is not None and old_exports_complete and new_exports_complete:
-                    review.grade(findings[-1], obj, package_for(path) if package_for else '')
+                     'removal_context':removal_info(symbol)})
+                review_removal(findings[-1],symbol)
             else:
                 if '@' not in name and symbol['name'] != next_symbol['name']:
                     findings.append(finding('abi', path, name + ':default symbol version', symbol['name'], next_symbol['name'],
@@ -268,15 +282,16 @@ def compare_packages(a: dict[str, Any], b: dict[str, Any]) -> list[dict[str, Any
     return findings
 
 
-def compare_static(a: dict[str, Any], b: dict[str, Any], config: dict[str, Any], *, linking_details=None, review=None) -> list[dict[str, Any]]:
+def compare_static(a: dict[str, Any], b: dict[str, Any], config: dict[str, Any], *, linking_details=None, review=None,
+                   test_scope=None) -> list[dict[str, Any]]:
+    test_scope = test_scope or TestScope(config)
     if 'repository' in a and 'repository' in b:
         from .repository import compare_repository
-        return compare_repository(a,b,config,review=review)[1]
+        return compare_repository(a,b,config,review=review,test_scope=test_scope)[1]
+    test_scope.consume_manifest(a,b)
     profiles = config['loader']['environments']
     candidate = profiles.get('candidate', b.get('loader_environment')) or {}
-    if config['policy']['weak_cxx_export_removal'] == 'incompatible':
-        review = None
-    elif review is None:
+    if review is None:
         from .weak_review import Review
         review = Review()
     from .package_analysis import Ownership
@@ -286,7 +301,7 @@ def compare_static(a: dict[str, Any], b: dict[str, Any], config: dict[str, Any],
         matches = owners.lookup(path)['owners']
         return owners.records[matches[0]]['name'] if len(matches) == 1 else ''
 
-    out = compare_elf(a, b, review=review, package_for=package_for,
+    out = compare_elf(a, b, review=review, package_for=package_for, test_scope=test_scope, policy=config['policy'],
                       dynamic_weak=candidate.get('ld_dynamic_weak') is True) + compare_api(a, b) + compare_packages(a, b)
     if not config['analysis']['ignore_build_ids']:
         other = index(b['elf_objects'])
@@ -304,10 +319,10 @@ def compare_static(a: dict[str, Any], b: dict[str, Any], config: dict[str, Any],
                 out.append(loader_missing(side))
         if candidate:
             target = b | {'loader_environment': candidate}
-            out += dependency_checks(target, 'candidate', details=linking_details)
+            out += dependency_checks(target, 'candidate', details=linking_details, test_scope=test_scope)
             if baseline:
                 out += dependency_checks(target, 'baseline consumers on candidate', a['elf_objects'],
-                                         consumer_manifest=a, details=linking_details)
+                                         consumer_manifest=a, details=linking_details, test_scope=test_scope)
     for dimension, key in [('filesystem', 'filesystem'), ('commands', 'commands'), ('services', 'services'),
         ('filesystem', 'configurations'), ('security', 'security_interfaces'), ('kernel', 'kernel'),
         ('hardware', 'hardware'), ('network', 'network'), ('packages', 'development'), ('compiler_runtime', 'runtime_libraries')]:
@@ -364,17 +379,24 @@ def compare_static(a: dict[str, Any], b: dict[str, Any], config: dict[str, Any],
                 'capability/coverage assessment', impact=limit['reason'], action='Provide the required tool, debug information, SDK or authorized target environment.'))
         for cap in manifest.get('capabilities', []):
             out.append(finding(cap['dimension'], label, 'subsystem detection', None, cap['reason'], cap['status'], 'INFO'))
-    return finalize(out, config)
+    return finalize(out, config, test_scope)
 
 
 
-def finalize(findings: list[dict[str, Any]], config: dict[str, Any]) -> list[dict[str, Any]]:
+def finalize(findings: list[dict[str, Any]], config: dict[str, Any], test_scope=None) -> list[dict[str, Any]]:
     active = set(config['analysis']['modes'])
     unique = {}
     payloads = {}
     for item in findings:
         if item['dimension'] in active:
-            item = dict(item, severity=config['severity_overrides'].get(item['dimension'], item['severity']))
+            if test_scope is not None:
+                item = test_scope.apply(item)
+                if item is None:
+                    continue
+            if item.get('reason_code') != 'TEST_BINARY_SCOPE':
+                item = dict(item, severity=config['severity_overrides'].get(item['dimension'], item['severity']))
+            else:
+                item = dict(item)
             ident = item['id']
             payload = canonical({k: v for k, v in item.items() if k != 'occurrences'})
             if ident in unique:

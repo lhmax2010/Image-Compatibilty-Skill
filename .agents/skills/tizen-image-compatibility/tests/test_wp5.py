@@ -153,7 +153,7 @@ class ReleaseTests(ReplayFixture):
         from compat.core import canonical, digest
         for item in (f for f in pending if 'review' in f):
             legacy_payload = {k:v for k,v in item.items() if k != 'id'}
-            legacy_payload['review'] = {k:v for k,v in item['review'].items() if k != 'group_review_id'}
+            legacy_payload['review'] = {k:v for k,v in item['review'].items() if k not in ('group_review_id','review_kind')}
             self.assertEqual(item['id'], 'TC-' + digest(canonical(legacy_payload).encode())[:16])
         self.assertEqual(len({r['group_review_id'] for r in records}),1)
         self.assertEqual(len(records),2)

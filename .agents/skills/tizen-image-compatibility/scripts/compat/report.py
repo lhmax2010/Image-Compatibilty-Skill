@@ -10,13 +10,15 @@ import tempfile
 from pathlib import Path
 from typing import Any
 from .coverage import coverage_report
+from .elf import INFORMATIONAL_INVENTORY
 from .package_analysis import analyze_packages
 from .profile import comparison_profile
 from .observation import incomplete_exports, removed_exports, valid_reason_code
 from .linker import summarize_unknowns
 from . import report_compact, weak_review
+from .test_scope import TestScope
 from .symbol_references import compact_findings
-from .report_io import FINDING_DETAIL_COLUMNS, finding_cells
+from .report_io import FINDING_DETAIL_COLUMNS, FINDING_SCOPE_COLUMNS, csv_rows, finding_cells
 from .core import DIMENSIONS, SCHEMA, STATUSES, canonical, expected_collectors, write_json
 
 
@@ -53,7 +55,8 @@ def collector_execution(a, b, config):
 
 def build_results(a: dict[str, Any], b: dict[str, Any], findings: list[dict[str, Any]],
                   tests: list[dict[str, Any]], matrix: list[dict[str, Any]], config: dict[str, Any], *,
-                  repository=None, linking_details=None) -> dict[str, Any]:
+                  repository=None, linking_details=None, test_scope=None) -> dict[str, Any]:
+    test_scope = test_scope or TestScope(config)
     if len({f['id'] for f in findings}) != len(findings):
         raise ValueError('Duplicate finding IDs: finalize findings before report aggregation')
     counts = Counter(f['status'] for f in findings)
@@ -69,7 +72,9 @@ def build_results(a: dict[str, Any], b: dict[str, Any], findings: list[dict[str,
             names = {p[side+'_object']:p['component'] for p in repository['elf_pairs'] if p[side+'_object']}
             views.append(manifest | {'elf_objects':[obj | {'path':names.get(obj['path'],obj['path'])}
                                                      for obj in manifest['elf_objects']]})
-    coverage, gate = coverage_report(*views, findings, tests, matrix, config, linking_details=linking_details)
+    scope_counts, scope_objects = test_scope.summary(findings)
+    coverage, gate = coverage_report(*views, findings, tests, matrix, config, linking_details=linking_details,
+                                     test_scope=test_scope)
     units = [unit for dimension in coverage.values() for unit in dimension['units']]
     duplicate_checks = sum(check.get('occurrences', 1) > 1 for unit in units for check in unit['required_checks'])
     unit_failures = Counter(unit['failure_class'] for unit in units if 'failure_class' in unit)
@@ -92,6 +97,12 @@ def build_results(a: dict[str, Any], b: dict[str, Any], findings: list[dict[str,
         **{key: profile[key] for key in ('comparison_validity', 'confounders', 'build_profile')},
         'identical_objects':len(identical),
         'identical_objects_with_incomplete_inventory':sum(f['incomplete_inventory'] for f in identical),
+        'test_scope':scope_counts,'test_scope_objects':scope_objects if test_scope.mode!='exclude' else [],
+        'test_paths':list(test_scope.patterns),'test_binaries':test_scope.mode,
+        'informational_inventory_diagnostics': {
+            side:dict(Counter(code for obj in manifest['elf_objects']
+                              for code in set(obj.get('export_inventory_diagnostics', ())) & INFORMATIONAL_INVENTORY))
+            for side,manifest in (('baseline',a),('candidate',b))},
         'coverage_duplicate_check_ids': duplicate_checks, 'coverage_unit_failures': dict(unit_failures),
         'execution': execution, 'linking_summary': summarize_unknowns(findings),
         **({'linking_detail_counts': linking_details.counts} if linking_details is not None else {}),
@@ -154,9 +165,15 @@ def generate(output: Path, a: dict[str, Any], b: dict[str, Any], results: dict[s
     tables = report_compact.ReportTables()
     if compact:
         serialized = [tables.encode(item) for item in serialized]
+    scope_objects = results.get('test_scope_objects',[])
+    scope_counts = results.get('test_scope',{})
     if report['csv']:
+        if scope_objects and results.get('test_binaries')!='exclude':
+            csv_rows(output/'test-scope-objects.csv',('component','path','findings','by_original_reason'),scope_objects)
         with (output / 'findings.csv').open('w', newline='') as stream:
             columns = FINDING_DETAIL_COLUMNS + (('text_ref',) if compact else ())
+            if any(f.get('scope')=='TEST' for f in results['findings']):
+                columns += FINDING_SCOPE_COLUMNS
             writer = csv.DictWriter(stream, fieldnames=columns)
             writer.writeheader()
             for index, finding in enumerate(results['findings']):
@@ -186,7 +203,7 @@ def generate(output: Path, a: dict[str, Any], b: dict[str, Any], results: dict[s
             export_repository(output, a, b, results)
         elif objective == 'EXPORT_SYMBOLS':
             from .rootfs_symbols import export_rootfs_symbols
-            export_rootfs_symbols(output, a, b, results)
+            export_rootfs_symbols(output, a, b, results, config)
     elif results.get('repository'):
         from .repository import count_symbol_differences
         count_symbol_differences(a, b, results)
@@ -264,8 +281,13 @@ def generate(output: Path, a: dict[str, Any], b: dict[str, Any], results: dict[s
             if repo.get('requirements'):
                 lines += ['Available-set requirements: '+canonical(repo['requirements']),
                           'See requirement-findings.csv for published detail rows when CSV is enabled. Set report.requirement_rows to all to include pre-existing baseline failures.']
+        if scope_counts.get('objects'):
+            lines += ['', '## Test binaries (not gating)', '', f"Objects: {scope_counts['objects']}; findings: {scope_counts['findings']}.",
+                      esc(scope_counts['by_original_reason'])]
+            if results.get('test_binaries')!='exclude':
+                lines += [''] + [f"- `{esc(row['path'])}` · {row['findings']}" for row in scope_objects]
         if results.get('review', {}).get('pending'):
-            lines += ['', '## '+weak_review.TITLE, '', weak_review.RATIONALE, '',
+            lines += ['', '## '+weak_review.TITLE, '', *weak_review.RATIONALES, '',
                       'Counts by C++ class', '', '| C++ class | Count |', '| --- | ---: |',
                       *(f'| {esc(name)} | {count} |' for name, count in sorted(review_classes.items())), '',
                       ('Top 20 libraries by pending count. See weak-export-review.csv for library decisions and weak-export-review-details.csv for individual decisions.'
@@ -324,16 +346,23 @@ def generate(output: Path, a: dict[str, Any], b: dict[str, Any], results: dict[s
             content += table([[p[k] for k in ('name','arch','inventory_status','baseline_nevra','candidate_nevra','status')]
                                for p in repo['packages'][:200]],['Package','Arch','Inventory','Baseline','Candidate','ABI result'])
             content += '<p>Package rows: '+str(len(repo['packages']))+'; preview: '+str(min(200,len(repo['packages'])))+'.</p>'
+        if scope_counts.get('objects'):
+            content += '<h2>Test binaries (not gating)</h2><p>'+esc(scope_counts)+'</p>'
+            if results.get('test_binaries')!='exclude':
+                content += table([[row[k] for k in ('path','findings','by_original_reason')] for row in scope_objects[:200]],
+                                 ['Path','Findings','Original reasons'])
+                if len(scope_objects)>200:
+                    content += '<p>First 200 objects shown. Full records are in the machine-readable report.</p>'
         if results.get('review', {}).get('pending'):
-            content += '<h2>'+esc(weak_review.TITLE)+'</h2><p>'+esc(weak_review.RATIONALE)+'</p>'
+            content += '<h2>'+esc(weak_review.TITLE)+'</h2>'+''.join('<p>'+esc(text)+'</p>' for text in weak_review.RATIONALES)
             content += '<p>Counts by C++ class</p>' + table(sorted(review_classes.items()), ['C++ class', 'Count'])
             if report['csv']:
                 content += '<p><a href="weak-export-review.csv">Library decisions</a> · <a href="weak-export-review-details.csv">Symbol details</a></p>'
             for pkg, lib in review_libraries:
                 rows = review_groups[pkg,lib]
                 content += '<details><summary>'+esc(f'{pkg} {lib} ({len(rows)})')+'</summary>'
-                content += table([[r[k] for k in ('review_id','symbol','demangled','cxx_class')] for r in rows[:5]],
-                                 ['Review ID','Symbol','Demangled','C++ class'])
+                content += table([[r[k] for k in ('review_id','symbol','demangled','cxx_class','review_kind')] for r in rows[:5]],
+                                 ['Review ID','Symbol','Demangled','C++ class','Review kind'])
                 if len(rows) > 5:
                     content += '<p>First 5 shown. Remaining symbols are in the machine-readable report.</p>'
                 content += '</details>'

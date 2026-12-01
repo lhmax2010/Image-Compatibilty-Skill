@@ -180,15 +180,18 @@ def classify(requirement, before, after, candidate_complete):
 def aggregate_consumer(rows):
     """Keep the diagnostic rows and attach each suppressed row to its finding."""
     reason = 'ALSO_UNSATISFIED_IN_BASELINE'
+
+    def original(row):
+        return row.get('scope_original_reason',row['reason_code'])
     missing = {row['soname']: row for row in rows if row['kind'] == 'DT_NEEDED'
-               and row['reason_code'] in (reason, 'NEEDED_SONAME_UNAVAILABLE')}
+               and original(row) in (reason, 'NEEDED_SONAME_UNAVAILABLE')}
     baseline = dict(missing)
     for row in rows:
-        if row['reason_code'] == reason:
+        if original(row) == reason:
             baseline.setdefault(row['soname'], row)
     for row in rows:
         anchor = missing.get(row['soname']) if row['kind'] in ('VERSION_NODE', 'VERSIONED_IMPORT', 'COPY_RELOCATION') else None
-        if anchor is None and row['reason_code'] == reason:
+        if anchor is None and original(row) == reason:
             anchor = baseline[row['soname']]
         row['suppressed_by'] = ''
         if anchor is not None and anchor is not row:
@@ -196,7 +199,7 @@ def aggregate_consumer(rows):
             anchor['suppressed_dependents'] = anchor.get('suppressed_dependents', 0) + 1
 
 
-def check_available_set(dictionaries, owners, components, complete, output=None, *, include_satisfied=False, row_mode='changes'):
+def check_available_set(dictionaries, owners, components, complete, output=None, *, include_satisfied=False, row_mode='changes', test_scope=None):
     left, right = (Providers(objects.values()) for objects in dictionaries)
     examples, by_reason, by_kind = [], Counter(), defaultdict(Counter)
     emitted_by_reason = Counter()
@@ -210,6 +213,9 @@ def check_available_set(dictionaries, owners, components, complete, output=None,
         nonlocal satisfied_written, identical_satisfied, omitted_rows
         for path,obj in dictionaries[0].items():
             if not runtime_object(obj):
+                continue
+            obj_path = obj.get('package_path') or path
+            if test_scope is not None and test_scope.mode == 'exclude' and test_scope.matches(obj_path):
                 continue
             package_id, nevra = owners[path]
             abi = abi_key(obj)
@@ -240,11 +246,14 @@ def check_available_set(dictionaries, owners, components, complete, output=None,
                         item = finding('linking', components[path], 'AVAILABLE_SET '+kind+' '+canonical(list(identity.values())),
                                        before, after, 'COMPATIBLE','INFO','repository available-set requirement comparison',
                                        obj.get('evidence'),limitation,reason_code='PROVIDER_BYTE_IDENTICAL' if same_provider else 'REQUIREMENT_SATISFIED')
-                        yield item | dict(scope='AVAILABLE_SET',consumer=path,package_id=package_id,
-                                          package_nevra=nevra,kind=kind,**identity)
+                        item.update(scope='AVAILABLE_SET',consumer=path,package_id=package_id,
+                                    package_nevra=nevra,kind=kind,**identity)
+                        if test_scope is not None:
+                            item = test_scope.apply(item,path=obj_path,key=components[path])
+                        if item is not None:
+                            yield item
                     continue
                 status, severity, code = outcome
-                by_kind[kind]['failed' if status=='INCOMPATIBLE' else 'unknown'] += 1
                 identity = {'soname':soname,'version':version,'symbol':symbol}
                 if kind == 'COPY_RELOCATION':
                     identity['copy_size'] = criterion
@@ -254,7 +263,12 @@ def check_available_set(dictionaries, owners, components, complete, output=None,
                                reason_code=code)
                 item.update(scope='AVAILABLE_SET', consumer=path, package_id=package_id, package_nevra=nevra,
                             kind=kind, **identity)
-                by_reason[code] += 1
+                if test_scope is not None:
+                    item = test_scope.apply(item,path=obj_path,key=components[path])
+                if item is None:
+                    continue
+                by_kind[kind]['failed' if item['status']=='INCOMPATIBLE' else 'unknown'] += 1
+                by_reason[item['reason_code']] += 1
                 details.append(item)
             aggregate_consumer(details)
             for item in details:
@@ -272,7 +286,7 @@ def check_available_set(dictionaries, owners, components, complete, output=None,
         for _ in rows():
             pass
     else:
-        csv_rows(output/'requirement-findings.csv',CSV_COLUMNS,rows())
+        csv_rows(output/'requirement-findings.csv',CSV_COLUMNS+('scope_original_reason','scope_original'),rows())
     summary = {'scope':'AVAILABLE_SET','by_kind':{kind:{k:counts[k] for k in ('satisfied','failed','unknown')}
                                                   for kind,counts in sorted(by_kind.items())},
                'by_reason':dict(sorted(by_reason.items())), 'finding_count':sum(by_reason.values()),

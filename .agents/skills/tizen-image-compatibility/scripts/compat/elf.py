@@ -10,7 +10,7 @@ from .profile import instrumentation
 
 HEADER_KEYS = {'Class': 'class', 'Data': 'endianness', 'OS/ABI': 'osabi',
                'ABI Version': 'abi_version', 'Type': 'type', 'Machine': 'machine', 'Flags': 'flags'}
-ELF_INVENTORY_REVISION = 8
+ELF_INVENTORY_REVISION = 9
 DYNAMIC_SYMBOL_ROW = re.compile(r'^[ \t]*(\d+):[ \t]+([0-9a-fA-F]+)[ \t]+(0[xX][0-9a-fA-F]+|\d+)[ \t]+(\S+)[ \t]+(\S+)'
                                 r'[ \t]+(\S+)[ \t]+(\S+)(?:[ \t](.*))?$')
 
@@ -56,6 +56,17 @@ def elf_runtime_role(text: str, size: int, stderr: str = '') -> str:
                 and ('X' not in flags or 'E' in permissions) for base, va, extent, permissions in loads):
             return 'RUNTIME_WITH_DEBUG' if dwarf else 'RUNTIME'
     return 'UNKNOWN'
+
+
+def elf_object_kind(obj):
+    kind = (obj.get('type') or '').split(' ',1)[0]
+    pie = any(flag.startswith('FLAGS_1:') and 'PIE' in flag.split(':',1)[1].split()
+              for flag in obj.get('dynamic_flags') or ())
+    if kind == 'EXEC' or pie or (kind == 'DYN' and obj.get('interpreter') and not obj.get('soname')):
+        return 'executable'
+    if kind == 'DYN':
+        return 'shared_library'
+    return 'other' if kind else 'unknown'
 
 
 def runtime_metadata_complete(obj):
@@ -203,12 +214,33 @@ def parse_readelf(text: str, relocation_text=None) -> dict[str, Any]:
     return obj
 
 
+SH_INFO_LOCAL = re.compile(
+    r"(?:[^:\s]*/)?(?:[\w.-]*readelf): Warning: local symbol \d+ found at index >= \.dynsym's sh_info value of \d+"
+)
+INFORMATIONAL_INVENTORY = frozenset(('IMPORT_DUPLICATE_ENTRIES','DYNSYM_SH_INFO_LOCAL'))
+
+
+def sh_info_only(stderr):
+    lines = [line.strip() for line in stderr.splitlines() if line.strip()]
+    return bool(lines) and all(SH_INFO_LOCAL.fullmatch(line) for line in lines)
+
+
+def import_only_duplicates(obj, names):
+    if not names:
+        return False
+    return (not any(normalized_symbol_name(s['name']) in names for s in dynamic_exports(obj))
+            and all(s.get('section') == 'UND' for s in obj.get('imports', ())
+                    if normalized_symbol_name(s['name']) in names))
+
+
 def diagnostic_classes(stderr):
     classes = set()
     for line in stderr.splitlines():
         if not line.strip():
             continue
-        if re.search(r'program interpreter', line, re.I):
+        if SH_INFO_LOCAL.fullmatch(line.strip()):
+            classes.add('DYNSYM_SH_INFO_LOCAL')
+        elif re.search(r'program interpreter', line, re.I):
             classes.add('INTERPRETER_DIAGNOSTIC')
         elif re.search(r'version (index|information|symbol|definition|need)', line, re.I):
             classes.add('VERSION_METADATA_DIAGNOSTIC')
@@ -244,6 +276,7 @@ def collect_elf(path: Path, virtual: str, tools: Tools, mode: str, *, bounded=Fa
         obj['complete'] = result['returncode'] == 0 and not result.get('error') and not result['stdout_truncated'] and 'machine' in obj
         if obj['complete'] and not result.get('error') and not result.get('stderr_truncated'):
             obj['elf_runtime_role'] = elf_runtime_role(result['stdout'], obj['size'], result['stderr'])
+        header_complete = obj['complete']
         if result['stderr'].strip() and obj['elf_runtime_role'] != 'DEBUG_ONLY':
             obj['complete'] = False
         # ELF-header success is independent of complete negative export evidence.
@@ -287,19 +320,40 @@ def collect_elf(path: Path, virtual: str, tools: Tools, mode: str, *, bounded=Fa
             visible_rows = {id(symbol) for symbol in visible}
             obj['version_node_markers'] = [s for s in obj['exports'] if id(s) not in visible_rows]
             obj['exports'] = visible
-        if duplicates := duplicate_dynsym_names(obj):
-            obj.update(export_inventory_complete=False, export_inventory_status='UNKNOWN',
-                       export_inventory_reason='Duplicate decorated dynamic symbol identities; candidate selection is ambiguous.',
-                       export_inventory_reason_code='DUPLICATE_DYNSYM_IDENTITY', duplicate_dynsym_identities=sorted(duplicates))
-        elif result.get('reason_code'):
-            obj['export_inventory_reason_code'] = result['reason_code']
+        duplicates = duplicate_dynsym_names(obj)
+        headers_valid = all(obj.get(k) for k in ('machine', 'class', 'endianness', 'type'))
+        relocation_clean = not relocations or (not relocations['returncode'] and not relocations.get('error')
+                            and not relocations.get('stdout_truncated') and not relocations.get('stderr_truncated')
+                            and (not relocations['stderr'].strip() or sh_info_only(relocations['stderr'])))
+        warning_text = result['stderr'] + ('\n' + relocations['stderr'] if relocations else '')
+        informational = (header_complete and headers_valid and rows_valid and version_valid
+                         and not result.get('stderr_truncated') and sh_info_only(warning_text)
+                         and relocation_clean and import_only_duplicates(obj, duplicates))
         diagnostics = []
         if duplicates:
-            diagnostics.append('DUPLICATE_DYNSYM_IDENTITY')
+            obj['duplicate_dynsym_identities'] = sorted(duplicates)
+            if informational:
+                obj.update(complete=True, export_inventory_complete=True, export_inventory_status='COMPLETE',
+                           elf_runtime_role=elf_runtime_role(result['stdout'],obj['size']),
+                           export_inventory_reason='Complete export inventory with informational import duplicates.')
+                diagnostics.extend(sorted(INFORMATIONAL_INVENTORY))
+                if relocations and not relocation_complete:
+                    relocation_complete = True
+                    relocated = parse_readelf(result['stdout'],relocations['stdout'])
+                    obj['copy_relocations'] = relocated['copy_relocations']
+            else:
+                obj.update(export_inventory_complete=False, export_inventory_status='UNKNOWN',
+                           export_inventory_reason='Duplicate decorated dynamic symbol identities; candidate selection is ambiguous.',
+                           export_inventory_reason_code='DUPLICATE_DYNSYM_IDENTITY')
+                diagnostics.append('DUPLICATE_DYNSYM_IDENTITY')
+        elif result.get('reason_code'):
+            obj['export_inventory_reason_code'] = result['reason_code']
         if result.get('reason_code'):
             diagnostics.append(result['reason_code'])
         diagnostic = bool(result['stderr'].strip() or result.get('stderr_truncated'))
-        if diagnostic:
+        if informational:
+            obj['readelf_diagnostic_classes'] = ['DYNSYM_SH_INFO_LOCAL']
+        elif diagnostic:
             diagnostics.append('READELF_DIAGNOSTIC')
             obj['readelf_diagnostic_classes'] = diagnostic_classes(result['stderr']) or ['OTHER_READELF_DIAGNOSTIC']
         if not rows_valid:
@@ -312,7 +366,7 @@ def collect_elf(path: Path, virtual: str, tools: Tools, mode: str, *, bounded=Fa
             diagnostics.append('OBJECT_INCOMPLETE')
         obj['export_inventory_diagnostics'] = diagnostics
         if obj['export_inventory_status'] == 'UNKNOWN':
-            obj['export_inventory_reason_code'] = diagnostics[0]
+            obj['export_inventory_reason_code'] = diagnostics[0] if diagnostics else 'OBJECT_INCOMPLETE'
         if obj['elf_runtime_role'] == 'DEBUG_ONLY':
             obj.update(export_inventory_complete=False, export_inventory_status='NOT_APPLICABLE',
                        export_inventory_reason='Split debug ELF has no applicable runtime exports.')
@@ -390,10 +444,16 @@ def symbol_multimap(symbols, *, by_provider=False):
     return dict(grouped)
 
 
-def duplicate_dynsym_names(obj):
+def duplicate_dynsym_names(obj, *, include_informational=False):
     counts = Counter(normalized_symbol_name(s['name']) for s in dynamic_exports(obj))
     counts.update(normalized_symbol_name(s['name']) for s in obj.get('imports',[]))
-    return {name for name,count in counts.items() if count > 1}
+    names = {name for name,count in counts.items() if count > 1}
+    if (not include_informational and obj.get('export_inventory_complete') is True and obj.get('complete')
+            and set(obj.get('export_inventory_diagnostics', ())) == INFORMATIONAL_INVENTORY
+            and obj.get('readelf_diagnostic_classes') == ['DYNSYM_SH_INFO_LOCAL']
+            and import_only_duplicates(obj,names)):
+        return set()
+    return names
 
 
 def normalize_version(value):

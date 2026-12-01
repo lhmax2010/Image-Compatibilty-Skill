@@ -24,6 +24,7 @@ from compat.report import build_results, generate, save_manifests
 from compat.run_summary import OBJECTIVES, blocked_summary, save
 from compat.weak_review import Review, pending_headline
 from compat.testing import run_matrix
+from compat.test_scope import TestScope
 from compat.matrix_manifest import reconcile
 
 
@@ -215,14 +216,15 @@ def main(argv: list[str] | None = None) -> int:
                 a['cross_matrix'] = b['cross_matrix'] = []
             checkpoint_manifests = save_manifests(output, a, b, artifacts=tools.artifact_integrity)
             stage = 'comparison'
+            test_scope = TestScope(config)
             if all(repo_inputs):
                 from compat.repository import compare_repository
-                repo,findings = compare_repository(a,b,config,output,review=review)
+                repo,findings = compare_repository(a,b,config,output,review=review,test_scope=test_scope)
             else:
                 if 'linking' in config['analysis']['modes']:
                     from compat.linking_details import LinkingDetails
                     linking_details = resources.enter_context(LinkingDetails(workspace / 'linking-details.sqlite'))
-                findings = compare_static(a, b, config, linking_details=linking_details, review=review)
+                findings = compare_static(a, b, config, linking_details=linking_details, review=review, test_scope=test_scope)
                 if linking_details is not None:
                     csv_path = output / 'linking-details.csv' if config['report']['csv'] else None
                     findings.extend(linking_details.finish(csv_path))
@@ -257,10 +259,10 @@ def main(argv: list[str] | None = None) -> int:
                 if cell['status'] == 'UNKNOWN':
                     findings.append(finding('runtime', cell['image'], cell['compiler'] + ':cross-compatibility coverage', None,
                         cell.get('runtime_reason', cell.get('reason', 'Incomplete matrix')), 'UNKNOWN', 'INFO'))
-            findings = finalize(findings, config)
+            findings = finalize(findings, config, test_scope)
             a['cross_matrix'] = b['cross_matrix'] = matrix
             stage = 'coverage'
-            result = build_results(a, b, findings, tests, matrix, config, repository=repo, linking_details=linking_details)
+            result = build_results(a, b, findings, tests, matrix, config, repository=repo, linking_details=linking_details, test_scope=test_scope)
             result['review'] = review.summary(findings)
             result['scope'] = repo['scope'] if repo else 'RUNTIME_ROOTFS'
             if repo:
@@ -278,7 +280,7 @@ def main(argv: list[str] | None = None) -> int:
                 return 3
             threshold = SEVERITIES.index(config['ci']['fail_on'])
             fail = any(f['status'] == 'INCOMPATIBLE' and SEVERITIES.index(f['severity']) <= threshold for f in findings)
-            fail |= config['ci']['strict'] and (any(f['status'] == 'UNKNOWN' for f in findings) or any(c['unknown'] for c in result['coverage'].values()))
+            fail |= config['ci']['strict'] and (any(f['status'] == 'UNKNOWN' and f.get('scope') != 'TEST' for f in findings) or any(c['unknown'] for c in result['coverage'].values()))
             fail |= result['quality_gate']['status'] == 'FAIL'
             return 1 if fail else 0
     except (InputError, tarfile.TarError) as exc:

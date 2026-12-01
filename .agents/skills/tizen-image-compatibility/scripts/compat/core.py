@@ -20,6 +20,7 @@ from typing import Any
 
 from .artifacts import write_gzip
 from .packed_rows import encode_packed_rows
+from .test_scope import TEST_PATH_PATTERNS
 
 VERSION = (Path(__file__).resolve().parents[2] / 'VERSION').read_text(encoding='ascii').strip()
 SCHEMA = '1.2'
@@ -45,7 +46,9 @@ DEFAULTS: dict[str, Any] = {
     'preparation': {'platform_partition': 'pltf_t.img', 'xz_memory_mib': 256,
                     'adapter_timeout_seconds': 1800, 'vdfs_adapter': {}, 'erofs_adapter': {},
                     'erofs_scratch_mib': 1024},
-    'policy': {'weak_cxx_export_removal': 'review'},
+    'policy': {'weak_cxx_export_removal': 'review', 'unique_cxx_export_removal': 'review',
+               'executable_export_removal': 'review'},
+    'scope': {'test_paths':list(TEST_PATH_PATTERNS), 'test_binaries':'report'},
     'loader': {'environments': {}},
     'debuginfo': {'roots': {}},
     'runtime': {'enabled': False, 'authorized': False, 'timeout_seconds': 60,
@@ -172,7 +175,13 @@ def validate_config(c: dict[str, Any]) -> None:
     require(type(c['analysis']['workers']) is int and type(c['cross_compilation']['header_limit']) is int,
             'workers and header_limit must be integers')
     require(c['ci']['fail_on'] in SEVERITIES, 'Invalid fail_on severity')
-    require(c['policy']['weak_cxx_export_removal'] in ('review', 'incompatible'), 'Invalid weak C++ export removal policy')
+    require(all(value in ('review', 'incompatible') for value in c['policy'].values()), 'Invalid export removal policy')
+    require(c['scope']['test_binaries'] in ('report','gate','exclude'), 'Invalid scope.test_binaries')
+    try:
+        for pattern in c['scope']['test_paths']:
+            re.compile(pattern)
+    except (TypeError,re.error) as exc:
+        raise InputError('Invalid scope.test_paths regular expression') from exc
     require(all(type(c['report'][key]) is bool for key in ('compress_manifests', 'include_satisfied_requirements', 'inline_finding_text')),
             'Report compression and satisfied requirement settings must be boolean')
     require(c['report']['requirement_rows'] in ('changes', 'all'), 'report.requirement_rows must be changes or all')

@@ -64,7 +64,7 @@ def expand(value, origin):
     return posixpath.normpath(value)
 
 
-def dependency_checks(manifest, label, consumers=None, consumer_manifest=None, checkpoint=None, *, details=None):
+def dependency_checks(manifest, label, consumers=None, consumer_manifest=None, checkpoint=None, *, details=None, test_scope=None):
     debug_paths = {o['path'] for o in manifest['elf_objects'] if o.get('elf_runtime_role') == 'DEBUG_ONLY'}
     objects = {o['path']: o for o in manifest['elf_objects'] if o['path'] not in debug_paths}
     files = {f['path']: f for f in manifest.get('filesystem', [])}
@@ -137,6 +137,10 @@ def dependency_checks(manifest, label, consumers=None, consumer_manifest=None, c
         if context is not None:
             item['search_context'] = context() if callable(context) else context
         item['id'] = 'TC-' + digest(canonical({k: v for k, v in item.items() if k != 'id'}).encode())[:16]
+        if test_scope is not None:
+            item = test_scope.apply(item,path=obj.get('package_path') or obj['path'])
+            if item is None:
+                return
         if detail:
             details.add(item, root['path'], token, aggregate)
         if not aggregate:
@@ -175,6 +179,8 @@ def dependency_checks(manifest, label, consumers=None, consumer_manifest=None, c
             export_indexes[key] = index
         return export_indexes[key]
     for root in consumers if consumers is not None else objects.values():
+        if test_scope is not None and test_scope.mode == 'exclude' and test_scope.scoped(root['path']):
+            continue
         if root.get('elf_runtime_role') == 'DEBUG_ONLY':
             continue
         if checkpoint:

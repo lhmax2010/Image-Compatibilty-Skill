@@ -1,6 +1,26 @@
-# Tizen Image Compatibility Skill v1.5.2
+# Tizen Image Compatibility Skill
 
 Internal Developer Release for Linux. Compare the public interfaces required by applications built for a baseline Tizen image against a candidate image. The default Python CLI runs offline and records findings, coverage and reviewable evidence. The same directory works as an Agent Skill in Cline.
+
+Current `main` release candidate is v1.5.3-rc5.
+
+## Test scope and owner review
+
+The default `scope.test_binaries: report` classifies Findings for test-path
+objects and consumers as TEST. It keeps diagnostic evidence and records the
+original reason when an INCOMPATIBLE Finding becomes UNKNOWN/LOW. Test-scope
+Findings are outside ordinary, strict and minimum-coverage compatibility gates.
+Successful collection and integrity checks remain required. Configure
+`scope.test_paths` with regular expressions over the ELF package path, or the
+Rootfs path. Use `gate` for normal grading or `exclude` to count test objects
+without reporting their comparison details.
+
+An owner can review unimported weak C++ exports, GNU unique C++ exports and
+executable exports in the same group and detail CSVs. Group decisions apply
+across kinds. A symbol decision overrides its group. The `policy` settings
+`weak_cxx_export_removal`, `unique_cxx_export_removal` and
+`executable_export_removal` accept `review` or `incompatible`.
+[Scope, CSVs and review settings](.agents/skills/tizen-image-compatibility/references/workflow.md#wp-6-test-scope-and-owner-review)
 
 ## Start here
 

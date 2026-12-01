@@ -1,6 +1,7 @@
 """Directional comparison of available RPM archives and their isolated ELF objects."""
 from collections import Counter, defaultdict
 
+from .test_scope import TestScope
 from .compare import compare_elf, finalize
 from .core import canonical, digest, finding, write_json
 from .elf import duplicate_dynsym_names, dynamic_exports, symbol_identity, symbol_multimap
@@ -136,7 +137,8 @@ def unpaired_finding(obj, component, complete, alternatives, scope):
                    reason_code=code) | {'scope':scope}
 
 
-def compare_repository(a,b,config,output=None,*,review=None):
+def compare_repository(a,b,config,output=None,*,review=None,test_scope=None):
+    test_scope = test_scope or TestScope(config)
     repos = (a['repository'],b['repository'])
     return_scope = ('RPM_REPOSITORY_PAYLOAD' if all(r['scope']=='RPM_REPOSITORY_PAYLOAD' for r in repos)
                     else 'RPM_REPOSITORY_METADATA')
@@ -196,9 +198,7 @@ def compare_repository(a,b,config,output=None,*,review=None):
             packages.append(row)
     payload_complete = [complete_payload(repo, list(objects.values())) for repo,objects in zip(repos,dictionaries)]
     pairs, ambiguous = reconcile(pairs,dictionaries)
-    if config['policy']['weak_cxx_export_removal'] == 'incompatible':
-        review = None
-    elif review is None:
+    if review is None:
         from .weak_review import Review
         review = Review()
     package_names = {row['id']:row['name'] for row in packages}
@@ -211,18 +211,24 @@ def compare_repository(a,b,config,output=None,*,review=None):
         component = pair['component']
         if o:
             components[o['path']] = component
+        is_test = test_scope.register(component,(o or p)['package_path'])
         comparisons = []
         safe_pair = pair.pop('safe_pair')
+        if is_test and test_scope.mode == 'exclude':
+            pair['status'] = 'NOT_APPLICABLE'
+            pair['excluded_test_scope'] = True
+            continue
         if o and ((p and safe_pair) or o.get('elf_runtime_role')=='DEBUG_ONLY'):
             comparisons = compare_elf({'elf_objects':[o | {'path':component, 'inventory_path':o['path']}]},
                                       {'elf_objects':[p | {'path':component, 'inventory_path':p['path']}] if p else []},
-                                      importers=importers, review=review,
+                                      importers=importers, review=review, test_scope=test_scope, policy=config['policy'],
                                       package_for=lambda _: package_names[pair['package_id']],
                                       dynamic_weak=loader.get('ld_dynamic_weak') is True)
         elif o:
             comparisons = [unpaired_finding(o,component,all(payload_complete) and p is None and o.get('complete'),
                                             ambiguous.get(o['path'],[]),return_scope)]
             pair['availability_reason'] = comparisons[0]['reason_code']
+        comparisons = [scoped for f in comparisons if (scoped := test_scope.apply(f)) is not None]
         pair['status'] = ('INCOMPATIBLE' if any(f['status']=='INCOMPATIBLE' for f in comparisons) else
                           'OBSERVED' if o and p and safe_pair and o.get('complete') and p.get('complete') else 'NOT_VERIFIED')
         for f in comparisons:
@@ -252,17 +258,17 @@ def compare_repository(a,b,config,output=None,*,review=None):
         requirements, examples = check_available_set(dictionaries, owners[0], components, payload_complete,
                                                       output if config['report']['csv'] else None,
                                                       include_satisfied=config['report']['include_satisfied_requirements'],
-                                                      row_mode=config['report']['requirement_rows'])
+                                                      row_mode=config['report']['requirement_rows'], test_scope=test_scope)
         out.extend(examples)
     stats = [r['counts'] | symbol_counts(m['elf_objects']) for m,r in zip((a,b),repos)]
     for counts, complete, manifest in zip(stats,payload_complete,(a,b)):
         counts['payload_inventory_complete'] = complete
         counts['export_incomplete_by_reason'] = incomplete_exports(manifest['elf_objects'])
     return {'scope':return_scope,'baseline':stats[0],'candidate':stats[1],
-            'packages':packages,'elf_pairs':pairs,'inventory_states':dict(Counter(p['inventory_status'] for p in packages)),
+            'packages':packages,'elf_pairs':[p for p in pairs if not p.get('excluded_test_scope')],'inventory_states':dict(Counter(p['inventory_status'] for p in packages)),
             **comparison_profile(a['elf_objects'],b['elf_objects']),
             'instrumentation_downgrades':dict(downgrades), 'requirements':requirements,
-            'errors':[{'side':side,**e} for side,r in zip(('baseline','candidate'),repos) for e in r['errors']]},finalize(out,config)
+            'errors':[{'side':side,**e} for side,r in zip(('baseline','candidate'),repos) for e in r['errors']]},finalize(out,config,test_scope)
 
 
 def symbols(obj, role):
@@ -313,20 +319,23 @@ def symbol_rows(pair,o,p,findings):
         return 'true' if found else 'false'
 
     for role in ('EXPORT','IMPORT'):
+        observed_duplicates = (duplicate_dynsym_names(o,include_informational=True)
+                               | duplicate_dynsym_names(p,include_informational=True)) if role=='IMPORT' else duplicates
         groups = [symbols(obj,role) for obj in (o,p)]
         ready = not duplicates and all(obj.get('export_inventory_complete') is True for obj in (o,p))
         for i,side in enumerate(('baseline','candidate')):
             for key,records in sorted(groups[i].items(),key=lambda item:canonical(item[0])):
-                if key[0] not in duplicates:
+                if key[0] not in observed_duplicates:
                     continue
                 for row in sorted(records,key=canonical):
                     yield {'package_id':pair['package_id'],'component':pair['component'],'role':role,
-                           'change':side.upper()+'_OBSERVED','details':['DUPLICATE_DYNSYM_IDENTITY'],'status':'UNKNOWN',
+                           'change':side.upper()+'_OBSERVED','details':['DUPLICATE_DYNSYM_IDENTITY' if key[0] in duplicates else 'IMPORT_DUPLICATE_ENTRIES'],
+                           'status':'UNKNOWN',
                            'baseline_identity_satisfied':'unknown' if role=='EXPORT' and i==0 else None,
                            'baseline':row if i==0 else None,'candidate':row if i==1 else None,'finding_ids':[],
                            'baseline_sha256':o.get('sha256'),'candidate_sha256':p.get('sha256'),
                            'evidence':sorted(set(o.get('evidence',[])+p.get('evidence',[])))}
-        old,new = ({key:rows[0] for key,rows in group.items() if key[0] not in duplicates} for group in groups)
+        old,new = ({key:rows[0] for key,rows in group.items() if key[0] not in observed_duplicates} for group in groups)
         def unmatched(keys, qualified):
             grouped = defaultdict(list)
             for key in keys:

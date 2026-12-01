@@ -136,8 +136,8 @@ class Policies(Environment):
     def weak_inputs(self):
         names = ('_Z5templIiEvv','_ZTV4Test','_Z3runv','_Z4usedv','_Z6strongv','ordinary_c')
         exports = [symbol(name) | {'binding':'GLOBAL' if name == '_Z6strongv' else 'WEAK'} for name in names]
-        left = elf('/lib/a.so', exports=exports)
-        right = elf('/lib/a.so', exports=[])
+        left = elf('/lib/a.so', type='DYN', exports=exports)
+        right = elf('/lib/a.so', type='DYN', exports=[])
         importer = elf('/bin/importer', imports=[symbol('_Z4usedv')])
         return (self.blank() | {'elf_objects':[left, importer]},
                 self.blank() | {'elf_objects':[right, importer]})
@@ -171,8 +171,8 @@ class Policies(Environment):
         self.assertEqual(json.loads((index/'validation.json').read_text())['status'],'PASS')
 
     def test_review_gate_headline_and_exit_code(self):
-        left = self.blank() | {'schema_version':'1.2','elf_objects':[elf('/lib/a.so',exports=[symbol('_Z3runv',binding='WEAK')])]}
-        right = self.blank() | {'schema_version':'1.2','elf_objects':[elf('/lib/a.so')]}
+        left = self.blank() | {'schema_version':'1.2','elf_objects':[elf('/lib/a.so',type='DYN',exports=[symbol('_Z3runv',binding='WEAK')])]}
+        right = self.blank() | {'schema_version':'1.2','elf_objects':[elf('/lib/a.so',type='DYN')]}
         for side, data in (('old', left), ('new', right)):
             (self.base/(side+'.json')).write_text(json.dumps(data))
         def run(tag, candidate, *args):
@@ -186,7 +186,7 @@ class Policies(Environment):
             return output, console.getvalue(), handoff
 
         output,line,handoff = run('pending','new')
-        notice = 'Owner review: 1 weak C++ export removals pending (see weak-export-review.csv).'
+        notice = 'Owner review: 1 removals pending (weak C++ 1, unique C++ 0, program exports 0).'
         self.assertEqual(handoff['review_gate'],'PENDING')
         self.assertIn(notice,line)
         markdown = (output/'summary.md').read_text()

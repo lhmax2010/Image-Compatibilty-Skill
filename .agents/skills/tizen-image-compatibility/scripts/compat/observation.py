@@ -87,7 +87,7 @@ def removed_exports(findings):
     versioned = 0
     for item in findings:
         info = item.get('removal_context')
-        if info is None:
+        if info is None or item['interface'].endswith(':default lookup'):
             continue
         kinds[info['cxx_class']] += 1
         types[info['type'] or 'UNKNOWN'] += 1

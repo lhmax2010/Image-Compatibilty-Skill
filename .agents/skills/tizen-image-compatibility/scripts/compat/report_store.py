@@ -13,7 +13,7 @@ import zlib
 from .elf import symbol_identity
 from .report_compact import compact_csv_cells, decode
 from .symbol_references import resolve_finding
-from .report_io import (FINDING_COLUMNS, FINDING_DETAIL_COLUMNS, ReportStream, canonical, digest,
+from .report_io import (FINDING_COLUMNS, FINDING_DETAIL_COLUMNS, FINDING_SCOPE_COLUMNS, ReportStream, canonical, digest,
                         evidence_path, finding_cells, manifest_path)
 
 
@@ -103,7 +103,8 @@ class Store:
         if csv_path.is_file():
             with csv_path.open(newline='') as stream:
                 self.finding_columns = tuple(next(csv.reader(stream), ()))
-            if self.finding_columns not in (FINDING_COLUMNS, FINDING_DETAIL_COLUMNS, FINDING_DETAIL_COLUMNS+('text_ref',)):
+            allowed = (FINDING_COLUMNS, FINDING_DETAIL_COLUMNS, FINDING_DETAIL_COLUMNS+('text_ref',))
+            if self.finding_columns not in (*allowed, *(header+FINDING_SCOPE_COLUMNS for header in allowed[1:])):
                 raise ValueError('Unsupported original finding CSV columns')
 
     def evidence_exists(self, ref):

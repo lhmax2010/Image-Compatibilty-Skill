@@ -80,6 +80,7 @@ FINDING_COLUMNS = ('id', 'dimension', 'component', 'interface', 'baseline', 'can
                    'severity', 'confidence', 'evidence', 'detection_method', 'potential_impact',
                    'recommended_action')
 FINDING_DETAIL_COLUMNS = FINDING_COLUMNS + ('reason_code', 'roots', 'search_context')
+FINDING_SCOPE_COLUMNS = ('scope','scope_original','scope_original_reason')
 
 
 def finding_cells(finding, columns):

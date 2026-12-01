@@ -2,11 +2,14 @@
 from collections import defaultdict
 
 from .report_io import csv_rows
+from .test_scope import TestScope
 from .repository import symbol_counts, symbol_differences, symbols
 
 
-def export_rootfs_symbols(output, a, b, result):
-    objects = [{o['path']:o for o in manifest['elf_objects'] if o.get('elf_runtime_role')!='DEBUG_ONLY'}
+def export_rootfs_symbols(output, a, b, result, config):
+    scope = TestScope(config)
+    objects = [{o['path']:o for o in manifest['elf_objects'] if o.get('elf_runtime_role')!='DEBUG_ONLY'
+                and not (scope.mode=='exclude' and scope.matches(o['path']))}
                for manifest in (a,b)]
     owners = defaultdict(set)
     for package in result['package_results']:
