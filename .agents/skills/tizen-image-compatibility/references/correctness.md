@@ -214,3 +214,22 @@ The section header's `sh_info` is irrelevant to that process. The raw
 undefined rows and diagnostics remain available. Extra diagnostic classes,
 truncation, export duplicates and mixed duplicates keep their existing
 completeness gates. Older manifests require recollection for this exception.
+
+A nonzero `.dynsym` row with an empty name, `STB_LOCAL` binding,
+`STT_SECTION` or `STT_NOTYPE` type, and a numeric index for a defined
+section is a relocation anchor. glibc's `ld.so` skips `STB_LOCAL` in
+symbol lookup. GNU ld's ARM backend uses section dynamic symbol indices
+for relocations against local sections, and the ELF linker emits
+nameless `STB_LOCAL/STT_SECTION` entries for those output sections.
+[glibc lookup](https://github.com/bminor/glibc/blob/master/elf/dl-lookup.c)
+[GNU ARM relocations](https://gnu.googlesource.com/binutils-gdb/+/refs/tags/binutils-2_38/bfd/elf32-arm.c#12605)
+[GNU ELF section-symbol emission](https://gnu.googlesource.com/binutils-gdb/+/refs/tags/binutils-2_38/bfd/elflink.c#12845)
+
+The collector counts these anchors in `local_anchor_rows` and records
+`DYNSYM_LOCAL_ANCHOR_ROWS` on each affected object. The anchors contribute
+to the advertised physical row count and index sequence. They require no
+interface name and contribute no export, import or duplicate identity.
+An unnamed GLOBAL or UND row still makes the inventory incomplete, as
+does an invalid type, section index or malformed table. The run summary
+totals recorded anchor rows by side. Its informational diagnostic
+counter counts objects.

@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.5.3-rc6
+
+- Recognize nameless LOCAL SECTION/NOTYPE dynsym rows with a valid defined section index as relocation anchors. Keep the physical row and all collector, version and warning checks.
+- Report anchor rows per object and per side. Allow the existing import-only duplicate exception when these anchors are the only additional observation.
+- Publish measurement kit revision 13 with recorded exception outcomes and anchor counts.
+
 ## v1.5.3-rc5
 
 - Report test-path ELF and consumer Findings outside compatibility and coverage gating by default.

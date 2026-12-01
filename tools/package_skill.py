@@ -62,8 +62,8 @@ def package(tree, destination):
     if not TOP_LEVEL <= entries.keys():
         raise ValueError('Missing required Skill files')
     version = entries['VERSION'].decode('ascii').strip()
-    if not re.fullmatch(r'\d+\.\d+\.\d+', version):
-        raise ValueError('VERSION must be a semantic release version')
+    if not re.fullmatch(r'\d+\.\d+\.\d+(?:-rc[1-9]\d*)?', version):
+        raise ValueError('VERSION must be a semantic release version or numbered release candidate')
     destination.mkdir(parents=True, exist_ok=False)
     filename = f'{NAME}-v{version}.tar.gz'
     archive = destination/filename

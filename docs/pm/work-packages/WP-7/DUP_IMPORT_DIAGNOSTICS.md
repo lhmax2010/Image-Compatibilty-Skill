@@ -62,3 +62,36 @@ tests cover a near-match warning, a separate relocation diagnostic with
 truncation, an unnamed LOCAL row, a duplicate version mismatch, a
 defined entry, a bad evidence digest, a symlink and a missing receipt.
 Run `python3 -m unittest discover -s docs/pm/clinesr/tests -v`.
+
+## RC6 decision and verification
+
+Native Kit 12 found `ROWS_INCONSISTENT` with an unnamed nonzero LOCAL row
+on 341 objects per side. The other two had a duplicate defined entry
+and no qualifying warning. No warning template was unmatched.
+[PM decision and counts](../../DECISIONS.md#native-kit-12-results-and-d-local-rows-rc6)
+
+RC6 exempts a well-formed nameless LOCAL SECTION or NOTYPE row with a
+valid defined section index from the interface-name check. It keeps the
+table's physical entry count and sequence, checks version records and
+still requires the existing exact warning and import-only conditions.
+Per-object counts are persisted in the manifests. The run summary sums
+the anchor rows per side and separately counts affected objects under
+`DYNSYM_LOCAL_ANCHOR_ROWS`.
+
+We used the same synthetic ELF inputs and Ubuntu 2.38 readelf for both
+versions. The saved RC5 report and the new RC6 report gave the following
+results per side. The report also included a clean non-duplicate control
+on each side.
+
+| Fixture | RC5 | RC6 |
+| --- | --- | --- |
+| Import+import, unnamed LOCAL NOTYPE in a defined section, exact warning | UNKNOWN | COMPLETE, one anchor and three informational diagnostics |
+| Import+import, unnamed LOCAL NOTYPE with UND index, exact warning | UNKNOWN | UNKNOWN, rows inconsistent |
+| Export+export | UNKNOWN | UNKNOWN, duplicate defined entry |
+
+The automated readelf fixture also covers SECTION anchors, unnamed
+GLOBAL rows, unsupported types and visibility, invalid section
+indices and a nonconsecutive row index. No target ELF ran.
+Kit 13 can split the old unnamed LOCAL bucket using the saved stdout,
+or report `applied` and `blocked` after recollection. Native RC6 totals
+are pending. See the [Kit 13 run instructions](../../clinesr/VD-1_PROMPT.md#revision-13).

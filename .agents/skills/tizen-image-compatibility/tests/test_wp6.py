@@ -15,6 +15,7 @@ from compat.compare import compare_static, finalize
 from compat.elf import collect_elf, duplicate_dynsym_names, elf_object_kind
 from compat.report import build_results, generate
 from compat.requirements import check_available_set
+from compat.run_summary import make_summary
 from compat.test_scope import TestScope
 from compat.weak_review import Review, pending_headline
 from tizen_compat import main
@@ -208,6 +209,61 @@ class PolicyTests(ReplayFixture):
 
 
 class DuplicateImportsTests(ReplayFixture):
+    def test_local_anchor_requires_a_well_formed_defined_local_row(self):
+        path = self.base/'fixture'
+        path.touch()
+        warning = "readelf: Warning: local symbol 3 found at index >= .dynsym's sh_info value of 1\n"
+        header = ('  Class: ELF32\n  Data: little endian\n  Type: DYN\n  Machine: ARM\n'
+                  '  Number of section headers: 10\n\n'
+                  "Symbol table '.dynsym' contains 4 entries:\n"
+                  ' 0: 0000 0 NOTYPE LOCAL DEFAULT UND\n')
+        duplicate_imports = (' 1: 0000 0 FUNC GLOBAL DEFAULT UND fixture_import\n'
+                             ' 2: 0000 0 FUNC GLOBAL DEFAULT UND fixture_import\n')
+        duplicate_exports = duplicate_imports.replace('UND fixture_import','7 fixture_export')
+        for typ, binding, vis, ndx, index, rows, expected_count, expected_complete in (
+                ('SECTION','LOCAL','DEFAULT','7',3,duplicate_imports,1,True),
+                ('NOTYPE','LOCAL','DEFAULT','7',3,duplicate_imports,1,True),
+                ('SECTION','GLOBAL','DEFAULT','7',3,duplicate_imports,0,False),
+                ('NOTYPE','LOCAL','DEFAULT','UND',3,duplicate_imports,0,False),
+                ('OBJECT','LOCAL','DEFAULT','7',3,duplicate_imports,0,False),
+                ('SECTION','LOCAL','DEFAULT','ABS',3,duplicate_imports,0,False),
+                ('SECTION','LOCAL','DEFAULT','0',3,duplicate_imports,0,False),
+                ('SECTION','LOCAL','DEFAULT','10',3,duplicate_imports,0,False),
+                ('SECTION','LOCAL','CORRUPT','7',3,duplicate_imports,0,False),
+                ('SECTION','LOCAL','DEFAULT','7',4,duplicate_imports,1,False),
+                ('SECTION','LOCAL','DEFAULT','7',3,duplicate_exports,1,False)):
+            with self.subTest(typ=typ,binding=binding,vis=vis,ndx=ndx,index=index,exports=rows==duplicate_exports):
+                primary = header + rows + f' {index}: 0000 0 {typ} {binding} {vis} {ndx} \n\n'
+                def run(argv, **kwargs):
+                    relocs = '-r' in argv
+                    return dict(stdout='There are no relocations in this file.\n' if relocs else primary,
+                                stderr='' if relocs else warning, returncode=0, error='',
+                                stdout_truncated=False, stderr_truncated=False,
+                                stdout_evidence='stdout',stderr_evidence='stderr')
+                with patch.object(self.tools,'run',side_effect=run), patch.object(self.tools,'path',return_value='readelf'):
+                    obj = collect_elf(path,'/fixture',self.tools,'static')
+                self.assertEqual(obj['local_anchor_rows'],expected_count)
+                self.assertEqual(obj['export_inventory_status'],'COMPLETE' if expected_complete else 'UNKNOWN')
+                diagnostics = set(obj['export_inventory_diagnostics'])
+                self.assertEqual('DYNSYM_LOCAL_ANCHOR_ROWS' in diagnostics,bool(expected_count))
+                if expected_complete:
+                    self.assertEqual(diagnostics,{'DYNSYM_LOCAL_ANCHOR_ROWS','DYNSYM_SH_INFO_LOCAL','IMPORT_DUPLICATE_ENTRIES'})
+                    self.assertEqual([row['name'] for row in obj['imports']],['fixture_import'] * 2)
+                    self.assertEqual(obj['exports'],[])
+                    self.assertEqual(duplicate_dynsym_names(obj),set())
+                    self.assertEqual(duplicate_dynsym_names(obj,include_informational=True),{'fixture_import'})
+                    manifest = self.manifest(obj)
+                    report = build_results(manifest,manifest,[],[],[],self.config) | {'scope':'RUNTIME_ROOTFS'}
+                    summary = make_summary(manifest,manifest,report,self.config)
+                    self.assertEqual(summary['local_anchor_rows'],{'baseline':1,'candidate':1})
+                    self.assertEqual(summary['informational_inventory_diagnostics']['baseline'],
+                                     dict.fromkeys(diagnostics,1))
+                elif rows == duplicate_exports:
+                    self.assertNotIn('IMPORT_DUPLICATE_ENTRIES',diagnostics)
+                    self.assertEqual(duplicate_dynsym_names(obj),{'fixture_export'})
+                else:
+                    self.assertIn('DYNSYM_ROWS_INCONSISTENT',diagnostics)
+
     def test_exact_warning_and_import_only_exception(self):
         source = self.base/'objects.c'
         source.write_text('extern void one(void), two(void);\n'
@@ -222,12 +278,18 @@ class DuplicateImportsTests(ReplayFixture):
         self.assertEqual(len(index),5)
         for label, left, right, extra, expected in (
                 ('imports','one','two',False,True),('exports','first','second',False,False),
-                ('mixed','first','one',False,False),('additional','one','two',True,False)):
+                ('mixed','first','one',False,False),('additional','one','two',True,False),
+                ('anchor','one','two',False,True)):
             with self.subTest(label=label):
                 data = bytearray(raw)
                 src,dst = (offset+24*index[n] for n in (left,right))
                 struct.pack_into('<I',data,dst,struct.unpack_from('<I',raw,src)[0])
-                data[offset+24*index['inert']+4] &= 0x0F
+                inert = offset+24*index['inert']
+                if label == 'anchor':
+                    # Preserve the real definition index and make a nameless STB_LOCAL/STT_NOTYPE row.
+                    struct.pack_into('<IB',data,inert,0,0)
+                else:
+                    data[inert+4] &= 0x0F
                 path = self.base/f'{label}.so'
                 path.write_bytes(data)
                 native_run = self.tools.run
@@ -239,15 +301,18 @@ class DuplicateImportsTests(ReplayFixture):
                 with patch.object(self.tools,'run',side_effect=run):
                     obj = collect_elf(path,'/fixture',self.tools,'static')
                 self.assertIn('DYNSYM_SH_INFO_LOCAL',obj['readelf_diagnostic_classes'])
+                self.assertEqual(obj['local_anchor_rows'],int(label == 'anchor'))
                 self.assertEqual(obj['export_inventory_complete'],expected)
                 if expected:
                     self.assertTrue(obj['complete'])
                     self.assertEqual(obj['export_inventory_status'],'COMPLETE')
-                    self.assertEqual(obj['export_inventory_diagnostics'],['DYNSYM_SH_INFO_LOCAL','IMPORT_DUPLICATE_ENTRIES'])
+                    codes = {'DYNSYM_SH_INFO_LOCAL','IMPORT_DUPLICATE_ENTRIES'}
+                    if label == 'anchor':
+                        codes.add('DYNSYM_LOCAL_ANCHOR_ROWS')
+                    self.assertEqual(set(obj['export_inventory_diagnostics']),codes)
                     self.assertEqual(duplicate_dynsym_names(obj),set())
                     self.assertEqual(sum(s['name']==left for s in obj['imports']),2)
                     report = build_results(self.manifest(obj),self.manifest(obj),[],[],[],self.config)
-                    self.assertEqual(report['informational_inventory_diagnostics']['baseline'],{
-                        'DYNSYM_SH_INFO_LOCAL':1,'IMPORT_DUPLICATE_ENTRIES':1})
+                    self.assertEqual(report['informational_inventory_diagnostics']['baseline'],dict.fromkeys(codes,1))
                 else:
                     self.assertEqual(obj['export_inventory_status'],'UNKNOWN')

@@ -10,7 +10,7 @@ from .profile import instrumentation
 
 HEADER_KEYS = {'Class': 'class', 'Data': 'endianness', 'OS/ABI': 'osabi',
                'ABI Version': 'abi_version', 'Type': 'type', 'Machine': 'machine', 'Flags': 'flags'}
-ELF_INVENTORY_REVISION = 9
+ELF_INVENTORY_REVISION = 10
 DYNAMIC_SYMBOL_ROW = re.compile(r'^[ \t]*(\d+):[ \t]+([0-9a-fA-F]+)[ \t]+(0[xX][0-9a-fA-F]+|\d+)[ \t]+(\S+)[ \t]+(\S+)'
                                 r'[ \t]+(\S+)[ \t]+(\S+)(?:[ \t](.*))?$')
 
@@ -119,7 +119,7 @@ def parse_readelf(text: str, relocation_text=None) -> dict[str, Any]:
             in_dynamic = False
         if in_dynamic and (match := DYNAMIC_SYMBOL_ROW.match(line)):
             _,value,size,kind,binding,visibility,section,name = match.groups()
-            if name:
+            if name and name.strip():
                 version_index = re.fullmatch(r'(.*@\S+) \((\d+)\)',name)
                 if version_index:
                     name = version_index[1]
@@ -217,7 +217,22 @@ def parse_readelf(text: str, relocation_text=None) -> dict[str, Any]:
 SH_INFO_LOCAL = re.compile(
     r"(?:[^:\s]*/)?(?:[\w.-]*readelf): Warning: local symbol \d+ found at index >= \.dynsym's sh_info value of \d+"
 )
-INFORMATIONAL_INVENTORY = frozenset(('IMPORT_DUPLICATE_ENTRIES','DYNSYM_SH_INFO_LOCAL'))
+IMPORT_DUPLICATE_DIAGNOSTICS = frozenset(('IMPORT_DUPLICATE_ENTRIES','DYNSYM_SH_INFO_LOCAL'))
+LOCAL_ANCHOR_DIAGNOSTIC = 'DYNSYM_LOCAL_ANCHOR_ROWS'
+INFORMATIONAL_INVENTORY = IMPORT_DUPLICATE_DIAGNOSTICS | {LOCAL_ANCHOR_DIAGNOSTIC}
+
+
+def dynsym_section_count(stdout):
+    match = re.search(r'^\s*Number of section headers:[ \t]+(?:0[ \t]+\((\d+)\)|(\d+))[ \t]*$', stdout, re.M)
+    return int(match[1] or match[2]) if match else 0
+
+
+def local_anchor_row(row, section_count):
+    index, _, _, kind, binding, visibility, section, name = row
+    return (binding == 'LOCAL' and kind in ('SECTION', 'NOTYPE') and int(index) > 0
+            and visibility in ('DEFAULT', 'INTERNAL', 'HIDDEN', 'PROTECTED')
+            and not (name or '').strip() and re.fullmatch(r'[0-9]+', section) is not None
+            and 0 < int(section) < section_count)
 
 
 def sh_info_only(stderr):
@@ -255,6 +270,7 @@ def diagnostic_classes(stderr):
 
 def collect_elf(path: Path, virtual: str, tools: Tools, mode: str, *, bounded=False) -> dict[str, Any]:
     obj: dict[str, Any] = {'path': virtual, 'size': path.stat().st_size, 'complete': False, 'resolution_metadata_complete': False,
+                           'local_anchor_rows': 0,
                            'export_inventory_complete': False, 'export_inventory_status': 'UNKNOWN', 'elf_runtime_role': 'UNKNOWN'}
     tool = tools.path('readelf')
     if tool:
@@ -282,12 +298,17 @@ def collect_elf(path: Path, virtual: str, tools: Tools, mode: str, *, bounded=Fa
         # ELF-header success is independent of complete negative export evidence.
         symbols = re.search(r"Symbol table '\.dynsym' contains (\d+) entries:\n(.*?)(?:\n\n|\Z)", result['stdout'], re.S)
         rows = [match.groups() for line in symbols[2].splitlines() if (match := DYNAMIC_SYMBOL_ROW.match(line))] if symbols else []
+        section_count = dynsym_section_count(result['stdout'])
+        anchors = {i for i, row in enumerate(rows) if local_anchor_row(row, section_count)}
+        obj['local_anchor_rows'] = len(anchors)
+        # Anchors occupy physical table slots. Reconcile their position and the
+        # advertised count even though the interface name check exempts them.
         rows_valid = bool(symbols and result['stdout'].count("Symbol table '.dynsym' contains") == 1
             and int(symbols[1]) >= 1 and len(rows) == int(symbols[1])
             and all(int(index) == i and kind in ('NOTYPE', 'OBJECT', 'FUNC', 'SECTION', 'FILE', 'COMMON', 'TLS', 'IFUNC', 'GNU_IFUNC')
                     and binding in ('LOCAL', 'GLOBAL', 'WEAK', 'UNIQUE', 'GNU_UNIQUE')
                     and visibility in ('DEFAULT', 'INTERNAL', 'HIDDEN', 'PROTECTED')
-                    and (i == 0 or (name and '[...]' not in name))
+                    and (i == 0 or i in anchors or ((name or '').strip() and '[...]' not in name))
                     for i, (index,_,_,kind,binding,visibility,_,name) in enumerate(rows))
             and rows[0][3:7] == ('NOTYPE', 'LOCAL', 'DEFAULT', 'UND') and not (rows[0][7] or '').strip())
         # Advertised version records and every observed versioned symbol must reconcile.
@@ -336,7 +357,7 @@ def collect_elf(path: Path, virtual: str, tools: Tools, mode: str, *, bounded=Fa
                 obj.update(complete=True, export_inventory_complete=True, export_inventory_status='COMPLETE',
                            elf_runtime_role=elf_runtime_role(result['stdout'],obj['size']),
                            export_inventory_reason='Complete export inventory with informational import duplicates.')
-                diagnostics.extend(sorted(INFORMATIONAL_INVENTORY))
+                diagnostics.extend(sorted(IMPORT_DUPLICATE_DIAGNOSTICS))
                 if relocations and not relocation_complete:
                     relocation_complete = True
                     relocated = parse_readelf(result['stdout'],relocations['stdout'])
@@ -364,6 +385,8 @@ def collect_elf(path: Path, virtual: str, tools: Tools, mode: str, *, bounded=Fa
             diagnostics.append('HEADER_FIELDS_MISSING')
         if not obj['complete']:
             diagnostics.append('OBJECT_INCOMPLETE')
+        if anchors:
+            diagnostics.append(LOCAL_ANCHOR_DIAGNOSTIC)
         obj['export_inventory_diagnostics'] = diagnostics
         if obj['export_inventory_status'] == 'UNKNOWN':
             obj['export_inventory_reason_code'] = diagnostics[0] if diagnostics else 'OBJECT_INCOMPLETE'
@@ -449,7 +472,7 @@ def duplicate_dynsym_names(obj, *, include_informational=False):
     counts.update(normalized_symbol_name(s['name']) for s in obj.get('imports',[]))
     names = {name for name,count in counts.items() if count > 1}
     if (not include_informational and obj.get('export_inventory_complete') is True and obj.get('complete')
-            and set(obj.get('export_inventory_diagnostics', ())) == INFORMATIONAL_INVENTORY
+            and set(obj.get('export_inventory_diagnostics', ())) - {LOCAL_ANCHOR_DIAGNOSTIC} == IMPORT_DUPLICATE_DIAGNOSTICS
             and obj.get('readelf_diagnostic_classes') == ['DYNSYM_SH_INFO_LOCAL']
             and import_only_duplicates(obj,names)):
         return set()
