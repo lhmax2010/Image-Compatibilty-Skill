@@ -64,7 +64,8 @@ def expand(value, origin):
     return posixpath.normpath(value)
 
 
-def dependency_checks(manifest, label, consumers=None, consumer_manifest=None, checkpoint=None, *, details=None, test_scope=None):
+def dependency_checks(manifest, label, consumers=None, consumer_manifest=None, checkpoint=None, *, details=None, test_scope=None,
+                      runtime_scopes=None):
     debug_paths = {o['path'] for o in manifest['elf_objects'] if o.get('elf_runtime_role') == 'DEBUG_ONLY'}
     objects = {o['path']: o for o in manifest['elf_objects'] if o['path'] not in debug_paths}
     files = {f['path']: f for f in manifest.get('filesystem', [])}
@@ -108,6 +109,8 @@ def dependency_checks(manifest, label, consumers=None, consumer_manifest=None, c
         return {'path': provider['path'], 'image': 'baseline' if consumers is not None and provider is root else 'candidate'}
 
     def emit(obj, interface, before, after, state, status=None, severity='HIGH', *, key=None, context=None):
+        if runtime_scopes is not None:
+            return
         status = status or ('COMPATIBLE' if state == 'verified' else 'UNKNOWN')
         image = 'baseline' if consumers is not None and obj is root else 'candidate'
         key = (image, obj['path'], interface, key if key is not None else canonical([before, after, state]))
@@ -304,6 +307,10 @@ def dependency_checks(manifest, label, consumers=None, consumer_manifest=None, c
             # Nonstandard interpreters with their own dependencies need a full
             # loader adapter; do not infer a closed symbol scope from this subset.
             scope_known &= not loader_obj.get('needed')
+        if runtime_scopes is not None:
+            if scope_known:
+                runtime_scopes[root['path']] = {p.get('soname') or p['path'] for p in closure if p is not root}
+            continue
         # The non-root providers and their order can be identical across many roots.
         shared = [p for p in closure if p is not root]
         scope_key = tuple(map(id, shared))

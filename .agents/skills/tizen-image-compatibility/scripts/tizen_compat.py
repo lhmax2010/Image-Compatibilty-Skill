@@ -259,11 +259,15 @@ def main(argv: list[str] | None = None) -> int:
                 if cell['status'] == 'UNKNOWN':
                     findings.append(finding('runtime', cell['image'], cell['compiler'] + ':cross-compatibility coverage', None,
                         cell.get('runtime_reason', cell.get('reason', 'Incomplete matrix')), 'UNKNOWN', 'INFO'))
-            findings = finalize(findings, config, test_scope)
+            from compat.compiler_runtime import runtime_summary
+            runtime, runtime_rows, runtime_findings = runtime_summary(a,b,config,repo,test_scope)
+            findings = finalize(findings + runtime_findings, config, test_scope)
             a['cross_matrix'] = b['cross_matrix'] = matrix
             stage = 'coverage'
             result = build_results(a, b, findings, tests, matrix, config, repository=repo, linking_details=linking_details, test_scope=test_scope)
             result['review'] = review.summary(findings)
+            result['compiler_runtime_summary'] = runtime
+            result['_runtime_rows'] = runtime_rows
             result['scope'] = repo['scope'] if repo else 'RUNTIME_ROOTFS'
             if repo:
                 result['repository'] = repo

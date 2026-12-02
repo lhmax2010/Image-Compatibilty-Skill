@@ -113,6 +113,8 @@ def make_summary(a, b, result, config, objective=None, reused=False):
         paths['linking-details.csv'] = 'linking-details.csv'
     paths.update({name:name for name in result.get('manifest_files', {}).values()})
     paths.update({name:name for name in result.get('resource_files', ())})
+    if filename := result.get('compiler_runtime_file'):
+        paths[filename] = filename
     if detail_file := result.get('coverage_details_file'):
         paths[detail_file] = detail_file
     paths.update({'run-summary.json':'run-summary.json','evidence':'evidence/'})
@@ -122,6 +124,7 @@ def make_summary(a, b, result, config, objective=None, reused=False):
             'resource_gate':result.get('resource',{}).get('gate','NOT_CONFIGURED'),
             'resource':result.get('resource',{}),
             'package_field_changes':result.get('package_field_changes',{}),
+            'compiler_runtime_summary':result.get('compiler_runtime_summary',{}),
             'statistics':stats, 'finding_counts':result['summary']['by_status'], 'errors':errors,
             'linking_summary':result.get('linking_summary', {}),
             'linking_detail_counts':result.get('linking_detail_counts', {}),

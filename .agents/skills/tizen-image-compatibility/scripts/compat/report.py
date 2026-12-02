@@ -14,6 +14,7 @@ from .elf import INFORMATIONAL_INVENTORY
 from .resources import resource_report, write_resource_csvs
 from .artifacts import record_report_artifact
 from .package_fields import field_summary
+from .compiler_runtime import FILE as COMPILER_RUNTIME_FILE, write_runtime_csv
 from .package_analysis import analyze_packages
 from .profile import comparison_profile
 from .observation import incomplete_exports, removed_exports, valid_reason_code
@@ -169,6 +170,12 @@ def generate(output: Path, a: dict[str, Any], b: dict[str, Any], results: dict[s
     report = config['report']
     artifacts = tools.artifact_integrity if tools is not None else None
     resource_detail = results.pop('_resource_detail',{})
+    runtime_rows = results.pop('_runtime_rows',())
+    if report['csv'] and runtime_rows:
+        write_runtime_csv(output,runtime_rows)
+        results['compiler_runtime_file'] = COMPILER_RUNTIME_FILE
+        if artifacts is not None:
+            artifacts[COMPILER_RUNTIME_FILE] = record_report_artifact(output/COMPILER_RUNTIME_FILE)
     if report['csv'] and resource_detail:
         results['resource_files'] = write_resource_csvs(output,results['resource'],resource_detail)
         if artifacts is not None:
@@ -256,6 +263,9 @@ def generate(output: Path, a: dict[str, Any], b: dict[str, Any], results: dict[s
                 ('Compatibility status','compatibility_status'), ('Coverage status','coverage_status')]
     resource_tables = []
     package_note = results['package_field_changes']['coverage_note'] if 'package_field_changes' in results else None
+    runtime = results.get('compiler_runtime_summary',{})
+    runtime_columns = ['Family','Baseline objects','Candidate objects','Baseline packages','Candidate packages','Gained','Dropped']
+    runtime_table = [[key,*values.values()] for key,values in runtime.get('families',{}).items()]
     if resource_detail:
         resource_tables.append(('Totals (bytes)',('Scope','Metric','Baseline','Candidate','Delta'),
             [(scope,measure,*(values[side] if values[side] is not None else 'not recorded'
@@ -283,6 +293,12 @@ def generate(output: Path, a: dict[str, Any], b: dict[str, Any], results: dict[s
         linking = results.get('linking_summary', {})
         if package_note:
             lines += [package_note,'']
+        if runtime:
+            lines += ['## Compiler runtime dependencies','','| '+' | '.join(runtime_columns)+' |',
+                      '| '+' | '.join('---' for _ in runtime_columns)+' |']
+            lines += ['| '+' | '.join(esc(v) for v in row)+' |' for row in runtime_table]+['']
+            lines += [f'- {label} {esc(runtime[key])}' for key,label in (
+                ('transitions','Transitions'),('mixed','Mixed closure observations'),('closure','Closure coverage'))]+['']
         if resource_tables:
             lines += ['## Size and resources','',f"Resource gate: {results['resource']['gate']}.", '']
             for heading,columns,rows in resource_tables:
@@ -364,6 +380,9 @@ def generate(output: Path, a: dict[str, Any], b: dict[str, Any], results: dict[s
                 content += '<h3>'+esc(heading)+'</h3>'+table(rows,columns)
         if package_note:
             content += '<p>'+esc(package_note)+'</p>'
+        if runtime:
+            content += '<h2>Compiler runtime dependencies</h2>'+table(runtime_table,runtime_columns)
+            content += table([[key,runtime[key]] for key in ('transitions','mixed','closure')],['Measurement','Counts'])
         content += table([[a['image'], b['image'], summary]], ['Baseline image', 'Candidate image', 'Tests and findings'])
         content += '<p>Direction: baseline consumers on candidate. UNKNOWN is not a pass. Static findings and executable tests are counted separately.</p>'
         content += '<h2>Collector execution</h2><p>' + esc(results['execution']['status']) + '</p>' + table(

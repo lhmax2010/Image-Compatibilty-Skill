@@ -20,7 +20,7 @@ REASONS = {'DT_NEEDED':'NEEDED_SONAME_UNAVAILABLE', 'VERSION_NODE':'VERSION_NODE
 
 class Providers:
     """Index observed primary objects and the number offering each contract."""
-    def __init__(self, objects):
+    def __init__(self, objects, *, symbols=True):
         self.total, self.complete = Counter(), Counter()
         self.nodes, self.qualified = Counter(), Counter()
         self.fallback = Counter()
@@ -46,6 +46,8 @@ class Providers:
             if obj.get('export_inventory_complete') is not True or duplicate_dynsym_names(obj):
                 continue
             self.complete[key] += 1
+            if not symbols:
+                continue
             nodes = version_nodes(obj)
             self.nodes.update((key, node) for node in nodes)
             identities = [symbol_identity(s['name']) for s in dynamic_exports(obj)]
@@ -66,26 +68,33 @@ class Providers:
             self.default_by_provider[key].update({s['base_name'] for s in identities
                                                   if not s['version'] or s['default_version']})
 
+    def closure_names(self, abi, needed):
+        """Traverse observed SONAME edges with the same depth bound for each analysis."""
+        seen = set()
+        queue = deque((name,1) for name in sorted(set(needed)))
+        truncated = False
+        while queue:
+            name,depth = queue.popleft()
+            if name in seen:
+                continue
+            if depth > DEPTH_LIMIT:
+                truncated = True
+                continue
+            seen.add(name)
+            queue.extend((child,depth+1) for child in sorted(self.edges[abi,name]) if child not in seen)
+        return seen,truncated
+
     def closure(self, abi, needed):
         key = abi, tuple(sorted(set(needed)))
         if key not in self.closures:
-            seen, guaranteed, partial = set(), set(), set()
-            queue = deque((name,1) for name in key[1])
-            incomplete = False
-            while queue:
-                name, depth = queue.popleft()
-                if name in seen:
-                    continue
-                if depth > DEPTH_LIMIT:
-                    incomplete = True
-                    continue
-                seen.add(name)
+            seen, incomplete = self.closure_names(abi,needed)
+            guaranteed, partial = set(),set()
+            for name in seen:
                 bucket = abi, name
                 total = self.total[bucket]
                 incomplete |= self.complete[bucket] != total or total == 0
                 for symbol, present in self.default_by_provider[bucket].items():
                     (guaranteed if present==total else partial).add(symbol)
-                queue.extend((child,depth+1) for child in sorted(self.edges[bucket]) if child not in seen)
             self.closures[key] = guaranteed, partial, incomplete
         return self.closures[key]
 

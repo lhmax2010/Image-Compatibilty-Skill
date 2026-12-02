@@ -12,6 +12,7 @@ from compat.test_scope import TestScope
 from compat.packages import parse_rpm_xml
 from compat.compare import compare_packages
 from compat.package_fields import field_summary
+from compat.compiler_runtime import family, runtime_summary
 
 
 class ResourceTests(ReplayFixture):
@@ -121,3 +122,38 @@ class PackageFieldTests(ReplayFixture):
         note = field_summary({'packages':[left]},{'packages':[old]},None,[])
         self.assertIsInstance(note['coverage_note'],str)
         self.assertEqual(note['incomplete_pairs'],1)
+
+
+class RuntimeSummaryTests(ReplayFixture):
+    def test_t_rt_summary(self):
+        examples = {'libgcc_s.so.1':'libgcc_s','libstdc++.so.6':'libstdcxx','libc++abi.so.1':'libcxx',
+                    'libunwind.so.1':'libunwind','libatomic.so.1':'libatomic','libgomp.so.1':'openmp',
+                    'libomp.so':'openmp','libclang_rt.builtins-arm.so':'compiler_rt',
+                    'libclang_rt.asan-arm.so':'sanitizer','libasan.so.8':'sanitizer',
+                    'libstdc++fixture.so':None}
+        self.assertEqual({key:family(key) for key in examples},examples)
+        cpp, llvm = 'libstdc++.so.6','libc++.so.1'
+        def side(runtime):
+            records = [
+                elf('/lib/'+cpp, type='DYN',soname=cpp,needed=[]),
+                elf('/lib/'+llvm,type='DYN',soname=llvm,needed=[]),
+                elf('/lib/fixture-bridge.so',type='DYN',soname='fixture-bridge.so',needed=[llvm]),
+                elf('/program-transition',type='EXEC',needed=[runtime]),
+                elf('/program-mixed',type='EXEC',needed=[cpp,'fixture-bridge.so']),
+                elf('/program-incomplete',type='EXEC',needed=[cpp,llvm,'libfixture-missing.so'])]
+            return self.manifest(*records)|{'repository':{'scope':'RPM_REPOSITORY_PAYLOAD','inventory_complete':True,'archives':[]}}
+        a,b = side(cpp),side(llvm)
+        repository = {'elf_pairs':[
+            {'component':obj['path'],'safe_pair':True,'baseline_object':obj['path'],'candidate_object':obj['path']}
+            for obj in a['elf_objects']]}
+        summary,rows,findings = runtime_summary(a,b,self.config,repository,TestScope(self.config))
+        self.assertEqual(summary['transitions'],{'libstdcxx→libcxx':1})
+        self.assertEqual(summary['mixed']['MIXED_CXX_RUNTIME'],{'baseline':1,'candidate':1,'already_on_baseline':1})
+        self.assertEqual(summary['closure']['candidate']['incomplete'],1)
+        finding, = findings
+        self.assertEqual((finding['component'],finding['reason_code'],finding['status'],finding['severity']),
+                         ('/program-mixed','MIXED_CXX_RUNTIME','UNKNOWN','MEDIUM'))
+        self.assertEqual(sum(row['row_type']=='transition' for row in rows),1)
+        summary,_,findings = runtime_summary(a,b,self.config,None,TestScope(self.config))
+        self.assertEqual(summary['closure']['candidate']['verified'],0)
+        self.assertEqual(findings,[])
