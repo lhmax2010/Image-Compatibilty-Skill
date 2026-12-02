@@ -363,16 +363,6 @@ def compare_static(a: dict[str, Any], b: dict[str, Any], config: dict[str, Any],
     if a['image'].get('os_version') != b['image'].get('os_version'):
         out.append(finding('kernel', 'image', 'OS/SDK provenance', a['image'].get('os_version'), b['image'].get('os_version'), 'UNKNOWN', 'LOW',
             impact='Environment versions differ; do not attribute all findings to GCC versus LLVM.'))
-    if config['performance']['enabled']:
-        old, new = index(a['elf_objects']), index(b['elf_objects'])
-        tolerance = config['performance']['tolerance_percent']
-        for path in sorted(set(old) & set(new)):
-            size = old[path]['size']
-            if size:
-                delta = (new[path]['size'] - size) / size * 100
-                out.append(finding('performance', path, 'binary size', size, new[path]['size'],
-                    'INCOMPATIBLE' if delta > tolerance else 'COMPATIBLE', 'LOW',
-                    impact=f'Size delta {delta:.2f}%; configured budget {tolerance}%. This is a resource budget, not an ABI failure.'))
     for manifest, label in ((a, 'baseline'), (b, 'candidate')):
         for limit in manifest['limitations']:
             out.append(finding(limit['dimension'], label + ':' + limit['component'], 'coverage', None, limit['reason'], 'UNKNOWN', 'INFO',

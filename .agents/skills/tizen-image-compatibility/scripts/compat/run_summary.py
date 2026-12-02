@@ -118,6 +118,8 @@ def make_summary(a, b, result, config, objective=None, reused=False):
     summary = {'schema':SCHEMA, 'scope':scope, 'requested_objective':objective, 'objective_completion':completion,
             'execution_status':execution, 'compatibility_status':result['status'], 'coverage_status':coverage,
             'ci_gate_status':result['quality_gate']['status'], 'source_evidence': 'MANIFEST_REUSE' if reused else 'COLLECTED',
+            'resource_gate':result.get('resource',{}).get('gate','NOT_CONFIGURED'),
+            'resource':result.get('resource',{}),
             'statistics':stats, 'finding_counts':result['summary']['by_status'], 'errors':errors,
             'linking_summary':result.get('linking_summary', {}),
             'linking_detail_counts':result.get('linking_detail_counts', {}),

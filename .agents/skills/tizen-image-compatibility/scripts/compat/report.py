@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Any
 from .coverage import coverage_report
 from .elf import INFORMATIONAL_INVENTORY
+from .resources import resource_gate
 from .package_analysis import analyze_packages
 from .profile import comparison_profile
 from .observation import incomplete_exports, removed_exports, valid_reason_code
@@ -81,9 +82,11 @@ def build_results(a: dict[str, Any], b: dict[str, Any], findings: list[dict[str,
     execution = collector_execution(a, b, config)
     execution_gate = 'FAIL' if execution['status'] == 'FAILED' and execution['fail_on_collector_failure'] else 'PASS'
     gate['execution_status'] = execution_gate
-    if execution_gate == 'FAIL':
+    resources = resource_gate(a,b,config,repository)
+    gate['resource_status'] = resources['gate']
+    if execution_gate == 'FAIL' or (config['resource']['ci_gate'] and resources['gate'] == 'FAIL'):
         gate['status'] = 'FAIL'
-    if status == 'COMPATIBLE' and any(x['unknown'] for x in coverage.values()):
+    if status == 'COMPATIBLE' and any(x['unknown'] for dim,x in coverage.items() if dim != 'performance'):
         status = 'UNKNOWN'
     package_inventory, package_results = analyze_packages(a, b, findings, coverage)
     for item in findings:
@@ -95,6 +98,7 @@ def build_results(a: dict[str, Any], b: dict[str, Any], findings: list[dict[str,
     identical = [f for f in findings if f.get('reason_code') == 'BYTE_IDENTICAL_OBJECT']
     return {'package_inventory': package_inventory, 'package_results': package_results,
         **{key: profile[key] for key in ('comparison_validity', 'confounders', 'build_profile')},
+        'resource':resources,
         'identical_objects':len(identical),
         'identical_objects_with_incomplete_inventory':sum(f['incomplete_inventory'] for f in identical),
         'test_scope':scope_counts,'test_scope_objects':scope_objects if test_scope.mode!='exclude' else [],

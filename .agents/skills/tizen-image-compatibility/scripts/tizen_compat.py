@@ -280,7 +280,8 @@ def main(argv: list[str] | None = None) -> int:
                 return 3
             threshold = SEVERITIES.index(config['ci']['fail_on'])
             fail = any(f['status'] == 'INCOMPATIBLE' and SEVERITIES.index(f['severity']) <= threshold for f in findings)
-            fail |= config['ci']['strict'] and (any(f['status'] == 'UNKNOWN' and f.get('scope') != 'TEST' for f in findings) or any(c['unknown'] for c in result['coverage'].values()))
+            fail |= config['ci']['strict'] and (any(f['status'] == 'UNKNOWN' and f.get('scope') != 'TEST' for f in findings)
+                                               or any(c['unknown'] for dim,c in result['coverage'].items() if dim != 'performance'))
             fail |= result['quality_gate']['status'] == 'FAIL'
             return 1 if fail else 0
     except (InputError, tarfile.TarError) as exc:

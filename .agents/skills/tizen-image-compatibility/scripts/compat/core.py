@@ -58,6 +58,7 @@ DEFAULTS: dict[str, Any] = {
                           'sysroots': {}, 'compilers': {}, 'header_limit': 50,
                           'include_dirs': ['usr/include'], 'probes': [], 'builds': {}, 'semantic_headers': False, 'target_abis': {}, 'runtime_objects': {}, 'sdk_package_manifests': {}},
     'performance': {'enabled': False, 'tolerance_percent': 10},
+    'resource': {'ci_gate': False, 'min_delta_bytes': 4096, 'top_n': 20, 'budgets': {}},
     'report': {'html': True, 'json': True, 'markdown': True, 'csv': True, 'symbol_differences': 'changes',
                'compress_manifests': True, 'include_satisfied_requirements': False,
                'inline_finding_text': False, 'requirement_rows': 'changes'},
@@ -157,6 +158,14 @@ def validate_config(c: dict[str, Any]) -> None:
                 require(value >= (0 if key in ('header_limit', 'tolerance_percent') else 1),
                         f'Invalid range: {section}.{key}')
     require(all(x in DIMENSIONS for x in c['analysis']['modes']), 'Unknown analysis dimension')
+    budgets = c['resource']['budgets']
+    require(set(budgets) <= {'object_growth_percent', 'package_growth_percent', 'total_growth_percent',
+                             'load_mem_growth_percent'}
+            and all(value is None or (type(value) in (int, float) and 0 <= value < float('inf'))
+                    for value in budgets.values()), 'Invalid resource budget')
+    require(type(c['resource']['top_n']) is int and 1 <= c['resource']['top_n'] <= 1000,
+            'resource.top_n must be an integer between 1 and 1000')
+    require(type(c['resource']['min_delta_bytes']) is int, 'resource.min_delta_bytes must be an integer')
     for key in ('extract_timeout_seconds', 'rpmdb_timeout_seconds', 'abi_timeout_seconds'):
         value = c['analysis'][key]
         require(type(value) is int and 1 <= value <= 86400,
@@ -541,6 +550,8 @@ class Tools:
 
     def flush(self) -> None:
         with (self.output / 'collection.log').open('w') as out:
+            if self.config['performance']['enabled']:
+                out.write(canonical({'notice': 'performance settings are deprecated; use resource.budgets.object_growth_percent'}) + '\n')
             for record in sorted(self.records, key=canonical):
                 out.write(canonical(record) + '\n')
 

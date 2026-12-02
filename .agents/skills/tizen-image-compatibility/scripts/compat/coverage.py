@@ -177,6 +177,10 @@ def assess_object(dim, path, obj, peer, fs, root_findings, linking_details):
         closure_findings = root_findings[path]
         checks.append(finding_check('scope/closure', closure_findings))
         units.append(obligation(path, checks, closure_findings))
+    elif dim == 'performance':
+        measured = bool(peer and type(obj.get('size')) is int and type(peer.get('size')) is int)
+        units.append(obligation(path, [check('file size measurement', 'COMPATIBLE' if measured else 'UNKNOWN',
+                                            reason='' if measured else 'File size not recorded on both sides')]))
     elif dim == 'api':
         units.append(obligation(path, [check('header availability', 'COMPATIBLE' if peer else 'UNKNOWN'),
             finding_check('semantic contract', fs)], fs))
@@ -259,14 +263,15 @@ def coverage_report(a, b, findings, tests, matrix, config, *, linking_details=No
     failures = []
     for dim, minimum in config['ci']['minimum_coverage'].items():
         actual = output[dim]['coverage_percent']
-        if dim not in scoped_only and (actual is None or actual < minimum): failures.append({'dimension': dim, 'minimum_percent': minimum, 'actual_percent': actual})
+        if dim != 'performance' and dim not in scoped_only and (actual is None or actual < minimum): failures.append({'dimension': dim, 'minimum_percent': minimum, 'actual_percent': actual})
     threshold = SEVERITIES.index(config['ci']['fail_on'])
     incompatible = [f['id'] for f in findings if f['status'] == 'INCOMPATIBLE' and SEVERITIES.index(f['severity']) <= threshold]
     # Reused stage/obligation failures may have no surviving finding row. Treat these as HIGH.
     obligation_failures = [{'dimension': dim, 'interface': u['interface'], 'severity': 'HIGH'}
                           for dim, info in output.items() for u in info['units']
                           if u['status'] == 'INCOMPATIBLE' and not u['finding_ids'] and SEVERITIES.index('HIGH') <= threshold]
-    strict = config['ci']['strict'] and any(c['partially_verified'] or c['unexecuted'] or c['unknown'] for c in output.values())
+    strict = config['ci']['strict'] and any(c['partially_verified'] or c['unexecuted'] or c['unknown']
+                                           for dim,c in output.items() if dim != 'performance')
     gate = {'status': 'FAIL' if failures or incompatible or obligation_failures or strict else 'PASS',
             'coverage_status': 'FAIL' if failures else 'PASS', 'compatibility_status': 'FAIL' if incompatible or obligation_failures else 'PASS',
             'strict_status': 'FAIL' if strict else 'PASS', 'failures': failures,
