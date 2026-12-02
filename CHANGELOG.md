@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.6.0-rc2
+
+- Handle missing `stderr_truncated` metadata when collecting ELF resource sizes.
+
 ## v1.6.0-rc1
 
 - Move ELF growth from compatibility Findings to static resource reports and an optional independent CI budget gate.

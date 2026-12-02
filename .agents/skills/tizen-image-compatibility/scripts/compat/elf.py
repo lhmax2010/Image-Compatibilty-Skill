@@ -476,7 +476,7 @@ def collect_elf(path: Path, virtual: str, tools: Tools, mode: str, *, bounded=Fa
             obj['evidence'] = [result['stdout_evidence'], result['stderr_evidence']]
             obj['nm_symbols_raw'] = result['stdout']
     obj['resource_bytes'] = elf_resource_bytes(result['stdout'] if tool else '',obj['size'],
-                                              bool(tool and obj['complete'] and not result['stderr_truncated']))
+                                              bool(tool and obj['complete'] and not result.get('stderr_truncated')))
     return obj
 
 
