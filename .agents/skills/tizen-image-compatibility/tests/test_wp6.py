@@ -2,6 +2,7 @@
 from collections import Counter
 from contextlib import redirect_stdout, redirect_stderr
 import csv
+import gzip
 import io
 import json
 import re
@@ -224,7 +225,6 @@ class DuplicateImportsTests(ReplayFixture):
                 ('SECTION','LOCAL','DEFAULT','7',3,duplicate_imports,1,True),
                 ('NOTYPE','LOCAL','DEFAULT','7',3,duplicate_imports,1,True),
                 ('SECTION','GLOBAL','DEFAULT','7',3,duplicate_imports,0,False),
-                ('NOTYPE','LOCAL','DEFAULT','UND',3,duplicate_imports,0,False),
                 ('OBJECT','LOCAL','DEFAULT','7',3,duplicate_imports,0,False),
                 ('SECTION','LOCAL','DEFAULT','ABS',3,duplicate_imports,0,False),
                 ('SECTION','LOCAL','DEFAULT','0',3,duplicate_imports,0,False),
@@ -263,6 +263,101 @@ class DuplicateImportsTests(ReplayFixture):
                     self.assertEqual(duplicate_dynsym_names(obj),{'fixture_export'})
                 else:
                     self.assertIn('DYNSYM_ROWS_INCONSISTENT',diagnostics)
+
+    def test_t_local_und(self):
+        path = self.base/'placeholder-fixture'
+        path.touch()
+        warning = "readelf: Warning: local symbol 3 found at index >= .dynsym's sh_info value of 1\n"
+        header = ('  Class: ELF32\n  Data: little endian\n  Type: DYN\n  Machine: ARM\n\n'
+                  "Symbol table '.dynsym' contains 4 entries:\n"
+                  ' 0: 0000 0 NOTYPE LOCAL DEFAULT UND\n')
+        for label, binding, ndx, typ, visibility, extra, defined, count, expected in (
+                ('placeholder','LOCAL','UND','NOTYPE','DEFAULT','',False,1,True),
+                ('global','GLOBAL','UND','NOTYPE','DEFAULT','',False,0,False),
+                ('weak','WEAK','UND','NOTYPE','DEFAULT','',False,0,False),
+                ('unique','UNIQUE','UND','NOTYPE','DEFAULT','',False,0,False),
+                ('absolute','LOCAL','ABS','NOTYPE','DEFAULT','',False,0,False),
+                ('common','LOCAL','COM','NOTYPE','DEFAULT','',False,0,False),
+                ('bad-type','LOCAL','UND','INVALID','DEFAULT','',False,0,False),
+                ('bad-visibility','LOCAL','UND','NOTYPE','INVALID','',False,0,False),
+                ('other-warning','LOCAL','UND','NOTYPE','DEFAULT','readelf: Warning: section header diagnostic\n',
+                 False,1,False),
+                ('duplicate-exports','LOCAL','UND','NOTYPE','DEFAULT','',True,1,False)):
+            with self.subTest(label=label):
+                section = '7' if defined else 'UND'
+                primary = (header + f' 1: 0000 0 FUNC GLOBAL DEFAULT {section} fixture_symbol\n'
+                           f' 2: 0000 0 FUNC GLOBAL DEFAULT {section} fixture_symbol\n'
+                           f' 3: 0000 0 {typ} {binding} {visibility} {ndx} \t\n\n')
+                def run(argv, **kwargs):
+                    relocs = '-r' in argv
+                    return dict(stdout='There are no relocations in this file.\n' if relocs else primary,
+                                stderr='' if relocs else warning + extra, returncode=0, error='',
+                                stdout_truncated=False, stderr_truncated=False,
+                                stdout_evidence='stdout',stderr_evidence='stderr')
+                with patch.object(self.tools,'run',side_effect=run), patch.object(self.tools,'path',return_value='readelf'):
+                    obj = collect_elf(path,'/fixture',self.tools,'static')
+                self.assertEqual(obj['local_placeholder_rows'],count)
+                self.assertEqual(obj['local_anchor_rows'],0)
+                self.assertEqual(obj['export_inventory_status'],'COMPLETE' if expected else 'UNKNOWN')
+                self.assertEqual(obj['complete'],expected)
+                self.assertEqual([s['name'] for s in obj['imports']],[] if defined else ['fixture_symbol'] * 2)
+                self.assertEqual([s['name'] for s in obj['exports']],['fixture_symbol'] * 2 if defined else [])
+                diagnostics = set(obj['export_inventory_diagnostics'])
+                self.assertEqual('DYNSYM_LOCAL_PLACEHOLDER_ROWS' in diagnostics,bool(count))
+                if expected:
+                    self.assertEqual(diagnostics,{'IMPORT_DUPLICATE_ENTRIES','DYNSYM_SH_INFO_LOCAL',
+                                                  'DYNSYM_LOCAL_PLACEHOLDER_ROWS'})
+                    self.assertEqual(duplicate_dynsym_names(obj),set())
+                    self.assertEqual(duplicate_dynsym_names(obj,include_informational=True),{'fixture_symbol'})
+                elif not count:
+                    self.assertIn('DYNSYM_ROWS_INCONSISTENT',diagnostics)
+                else:
+                    self.assertNotIn('IMPORT_DUPLICATE_ENTRIES',diagnostics)
+
+    def test_t_local_und_e2e(self):
+        left, right = self.base/'left', self.base/'right'
+        source = self.base/'local-placeholder.c'
+        for root, export in ((left,'void fixture_removed(void){}'),(right,'')):
+            path = root/'usr/lib/libplaceholder.so'
+            path.parent.mkdir(parents=True)
+            source.write_text('extern void fixture_dep1(void), fixture_dep2(void);\n'
+                              'void fixture_keep(void){fixture_dep1(); fixture_dep2();}\n'
+                              'void fixture_slot(void){}\n' + export + '\n')
+            subprocess.run(['gcc','-shared','-nostdlib','-fPIC',str(source),'-o',str(path)],check=True)
+            sections = subprocess.check_output(['readelf','-SW',str(path)],text=True)
+            offset = int(re.search(r'\.dynsym\s+DYNSYM\s+\S+\s+([a-fA-F0-9]+)',sections)[1],16)
+            symbols = subprocess.check_output(['readelf','--dyn-syms','-W',str(path)],text=True)
+            index = {name:int(i) for i,name in re.findall(r'^\s*(\d+):.*?\s(fixture_dep[12]|fixture_slot)$',symbols,re.M)}
+            self.assertEqual(len(index),3)
+            data = bytearray(path.read_bytes())
+            name = struct.unpack_from('<I',data,offset+24*index['fixture_dep1'])[0]
+            struct.pack_into('<I',data,offset+24*index['fixture_dep2'],name)
+            slot = offset+24*index['fixture_slot']
+            data[slot:slot+24] = b'\0' * 24
+            path.write_bytes(data)
+
+        config = self.base/'placeholder-config.json'
+        self.config['analysis']['modes'] = ['elf','abi']
+        config.write_text(json.dumps(self.config))
+        out = self.base/'placeholder-report'
+        console = io.StringIO()
+        with redirect_stdout(console), redirect_stderr(console):
+            status = main(['--baseline',str(left),'--candidate',str(right),'--config',str(config),'--output',str(out)])
+        self.assertEqual(status,1,console.getvalue())
+        summary = json.loads((out/'run-summary.json').read_text())
+        result = json.loads((out/'results.json').read_text())
+        findings = [(row['status'],row.get('reason_code')) for row in result['findings']
+                    if row.get('interface')=='fixture_removed']
+        self.assertEqual(findings,[('INCOMPATIBLE','EXPORT_REMOVED')])
+        self.assertFalse(any(row.get('reason_code')=='EXPORT_INVENTORY_INCOMPLETE' for row in result['findings']))
+        for key in ('local_placeholder_rows','local_placeholder_objects'):
+            self.assertEqual(summary[key],{'baseline':1,'candidate':1})
+        for side in ('baseline','candidate'):
+            with gzip.open(out/(side+'-manifest.json.gz'),'rt') as stream:
+                (obj,) = json.load(stream)['elf_objects']
+            self.assertTrue(obj['export_inventory_complete'])
+            self.assertIn('DYNSYM_LOCAL_PLACEHOLDER_ROWS',obj['export_inventory_diagnostics'])
+            self.assertNotIn('fixture_slot',{s['name'] for s in obj['imports'] + obj['exports']})
 
     def test_exact_warning_and_import_only_exception(self):
         source = self.base/'objects.c'

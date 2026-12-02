@@ -233,3 +233,19 @@ An unnamed GLOBAL or UND row still makes the inventory incomplete, as
 does an invalid type, section index or malformed table. The run summary
 totals recorded anchor rows by side. Its informational diagnostic
 counter counts objects.
+
+A nameless LOCAL `UND` row at a nonzero index is a local placeholder
+when the type and visibility pass the existing row checks. The dynamic
+linker looks up named GLOBAL, WEAK or GNU unique definitions. A
+placeholder has no lookup name and defines nothing, so it supplies
+neither an export nor an import. A linker can leave a zeroed slot
+when it later localizes a dynamic symbol, for example after applying
+a version script or hidden visibility. GNU readelf's warning about a
+local symbol beyond `.dynsym` `sh_info` is consistent with that shape.
+
+The row still counts toward physical table reconciliation. It is recorded
+under `DYNSYM_LOCAL_PLACEHOLDER_ROWS`. The run summary counts rows and
+affected objects separately by side. The import-only duplicate exception
+still requires its existing complete evidence and exact warning class.
+Unnamed GLOBAL, WEAK or UNIQUE rows, invalid LOCAL section indices,
+other warnings and duplicate exports retain their existing gates.

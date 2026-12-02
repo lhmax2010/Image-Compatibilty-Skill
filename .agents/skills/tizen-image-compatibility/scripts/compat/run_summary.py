@@ -127,6 +127,8 @@ def make_summary(a, b, result, config, objective=None, reused=False):
             'identical_objects_with_incomplete_inventory':result.get('identical_objects_with_incomplete_inventory',0),
             'informational_inventory_diagnostics':result.get('informational_inventory_diagnostics',{}),
             'local_anchor_rows':result.get('local_anchor_rows',{}),
+            'local_placeholder_rows':result.get('local_placeholder_rows',{}),
+            'local_placeholder_objects':result.get('local_placeholder_objects',{}),
             'test_scope':result.get('test_scope',{}),'test_binaries':result.get('test_binaries'),
             'test_paths':result.get('test_paths',[]),
             'coverage_duplicate_check_ids':result.get('coverage_duplicate_check_ids',0),

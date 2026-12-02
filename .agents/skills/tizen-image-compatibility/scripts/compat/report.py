@@ -105,6 +105,10 @@ def build_results(a: dict[str, Any], b: dict[str, Any], findings: list[dict[str,
             for side,manifest in (('baseline',a),('candidate',b))},
         'local_anchor_rows': {side:sum(obj.get('local_anchor_rows',0) for obj in manifest['elf_objects'])
                               for side,manifest in (('baseline',a),('candidate',b))},
+        'local_placeholder_rows': {side:sum(obj.get('local_placeholder_rows',0) for obj in manifest['elf_objects'])
+                                   for side,manifest in (('baseline',a),('candidate',b))},
+        'local_placeholder_objects': {side:sum(obj.get('local_placeholder_rows',0) > 0 for obj in manifest['elf_objects'])
+                                      for side,manifest in (('baseline',a),('candidate',b))},
         'coverage_duplicate_check_ids': duplicate_checks, 'coverage_unit_failures': dict(unit_failures),
         'execution': execution, 'linking_summary': summarize_unknowns(findings),
         **({'linking_detail_counts': linking_details.counts} if linking_details is not None else {}),

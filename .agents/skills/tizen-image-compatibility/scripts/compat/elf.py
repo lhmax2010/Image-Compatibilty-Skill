@@ -10,9 +10,11 @@ from .profile import instrumentation
 
 HEADER_KEYS = {'Class': 'class', 'Data': 'endianness', 'OS/ABI': 'osabi',
                'ABI Version': 'abi_version', 'Type': 'type', 'Machine': 'machine', 'Flags': 'flags'}
-ELF_INVENTORY_REVISION = 10
+ELF_INVENTORY_REVISION = 11
 DYNAMIC_SYMBOL_ROW = re.compile(r'^[ \t]*(\d+):[ \t]+([0-9a-fA-F]+)[ \t]+(0[xX][0-9a-fA-F]+|\d+)[ \t]+(\S+)[ \t]+(\S+)'
                                 r'[ \t]+(\S+)[ \t]+(\S+)(?:[ \t](.*))?$')
+DYNSYM_TYPES = frozenset(('NOTYPE', 'OBJECT', 'FUNC', 'SECTION', 'FILE', 'COMMON', 'TLS', 'IFUNC', 'GNU_IFUNC'))
+DYNSYM_VISIBILITIES = frozenset(('DEFAULT', 'INTERNAL', 'HIDDEN', 'PROTECTED'))
 
 
 def elf_runtime_role(text: str, size: int, stderr: str = '') -> str:
@@ -219,7 +221,9 @@ SH_INFO_LOCAL = re.compile(
 )
 IMPORT_DUPLICATE_DIAGNOSTICS = frozenset(('IMPORT_DUPLICATE_ENTRIES','DYNSYM_SH_INFO_LOCAL'))
 LOCAL_ANCHOR_DIAGNOSTIC = 'DYNSYM_LOCAL_ANCHOR_ROWS'
-INFORMATIONAL_INVENTORY = IMPORT_DUPLICATE_DIAGNOSTICS | {LOCAL_ANCHOR_DIAGNOSTIC}
+LOCAL_PLACEHOLDER_DIAGNOSTIC = 'DYNSYM_LOCAL_PLACEHOLDER_ROWS'
+LOCAL_ROW_DIAGNOSTICS = frozenset((LOCAL_ANCHOR_DIAGNOSTIC, LOCAL_PLACEHOLDER_DIAGNOSTIC))
+INFORMATIONAL_INVENTORY = IMPORT_DUPLICATE_DIAGNOSTICS | LOCAL_ROW_DIAGNOSTICS
 
 
 def dynsym_section_count(stdout):
@@ -230,9 +234,15 @@ def dynsym_section_count(stdout):
 def local_anchor_row(row, section_count):
     index, _, _, kind, binding, visibility, section, name = row
     return (binding == 'LOCAL' and kind in ('SECTION', 'NOTYPE') and int(index) > 0
-            and visibility in ('DEFAULT', 'INTERNAL', 'HIDDEN', 'PROTECTED')
+            and visibility in DYNSYM_VISIBILITIES
             and not (name or '').strip() and re.fullmatch(r'[0-9]+', section) is not None
             and 0 < int(section) < section_count)
+
+
+def local_placeholder_row(row):
+    index, _, _, kind, binding, visibility, section, name = row
+    return (section == 'UND' and binding == 'LOCAL' and int(index) > 0
+            and kind in DYNSYM_TYPES and visibility in DYNSYM_VISIBILITIES and not (name or '').strip())
 
 
 def sh_info_only(stderr):
@@ -270,7 +280,7 @@ def diagnostic_classes(stderr):
 
 def collect_elf(path: Path, virtual: str, tools: Tools, mode: str, *, bounded=False) -> dict[str, Any]:
     obj: dict[str, Any] = {'path': virtual, 'size': path.stat().st_size, 'complete': False, 'resolution_metadata_complete': False,
-                           'local_anchor_rows': 0,
+                           'local_anchor_rows': 0, 'local_placeholder_rows': 0,
                            'export_inventory_complete': False, 'export_inventory_status': 'UNKNOWN', 'elf_runtime_role': 'UNKNOWN'}
     tool = tools.path('readelf')
     if tool:
@@ -300,15 +310,17 @@ def collect_elf(path: Path, virtual: str, tools: Tools, mode: str, *, bounded=Fa
         rows = [match.groups() for line in symbols[2].splitlines() if (match := DYNAMIC_SYMBOL_ROW.match(line))] if symbols else []
         section_count = dynsym_section_count(result['stdout'])
         anchors = {i for i, row in enumerate(rows) if local_anchor_row(row, section_count)}
+        placeholders = {i for i, row in enumerate(rows) if local_placeholder_row(row)}
         obj['local_anchor_rows'] = len(anchors)
-        # Anchors occupy physical table slots. Reconcile their position and the
+        obj['local_placeholder_rows'] = len(placeholders)
+        # These local rows occupy physical table slots. Reconcile their position and the
         # advertised count even though the interface name check exempts them.
         rows_valid = bool(symbols and result['stdout'].count("Symbol table '.dynsym' contains") == 1
             and int(symbols[1]) >= 1 and len(rows) == int(symbols[1])
-            and all(int(index) == i and kind in ('NOTYPE', 'OBJECT', 'FUNC', 'SECTION', 'FILE', 'COMMON', 'TLS', 'IFUNC', 'GNU_IFUNC')
+            and all(int(index) == i and kind in DYNSYM_TYPES
                     and binding in ('LOCAL', 'GLOBAL', 'WEAK', 'UNIQUE', 'GNU_UNIQUE')
-                    and visibility in ('DEFAULT', 'INTERNAL', 'HIDDEN', 'PROTECTED')
-                    and (i == 0 or i in anchors or ((name or '').strip() and '[...]' not in name))
+                    and visibility in DYNSYM_VISIBILITIES
+                    and (i == 0 or i in anchors or i in placeholders or ((name or '').strip() and '[...]' not in name))
                     for i, (index,_,_,kind,binding,visibility,_,name) in enumerate(rows))
             and rows[0][3:7] == ('NOTYPE', 'LOCAL', 'DEFAULT', 'UND') and not (rows[0][7] or '').strip())
         # Advertised version records and every observed versioned symbol must reconcile.
@@ -387,6 +399,8 @@ def collect_elf(path: Path, virtual: str, tools: Tools, mode: str, *, bounded=Fa
             diagnostics.append('OBJECT_INCOMPLETE')
         if anchors:
             diagnostics.append(LOCAL_ANCHOR_DIAGNOSTIC)
+        if placeholders:
+            diagnostics.append(LOCAL_PLACEHOLDER_DIAGNOSTIC)
         obj['export_inventory_diagnostics'] = diagnostics
         if obj['export_inventory_status'] == 'UNKNOWN':
             obj['export_inventory_reason_code'] = diagnostics[0] if diagnostics else 'OBJECT_INCOMPLETE'
@@ -472,7 +486,7 @@ def duplicate_dynsym_names(obj, *, include_informational=False):
     counts.update(normalized_symbol_name(s['name']) for s in obj.get('imports',[]))
     names = {name for name,count in counts.items() if count > 1}
     if (not include_informational and obj.get('export_inventory_complete') is True and obj.get('complete')
-            and set(obj.get('export_inventory_diagnostics', ())) - {LOCAL_ANCHOR_DIAGNOSTIC} == IMPORT_DUPLICATE_DIAGNOSTICS
+            and set(obj.get('export_inventory_diagnostics', ())) - LOCAL_ROW_DIAGNOSTICS == IMPORT_DUPLICATE_DIAGNOSTICS
             and obj.get('readelf_diagnostic_classes') == ['DYNSYM_SH_INFO_LOCAL']
             and import_only_duplicates(obj,names)):
         return set()

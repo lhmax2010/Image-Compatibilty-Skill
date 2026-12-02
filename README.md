@@ -2,7 +2,7 @@
 
 Internal Developer Release for Linux. Compare the public interfaces required by applications built for a baseline Tizen image against a candidate image. The default Python CLI runs offline and records findings, coverage and reviewable evidence. The same directory works as an Agent Skill in Cline.
 
-Current `main` release candidate is v1.5.3-rc6.
+Current `main` release candidate is v1.5.3-rc7.
 
 ## Test scope and owner review
 

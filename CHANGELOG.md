@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.5.3-rc7
+
+- Recognize nonzero nameless LOCAL UND dynsym rows as placeholders while retaining row, version and diagnostic checks and the RC6 relocation-anchor rule.
+- Report placeholder row and object totals by side. Kit revision 14 also shows the placeholder rows among duplicate-identity objects and identifies older reports without these counters.
+
 ## v1.5.3-rc6
 
 - Recognize nameless LOCAL SECTION/NOTYPE dynsym rows with a valid defined section index as relocation anchors. Keep the physical row and all collector, version and warning checks.

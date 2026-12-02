@@ -86,9 +86,9 @@ Owner: technical PM (Claude). Maintained by Codex from PM decisions. Baseline co
 | D-POL-TEST | Owner native triage | P1 | CONFIRMED-exec | Test objects | Test paths account for 9,319 removal findings | Accept | Report test binaries outside gating with configurable scope | WP-6 | Native RC5 accepted. 1,166 objects scoped |
 | D-POL-UNIQUE | Owner native triage | P1 | CONFIRMED-exec | GNU unique C++ exports | 1,683 unimported removals in the exclusive triage | Accept | Owner review with retained import evidence | WP-6 | Native RC5 accepted. 1,683 symbols in review |
 | D-POL-EXEC | Owner native triage | P1 | CONFIRMED-exec | Executable exports | 2,310 unimported removals in the exclusive triage | Accept | Owner review, preserve imported regressions | WP-6 | Native RC5 accepted. 2,263 symbols in review |
-| D-DUP-IMPORT | PM native triage | P2 | CONFIRMED-exec | ELF inventory | Import duplicates account for 341 objects per side | Accept | Only reclassify import-only duplicate identities with the matching diagnostic class | WP-6 / WP-7 | Native Kit 12 isolated the row-consistency blocker. See D-LOCAL-ROWS |
+| D-DUP-IMPORT | PM native triage | P2 | CONFIRMED-exec | ELF inventory | Import duplicates account for 341 objects per side | Accept | Only reclassify import-only duplicate identities with the matching diagnostic class | WP-6 / WP-7 | Kits 12 and 13 isolated the row-consistency blocker to nameless LOCAL UND rows. See D-LOCAL-UND |
 | D-LOCAL-ROWS | PM | P2 | CONFIRMED-exec | ELF inventory | 341 objects per side had only unnamed nonzero LOCAL row diagnostics | Accept | Exempt narrowly defined relocation anchors and measure outcome | WP-7 / RC6 | Native RC6 accepted. Zero numeric-section anchors on either side |
-| D-LOCAL-UND | PM | P2 | CONFIRMED-exec | ELF inventory | All 341 import+import objects per side have unnamed LOCAL UND rows | Accept | Exempt valid unnamed LOCAL UND placeholders and retain structural and duplicate gates | WP-8 / RC7 | Native RC6 diagnosis recorded |
+| D-LOCAL-UND | PM | P2 | CONFIRMED-exec | ELF inventory | All 341 import+import objects per side have unnamed LOCAL UND rows | Accept | Exempt valid unnamed LOCAL UND placeholders and retain structural and duplicate gates | WP-8 / RC7 | Implemented and verified on fixtures. Native RC7 recount pending |
 
 ## Deferred / owner-decided
 
