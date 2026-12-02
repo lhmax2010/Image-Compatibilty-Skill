@@ -1,4 +1,5 @@
 """Focused resource, RPM metadata and compiler-runtime regressions."""
+import csv
 import io
 import json
 from contextlib import redirect_stderr, redirect_stdout
@@ -71,10 +72,11 @@ class ResourceTests(ReplayFixture):
         right = manifest((0,1,3),(16000,10001,8000))
         self.config['resource'].update(top_n=1,budgets={'object_growth_percent':10,'total_growth_percent':10})
         summary,detail = resource_report(left,right,self.config,None,TestScope(self.config))
-        self.assertEqual(summary['totals']['runtime']['file_bytes']['delta'],9001)
+        self.assertEqual(summary['totals']['runtime']['file_bytes']['delta'],6001)
         self.assertEqual(summary['contributions']['added']['delta_bytes'],8000)
         self.assertEqual(summary['contributions']['removed']['delta_bytes'],-5000)
-        self.assertEqual(detail['directories']['opt']['file_bytes']['delta'],-5000)
+        self.assertEqual(detail['directories']['opt']['file_bytes']['delta'],0)
+        self.assertEqual(detail['directories']['opt']['file_bytes']['removed_bytes'],5000)
         self.assertEqual(detail['packages'][0]['metrics']['file_bytes']['delta'],6001)
         self.assertEqual(detail['top_growth']['objects']['by_percent'][0]['name'],paths[0])
         self.assertEqual(summary['violation_counts'],{'object_growth_percent':1,'total_growth_percent':1})
@@ -85,6 +87,43 @@ class ResourceTests(ReplayFixture):
         files = write_resource_csvs(self.output,summary,detail)
         self.assertIn('resource-partitions.csv',files)
         self.assertIn('not recorded',(self.output/'resource-objects.csv').read_text())
+
+    def test_t_res_totals(self):
+        def manifest(objects, headers):
+            result = self.manifest(*(elf('/usr/lib/'+path,resource_bytes={'load_mem_bytes':size})
+                                     for path,size in objects))
+            result['packages'] = [{'name':'fixture','arch':'synthetic','version':version,
+                                   'files':['/usr/lib/'+path for path,_ in objects]} |
+                                  ({} if size is None else {'size':size}) for version,size in headers]
+            return result
+
+        left = manifest([('paired',100),('partial',None),('removed',60)],[('1',100),('2',None),('3',45)])
+        right = manifest([('paired',130),('partial',200),('added',70)],[('1',130),('2',200),('4',85)])
+        summary,detail = resource_report(left,right,self.config,None,TestScope(self.config))
+        expected = {'baseline':160,'candidate':400,'delta':30,'paired_delta':30,'paired_objects':1,
+                    'measured_objects':{'baseline':2,'candidate':3},'unmeasured_objects':{'baseline':1,'candidate':0},
+                    'added_bytes':70,'removed_bytes':60}
+        for metric in (summary['totals']['runtime']['load_mem_bytes'],detail['directories']['usr']['load_mem_bytes'],
+                       detail['packages'][0]['metrics']['load_mem_bytes']):
+            self.assertEqual({key:metric[key] for key in expected},expected)
+        expected_rpm = expected | {'baseline':145,'candidate':415,'added_bytes':85,'removed_bytes':45}
+        for metric in (summary['package_totals']['size'],detail['packages'][0]['metrics']['size']):
+            self.assertEqual({key:metric[key] for key in expected_rpm},expected_rpm)
+        unknown = summary['totals']['runtime']['load_file_bytes']
+        self.assertIsNone(unknown['baseline'])
+        self.assertEqual(unknown['paired_objects'],0)
+        self.assertEqual(unknown['unmeasured_objects'],{'baseline':3,'candidate':3})
+
+        write_resource_csvs(self.output,summary,detail)
+        with (self.output/'resource-summary.csv').open(newline='') as stream:
+            row = next(row for row in csv.DictReader(stream)
+                       if row['group']=='scope' and row['name']=='runtime' and row['metric']=='load_mem_bytes')
+        self.assertEqual((row['baseline'],row['delta'],row['baseline_unmeasured_objects'],row['added_bytes']),
+                         ('160','30','1','70'))
+        with (self.output/'resource-packages.csv').open(newline='') as stream:
+            row, = csv.DictReader(stream)
+        self.assertEqual((row['size_baseline'],row['size_delta'],row['size_baseline_unmeasured_objects']),
+                         ('145','30','1'))
 
 
 class PackageFieldTests(ReplayFixture):

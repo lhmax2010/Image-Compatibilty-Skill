@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.6.0-rc3
+
+- Sum measured resource sizes and report measurement coverage, paired deltas, and bytes from added or removed objects.
+
 ## v1.6.0-rc2
 
 - Handle missing `stderr_truncated` metadata when collecting ELF resource sizes.

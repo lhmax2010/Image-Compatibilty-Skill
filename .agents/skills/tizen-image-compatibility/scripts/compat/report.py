@@ -267,10 +267,15 @@ def generate(output: Path, a: dict[str, Any], b: dict[str, Any], results: dict[s
     runtime_columns = ['Family','Baseline objects','Candidate objects','Baseline packages','Candidate packages','Gained','Dropped']
     runtime_table = [[key,*values.values()] for key,values in runtime.get('families',{}).items()]
     if resource_detail:
-        resource_tables.append(('Totals (bytes)',('Scope','Metric','Baseline','Candidate','Delta'),
-            [(scope,measure,*(values[side] if values[side] is not None else 'not recorded'
-                              for side in ('baseline','candidate','delta')))
-             for scope,metrics in results['resource']['totals'].items() for measure,values in metrics.items()]))
+        totals = results['resource']['totals'] | {'package inventory':results['resource']['package_totals']}
+        resource_tables.append(('Totals',
+            ('Scope','Metric','Baseline bytes','Candidate bytes','Paired delta bytes','Added bytes','Removed bytes',
+             'Baseline measured','Baseline unmeasured','Candidate measured','Candidate unmeasured'),
+            [(scope,measure,*(values[key] if values[key] is not None else 'not recorded'
+                              for key in ('baseline','candidate','delta','added_bytes','removed_bytes')),
+              *(values[count][side] for side in ('baseline','candidate')
+                for count in ('measured_objects','unmeasured_objects')))
+             for scope,metrics in totals.items() for measure,values in metrics.items()]))
         for group,rankings in resource_detail['top_growth'].items():
             for metric,rows in rankings.items():
                 resource_tables.append((f'Top {group} growth {metric.replace("_"," ")}',

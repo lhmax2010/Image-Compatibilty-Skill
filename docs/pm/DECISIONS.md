@@ -349,3 +349,26 @@ remains open.
 RC7 remains the final 1.5.3 release candidate for the Dec 10 decision.
 The existing HQ package and RC7 commit remain the reference for that
 decision. [WP-9 specification](work-packages/WP-9/PROMPT.md)
+
+### D-RES-TOTALS (v1.6.0-rc3)
+
+The native RC2 run compared 5,689 RPMs per side and matched RC7's
+compatibility results. Around 15 objects per side had readelf errors.
+One missing measurement erased the aggregate for each load and section
+metric even when other objects had valid values.
+
+- Sum measured bytes per side and report `measured_objects` and
+  `unmeasured_objects` beside each metric. A populated side with zero
+  measurements remains unrecorded.
+- `delta` remains readable by Kit 15 and equals `paired_delta`, the
+  sum of changes across pairs measured on both sides. `paired_objects`
+  records the number of contributing pairs. Sum measured additions and
+  removals separately in `added_bytes` and `removed_bytes`.
+- Apply the same accounting to scope, ownership and directory
+  aggregates and to RPM size totals. Pairs that change groups retain
+  their per-side measurements. A move is not a physical addition or removal.
+  Parallel RPM versions pair by unique exact identity. A single
+  name/architecture pair can represent an upgrade.
+- Growth budgets and rankings use matched measurements plus measured
+  additions and removals. Missing measurements on a present peer
+  contribute no growth.
