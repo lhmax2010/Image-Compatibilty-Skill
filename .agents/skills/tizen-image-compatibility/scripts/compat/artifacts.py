@@ -15,9 +15,13 @@ CHUNK = 1024 * 1024
 GZIP_ERRORS = (gzip.BadGzipFile, EOFError, zlib.error)
 EVIDENCE_NAME = re.compile(r'[a-f0-9]{64}\.txt(?:\.gz)?\Z')
 FIXED_ARTIFACTS = ('baseline-manifest.json.gz', 'candidate-manifest.json.gz', 'coverage-details.json.gz')
+PLAIN_REPORT_ARTIFACTS = frozenset(('resource-summary.csv','resource-objects.csv','resource-packages.csv',
+                                   'resource-partitions.csv','compiler-runtime.csv'))
 
 
 def artifact_kind(path):
+    if path.name in PLAIN_REPORT_ARTIFACTS:
+        return path.stem.replace('-','_')
     if path.name in FIXED_ARTIFACTS[:2]:
         return path.name.split('-', 1)[0] + '_manifest'
     if path.name == FIXED_ARTIFACTS[2]:
@@ -155,6 +159,26 @@ def write_gzip(path, emit, *, records=None, relative=None, expected_payload=None
                 pending.unlink(missing_ok=True)
 
 
+def record_report_artifact(path, *, expected=None):
+    kind = artifact_kind(path)
+    try:
+        if path.is_symlink():
+            raise ValueError('symbolic link')
+        with path.open('rb') as stream:
+            size = os.fstat(stream.fileno()).st_size
+            reader = HashingReader(stream)
+            while reader.read(CHUNK):
+                pass
+            if size != reader.size or size != os.fstat(stream.fileno()).st_size:
+                raise ValueError('length mismatch')
+    except (OSError,ValueError) as exc:
+        raise ArtifactIntegrityError(kind,type(exc).__name__) from exc
+    result = {'kind':kind,'sha256':reader.sha.hexdigest(),'bytes':size}
+    if expected is not None and result != expected:
+        raise ArtifactIntegrityError(kind,'SHA-256 or length mismatch',result)
+    return result
+
+
 def reuse_integrity(manifests):
     """Verify every gzip in the reused artifact families, including legacy sources."""
     roots = {path.parent for path in manifests}
@@ -168,7 +192,7 @@ def reuse_integrity(manifests):
             raise ArtifactIntegrityError('run_summary', 'invalid artifact ledger')
 
         def recognized(name):
-            return name in FIXED_ARTIFACTS or (name.startswith('evidence/') and name.endswith('.gz')
+            return name in FIXED_ARTIFACTS or name in PLAIN_REPORT_ARTIFACTS or (name.startswith('evidence/') and name.endswith('.gz')
                                                and EVIDENCE_NAME.fullmatch(name.removeprefix('evidence/')))
 
         paths = {root / name for name in recorded if recognized(name)}
@@ -185,4 +209,7 @@ def reuse_integrity(manifests):
                     path.parent == evidence and (path.is_symlink() or evidence.is_symlink())):
                 raise ArtifactIntegrityError(artifact_kind(path), 'invalid artifact record or path')
             payload_sha = path.name.removesuffix('.txt.gz') if relative.startswith('evidence/') else None
-            verify_gzip(path, expected=expected, payload_sha256=payload_sha)
+            if relative in PLAIN_REPORT_ARTIFACTS:
+                record_report_artifact(path,expected=expected)
+            else:
+                verify_gzip(path, expected=expected, payload_sha256=payload_sha)

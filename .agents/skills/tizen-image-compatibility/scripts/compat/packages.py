@@ -15,6 +15,10 @@ def parse_rpm_header(package):
     def first(key: str) -> str:
         return tags.get(key, [''])[0]
     record: dict[str, Any] = {key: first(key) for key in ('name', 'epoch', 'version', 'release', 'arch')}
+    for key in ('size','archivesize','longsize','longarchivesize'):
+        value = first(key)
+        if value.isascii() and value.isdecimal():
+            record[key] = int(value)
     for field, prefix in (('provides', 'provide'), ('requires', 'require'), ('conflicts', 'conflict'), ('obsoletes', 'obsolete')):
         names = tags.get(prefix + 'name', [])
         flags = tags.get(prefix + 'flags', [])

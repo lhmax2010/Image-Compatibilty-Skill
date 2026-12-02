@@ -112,6 +112,7 @@ def make_summary(a, b, result, config, objective=None, reused=False):
     if result.get('linking_detail_counts', {}).get('csv_written'):
         paths['linking-details.csv'] = 'linking-details.csv'
     paths.update({name:name for name in result.get('manifest_files', {}).values()})
+    paths.update({name:name for name in result.get('resource_files', ())})
     if detail_file := result.get('coverage_details_file'):
         paths[detail_file] = detail_file
     paths.update({'run-summary.json':'run-summary.json','evidence':'evidence/'})

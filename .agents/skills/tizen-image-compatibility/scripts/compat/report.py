@@ -11,7 +11,8 @@ from pathlib import Path
 from typing import Any
 from .coverage import coverage_report
 from .elf import INFORMATIONAL_INVENTORY
-from .resources import resource_gate
+from .resources import resource_report, write_resource_csvs
+from .artifacts import record_report_artifact
 from .package_analysis import analyze_packages
 from .profile import comparison_profile
 from .observation import incomplete_exports, removed_exports, valid_reason_code
@@ -82,7 +83,7 @@ def build_results(a: dict[str, Any], b: dict[str, Any], findings: list[dict[str,
     execution = collector_execution(a, b, config)
     execution_gate = 'FAIL' if execution['status'] == 'FAILED' and execution['fail_on_collector_failure'] else 'PASS'
     gate['execution_status'] = execution_gate
-    resources = resource_gate(a,b,config,repository)
+    resources, resource_detail = resource_report(a,b,config,repository,test_scope)
     gate['resource_status'] = resources['gate']
     if execution_gate == 'FAIL' or (config['resource']['ci_gate'] and resources['gate'] == 'FAIL'):
         gate['status'] = 'FAIL'
@@ -98,7 +99,7 @@ def build_results(a: dict[str, Any], b: dict[str, Any], findings: list[dict[str,
     identical = [f for f in findings if f.get('reason_code') == 'BYTE_IDENTICAL_OBJECT']
     return {'package_inventory': package_inventory, 'package_results': package_results,
         **{key: profile[key] for key in ('comparison_validity', 'confounders', 'build_profile')},
-        'resource':resources,
+        'resource':resources,'_resource_detail':resource_detail,
         'identical_objects':len(identical),
         'identical_objects_with_incomplete_inventory':sum(f['incomplete_inventory'] for f in identical),
         'test_scope':scope_counts,'test_scope_objects':scope_objects if test_scope.mode!='exclude' else [],
@@ -165,6 +166,12 @@ def generate(output: Path, a: dict[str, Any], b: dict[str, Any], results: dict[s
              *, objective=None, reused=False, tools=None, checkpoint_manifests=None) -> None:
     report = config['report']
     artifacts = tools.artifact_integrity if tools is not None else None
+    resource_detail = results.pop('_resource_detail',{})
+    if report['csv'] and resource_detail:
+        results['resource_files'] = write_resource_csvs(output,results['resource'],resource_detail)
+        if artifacts is not None:
+            for name in results['resource_files']:
+                artifacts[name] = record_report_artifact(output/name)
     results['manifest_files'] = checkpoint_manifests or save_manifests(output, a, b, report['compress_manifests'], artifacts)
     results['symbol_differences_mode'] = report.get('symbol_differences', 'changes')
     review_groups = weak_review.export(output, results['findings'], tools, write_csv=report['csv'])
@@ -241,10 +248,22 @@ def generate(output: Path, a: dict[str, Any], b: dict[str, Any], results: dict[s
     if results.get('comparison_validity') == 'CONFOUNDED':
         shares = ', '.join(f"{c['kind']} (baseline {c['baseline_share']:.1%}, candidate {c['candidate_share']:.1%})"
                            for c in results['confounders'])
-        banner = f'Comparison confounded by instrumentation difference: {shares}. Size findings are downgraded.'
+        banner = f'Comparison confounded by instrumentation difference: {shares}.'
     headline = [('Input scope','scope'), ('Requested objective','requested_objective'),
                 ('Objective completion','objective_completion'), ('Execution status','execution_status'),
                 ('Compatibility status','compatibility_status'), ('Coverage status','coverage_status')]
+    resource_tables = []
+    if resource_detail:
+        resource_tables.append(('Totals (bytes)',('Scope','Metric','Baseline','Candidate','Delta'),
+            [(scope,measure,*(values[side] if values[side] is not None else 'not recorded'
+                              for side in ('baseline','candidate','delta')))
+             for scope,metrics in results['resource']['totals'].items() for measure,values in metrics.items()]))
+        for group,rankings in resource_detail['top_growth'].items():
+            for metric,rows in rankings.items():
+                resource_tables.append((f'Top {group} growth {metric.replace("_"," ")}',
+                    ('Component','Delta bytes','Growth percent'),
+                    [(row['name'],row['delta_bytes'],round(row['growth_percent'],2)
+                      if row['growth_percent'] is not None else 'not recorded') for row in rows]))
     if report['markdown']:
         lines = ['# Tizen image compatibility', '', f"**Result: {results['status']}** — baseline consumers on candidate.", '',
             f"Baseline: {esc(a['image']['name'])}; candidate: {esc(b['image']['name'])}.", '',
@@ -259,6 +278,12 @@ def generate(output: Path, a: dict[str, Any], b: dict[str, Any], results: dict[s
             lines += [f'- **{label}** {esc(handoff[key])}' for label, key in headline] + ['']
             lines += ['See `run-summary.json` for the compact machine-readable handoff.', '']
         linking = results.get('linking_summary', {})
+        if resource_tables:
+            lines += ['## Size and resources','',f"Resource gate: {results['resource']['gate']}.", '']
+            for heading,columns,rows in resource_tables:
+                lines += ['### '+heading,'','| '+' | '.join(columns)+' |','| '+' | '.join('---' for _ in columns)+' |']
+                lines += ['| '+' | '.join(esc(value).replace('|','&#124;').replace('\n',' ') for value in row)+' |'
+                          for row in rows]+['']
         if linking:
             lines += ['## Linking UNKNOWN by reason', '',
                       '| Reason | Findings | Next action |', '| --- | ---: | --- |']
@@ -328,6 +353,10 @@ def generate(output: Path, a: dict[str, Any], b: dict[str, Any], results: dict[s
             content += '<p><a href="run-summary.json">Download the compact run summary</a></p>'
         if results.get('rootfs_symbol_detail'):
             content += '<p>Exact-path ELF detail: <a href="elf-symbol-summary.csv">libraries</a> · <a href="symbol-differences.csv">symbols</a>.</p>'
+        if resource_tables:
+            content += '<h2>Size and resources</h2><p>Resource gate: '+esc(results['resource']['gate'])+'</p>'
+            for heading,columns,rows in resource_tables:
+                content += '<h3>'+esc(heading)+'</h3>'+table(rows,columns)
         content += table([[a['image'], b['image'], summary]], ['Baseline image', 'Candidate image', 'Tests and findings'])
         content += '<p>Direction: baseline consumers on candidate. UNKNOWN is not a pass. Static findings and executable tests are counted separately.</p>'
         content += '<h2>Collector execution</h2><p>' + esc(results['execution']['status']) + '</p>' + table(

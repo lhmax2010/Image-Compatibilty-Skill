@@ -10,11 +10,56 @@ from .profile import instrumentation
 
 HEADER_KEYS = {'Class': 'class', 'Data': 'endianness', 'OS/ABI': 'osabi',
                'ABI Version': 'abi_version', 'Type': 'type', 'Machine': 'machine', 'Flags': 'flags'}
-ELF_INVENTORY_REVISION = 11
+ELF_INVENTORY_REVISION = 12
 DYNAMIC_SYMBOL_ROW = re.compile(r'^[ \t]*(\d+):[ \t]+([0-9a-fA-F]+)[ \t]+(0[xX][0-9a-fA-F]+|\d+)[ \t]+(\S+)[ \t]+(\S+)'
                                 r'[ \t]+(\S+)[ \t]+(\S+)(?:[ \t](.*))?$')
 DYNSYM_TYPES = frozenset(('NOTYPE', 'OBJECT', 'FUNC', 'SECTION', 'FILE', 'COMMON', 'TLS', 'IFUNC', 'GNU_IFUNC'))
 DYNSYM_VISIBILITIES = frozenset(('DEFAULT', 'INTERNAL', 'HIDDEN', 'PROTECTED'))
+SECTION_ROWS = re.compile(r'^ *\[ *(\d+)\] +(?:(\S+) +)?(\S+) +([0-9a-f]+) +([0-9a-f]+) +([0-9a-f]+) +'
+                          r'[0-9a-f]+ +(?:([A-Za-z]+) +)?\d+ +\d+ +\d+ *$', re.M)
+PROGRAM_ROWS = re.compile(r'^ +(\S+) +(0x[0-9a-f]+) +(0x[0-9a-f]+) +0x[0-9a-f]+ +(0x[0-9a-f]+) +'
+                          r'(0x[0-9a-f]+) +([RWE ]*) +(?:0x[0-9a-f]+|0) *$', re.M)
+
+
+def section_category(name, kind, flags):
+    if kind == 'NOBITS' and 'A' in flags:
+        return 'bss'
+    if name.startswith(('.debug_','.zdebug_')):
+        return 'debug'
+    if name.startswith('.eh_frame') or name in ('.ARM.exidx','.ARM.extab','.gcc_except_table'):
+        return 'eh'
+    if (name in ('.dynsym','.dynstr','.hash','.gnu.hash','.dynamic','.interp')
+            or name.startswith('.gnu.version') or re.fullmatch(r'\.rel(?:a|r)?\.(?:dyn|plt)',name)):
+        return 'dynlink'
+    if name in ('.symtab','.strtab'):
+        return 'symtab'
+    if name.startswith('.rodata'):
+        return 'rodata'
+    if name.startswith(('.got','.init_array','.fini_array','.data.rel.ro')) or (kind=='PROGBITS' and 'W' in flags):
+        return 'data'
+    return 'text' if kind == 'PROGBITS' and 'X' in flags else 'other'
+
+
+def elf_resource_bytes(text, size, complete):
+    from .resources import CATEGORIES
+    result = {'file_bytes':size,'load_file_bytes':None,'load_mem_bytes':None,
+              'section_bytes':None,'section_total_bytes':None}
+    if not complete:
+        return result
+    sections, programs = SECTION_ROWS.findall(text), PROGRAM_ROWS.findall(text)
+    if len(sections)==dynsym_section_count(text) and re.search(r'^\s*Number of section headers:',text,re.M) and all(
+            int(row[0])==index for index,row in enumerate(sections)):
+        amounts = dict.fromkeys(CATEGORIES,0)
+        for _,name,kind,_,_,length,flags in sections:
+            if kind != 'NULL':
+                amounts[section_category(name,kind,flags)] += int(length,16)
+        result.update(section_bytes=amounts,section_total_bytes=sum(amounts.values()))
+    count = re.search(r'^\s*Number of program headers:\s*(\d+)(?:\s+\((\d+)\))?[^\S\n]*$',text,re.M)
+    if count and len(programs)==int(count[2] or count[1]):
+        loads = [(int(file,16),int(mem,16)) for kind,_,_,file,mem,_ in programs if kind=='LOAD']
+        if all(mem>=file for file,mem in loads):
+            result.update(load_file_bytes=sum(file for file,_ in loads),load_mem_bytes=sum(mem for _,mem in loads))
+    return result
 
 
 def elf_runtime_role(text: str, size: int, stderr: str = '') -> str:
@@ -23,19 +68,15 @@ def elf_runtime_role(text: str, size: int, stderr: str = '') -> str:
     program_count = re.search(r'^\s*Number of program headers:\s*(\d+)\s*$', text, re.M)
     if not (section_count and program_count and re.search(r'^\s*Type:\s+(?:DYN|EXEC)\b', text, re.M)):
         return 'UNKNOWN'
-    section_rows = re.findall(
-        r'^ *\[ *(\d+)\] +(?:(\S+) +)?(\S+) +([0-9a-f]+) +([0-9a-f]+) +([0-9a-f]+) +'
-        r'[0-9a-f]+ +(?:([A-Za-z]+) +)?\d+ +\d+ +\d+ *$', text, re.M)
-    program_rows = re.findall(
-        r'^ +(\S+) +(0x[0-9a-f]+) +(0x[0-9a-f]+) +0x[0-9a-f]+ +(0x[0-9a-f]+) +'
-        r'0x[0-9a-f]+ +([RWE ]*) +(?:0x[0-9a-f]+|0) *$', text, re.M)
+    section_rows = SECTION_ROWS.findall(text)
+    program_rows = PROGRAM_ROWS.findall(text)
     if (len(section_rows) != int(section_count[1]) or len(program_rows) != int(program_count[1])
             or any(int(row[0]) != index for index, row in enumerate(section_rows))):
         return 'UNKNOWN'
     sections = [(name, kind, int(addr, 16), int(offset, 16), int(length, 16), flags)
                 for _, name, kind, addr, offset, length, flags in section_rows]
     loads = [(int(offset, 16), int(addr, 16), int(length, 16), flags)
-             for kind, offset, addr, length, flags in program_rows if kind == 'LOAD']
+             for kind, offset, addr, length, _, flags in program_rows if kind == 'LOAD']
     if not loads:
         return 'UNKNOWN'
     dwarf = any(name in ('.debug_info', '.zdebug_info') and kind == 'PROGBITS' and 'A' not in flags and length
@@ -434,6 +475,8 @@ def collect_elf(path: Path, virtual: str, tools: Tools, mode: str, *, bounded=Fa
             result = tools.run([nm, '-D', '-P', str(path)], **({'max_capture_bytes':16*1024**2} if bounded else {}))
             obj['evidence'] = [result['stdout_evidence'], result['stderr_evidence']]
             obj['nm_symbols_raw'] = result['stdout']
+    obj['resource_bytes'] = elf_resource_bytes(result['stdout'] if tool else '',obj['size'],
+                                              bool(tool and obj['complete'] and not result['stderr_truncated']))
     return obj
 
 
