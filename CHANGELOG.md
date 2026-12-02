@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.6.0-rc1
+
+- Move ELF growth from compatibility Findings to static resource reports and an optional independent CI budget gate.
+- Report ELF file, segment and section sizes, RPM sizes and measured partition footprints.
+- Record RPM weak dependencies, script fingerprints and triggers, and compare those header fields across builds.
+- Group direct compiler-runtime dependencies and flag mixed families only with verified static closure evidence.
+- Publish count-only measurement kit revision 15.
+
 ## v1.5.3-rc7
 
 - Recognize nonzero nameless LOCAL UND dynsym rows as placeholders while retaining row, version and diagnostic checks and the RC6 relocation-anchor rule.
