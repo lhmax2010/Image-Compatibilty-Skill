@@ -215,7 +215,7 @@ def compare_repository(a,b,config,output=None,*,review=None,test_scope=None):
             components[o['path']] = component
         is_test = test_scope.register(component,(o or p)['package_path'])
         comparisons = []
-        safe_pair = pair.pop('safe_pair')
+        safe_pair = pair['safe_pair']
         if is_test and test_scope.mode == 'exclude':
             pair['status'] = 'NOT_APPLICABLE'
             pair['excluded_test_scope'] = True
