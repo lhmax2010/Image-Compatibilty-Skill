@@ -336,3 +336,16 @@ Kit 14 has a known cosmetic issue. Its `export_incomplete` line still
 counts the informational objects under shape `OTHER`. The tool's
 `export_incomplete_by_reason` is correct. The kit display issue
 remains open.
+
+## WP-9 decisions for v1.6.0-rc1
+
+| Decision | Scope |
+| --- | --- |
+| D-RES-SEP | An ELF size increase measures resource use. It contributes no compatibility finding and can fail CI only through an explicitly enabled resource budget gate. The legacy performance settings map to the object growth budget. |
+| D-RES-REPORT | Retain ELF section and load-segment size observations, RPM header sizes and known partition sizes. Report both sides, deltas, scope and optional budgets. Preserve missing measurements on manifest reuse. |
+| D-PKG-FIELDS | Preserve RPM weak dependencies and hashes and interpreter identities for scriptlets and triggers. Report their changes without executing scripts. Missing historical fields limit coverage. |
+| D-RT-SUMMARY | Summarize compiler-runtime DT_NEEDED families and transitions. Flag mixed runtime families only in a verified provider closure. Missing closure evidence limits coverage. |
+
+RC7 remains the final 1.5.3 release candidate for the Dec 10 decision.
+The existing HQ package and RC7 commit remain the reference for that
+decision. [WP-9 specification](work-packages/WP-9/PROMPT.md)
