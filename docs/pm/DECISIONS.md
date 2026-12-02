@@ -273,3 +273,41 @@ and records the anchor count. The import-only exception can apply when
 all its remaining checks pass. Export+export remains UNKNOWN. The Kit 12
 native breakdown did not retain the unnamed rows' section indices, so
 the actual RC6 applied count still needs native verification.
+
+## WP-8 Step 0 and native RC6 acceptance
+
+The PM accepted v1.5.3-rc6 (`7d5259dbcfd189497e850c926d78c499a4af755e`).
+The suite passed, production changes were limited to the ELF collector
+and two report modules, and Kit 13's SHA-256 matched
+`e5e5d5026efdb04c095a440e5d6f8afa6e3ca5176c9af003e36966978e2ac5b3`.
+The full ClineSR run used 5,689 common RPMs per side.
+
+| Native RC6 measure | Result |
+| --- | --- |
+| Python 3.10.22 suite | 415 run, 0 failures, 0 errors, 13 skips |
+| Run | Exit 1, 1,826.6 s, 9,620 MB peak RSS, 2,609,116,499 report bytes |
+| Integrity | Both manifests, coverage sidecar and all 49,155 evidence files passed |
+| INCOMPATIBLE | 6,889, unchanged from RC5 |
+| Incompatible reasons | 5,756 `EXPORT_REMOVED`, 1,131 `DEFAULT_VERSION_LOOKUP_LOST`, 2 others |
+| Failed requirements | 0 |
+| Pending review | 87,725 symbols in 756 groups, with 83,779 `WEAK_CXX`, 1,683 `UNIQUE_CXX`, 2,263 `EXECUTABLE_EXPORT` |
+| Test scope | 1,166 objects |
+
+Kit 13 counted zero `local_anchor_rows` on either side. All 341
+import+import objects per side still had `ROWS_INCONSISTENT` because
+each contained unnamed nonzero LOCAL `UND` rows. Kit 13 reported no
+numeric-section anchor shape, other unnamed LOCAL shape, index,
+count or field mismatch on these objects. The PM's RC6 design
+targeted a different row shape. The RC6 anchor rule remains valid
+and tested. Both export+export objects per side stayed blocked.
+
+The PM approved D-LOCAL-UND for structurally valid nameless LOCAL
+`UND` rows beyond index zero. The loader looks up named GLOBAL,
+WEAK or GNU unique definitions. These placeholders supply neither
+a definition nor a named import, so they cannot hide a removed
+export or an unsatisfied import. A linker can leave such a slot
+after localizing a previously allocated dynamic symbol, for example
+through a version script or hidden visibility. The observed readelf
+`sh_info` warning is consistent with that shape. The diagnosis
+establishes the row shape and leaves the exact linker transformation
+unverified. [WP-8 specification](work-packages/WP-8/PROMPT.md)
