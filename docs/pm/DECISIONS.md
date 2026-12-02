@@ -311,3 +311,28 @@ through a version script or hidden visibility. The observed readelf
 `sh_info` warning is consistent with that shape. The diagnosis
 establishes the row shape and leaves the exact linker transformation
 unverified. [WP-8 specification](work-packages/WP-8/PROMPT.md)
+
+## Native RC7 acceptance (final release candidate)
+
+The PM accepted v1.5.3-rc7 (`e336c6b1f396bab653dd34a60e9690d2fe0637be`)
+after the full native comparison measured with Kit revision 14.
+
+| Native RC7 measure | Result |
+| --- | --- |
+| Python 3.10.22 suite | 417 run, 0 failures, 13 skips |
+| Full comparison | Exit 1, 1,892.2 s, 9,629 MB peak RSS, 2,599,057,351 report bytes |
+| Artifact integrity | All checks passed |
+| D-LOCAL-UND | The import-only duplicate exception applied to 341 objects per side. The two export+export objects per side stayed blocked. |
+| Placeholder rows | 5,905 baseline and 5,903 candidate across 351 objects per side |
+| Export coverage | Baseline 94.21% → 99.21%, candidate 94.41% → 99.41% |
+| readelf extraction errors | 718 → 36 |
+| INCOMPATIBLE | 6,889 → 6,901 |
+| `EXPORT_REMOVED` | 5,756 → 5,768, with 12 additional unimported GLOBAL C++ removals in three more objects |
+| Requirements | 613,707 satisfied, 0 failed |
+| Pending review | Unchanged at 87,725 symbols in 756 groups |
+
+`D-DUP-IMPORT` and `D-LOCAL-UND` are closed on native RC7 evidence.
+Kit 14 has a known cosmetic issue. Its `export_incomplete` line still
+counts the informational objects under shape `OTHER`. The tool's
+`export_incomplete_by_reason` is correct. The kit display issue
+remains open.

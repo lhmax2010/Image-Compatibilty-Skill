@@ -79,16 +79,35 @@ Owner: technical PM (Claude). Maintained by Codex from PM decisions. Baseline co
 | REVIEW-GROUP | VD owner | P1 | CONFIRMED-exec | weak export review | Per-symbol review is too large to curate unaided | Accept | Group decisions with existing symbol IDs and overrides | WP-5 | Local CLI review passed |
 | RPT-SIZE-4 | VD-2 planning | P1 | CONFIRMED-exec | report serialization | RC2 native sample measured 620 MB | Accept | Share report fields and preserve full row recovery | WP-5 | Closed on native data. Full RC3 report was 2,674,646,899 bytes |
 | KIT-9 | ClineSR | P1 | CONFIRMED-exec | VD measurement kit | Revision 8 reporting stops on the full RC3 repository output | Accept | Stream large JSON and produce fixed-label distributions | Revision 9 | Passed local RC3, legacy and 2.82 GB synthetic controls. Detail peaked at 69,916 KiB. Native kit rerun pending |
-| DUP-ID | VD-1c | P1 | CONFIRMED-exec | dynamic symbol inventory | Symmetric duplicate identities need origin evidence | Prepare fixtures | Record export+export, import+import and mixed shapes | WP-5 | Native triage identified 341 import+import and two export+export objects per side. WP-6 implements the bounded exception |
+| DUP-ID | VD-1c | P1 | CONFIRMED-exec | dynamic symbol inventory | Symmetric duplicate identities need origin evidence | Prepare fixtures | Record export+export, import+import and mixed shapes | WP-5 | RC7 resolves the import-only case. Two export+export objects per side stay blocked by design |
 
 | ART-INTEGRITY | PM native RC3 | P0 | CONFIRMED-exec | gzip report artifacts | Full-length baseline manifest failed CRC and stopped kit revision 9 | Accept | Durable publication, verification and retry, exit 3 on persistent failure or reuse corruption | RC4 and kit 10 | Closed. Full native RC4 verified both manifests, coverage and all 49,155 evidence files |
 
 | D-POL-TEST | Owner native triage | P1 | CONFIRMED-exec | Test objects | Test paths account for 9,319 removal findings | Accept | Report test binaries outside gating with configurable scope | WP-6 | Native RC5 accepted. 1,166 objects scoped |
 | D-POL-UNIQUE | Owner native triage | P1 | CONFIRMED-exec | GNU unique C++ exports | 1,683 unimported removals in the exclusive triage | Accept | Owner review with retained import evidence | WP-6 | Native RC5 accepted. 1,683 symbols in review |
 | D-POL-EXEC | Owner native triage | P1 | CONFIRMED-exec | Executable exports | 2,310 unimported removals in the exclusive triage | Accept | Owner review, preserve imported regressions | WP-6 | Native RC5 accepted. 2,263 symbols in review |
-| D-DUP-IMPORT | PM native triage | P2 | CONFIRMED-exec | ELF inventory | Import duplicates account for 341 objects per side | Accept | Only reclassify import-only duplicate identities with the matching diagnostic class | WP-6 / WP-7 | Kits 12 and 13 isolated the row-consistency blocker to nameless LOCAL UND rows. See D-LOCAL-UND |
+| D-DUP-IMPORT | PM native triage | P2 | CONFIRMED-exec | ELF inventory | Import duplicates account for 341 objects per side | Accept | Only reclassify import-only duplicate identities with the matching diagnostic class | WP-6 / WP-7 | Closed in native RC7. The exception applied to all 341 import+import objects per side |
 | D-LOCAL-ROWS | PM | P2 | CONFIRMED-exec | ELF inventory | 341 objects per side had only unnamed nonzero LOCAL row diagnostics | Accept | Exempt narrowly defined relocation anchors and measure outcome | WP-7 / RC6 | Native RC6 accepted. Zero numeric-section anchors on either side |
-| D-LOCAL-UND | PM | P2 | CONFIRMED-exec | ELF inventory | All 341 import+import objects per side have unnamed LOCAL UND rows | Accept | Exempt valid unnamed LOCAL UND placeholders and retain structural and duplicate gates | WP-8 / RC7 | Implemented and verified on fixtures. Native RC7 recount pending |
+| D-LOCAL-UND | PM | P2 | CONFIRMED-exec | ELF inventory | All 341 import+import objects per side have unnamed LOCAL UND rows | Accept | Exempt valid unnamed LOCAL UND placeholders and retain structural and duplicate gates | WP-8 / RC7 | Closed in native RC7. 5,905 baseline and 5,903 candidate placeholder rows in 351 objects per side |
+
+## Native RC7 acceptance (final release candidate)
+
+Kit 14 and Python 3.10.22 recorded 417 tests, 0 failures and 13 skips.
+The full run completed with exit 1 in 1,892.2 s at 9,629 MB peak RSS
+and produced 2,599,057,351 bytes. All integrity checks passed.
+
+Export coverage rose from 94.21% to 99.21% on the baseline and from
+94.41% to 99.41% on the candidate. readelf extraction errors fell
+from 718 to 36. INCOMPATIBLE rose from 6,889 to 6,901 and
+`EXPORT_REMOVED` rose from 5,756 to 5,768. The 12 additional findings
+were unimported GLOBAL C++ removals in three more objects.
+Requirements recorded 613,707 satisfied and 0 failed. Pending review
+stayed at 87,725 symbols in 756 groups.
+
+**Open, cosmetic.** Kit 14's `export_incomplete` line includes
+informational objects under shape `OTHER`. The tool's
+`export_incomplete_by_reason` is correct.
+[Native RC7 decision](DECISIONS.md#native-rc7-acceptance-final-release-candidate)
 
 ## Deferred / owner-decided
 
