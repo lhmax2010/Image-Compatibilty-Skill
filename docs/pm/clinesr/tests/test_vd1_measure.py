@@ -207,8 +207,10 @@ class MeasurementKitTests(unittest.TestCase):
             'test_scope':{'objects':1,'findings':1,'by_original_reason':{'EXPORT_REMOVED':1}},
             'review':{'by_kind':{kind:{'required':1,'pending':1} for kind in ('WEAK_CXX','UNIQUE_CXX','EXECUTABLE_EXPORT')}},
             'informational_inventory_diagnostics':{'baseline':{'IMPORT_DUPLICATE_ENTRIES':1,
-                'DYNSYM_SH_INFO_LOCAL':1,'DYNSYM_LOCAL_ANCHOR_ROWS':1}},
+                'DYNSYM_SH_INFO_LOCAL':1,'DYNSYM_LOCAL_ANCHOR_ROWS':1,'DYNSYM_LOCAL_PLACEHOLDER_ROWS':2}},
             'local_anchor_rows':{'baseline':3,'candidate':0,PRIVATE_LABEL:99},
+            'local_placeholder_rows':{'baseline':5,'candidate':0,PRIVATE_LABEL:99},
+            'local_placeholder_objects':{'baseline':2,'candidate':0,PRIVATE_LABEL:99},
         }
         data['review']['by_kind'][PRIVATE_LABEL] = {'required':1}
         data['test_scope']['by_original_reason'][PRIVATE_LABEL] = 0
@@ -225,6 +227,9 @@ class MeasurementKitTests(unittest.TestCase):
             self.assertIn('informational_inventory_diagnostics',output)
             self.assertIn("'DYNSYM_LOCAL_ANCHOR_ROWS': 1",output)
             self.assertIn("local_anchor_rows {'baseline': 3, 'candidate': 0}",output)
+            self.assertIn("'DYNSYM_LOCAL_PLACEHOLDER_ROWS': 2",output)
+            self.assertIn("local_placeholder_rows {'baseline': 5, 'candidate': 0}",output)
+            self.assertIn("local_placeholder_objects {'baseline': 2, 'candidate': 0}",output)
             if cmd=='detail':
                 self.assertTrue(all(f'{reason}/UNKNOWN' in output for reason in reasons))
                 self.assertIn('policy_triage TEST_BINARY_SCOPE',output)
@@ -280,8 +285,12 @@ class MeasurementKitTests(unittest.TestCase):
                     'export_inventory_evidence':refs,**fields}
 
         good = obj(receipt('primary ok',warning) + receipt('relocs','',('-r',)),
-                   ['IMPORT_DUPLICATE_ENTRIES','DYNSYM_SH_INFO_LOCAL','DYNSYM_LOCAL_ANCHOR_ROWS'],
-                   export_inventory_complete=True, export_inventory_status='COMPLETE',local_anchor_rows=2)
+                   ['IMPORT_DUPLICATE_ENTRIES','DYNSYM_SH_INFO_LOCAL','DYNSYM_LOCAL_ANCHOR_ROWS',
+                    'DYNSYM_LOCAL_PLACEHOLDER_ROWS'],
+                   export_inventory_complete=True, export_inventory_status='COMPLETE',
+                   local_anchor_rows=2,local_placeholder_rows=3)
+        old_good = {key:value for key,value in good.items() if key!='local_placeholder_rows'}
+        old_good['export_inventory_diagnostics'] = good['export_inventory_diagnostics'][:-1]
         near = obj(receipt('near',warning.replace('>=', '>') + f'{PRIVATE_LABEL}: Warning: {PRIVATE_LABEL}\n'))
         other = obj(receipt('other', warning) +
                     receipt('relocs clipped',f'readelf: Error: invalid section {PRIVATE_LABEL}\n',
@@ -308,13 +317,14 @@ class MeasurementKitTests(unittest.TestCase):
         redirect_target.unlink()
         redirect_target.symlink_to(alias)
         for side, objects in (('baseline',[good,near,other,blank,version,defined,unverified,stale]),
-                              ('candidate',[good,obj(redirected),old_anchor])):
+                              ('candidate',[old_good,obj(redirected),old_anchor])):
             (path/(side+'-manifest.json.gz')).write_bytes(gzip.compress(json.dumps({'elf_objects':objects}).encode()))
         (path/'collection.log').write_text(''.join(json.dumps(item)+'\n' for item in receipts))
 
         output = self.run_kit('detail','0000012').stdout
         baseline = next(line for line in output.splitlines() if line.startswith('d_dup_import baseline'))
-        self.assertIn("objects 8 outcomes {'applied': 1, 'blocked': 5, 'unverified': 2} local_anchor_rows 2",baseline)
+        self.assertIn("objects 8 outcomes {'applied': 1, 'blocked': 5, 'unverified': 2} "
+                      'local_anchor_rows 2 local_placeholder_rows 3',baseline)
         for reason in ('READELF_TEXT_UNMATCHED','RELOCATION_OUTPUT_TRUNCATED',
                        'ROWS_INCONSISTENT','DUPLICATE_DEFINED_ENTRY','VERSION_RECORDS_INCONSISTENT',
                        'DUPLICATE_VERSION_MISMATCH','READELF_EVIDENCE_UNAVAILABLE',
@@ -324,6 +334,8 @@ class MeasurementKitTests(unittest.TestCase):
         self.assertIn("warning: local symbol <n> found at index > .dynsym's sh_info value of <n>",baseline)
         self.assertIn('error: invalid section <text>',baseline)
         self.assertIn("d_dup_import candidate objects 3 outcomes {'applied': 1, 'blocked': 1, 'unverified': 1}",output)
+        self.assertIn('local_placeholder_rows not recorded',output)
+        self.assertIn('local_placeholder_objects not recorded',output)
         self.assertIn("'UNNAMED_NONZERO_LOCAL_ANCHOR_SHAPE': 1",output)
         self.assertIn('END OF VD-1 DETAIL',output)
 

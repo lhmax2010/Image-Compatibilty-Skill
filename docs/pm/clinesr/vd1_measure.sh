@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# VD-1 measurement kit (revision 13). FOR CLINESR ONLY. Measurement only, not acceptance.
+# VD-1 measurement kit (revision 14). FOR CLINESR ONLY. Measurement only, not acceptance.
 #
 # Usage, from the ClineSR workspace root:
 #   bash .local-work/vd1_measure.sh check
@@ -17,6 +17,7 @@
 #   Revision 11: counts test scope, export review kinds and informational inventory diagnostics.
 #   Revision 12: diagnoses the RC5 import-duplicate exception from saved report evidence.
 #   Revision 13: counts recorded import-duplicate exceptions and local relocation anchors.
+#   Revision 14: counts nameless LOCAL UND placeholders and affected objects.
 #
 # Revision 5 adds 'rerun' (same sample, another published tool commit) and 'detail'
 # (name-free breakdowns of one report). Existing WORK directories from revision 4.2 remain valid.
@@ -571,7 +572,7 @@ SUMMARY_FIELDS = (*SUMMARY_STATES, 'statistics','finding_counts','errors','linki
                   'linking_detail_counts','export_incomplete_by_reason','removed_exports','review',
                   'identical_objects','identical_objects_with_incomplete_inventory','coverage_duplicate_check_ids',
                   'coverage_unit_failures','missing_reason_codes','test_scope','informational_inventory_diagnostics',
-                  'local_anchor_rows')
+                  'local_anchor_rows','local_placeholder_rows','local_placeholder_objects')
 
 
 def run_summary(root):
@@ -621,7 +622,7 @@ TARGET_REASONS = ('EXPORT_REMOVED','DEFAULT_VERSION_LOOKUP_LOST')
 POLICY_REASONS = ('TEST_BINARY_SCOPE','UNIQUE_CXX_EXPORT_REMOVED_UNREFERENCED','EXECUTABLE_EXPORT_REMOVED_UNREFERENCED')
 REVIEW_KINDS = {'WEAK_CXX','UNIQUE_CXX','EXECUTABLE_EXPORT'}
 IMPORT_DUPLICATE_DIAGNOSTICS = {'IMPORT_DUPLICATE_ENTRIES','DYNSYM_SH_INFO_LOCAL'}
-INFORMATIONAL_INVENTORY = IMPORT_DUPLICATE_DIAGNOSTICS | {'DYNSYM_LOCAL_ANCHOR_ROWS'}
+INFORMATIONAL_INVENTORY = IMPORT_DUPLICATE_DIAGNOSTICS | {'DYNSYM_LOCAL_ANCHOR_ROWS','DYNSYM_LOCAL_PLACEHOLDER_ROWS'}
 
 
 def print_summary(summary):
@@ -681,6 +682,9 @@ def print_policy(summary):
               {side:counts(inventory.get(side),INFORMATIONAL_INVENTORY) for side in SIDES})
     if 'local_anchor_rows' in summary:
         print('local_anchor_rows',number_map(mapping(summary['local_anchor_rows']),SIDES))
+    for field in ('local_placeholder_rows','local_placeholder_objects'):
+        values = mapping(summary.get(field))
+        print(field,number_map(values,SIDES) if values else 'not recorded')
 
 
 def csv_cell(value):
@@ -997,7 +1001,7 @@ w, *tags = sys.argv[1:]
 tags = list(dict.fromkeys(tags))
 def size(p):
     return sum(os.path.getsize(os.path.join(r, f)) for r, _, fs in os.walk(p) for f in fs)
-print('VD-1 RESULT (revision 13, counts only)')
+print('VD-1 RESULT (revision 14, counts only)')
 print('sample: base_rpms', len(os.listdir(f'{w}/base')), 'cand_rpms', len(os.listdir(f'{w}/cand')),
       'base_bytes', size(f'{w}/base'), 'cand_bytes', size(f'{w}/cand'))
 for tag in tags:
@@ -1039,7 +1043,7 @@ r = f'{w}/report-{tag}'
 C = collections.Counter
 def top(counter, n=15):
     return dict(counter.most_common(n))
-print(f'VD-1 DETAIL (revision 13, tag {tag}, counts only)')
+print(f'VD-1 DETAIL (revision 14, tag {tag}, counts only)')
 # Full repositories, from the header scan made by 'prepare' (no names printed).
 maps = {}
 for side in ('BASE', 'CAND'):
@@ -1371,6 +1375,7 @@ class ManifestStats:
         self.dup_outcomes, self.dup_blocked, self.dup_unavailable, self.dup_templates = C(), C(), C(), C()
         self.dup_row_details, self.dup_blocker_sets = C(), C()
         self.dup_anchor_rows = 0
+        self.dup_placeholder_rows = None
 
     def collect(self,o):
         self.total += 1
@@ -1410,6 +1415,9 @@ class ManifestStats:
             rows = o.get('local_anchor_rows')
             if type(rows) is int and rows >= 0:
                 self.dup_anchor_rows += rows
+            rows = o.get('local_placeholder_rows')
+            if type(rows) is int and rows >= 0:
+                self.dup_placeholder_rows = (self.dup_placeholder_rows or 0) + rows
             self.dup_blocked.update(blocked)
             if blocked:
                 self.dup_blocker_sets['+'.join(sorted(blocked))] += 1
@@ -1511,6 +1519,7 @@ class ManifestStats:
             print('d_dup_import',side,'objects',self.duplicate_shapes.total(),
                   'outcomes',dict(sorted(self.dup_outcomes.items())),
                   'local_anchor_rows',self.dup_anchor_rows,
+                  'local_placeholder_rows',self.dup_placeholder_rows if self.dup_placeholder_rows is not None else 'not recorded',
                   'blocked_by',dict(sorted(self.dup_blocked.items())),
                   'top_blocker_combinations',top(self.dup_blocker_sets,12),
                   'unverified_by',dict(sorted(self.dup_unavailable.items())),

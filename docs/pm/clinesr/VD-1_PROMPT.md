@@ -232,3 +232,14 @@ objects. The saved RC5 report can also be replayed with `detail "$WORK"
 8c627ec` to distinguish valid anchor-shaped rows from unnamed UND and
 other LOCAL rows in the old `ROWS_INCONSISTENT` bucket.
 Share only the count lines.
+
+## Revision 14
+
+Published kit SHA-256 `68e66adac02c5c86f109ed558f7828e43e053e00255281253d8c849a086a585f`.
+
+`summary` and `detail` report the number of unnamed LOCAL UND
+placeholder rows and the number of objects containing them by side.
+`detail` also reports the row total for duplicate-identity objects
+in each `d_dup_import` line. For older reports the new counters
+display `not recorded`. Run the same commands on the new RC7 report
+and share the aggregate count lines.
