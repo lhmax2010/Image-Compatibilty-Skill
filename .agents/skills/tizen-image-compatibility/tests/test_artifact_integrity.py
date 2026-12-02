@@ -10,7 +10,7 @@ import stat
 from unittest.mock import patch
 
 from test_framework import Environment
-from compat.artifacts import ArtifactIntegrityError
+from compat.artifacts import ArtifactIntegrityError, record_report_artifact
 from compat.core import read_manifest, write_json
 from tizen_compat import main
 import compat_workflow
@@ -28,9 +28,21 @@ class ArtifactTests(Environment):
     def assert_record(self, path, record):
         stored = path.read_bytes()
         self.assertEqual(record['sha256'], sha256(stored).hexdigest())
+        if path.suffix == '.csv':
+            self.assertEqual(record['bytes'], len(stored))
+            return
         self.assertEqual(record['compressed_bytes'], len(stored))
         self.assertEqual(record['uncompressed_bytes'], len(gzip.decompress(stored)))
         self.assertIs(record['crc_ok'], True)
+
+    def test_plain_sidecar_hash_detects_changed_bytes(self):
+        path = self.output/'resource-summary.csv'
+        path.write_bytes(b'key,value\nfile,10\n')
+        record = record_report_artifact(path)
+        self.assert_record(path,record)
+        path.write_bytes(b'key,value\nfile,20\n')
+        with self.assertRaises(ArtifactIntegrityError):
+            record_report_artifact(path,expected=record)
 
     def fixture(self):
         for side in ('baseline', 'candidate'):
