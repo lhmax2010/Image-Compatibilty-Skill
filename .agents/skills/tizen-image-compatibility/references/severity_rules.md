@@ -38,3 +38,22 @@ Indirect function transitions need resolver and target evidence. Clang does not 
 A SONAME removed from a fully covered repository is HIGH INCOMPATIBLE. Incomplete evidence or competing providers leave a MEDIUM UNKNOWN. Unpaired executables are LOW UNKNOWN. Available-set requirement failures use the baseline control and candidate disclosure before they can be HIGH INCOMPATIBLE. A weak versioned reference or a need already unsatisfied on the baseline is LOW UNKNOWN. An unversioned import outside the observed closure is MEDIUM UNKNOWN.
 
 Only repository payload comparisons downgrade OBJECT/TLS size changes across mismatched instrumentation profiles to MEDIUM UNKNOWN. The original sizes remain evidence. Instrumentation symbol additions carry INFO and an explicit reason code. A split debug pair's export surface is INFO NOT_APPLICABLE.
+## Resource and additional metadata outcomes
+
+Static resource budgets are reported under `resource_gate` as
+`NOT_CONFIGURED`, `PASS` or `FAIL`. Size measurements contribute no
+compatibility Findings or review decisions. Performance coverage units
+are informational. `resource.ci_gate: true` adds a measured resource
+failure to the CI gate and causes exit 1. Execution-integrity failures
+retain exit 3 and take priority.
+
+| Reason | Status | Severity |
+| --- | --- | --- |
+| `WEAK_DEPENDENCY_CHANGED` | COMPATIBLE | INFO |
+| `SCRIPTLET_CHANGED` | UNKNOWN | LOW |
+| `TRIGGER_CHANGED` | UNKNOWN | LOW |
+| `MIXED_CXX_RUNTIME` | UNKNOWN | MEDIUM |
+| `MIXED_UNWINDER` | UNKNOWN | MEDIUM |
+
+Compare script hashes and interpreter settings before install or upgrade
+validation. The compiler-runtime mixed checks require a complete closure.

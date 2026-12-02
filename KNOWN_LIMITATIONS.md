@@ -1,5 +1,7 @@
 # Known Limitations
 
+- RPM header comparisons cover dependency and script metadata. Package transactions are out of scope. Static file, section and segment sizes describe artifact resources. Runtime memory use and boot time are out of scope.
+
 - ELF and RPM coverage depends on available collectors, debug/public headers and input completeness. Loader environment, application scope and security or kernel behavior can remain UNKNOWN. A matching symbol list is insufficient for complete ABI proof.
 - Private filesystems such as VDFS require a trusted external extractor. Some flashing formats and incomplete extraction only support inspection or partial evidence. The Skill does not flash, mount or run input image code.
 - Linux Python is the verified platform. Native Windows is outside scope. WSL or remote Linux provides the CLI environment.

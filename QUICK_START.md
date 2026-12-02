@@ -57,3 +57,12 @@ python3 "$SKILL/scripts/tizen_compat.py" \
 This needs host `rpm`, `rpm2cpio` and `readelf`. Inputs can be individual RPMs or recursive directories. View `index.html`, `elf-symbol-summary.csv`, `symbol-differences.csv` and `extraction-errors.csv`. The scope is `RPM_REPOSITORY_PAYLOAD`. Use `--rpm-mode metadata` for an inventory-only run.
 
 Match instrumentation for a GCC-to-LLVM compatibility decision. A GCC plain to LLVM ASan run can still report missing libraries and symbols. It displays instrumentation confounds and downgrades affected data-size findings. Treat the run as an instrumentation-mismatched comparison in review.
+## Size and compiler-runtime evidence
+
+Open the “Size and resources” and “Compiler runtime dependencies”
+sections in `summary.md` or `index.html`. Inspect
+`resource-summary.csv` for byte deltas, `resource-objects.csv` and
+`resource-packages.csv` for ownership detail, and `compiler-runtime.csv`
+for family counts and paired-object transitions. In `run-summary.json`,
+`resource_gate` records the independent budget result.
+[Resource and runtime guide](.agents/skills/tizen-image-compatibility/references/USER_GUIDE.md#resource-budgets-and-runtime-families)

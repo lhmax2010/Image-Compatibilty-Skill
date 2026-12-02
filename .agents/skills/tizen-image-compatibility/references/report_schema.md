@@ -110,3 +110,27 @@ Linking groups expose distinct `(image, package_id)` counts: `associated_package
 Groups use recorded status/resolution/interface/check/provider/image direction and baseline/candidate values. Missing resolution is NOT_RECORDED, not an inferred diagnosis. Counts of known owners/consumers and complete affected counts are separate; evidence-file presence never establishes loader verification. `finding_index` gives the SQLite group lookup and the browser supports paged members and exact ID lookup. JSON/CSV are complete; HTML/API pages cap at 100 rows (UI uses 50), displaying matching total and rows outside the page.
 
 Package list responses defer full coverage/limitations to the individual package endpoint; group list responses defer full group keys/evidence arrays to the group endpoint. These fields can be several MiB per record. Complete detail endpoints, SQLite payloads and CSVs retain them without truncation.
+## v1.6 static resource and runtime additions
+
+- Manifests append `resource_bytes` per observed ELF. It contains
+  `file_bytes`, `load_file_bytes`, `load_mem_bytes`, `section_total_bytes`
+  and a `section_bytes` category map. JSON null denotes missing data.
+- RPM records append weak dependency arrays, `scriptlets`, `triggers`
+  and available RPM header size fields. Scripts contain their
+  interpreter, SHA-256 and UTF-8 byte length. The RPM evidence retains
+  the original XML.
+- `run-summary.json` appends `resource_gate`, compact `resource`
+  totals and budget counts, `package_field_changes` and
+  `compiler_runtime_summary`. Deprecated size Findings are omitted.
+- Resource CSVs include scope, directory, addition/removal and budget
+  rows, per-object and per-package measurements, and observed partition
+  or filesystem measurements when applicable. Historical unknown fields
+  render as `not recorded`.
+- `compiler-runtime.csv` has family totals and individual transition
+  rows. The aggregate closure counts distinguish verified and incomplete
+  objects. Plain CSV sidecars have SHA-256 and byte length in the
+  artifact ledger.
+- Package reasons `WEAK_DEPENDENCY_CHANGED`, `SCRIPTLET_CHANGED` and
+  `TRIGGER_CHANGED` describe static header observations. Runtime reasons
+  `MIXED_CXX_RUNTIME` and `MIXED_UNWINDER` describe verified static
+  closures. Legacy manifests can omit all the new fields.

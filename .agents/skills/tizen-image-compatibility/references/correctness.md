@@ -249,3 +249,12 @@ affected objects separately by side. The import-only duplicate exception
 still requires its existing complete evidence and exact warning class.
 Unnamed GLOBAL, WEAK or UNIQUE rows, invalid LOCAL section indices,
 other warnings and duplicate exports retain their existing gates.
+## Static resource budgets
+
+File size and static PT_LOAD measurements are resource observations.
+They contribute no compatibility Finding. A data-symbol size that
+forms part of an interface contract retains the existing ABI rules.
+Load memory sums segment memory sizes, and allocated NOBITS contributes
+to the bss category. Only the resource gate applies optional resource
+limits. Historical manifests retain file and package measurements where
+available, with uncollected section or load data reported as unknown.

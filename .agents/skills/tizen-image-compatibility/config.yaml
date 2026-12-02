@@ -70,8 +70,13 @@ cross_compilation:
   runtime_objects: {} # Selected authoritative target loader/libc virtual paths per image.
   sdk_package_manifests: {} # Installed SDK RPM manifests, image.source must match sysroots.<label>.
 performance:
-  enabled: false
+  enabled: false # Deprecated. When true, maps tolerance_percent to the object growth budget.
   tolerance_percent: 10
+resource:
+  ci_gate: false # Set true to fail CI on a measured budget violation.
+  min_delta_bytes: 4096
+  top_n: 20
+  budgets: {} # Optional object_growth_percent, package_growth_percent, total_growth_percent, load_mem_growth_percent.
 report:
   html: true
   json: true

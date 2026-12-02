@@ -23,3 +23,24 @@ Every result is directional. `IDENTICAL` describes a measured surface, never the
 | Resources `performance` | Optional ELF file size comparison with percent budget, separate severity and dimension | Boot/load time, memory/CPU/throughput/stability timing not implemented; explicitly unknown |
 
 Built-in C probe assertions exercise aligned allocation/free, pthread creation/join, mutex, condition variable, semaphore, C11 atomics, thread-local state, signal handling, dlopen/dlsym, temporary file I/O, Unix socket I/O, fork/wait, monotonic time/nanosleep, C locale and math. It emits primitive/type layout sizes/offsets. C++ covers vector/string, exceptions, destructor unwinding, RTTI/dynamic_cast, threads/TLS and layout observations. It does **not** claim UTF-8 conversion merely from holding UTF-8 bytes. Extend with source probes for platform APIs, locale conversion, exec, kernel interfaces or hardware.
+## Compiler-runtime families
+
+The SONAME basename matches an exact stem or that stem followed by
+`.so` and an optional dot-delimited suffix. The stems are:
+
+| Family | Stems |
+| --- | --- |
+| libgcc_s | `libgcc_s` |
+| libstdcxx | `libstdc++` |
+| libcxx | `libc++`, `libc++abi` |
+| libunwind | `libunwind` |
+| libatomic | `libatomic` |
+| openmp | `libgomp`, `libomp` |
+| sanitizer | `libasan`, `libubsan`, `libtsan`, `liblsan` |
+
+A basename starting with `libclang_rt.` belongs to `sanitizer` if the
+part before `.so` contains `san`, and to `compiler_rt` otherwise.
+The paired-object transition rows compare gained and dropped families.
+Mixed-family checks reuse the static glibc closure for Rootfs and use
+unique complete providers in the RPM available set for repositories.
+An unresolved, ambiguous or incomplete closure increases the coverage gap.

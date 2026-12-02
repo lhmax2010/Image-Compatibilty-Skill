@@ -84,3 +84,35 @@ Exact `binding_contracts` entries contain `consumer`, `provider`, `symbol`, `ver
 Every planned attempt slot appears in `runtime-expected-plan.json`. Report configuration may include `static_report` (`directory` and `scope`), `build_reports` and `runtime_reports` (paths), and independently pinned `expected_runtime_plan` and `reviewed_runtime_attempts` (each with `path`, `sha256`). The latter uses schema `tizen-compat-runtime-reviewed-attempts/v1` and maps receipt SHA256 to `test_id` and `review_basis` in its `attempts` object. Optional `legacy` marks reviewed old records and `eligible: false` keeps a historical attempt without final credit. Use `final_attempts` to map a Test ID to its explicitly selected reviewed receipt digest. Unreviewed imports remain visible without verification credit.
 
 Headed observations preserve their own Scope, target identity, behavior and cleanup evidence. Formal product Runtime needs matched image identities, native references and independent trusted cleanup supervision.
+## Resource budgets and runtime families
+
+With `performance` in `analysis.modes`, the report compares static
+ELF file, load-segment and section sizes by scope. It also provides
+object, package, directory and known partition detail. File-backed
+bytes and static load memory are separate measures. A missing
+historical measurement appears as `not recorded` in the human reports
+and CSV and as null in JSON.
+
+```yaml
+resource:
+  ci_gate: false
+  min_delta_bytes: 4096
+  top_n: 20
+  budgets:
+    object_growth_percent: 15
+    total_growth_percent: 10
+```
+
+Budgets start unset. `resource.ci_gate: true` makes a measured budget
+failure fail CI with exit 1. Keep the default for advisory budgets.
+Legacy `performance.enabled: true` maps `performance.tolerance_percent`
+to the object budget when that budget is unspecified and adds a
+deprecation notice to `collection.log`. Use `--exclude performance`
+to omit resource reporting and budgeting.
+
+`compiler-runtime.csv` groups observed DT_NEEDED entries and reports
+transitions for complete paired objects. Read the closure totals
+to distinguish direct inventory from verified dependency closure.
+Mixed-family Findings identify evidence for further runtime review.
+RPM header changes report weak dependencies and script or trigger
+fingerprints. Read the original RPM evidence when reviewing a script.
