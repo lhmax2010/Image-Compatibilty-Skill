@@ -9,6 +9,9 @@ from tizen_compat import main
 from compat.elf import elf_resource_bytes
 from compat.resources import resource_report, write_resource_csvs
 from compat.test_scope import TestScope
+from compat.packages import parse_rpm_xml
+from compat.compare import compare_packages
+from compat.package_fields import field_summary
 
 
 class ResourceTests(ReplayFixture):
@@ -81,3 +84,40 @@ class ResourceTests(ReplayFixture):
         files = write_resource_csvs(self.output,summary,detail)
         self.assertIn('resource-partitions.csv',files)
         self.assertIn('not recorded',(self.output/'resource-objects.csv').read_text())
+
+
+class PackageFieldTests(ReplayFixture):
+    def test_t_pkg_fields(self):
+        def package(weak,body,interpreter,trigger, size=42):
+            tags = {'name':'fixture','version':'1','release':'1','arch':'synthetic','size':str(size),
+                    'recommendname':weak,'recommendflags':'8','recommendversion':'1',
+                    'prein':body,'preinprog':interpreter,
+                    'triggername':'fixture-condition','triggerflags':'8','triggerversion':'1',
+                    'triggerindex':'0','triggerscripts':trigger,'triggerscriptprog':'/bin/sh',
+                    'filetriggername':'/fixture','filetriggerflags':'0','filetriggerversion':'',
+                    'filetriggerindex':'0','filetriggerscripts':trigger,'filetriggerscriptprog':'/bin/sh'}
+            xml = '<rpmHeader>'+''.join(f'<rpmTag name="{key}"><string>{val}</string></rpmTag>'
+                                       for key,val in tags.items())+'</rpmHeader>'
+            return parse_rpm_xml(xml)[0]
+        left = package('weak-old','old-body','/bin/sh','trigger-old')
+        def compare(right):
+            return compare_packages({'packages':[left]},{'packages':[right]})
+        self.assertEqual(compare(left),[])
+        for right in (package('weak-new','new-body','/bin/sh','trigger-new'),
+                      package('weak-new','old-body','/bin/bash','trigger-new')):
+            rows = compare(right)
+            self.assertEqual({r['reason_code']:(r['status'],r['severity']) for r in rows},
+                  {'WEAK_DEPENDENCY_CHANGED':('COMPATIBLE','INFO'),'SCRIPTLET_CHANGED':('UNKNOWN','LOW'),
+                   'TRIGGER_CHANGED':('UNKNOWN','LOW')})
+            self.assertIn('unverified statically',next(r for r in rows if r['reason_code']=='SCRIPTLET_CHANGED')['recommended_action'])
+            serialized = json.dumps(right)
+            for body in ('old-body','new-body','trigger-new'):
+                self.assertNotIn(body,serialized)
+            self.assertEqual(len(right['scriptlets']['prein']['sha256']),64)
+            self.assertEqual(len(right['triggers']),2)
+            self.assertEqual(right['size'],42)
+        old = {k:v for k,v in left.items() if k not in ('recommends','suggests','supplements','enhances','scriptlets','triggers')}
+        self.assertEqual(compare(old),[])
+        note = field_summary({'packages':[left]},{'packages':[old]},None,[])
+        self.assertIsInstance(note['coverage_note'],str)
+        self.assertEqual(note['incomplete_pairs'],1)

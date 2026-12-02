@@ -13,6 +13,7 @@ from .coverage import coverage_report
 from .elf import INFORMATIONAL_INVENTORY
 from .resources import resource_report, write_resource_csvs
 from .artifacts import record_report_artifact
+from .package_fields import field_summary
 from .package_analysis import analyze_packages
 from .profile import comparison_profile
 from .observation import incomplete_exports, removed_exports, valid_reason_code
@@ -100,6 +101,7 @@ def build_results(a: dict[str, Any], b: dict[str, Any], findings: list[dict[str,
     return {'package_inventory': package_inventory, 'package_results': package_results,
         **{key: profile[key] for key in ('comparison_validity', 'confounders', 'build_profile')},
         'resource':resources,'_resource_detail':resource_detail,
+        'package_field_changes':field_summary(a,b,repository,findings),
         'identical_objects':len(identical),
         'identical_objects_with_incomplete_inventory':sum(f['incomplete_inventory'] for f in identical),
         'test_scope':scope_counts,'test_scope_objects':scope_objects if test_scope.mode!='exclude' else [],
@@ -253,6 +255,7 @@ def generate(output: Path, a: dict[str, Any], b: dict[str, Any], results: dict[s
                 ('Objective completion','objective_completion'), ('Execution status','execution_status'),
                 ('Compatibility status','compatibility_status'), ('Coverage status','coverage_status')]
     resource_tables = []
+    package_note = results['package_field_changes']['coverage_note'] if 'package_field_changes' in results else None
     if resource_detail:
         resource_tables.append(('Totals (bytes)',('Scope','Metric','Baseline','Candidate','Delta'),
             [(scope,measure,*(values[side] if values[side] is not None else 'not recorded'
@@ -278,6 +281,8 @@ def generate(output: Path, a: dict[str, Any], b: dict[str, Any], results: dict[s
             lines += [f'- **{label}** {esc(handoff[key])}' for label, key in headline] + ['']
             lines += ['See `run-summary.json` for the compact machine-readable handoff.', '']
         linking = results.get('linking_summary', {})
+        if package_note:
+            lines += [package_note,'']
         if resource_tables:
             lines += ['## Size and resources','',f"Resource gate: {results['resource']['gate']}.", '']
             for heading,columns,rows in resource_tables:
@@ -357,6 +362,8 @@ def generate(output: Path, a: dict[str, Any], b: dict[str, Any], results: dict[s
             content += '<h2>Size and resources</h2><p>Resource gate: '+esc(results['resource']['gate'])+'</p>'
             for heading,columns,rows in resource_tables:
                 content += '<h3>'+esc(heading)+'</h3>'+table(rows,columns)
+        if package_note:
+            content += '<p>'+esc(package_note)+'</p>'
         content += table([[a['image'], b['image'], summary]], ['Baseline image', 'Candidate image', 'Tests and findings'])
         content += '<p>Direction: baseline consumers on candidate. UNKNOWN is not a pass. Static findings and executable tests are counted separately.</p>'
         content += '<h2>Collector execution</h2><p>' + esc(results['execution']['status']) + '</p>' + table(

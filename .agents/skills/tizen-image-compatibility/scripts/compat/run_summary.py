@@ -121,6 +121,7 @@ def make_summary(a, b, result, config, objective=None, reused=False):
             'ci_gate_status':result['quality_gate']['status'], 'source_evidence': 'MANIFEST_REUSE' if reused else 'COLLECTED',
             'resource_gate':result.get('resource',{}).get('gate','NOT_CONFIGURED'),
             'resource':result.get('resource',{}),
+            'package_field_changes':result.get('package_field_changes',{}),
             'statistics':stats, 'finding_counts':result['summary']['by_status'], 'errors':errors,
             'linking_summary':result.get('linking_summary', {}),
             'linking_detail_counts':result.get('linking_detail_counts', {}),

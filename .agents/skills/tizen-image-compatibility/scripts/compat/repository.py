@@ -11,6 +11,7 @@ from .report_io import csv_rows
 from .report_symbols import size_difference
 from .repository_pairing import reconcile
 from .rpm_payload import FIELDS
+from .package_fields import compare_fields
 
 
 def bucket(row):
@@ -175,6 +176,7 @@ def compare_repository(a,b,config,output=None,*,review=None,test_scope=None):
                     sorted({nevra(x) for x in left}),sorted({nevra(x) for x in right}), 'UNKNOWN','INFO',
                     'available RPM inventory',refs, 'Availability or version changes do not establish installed compatibility.'))
             if pairable:
+                findings.extend(compare_fields('/@repository/'+package_id,pkg_a['package'],pkg_b['package'],refs))
                 for field in ('provides','requires'):
                     old,new = ({canonical(x):x for x in p['package'][field]} for p in (pkg_a,pkg_b))
                     diff = {'removed':[old[k] for k in sorted(old.keys()-new.keys())],

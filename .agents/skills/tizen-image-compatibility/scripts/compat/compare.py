@@ -14,6 +14,7 @@ from .elf import byte_identical, normalized_symbol_name
 from .symbol_rules import classify_symbol_change
 from .observation import Importers
 from .test_scope import TestScope
+from .package_fields import compare_fields
 
 
 def index(items: list[dict[str, Any]], key: str = 'path') -> dict[str, dict[str, Any]]:
@@ -273,6 +274,7 @@ def compare_packages(a: dict[str, Any], b: dict[str, Any]) -> list[dict[str, Any
                 impact='Package may be renamed, split or replaced; check its provided interfaces and file consumers.'))
             continue
         ev = evidence(package, other)
+        findings.extend(compare_fields(':'.join(key),package,other,ev))
         for field in ('epoch', 'version', 'release', 'provides', 'requires', 'conflicts', 'obsoletes', 'files'):
             if package.get(field) != other.get(field):
                 release = field == 'release'

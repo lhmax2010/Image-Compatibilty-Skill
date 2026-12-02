@@ -8,6 +8,7 @@ from typing import Any
 from .report_io import evidence_path, open_payload
 from .core import Tools, limitation, canonical, digest
 from .images import Image
+from .package_fields import extended_fields
 
 
 def parse_rpm_header(package):
@@ -19,6 +20,7 @@ def parse_rpm_header(package):
         value = first(key)
         if value.isascii() and value.isdecimal():
             record[key] = int(value)
+    record.update(extended_fields(tags))
     for field, prefix in (('provides', 'provide'), ('requires', 'require'), ('conflicts', 'conflict'), ('obsoletes', 'obsolete')):
         names = tags.get(prefix + 'name', [])
         flags = tags.get(prefix + 'flags', [])
