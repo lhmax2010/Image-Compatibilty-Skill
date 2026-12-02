@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# VD-1 measurement kit (revision 14). FOR CLINESR ONLY. Measurement only, not acceptance.
+# VD-1 measurement kit (revision 15). FOR CLINESR ONLY. Measurement only, not acceptance.
 #
 # Usage, from the ClineSR workspace root:
 #   bash .local-work/vd1_measure.sh check
@@ -18,6 +18,7 @@
 #   Revision 12: diagnoses the RC5 import-duplicate exception from saved report evidence.
 #   Revision 13: counts recorded import-duplicate exceptions and local relocation anchors.
 #   Revision 14: counts nameless LOCAL UND placeholders and affected objects.
+#   Revision 15: reports static resource, extended RPM and compiler-runtime counts.
 #
 # Revision 5 adds 'rerun' (same sample, another published tool commit) and 'detail'
 # (name-free breakdowns of one report). Existing WORK directories from revision 4.2 remain valid.
@@ -258,6 +259,7 @@ REASONS = set("""
     REQUIREMENT_INVENTORY_INCOMPLETE CONSUMER_INVENTORY_INCOMPLETE TOOL_TIMEOUT OUTPUT_LIMIT TOOL_UNAVAILABLE
     CONTRACT_DIFFERENCE CONTRACT_UNVERIFIED LINKING_STATIC_DIFFERENCE READELF_DIAGNOSTIC DYNSYM_ROWS_INCONSISTENT
     VERSION_RECORDS_INCONSISTENT HEADER_FIELDS_MISSING OBJECT_INCOMPLETE COPY_RELOC_SIZE_CHANGED
+    WEAK_DEPENDENCY_CHANGED SCRIPTLET_CHANGED TRIGGER_CHANGED MIXED_CXX_RUNTIME MIXED_UNWINDER
     SYMBOL_BINDING_WEAKENED SYMBOL_BINDING_STRENGTHENED DYNAMIC_WEAK_SEMANTICS
     WEAK_CXX_EXPORT_REMOVED_UNREFERENCED WEAK_CXX_EXPORT_REMOVAL_ACCEPTED WEAK_CXX_EXPORT_REMOVAL_REJECTED
     TEST_BINARY_SCOPE UNIQUE_CXX_EXPORT_REMOVED_UNREFERENCED EXECUTABLE_EXPORT_REMOVED_UNREFERENCED
@@ -572,7 +574,8 @@ SUMMARY_FIELDS = (*SUMMARY_STATES, 'statistics','finding_counts','errors','linki
                   'linking_detail_counts','export_incomplete_by_reason','removed_exports','review',
                   'identical_objects','identical_objects_with_incomplete_inventory','coverage_duplicate_check_ids',
                   'coverage_unit_failures','missing_reason_codes','test_scope','informational_inventory_diagnostics',
-                  'local_anchor_rows','local_placeholder_rows','local_placeholder_objects')
+                  'local_anchor_rows','local_placeholder_rows','local_placeholder_objects',
+                  'resource','resource_gate','package_field_changes','compiler_runtime_summary')
 
 
 def run_summary(root):
@@ -685,6 +688,34 @@ def print_policy(summary):
     for field in ('local_placeholder_rows','local_placeholder_objects'):
         values = mapping(summary.get(field))
         print(field,number_map(values,SIDES) if values else 'not recorded')
+    resources = mapping(summary.get('resource'))
+    runtime_totals = mapping(mapping(resources.get('totals')).get('runtime'))
+    measures = ('file_bytes','load_file_bytes','load_mem_bytes','section_total_bytes',
+                'text','rodata','data','bss','eh','dynlink','debug','symtab','other')
+    print('resource_runtime_totals',
+          {key:number_map(mapping(runtime_totals[key]),(*SIDES,'delta')) for key in measures if key in runtime_totals}
+          if runtime_totals else 'not recorded')
+    print('resource_gate',fixed(summary['resource_gate'],{'NOT_CONFIGURED','PASS','FAIL'})
+          if 'resource_gate' in summary else 'not recorded')
+    print('resource_budget_violations',counts(resources.get('violation_counts'),
+          {'object_growth_percent','package_growth_percent','total_growth_percent','load_mem_growth_percent'})
+          if resources else 'not recorded')
+    packages = mapping(summary.get('package_field_changes'))
+    print('package_field_changes',counts(packages.get('by_reason'),
+          {'WEAK_DEPENDENCY_CHANGED','SCRIPTLET_CHANGED','TRIGGER_CHANGED'}) if packages else 'not recorded')
+    runtime = mapping(summary.get('compiler_runtime_summary'))
+    families = ('libgcc_s','libstdcxx','libcxx','libunwind','libatomic','openmp','compiler_rt','sanitizer')
+    mixed = ('MIXED_CXX_RUNTIME','MIXED_UNWINDER')
+    family_counts = mapping(runtime.get('families'))
+    mixed_counts = mapping(runtime.get('mixed'))
+    print('compiler_runtime_summary', {
+        'families':{key:number_map(mapping(family_counts[key]),('baseline_objects','candidate_objects',
+             'baseline_packages','candidate_packages','gained_objects','dropped_objects'))
+             for key in families if key in family_counts},
+        'transitions':counts(runtime.get('transitions'),{a+'→'+b for a in families for b in families if a!=b}),
+        'mixed':{key:number_map(mapping(mixed_counts[key]),(*SIDES,'already_on_baseline'))
+                 for key in mixed if key in mixed_counts},
+    } if runtime else 'not recorded')
 
 
 def csv_cell(value):
@@ -1001,7 +1032,7 @@ w, *tags = sys.argv[1:]
 tags = list(dict.fromkeys(tags))
 def size(p):
     return sum(os.path.getsize(os.path.join(r, f)) for r, _, fs in os.walk(p) for f in fs)
-print('VD-1 RESULT (revision 14, counts only)')
+print('VD-1 RESULT (revision 15, counts only)')
 print('sample: base_rpms', len(os.listdir(f'{w}/base')), 'cand_rpms', len(os.listdir(f'{w}/cand')),
       'base_bytes', size(f'{w}/base'), 'cand_bytes', size(f'{w}/cand'))
 for tag in tags:
@@ -1043,7 +1074,7 @@ r = f'{w}/report-{tag}'
 C = collections.Counter
 def top(counter, n=15):
     return dict(counter.most_common(n))
-print(f'VD-1 DETAIL (revision 14, tag {tag}, counts only)')
+print(f'VD-1 DETAIL (revision 15, tag {tag}, counts only)')
 # Full repositories, from the header scan made by 'prepare' (no names printed).
 maps = {}
 for side in ('BASE', 'CAND'):
@@ -1069,6 +1100,7 @@ known_entries = {
     'requirement-findings.csv', 'results.json', 'rpm-repository.json', 'run-summary.json',
     'summary.md', 'symbol-differences.csv', 'test-results.csv', 'coverage-details.json.gz',
     'weak-export-review-details.csv', 'test-scope-objects.csv',
+    'resource-summary.csv','resource-objects.csv','resource-packages.csv','resource-partitions.csv','compiler-runtime.csv',
 }
 sizes = C()
 for entry in os.scandir(r):

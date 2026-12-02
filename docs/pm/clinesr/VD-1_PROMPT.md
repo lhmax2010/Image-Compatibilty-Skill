@@ -243,3 +243,13 @@ placeholder rows and the number of objects containing them by side.
 in each `d_dup_import` line. For older reports the new counters
 display `not recorded`. Run the same commands on the new RC7 report
 and share the aggregate count lines.
+
+## Revision 15
+
+Published kit SHA-256 `3f3614d257b75fa60bb694d3adefb9649081f21bede6de292bf27533e141ea9b`.
+
+Both readers show runtime-scope resource totals and budget violations,
+extended RPM header change counts and compiler-runtime family and
+transition counts. Missing sections in older reports display
+`not recorded`. Share the fixed-label totals and keep per-component
+rows and raw evidence local.

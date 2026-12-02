@@ -345,6 +345,27 @@ class MeasurementKitTests(unittest.TestCase):
         (path/'run-summary.json').write_text(json.dumps({'finding_counts':{'UNKNOWN':4}}))
         out = self.run_kit('summary','0000001').stdout
         self.assertIn("finding_counts {'UNKNOWN': 4}",out)
+        self.assertIn('resource_runtime_totals not recorded',out)
+        self.assertIn('compiler_runtime_summary not recorded',out)
+
+    def test_wp9_counts_use_only_fixed_fields(self):
+        path = self.report('0000015')
+        metrics = {'baseline':10,'candidate':20,'delta':10,PRIVATE_LABEL:99}
+        data = {'resource_gate':'FAIL','resource':{'totals':{'runtime':{'file_bytes':metrics,PRIVATE_LABEL:metrics}},
+                    'violation_counts':{'object_growth_percent':2}},
+                'package_field_changes':{'by_reason':{'SCRIPTLET_CHANGED':1}},
+                'compiler_runtime_summary':{'families':{'libgcc_s':{'baseline_objects':1},PRIVATE_LABEL:{}},
+                    'transitions':{'libstdcxx→libcxx':1,PRIVATE_LABEL:99},
+                    'mixed':{'MIXED_UNWINDER':{'baseline':1,'candidate':1,'already_on_baseline':1}}}}
+        (path/'run-summary.json').write_text(json.dumps(data))
+        for command in ('summary','detail'):
+            out = self.run_kit(command,'0000015').stdout
+            self.assertIn("resource_runtime_totals {'file_bytes': {'baseline': 10, 'candidate': 20, 'delta': 10}}",out)
+            self.assertIn('resource_gate FAIL',out)
+            self.assertIn("resource_budget_violations {'object_growth_percent': 2}",out)
+            self.assertIn("package_field_changes {'SCRIPTLET_CHANGED': 1}",out)
+            self.assertIn("'libstdcxx→libcxx': 1",out)
+            self.assertIn("'MIXED_UNWINDER': {'baseline': 1, 'candidate': 1, 'already_on_baseline': 1}",out)
 
 
 if __name__ == '__main__':
