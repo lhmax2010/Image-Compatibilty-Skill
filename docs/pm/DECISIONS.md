@@ -402,8 +402,8 @@ and 87,725 symbols. The seven additional UNKNOWN Findings were all
 | `file_bytes` | −3,849,452 |
 
 **Open.** Package installed size grew by 610,959,380 bytes (+3.4%).
-The `rpm_bytes` total decreased by 135,328,570 bytes. The source of
-the installed-size growth remains to be explained.
+The `rpm_bytes` total decreased by 135,328,570 bytes. The corrected
+repository breakdown follows in the RC4 PM acceptance record.
 
 **Fixed.** RC1 had two suite errors when readelf results lacked
 `stderr_truncated`. RC2 fixed the lookup. RC2 also produced null
@@ -423,3 +423,19 @@ The native RC3 breakdown measured net installed growth of 611 MB.
 One package contributed 567 MB with no change in ELF file bytes.
 The `-devel` and `-static` categories grew by 155 MB and 90 MB,
 respectively, in non-ELF content.
+
+## v1.6.0-rc4 PM acceptance and corrected native RC3 size breakdown
+
+The PM accepted RC4 (`a072a926118cee1b4e66a6ca72e06c3cbcd2cbbe`)
+with the 426-test suite passing.
+
+The corrected native RC3 repository breakdown measured **+611.0 MB**
+net installed growth. Three build-only packages accounted for +813 MB:
+one image-build bootstrap tool, one `-devel` package and one `-static`
+package. The remaining 5,686 packages shrank by about 202 MB net.
+Of those, 2,300 shrank, 1,457 grew and 1,929 were unchanged.
+
+Repository installed size sums sizes across the compared package
+repositories. The next measurement will use the image `.packages`
+lists to split growth by image membership and establish the
+image-scope package delta.

@@ -127,7 +127,7 @@ Runtime ELF paired deltas in bytes were `text` −57,954,052, `rodata`
 | --- | --- |
 | Two RC1 suite errors caused by missing `stderr_truncated` metadata | Fixed in RC2. Both regressions passed. |
 | Null RC2 load and section totals with partial measurements | Fixed and verified on native RC3 under `D-RES-TOTALS`. |
-| Installed package size grew by 610,959,380 bytes (+3.4%) as `rpm_bytes` fell by 135,328,570 bytes | Open. Explain the installed-size growth. |
+| Installed package size grew by 610,959,380 bytes (+3.4%) as `rpm_bytes` fell by 135,328,570 bytes | Repository growth attributed. The image-scope split remains open. |
 | D-RES-CSV. The CSV formula guard treated negative numeric resource deltas as text. | Fixed in v1.6.0-rc4. Text retains the existing guard. The v2 breakdown script also reads RC3 CSV. |
 
 The native RC3 package breakdown measured 611 MB of net installed growth.
@@ -136,6 +136,20 @@ One package contributed 567 MB with no ELF file-byte change. The
 content, respectively.
 
 [Native RC3 decision](DECISIONS.md#native-v160-rc3-acceptance)
+
+## v1.6.0-rc4 PM acceptance and corrected native RC3 size breakdown
+
+The PM accepted RC4 with the 426-test suite passing. The corrected
+native RC3 repository breakdown measured +611.0 MB net. Three
+build-only packages contributed +813 MB in total. They were an
+image-build bootstrap tool, a `-devel` package and a `-static` package.
+The remaining 5,686 packages shrank by about 202 MB net.
+Of those, 2,300 shrank, 1,457 grew and 1,929 were unchanged.
+
+**Open.** The installed-size total covers the compared repositories.
+Use the image `.packages` lists for the next measurement to isolate
+package deltas for each image.
+[RC4 PM decision](DECISIONS.md#v160-rc4-pm-acceptance-and-corrected-native-rc3-size-breakdown)
 
 ## Deferred / owner-decided
 
