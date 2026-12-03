@@ -192,12 +192,27 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest='command',required=True)
     for name in ('doctor','plan','run'):
-        sub.add_parser(name).add_argument('--config',type=Path,required=name!='doctor')
+        command = sub.add_parser(name)
+        command.add_argument('--config',type=Path,required=name=='run')
+        if name=='plan':
+            for option in ('sources','baseline','candidate','output','work'):
+                command.add_argument('--'+option,type=Path)
     for name in ('status','summary'):
         sub.add_parser(name).add_argument('--output',type=Path,required=True)
     args = parser.parse_args(argv)
     try:
-        if args.command in ('status','summary'):
+        if args.command=='plan' and not args.config:
+            from compat.release_plan import create
+            if not args.output or bool(args.sources)==bool(args.baseline or args.candidate):
+                parser.error('plan requires --output and either --sources or both release folders')
+            if args.sources:
+                sources,base = read_json(args.sources),args.sources.resolve().parent
+            elif args.baseline and args.candidate:
+                sources,base = {'baseline':[str(args.baseline)],'candidate':[str(args.candidate)]},Path.cwd()
+            else:
+                parser.error('Both release folders are required')
+            value = create(sources,args.output,base,args.work)
+        elif args.command in ('status','summary'):
             value = read_json(args.output/'run-summary.json', MAX_SUMMARY_JSON)
             if value.get('schema')!=SCHEMA:
                 raise InputError('Unsupported run summary schema')
