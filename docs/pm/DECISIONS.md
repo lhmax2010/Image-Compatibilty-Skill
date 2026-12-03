@@ -457,3 +457,18 @@ Version 1 missed the `armv7l/` and `noarch/` subfolders.
 - D-KMOD-CRC compares module version magic and imported CRCs offline. A difference requires review of kernel and module build pairing.
 - D-SAME-CONTENT collects identical ELF bytes once per side and retains each path and its evidence. Investigate the repeated incomplete object before changing its classification.
 - D-VERSION-HEADER keeps the distributed skill title synchronized with VERSION and preserves the archived HQ package.
+
+## PM acceptance WP-10 (rc5)
+
+The PM accepted the functional scope of package d09b176715be7e9dc65b18c81336cf40f0b13913
+on main 98c45ed. The PM suite ran 433 tests successfully. All three system
+comparisons had zero failed requirements across measured kinds and zero mixed
+closures. Module CRC counts reproduced. Export coverage reached about 99.7%.
+The PM accepted the headed replay.
+
+Two conditions carry into rc6. D-SAME-CONTENT-MEM requires a measured
+explanation for peak RSS growth and a four-pair ceiling of 115% of rc4 with
+identical findings. Addendum A requires D-TWO-ANSWERS (separate prebuilt and
+candidate verdicts), D-COVERAGE-TWO-WAYS (paths and content), D-BOOT-SCOPE
+(partition-specific evidence) and D-PROVENANCE (tool, input and configuration
+identities and execution environment). WP-11 targets rc7 after both gates pass.
