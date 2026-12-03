@@ -6,8 +6,13 @@ from contextlib import redirect_stderr, redirect_stdout
 
 from test_static_fixes import elf
 from test_wp5 import ReplayFixture
+from test_report_enhancement import FixtureGuard
 from tizen_compat import main
+from compat.core import finding
 from compat.elf import elf_resource_bytes
+from compat.report import build_results, generate
+from compat.report_enhance import build as enhance
+from compat.report_io import finding_cells
 from compat.resources import resource_report, write_resource_csvs
 from compat.test_scope import TestScope
 from compat.packages import parse_rpm_xml
@@ -124,6 +129,52 @@ class ResourceTests(ReplayFixture):
             row, = csv.DictReader(stream)
         self.assertEqual((row['size_baseline'],row['size_delta'],row['size_baseline_unmeasured_objects']),
                          ('145','30','1'))
+
+    def test_t_res_csv(self):
+        def manifest(size):
+            result = self.manifest()
+            result['packages'] = [{'name':name,'arch':'synthetic','size':size} for name in ('-cmd','=1+1')]
+            return result
+
+        summary,detail = resource_report(manifest(2000),manifest(766),self.config,None,TestScope(self.config))
+        write_resource_csvs(self.output,summary,detail)
+        with (self.output/'resource-packages.csv').open(newline='') as stream:
+            rows = list(csv.DictReader(stream))
+        self.assertEqual({row['package'] for row in rows},{"'-cmd:synthetic","'=1+1:synthetic"})
+        self.assertEqual([int(row['size_delta']) for row in rows],[-1234,-1234])
+
+        values = {'baseline':-1.25,'candidate':'-1.25','command':'=1+1','flag':False}
+        stream = io.StringIO(newline='')
+        writer = csv.DictWriter(stream,fieldnames=values)
+        writer.writeheader()
+        writer.writerow(finding_cells(values,values))
+        stream.seek(0)
+        row, = csv.DictReader(stream)
+        self.assertEqual(row,{'baseline':'-1.25','candidate':"'-1.25",'command':"'=1+1",'flag':'False'})
+
+    def test_t_res_csv_legacy_reconciliation(self):
+        manifest = self.manifest()
+        findings = [finding('abi','/fixture','synthetic numeric values',-1234,'-1234')]
+        result = build_results(manifest,manifest,findings,[],[],self.config)
+        generate(self.output,manifest,manifest,result,self.config)
+        path = self.output/'findings.csv'
+        with path.open(newline='') as stream:
+            row, = csv.DictReader(stream)
+        self.assertEqual((row['baseline'],row['candidate']),('-1234',"'-1234"))
+
+        def save_row():
+            with path.open('w',newline='') as stream:
+                writer = csv.DictWriter(stream,fieldnames=row)
+                writer.writeheader()
+                writer.writerow(row)
+
+        row['baseline'] = "'-1234"
+        save_row()
+        self.assertEqual(enhance(self.output,self.base/'legacy-index',FixtureGuard)['status'],'PASS')
+        row['candidate'] = '-1234'
+        save_row()
+        with self.assertRaisesRegex(ValueError,'Original JSON/CSV disagreement'):
+            enhance(self.output,self.base/'changed-text-index',FixtureGuard)
 
 
 class PackageFieldTests(ReplayFixture):

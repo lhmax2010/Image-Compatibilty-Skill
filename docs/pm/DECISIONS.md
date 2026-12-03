@@ -410,3 +410,16 @@ the installed-size growth remains to be explained.
 aggregate load and section totals when some individual measurements
 were missing. RC3 fixed this under `D-RES-TOTALS`, and the native run
 returned numeric totals.
+
+### D-RES-CSV (v1.6.0-rc4)
+
+Serialize Python integers and floats directly as CSV numbers. Keep the
+existing formula guard for text, including numeric-looking strings.
+RC3 applied the guard after stringifying all values, which caused
+negative resource deltas to be read as text. The v2 breakdown script
+can also read guarded negative values from older reports.
+
+The native RC3 breakdown measured net installed growth of 611 MB.
+One package contributed 567 MB with no change in ELF file bytes.
+The `-devel` and `-static` categories grew by 155 MB and 90 MB,
+respectively, in non-ELF content.

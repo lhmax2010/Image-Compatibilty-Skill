@@ -22,7 +22,7 @@ from .linker import summarize_unknowns
 from . import report_compact, weak_review
 from .test_scope import TestScope
 from .symbol_references import compact_findings
-from .report_io import FINDING_DETAIL_COLUMNS, FINDING_SCOPE_COLUMNS, csv_rows, finding_cells
+from .report_io import FINDING_DETAIL_COLUMNS, FINDING_SCOPE_COLUMNS, cell as csv_cell, csv_rows, finding_cells
 from .core import DIMENSIONS, SCHEMA, STATUSES, canonical, expected_collectors, write_json
 
 
@@ -222,8 +222,8 @@ def generate(output: Path, a: dict[str, Any], b: dict[str, Any], results: dict[s
                 row = {k: package.get(k) for k in package_columns}
                 for k in ('abi', 'api', 'linking'): row[k] = package[k]['status']
                 row['coverage_percent'] = package['coverage']['coverage_percent']
-                row = {k: canonical(v) if isinstance(v, (list, dict)) else str(v) for k, v in row.items()}
-                writer.writerow({k: "'" + v if v.startswith(('=', '+', '-', '@', '\t', '\r')) else v for k, v in row.items()})
+                writer.writerow({k: csv_cell(canonical(v) if isinstance(v, (list, dict)) else 'None' if v is None else v)
+                                 for k, v in row.items()})
         if results.get('repository'):
             from .repository import export_repository
             export_repository(output, a, b, results)

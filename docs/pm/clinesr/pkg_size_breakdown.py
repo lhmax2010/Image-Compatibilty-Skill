@@ -1,7 +1,8 @@
 import csv,re,collections,sys
+# v2: reads numbers written with a leading apostrophe (CSV guard); prints top growth and top shrink.
 f=sys.argv[1]; csv.field_size_limit(1<<30); M=1e6
 def n(r,k):
-    try: return int(float(r.get(k,'') or 0))
+    try: return int(float((r.get(k,'') or '0').lstrip("'")))
     except ValueError: return 0
 def cls(p):
     p=p.split(':')[0].lower()
@@ -17,6 +18,8 @@ for c,(k,d,e) in sorted(S.items(),key=lambda x:-x[1][1]):
     print(f'class {c} packages={k} installed_delta_MB={d/M:.1f} elf_file_delta_MB={e/M:.1f} non_elf_delta_MB={(d-e)/M:.1f}')
 print('total installed_delta_MB',round(sum(v[1] for v in S.values())/M,1),'elf_file_delta_MB',round(sum(v[2] for v in S.values())/M,1))
 rows.sort(reverse=True)
-for i,x in enumerate(rows[:20],1):
-    print('top',i,'class',x[1],'installed_MB',round(x[0]/M,1),'elf_MB',round(x[2]/M,1),'text_MB',round(x[3]/M,1),'symtab_MB',round(x[4]/M,1),'other_MB',round(x[5]/M,1),'eh_MB',round(x[6]/M,1))
+def show(tag,items):
+  for i,x in enumerate(items,1):
+    print(tag,i,'class',x[1],'installed_MB',round(x[0]/M,1),'elf_MB',round(x[2]/M,1),'text_MB',round(x[3]/M,1),'symtab_MB',round(x[4]/M,1),'other_MB',round(x[5]/M,1),'eh_MB',round(x[6]/M,1))
+show('grow',rows[:20]); show('shrink',rows[::-1][:20])
 print('packages_grew',sum(1 for x in rows if x[0]>0),'shrank',sum(1 for x in rows if x[0]<0),'same',sum(1 for x in rows if x[0]==0))

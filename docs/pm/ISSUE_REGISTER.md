@@ -128,6 +128,12 @@ Runtime ELF paired deltas in bytes were `text` −57,954,052, `rodata`
 | Two RC1 suite errors caused by missing `stderr_truncated` metadata | Fixed in RC2. Both regressions passed. |
 | Null RC2 load and section totals with partial measurements | Fixed and verified on native RC3 under `D-RES-TOTALS`. |
 | Installed package size grew by 610,959,380 bytes (+3.4%) as `rpm_bytes` fell by 135,328,570 bytes | Open. Explain the installed-size growth. |
+| D-RES-CSV. The CSV formula guard treated negative numeric resource deltas as text. | Fixed in v1.6.0-rc4. Text retains the existing guard. The v2 breakdown script also reads RC3 CSV. |
+
+The native RC3 package breakdown measured 611 MB of net installed growth.
+One package contributed 567 MB with no ELF file-byte change. The
+`-devel` and `-static` categories added 155 MB and 90 MB of non-ELF
+content, respectively.
 
 [Native RC3 decision](DECISIONS.md#native-v160-rc3-acceptance)
 

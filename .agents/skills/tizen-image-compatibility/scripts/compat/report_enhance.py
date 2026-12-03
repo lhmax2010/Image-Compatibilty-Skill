@@ -83,9 +83,17 @@ def validate(store, row_counts):
         indexed = iter(db.execute('SELECT id,status,csv_hash,payload,payload_hash FROM findings ORDER BY n'))
         for row in csv.DictReader(stream):
             stored = next(indexed, None)
-            if stored is None or stored['id'] != row['id'] or stored['csv_hash'] != digest(row):
+            if stored is None or stored['id'] != row['id']:
                 raise ValueError('Original JSON/CSV disagreement at finding row ' + str(n + 1))
             payload = unpack(stored['payload'])
+            if stored['csv_hash'] != digest(row):
+                # Earlier writers guarded negative numbers after stringifying them.
+                # Normalize only the exact legacy spelling of a typed JSON number.
+                normalized = {key: text[1:] if (type(value := payload.get(key)) in (int, float)
+                              and str(value).startswith('-') and text == "'" + str(value)) else text
+                              for key,text in row.items()}
+                if stored['csv_hash'] != digest(normalized):
+                    raise ValueError('Original JSON/CSV disagreement at finding row ' + str(n + 1))
             if digest(payload) != stored['payload_hash'] or payload['id'] != row['id'] or payload['status'] != row['status']:
                 raise ValueError('Lossless payload verification failed: ' + row['id'])
             n += 1

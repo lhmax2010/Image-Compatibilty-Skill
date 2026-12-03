@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.6.0-rc4
+
+- Preserve numeric CSV cells, including negative resource deltas, while retaining formula protection for text.
+
 ## v1.6.0-rc3
 
 - Sum measured resource sizes and report measurement coverage, paired deltas, and bytes from added or removed objects.

@@ -72,6 +72,8 @@ def hash_file(path, check=lambda: None):
 def cell(value):
     if value is None:
         return 'UNKNOWN'
+    if type(value) in (int, float):
+        return str(value)
     text = canonical(value) if isinstance(value, (dict, list)) else str(value)
     return "'" + text if text.startswith(('=', '+', '-', '@', '\t', '\r')) else text
 
@@ -87,8 +89,7 @@ def finding_cells(finding, columns):
     result = {}
     for key in columns:
         value = finding.get(key, '')
-        text = canonical(value) if isinstance(value, (dict, list)) else str(value)
-        result[key] = "'" + text if text.startswith(('=', '+', '-', '@', '\t', '\r')) else text
+        result[key] = cell('None' if value is None else value)
     return result
 
 
