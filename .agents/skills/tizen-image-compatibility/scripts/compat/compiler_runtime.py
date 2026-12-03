@@ -80,8 +80,10 @@ def runtime_summary(a,b,config,repository,test_scope):
             closure = {}
             profile = config['loader']['environments'].get(side,manifest.get('loader_environment'))
             if not profile:
-                from .requirements import image_inventory_complete
-                closure = available_scopes(list(items.values()), image_inventory_complete(manifest))
+                # Verify closure only within the observed image set. Unrelated unreadable
+                # files cannot establish or refute the presence of these observed edges.
+                closure = available_scopes(list(items.values()),
+                                           manifest.get('filesystem_path_inventory_complete') is True)
             if profile:
                 dependency_checks(manifest | {'loader_environment':profile},side,test_scope=test_scope,runtime_scopes=closure)
         scoped.append({path:{code for code,members in MIXED.items() if members <= families(names)}
