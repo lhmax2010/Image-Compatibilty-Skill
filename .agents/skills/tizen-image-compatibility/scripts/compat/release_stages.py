@@ -171,5 +171,11 @@ def prepare_side(stages,entry,config=None):
     archive = Path(entry['source']) if local else stored/'archive'
     parts,h2 = stages.run('partitions',[h1,entry['partitions']],entry['expanded_bytes'],
                           lambda out:select(entry,archive,out))
-    tree,h3 = stages.run('filesystem',[h2,h1,config['preparation'],hash_file(Path(__file__))],entry['expanded_bytes'],lambda out:filesystem(entry,archive,parts,out,config))
+    commands = ['bwrap','debugfs','e2fsck'] if any(p['format']=='ext' for p in entry['partitions']) else []
+    for kind in ('erofs','vdfs'):
+        if any(p['extractable'] and p['format']==kind for p in entry['partitions']):
+            adapter = config['preparation'][kind+'_adapter'].get('command',[])
+            commands.extend([adapter[0]] if adapter else ['fsck.erofs','bwrap','tar'])
+    extractors = {tool:hash_file(Path(shutil.which(tool))) if shutil.which(tool) else None for tool in commands}
+    tree,h3 = stages.run('filesystem',[h2,h1,config['preparation'],extractors,hash_file(Path(__file__))],entry['expanded_bytes'],lambda out:filesystem(entry,archive,parts,out,config))
     return tree/'root',h3

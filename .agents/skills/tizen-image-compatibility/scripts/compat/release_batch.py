@@ -15,8 +15,10 @@ from .release_stages import Stages, prepare_side
 
 def engine_identity():
     scripts = Path(__file__).resolve().parents[1]
-    sources = [scripts/'tizen_compat.py', *sorted((scripts/'compat').glob('*.py'))]
-    return digest(canonical([(p.name,hash_file(p)) for p in sources]).encode())
+    root = scripts.parent
+    sources = [root/'VERSION',scripts/'tizen_compat.py',*sorted((scripts/'compat').glob('*.py')),
+               *sorted(p for p in (root/'assets').rglob('*') if p.is_file())]
+    return digest(canonical([(p.relative_to(root).as_posix(),hash_file(p)) for p in sources]).encode())
 
 
 def collect_report(roots, out, engine_config):
