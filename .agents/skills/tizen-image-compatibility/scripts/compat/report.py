@@ -41,6 +41,11 @@ def collector_execution(a, b, config):
                 entry = {'status': 'UNKNOWN', 'recorded': False, 'reason_code': 'MISSING_RECEIPT',
                          'reason': 'No execution receipt for this collector and image'}
             records[tool] = entry
+            if tool=='rpm' and entry.get('reason_code')=='RPM_DATABASE_NOT_FOUND':
+                from .image_verdicts import boot_parts
+                if boot_parts(manifest) is not None:
+                    records[tool] = entry | {'applicable':False}
+                    continue
             if entry.get('applicable') is not False:
                 states.add(entry['status'])
     if 'FAILED' in states:
@@ -237,6 +242,13 @@ def generate(output: Path, a: dict[str, Any], b: dict[str, Any], results: dict[s
     if compact and results.get('repository'):
         coverage_view = report_compact.save_coverage(output, coverage_view, artifacts)
         results['coverage_details_file'] = report_compact.COVERAGE_FILE
+    if 'provenance' in results:
+        from .core import hash_file
+        from .provenance import now
+        for side,identity in results['provenance']['inputs'].items():
+            if identity['kind']=='collection_manifest':
+                identity['sha256'] = hash_file(output/results['manifest_files'][side])
+        results['provenance']['ended_at'] = now()
     if results.get('scope'):
         from .run_summary import make_summary
         results['run_summary'] = make_summary(a, b, results, config, objective, reused)
