@@ -504,3 +504,9 @@ D-VERDICT-RENDER. Present both existing verdicts as readable answers in human-fa
 Use ordinary `git push` and `git pull` on `main` only. Read-only `git fetch` is permitted. The owner prohibits tags, GitHub Releases, GitHub Actions, workflow runs and dispatches, the GitHub CLI and GitHub API calls. Run compilation, regression tests and whitespace checks locally before pushing.
 
 PM accepted the corrected v1.6.0-rc7 HQ candidate with SHA-256 `f77d79990cf6791e0b3d85486f46afb8446924f9cf8c66a3c77cad517adce319`. All 76 shipped scripts matched Git byte for byte. The work-package disclosure gate passed for non-test files, and the guide listed standard EROFS extraction as Preview.
+
+## HQ verification and rc9 rendering
+
+The PM verified the rc8 candidate digest, all 76 shipped scripts, disclosure checks, the 433-test package suite and all nine demo scenarios. The restored repository contained 147 commits on its sole branch at `1317bb7`.
+
+For rc9, present the compiler-runtime counts and closure coverage separately for each side and label the evidence scope. Keep machine-readable records and explicitly labelled original evidence available. Exercise all demo-generated Markdown reports as a package acceptance check.
