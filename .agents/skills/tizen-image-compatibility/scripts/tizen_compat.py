@@ -282,6 +282,9 @@ def main(argv: list[str] | None = None) -> int:
             result['compiler_runtime_summary'] = runtime
             result['_runtime_rows'] = runtime_rows
             result['scope'] = repo['scope'] if repo else 'RUNTIME_ROOTFS'
+            from compat.image_verdicts import boot_parts
+            if not repo and all(boot_parts(m) is not None for m in (a,b)):
+                result['scope'] = 'BOOT_PACKAGE'
             if repo:
                 result['repository'] = repo
             stage = 'report'

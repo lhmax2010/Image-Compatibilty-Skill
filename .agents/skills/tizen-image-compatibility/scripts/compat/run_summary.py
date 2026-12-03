@@ -39,9 +39,18 @@ def make_summary(a, b, result, config, objective=None, reused=False):
     coverage = result['verification']
     stats = {side: repo[side] if repo else rootfs_counts(manifest)
              for side, manifest in (('baseline', a), ('candidate', b))}
+    from .image_verdicts import export_coverage, boot_parts
+    for side,m in zip(('baseline','candidate'),(a,b)):
+        stats[side]['export_coverage'] = export_coverage(m['elf_objects'])
+        parts = boot_parts(m)
+        if parts is not None:
+            stats[side]['partition_coverage'] = parts
+            stats[side]['rpm_inventory_status'] = 'NOT_APPLICABLE'
     errors = []
     for side, collectors in result['execution']['collectors'].items():
         for name, receipt in collectors.items():
+            if name=='rpm' and 'partition_coverage' in stats[side] and receipt.get('reason_code')=='RPM_DATABASE_NOT_FOUND':
+                continue
             if receipt.get('applicable') is False or receipt['status'] == 'COMPLETE':
                 continue
             errors.append({'side': side, 'collector': name, 'status': receipt['status'],
