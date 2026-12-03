@@ -79,11 +79,16 @@ def runtime_summary(a,b,config,repository,test_scope):
         else:
             closure = {}
             profile = config['loader']['environments'].get(side,manifest.get('loader_environment'))
+            if not profile:
+                from .requirements import image_inventory_complete
+                closure = available_scopes(list(items.values()), image_inventory_complete(manifest))
             if profile:
                 dependency_checks(manifest | {'loader_environment':profile},side,test_scope=test_scope,runtime_scopes=closure)
         scoped.append({path:{code for code,members in MIXED.items() if members <= families(names)}
                        for path,names in closure.items() if path in items})
         gaps[side] = {'objects':len(items),'verified':len(scoped[index]),'incomplete':len(items)-len(scoped[index])}
+        if not repository:
+            gaps[side]['scope'] = 'STATIC_LOADER_ENVIRONMENT' if profile else 'IMAGE_AVAILABLE_SET'
         for codes in scoped[index].values():
             for code in codes:
                 mixed[code][side] += 1
@@ -114,7 +119,8 @@ def runtime_summary(a,b,config,repository,test_scope):
                 action='Review runtime boundaries and verify mixed-runtime behavior on an authorized target.',
                 reason_code=code))
     summary = {'families':data,'transitions':dict(sorted(transitions.items())),'mixed':mixed,'closure':gaps,
-               'scope':'RPM_AVAILABLE_SET' if repository else 'STATIC_LOADER_ENVIRONMENT'}
+               'scope':('RPM_AVAILABLE_SET' if repository else gaps['baseline']['scope']
+                        if gaps['baseline']['scope'] == gaps['candidate']['scope'] else 'MIXED_SCOPES')}
     return summary,[{'row_type':'family','family':code}|row for code,row in data.items()]+transition_rows,findings
 
 

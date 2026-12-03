@@ -90,6 +90,8 @@ def make_summary(a, b, result, config, objective=None, reused=False):
         if repo.get('requirements') is not None:
             stats['requirements'] = repo['requirements']
         stats['instrumentation_downgrades'] = repo['instrumentation_downgrades']
+    if 'image_requirements' in result:
+        stats['requirements'] = result['image_requirements']
     if detail := result.get('rootfs_symbol_detail'):
         for side in ('baseline','candidate'):
             stats[side].update(detail[side])
@@ -103,6 +105,8 @@ def make_summary(a, b, result, config, objective=None, reused=False):
                                                'symbol-differences.csv','extraction-errors.csv')})
         if repo.get('requirements') is not None:
             paths['requirement-findings.csv'] = 'requirement-findings.csv'
+    if 'image_requirements' in result and config['report']['csv']:
+        paths['requirement-findings.csv'] = 'requirement-findings.csv'
     if detail:
         paths.update({name:name for name in ('elf-symbol-summary.csv','symbol-differences.csv')})
     if config['report']['csv'] and 'review' in result:

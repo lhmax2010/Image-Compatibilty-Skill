@@ -23,7 +23,7 @@ NEXT_ACTIONS = {
 
 def loader_missing(side):
     return finding('linking', side, 'loader environment', None, None, 'UNKNOWN', 'MEDIUM',
-                   'offline glibc dependency closure', impact='Linking checks were not executed for this side.',
+                   'offline glibc dependency closure', impact='Path-based loader resolution was not executed for this side. The image comparison uses available-set checks.',
                    action=NEXT_ACTIONS['LOADER_ENV_MISSING'], reason_code='LOADER_ENV_MISSING')
 
 

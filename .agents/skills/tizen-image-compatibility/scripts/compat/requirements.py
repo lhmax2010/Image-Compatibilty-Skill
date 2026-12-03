@@ -208,7 +208,7 @@ def aggregate_consumer(rows):
             anchor['suppressed_dependents'] = anchor.get('suppressed_dependents', 0) + 1
 
 
-def check_available_set(dictionaries, owners, components, complete, output=None, *, include_satisfied=False, row_mode='changes', test_scope=None):
+def check_available_set(dictionaries, owners, components, complete, output=None, *, include_satisfied=False, row_mode='changes', test_scope=None, scope='AVAILABLE_SET'):
     left, right = (Providers(objects.values()) for objects in dictionaries)
     examples, by_reason, by_kind = [], Counter(), defaultdict(Counter)
     emitted_by_reason = Counter()
@@ -217,6 +217,11 @@ def check_available_set(dictionaries, owners, components, complete, output=None,
     omitted_rows = 0
     limitation = ('AVAILABLE_SET checks only objects present in the repository payloads. '
                   'Installed sets, loader scope and runtime resolution remain unverified.')
+
+    method = 'repository available-set requirement comparison'
+    if scope == 'IMAGE_AVAILABLE_SET':
+        method = 'image available-set requirement comparison'
+        limitation = 'Input membership cannot prove search order, dlopen or interposition.'
 
     def rows():
         nonlocal satisfied_written, identical_satisfied, omitted_rows
@@ -253,9 +258,9 @@ def check_available_set(dictionaries, owners, components, complete, output=None,
                         if kind == 'COPY_RELOCATION':
                             identity['copy_size'] = criterion
                         item = finding('linking', components[path], 'AVAILABLE_SET '+kind+' '+canonical(list(identity.values())),
-                                       before, after, 'COMPATIBLE','INFO','repository available-set requirement comparison',
+                                       before, after, 'COMPATIBLE','INFO',method,
                                        obj.get('evidence'),limitation,reason_code='PROVIDER_BYTE_IDENTICAL' if same_provider else 'REQUIREMENT_SATISFIED')
-                        item.update(scope='AVAILABLE_SET',consumer=path,package_id=package_id,
+                        item.update(scope=scope,consumer=path,package_id=package_id,
                                     package_nevra=nevra,kind=kind,**identity)
                         if test_scope is not None:
                             item = test_scope.apply(item,path=obj_path,key=components[path])
@@ -268,9 +273,9 @@ def check_available_set(dictionaries, owners, components, complete, output=None,
                     identity['copy_size'] = criterion
                 label = 'AVAILABLE_SET '+kind+' '+canonical(list(identity.values()))
                 item = finding('linking',components[path],label,before,after,status,severity,
-                               'repository available-set requirement comparison',obj.get('evidence'),limitation,
+                               method,obj.get('evidence'),limitation,
                                reason_code=code)
-                item.update(scope='AVAILABLE_SET', consumer=path, package_id=package_id, package_nevra=nevra,
+                item.update(scope=scope, consumer=path, package_id=package_id, package_nevra=nevra,
                             kind=kind, **identity)
                 if test_scope is not None:
                     item = test_scope.apply(item,path=obj_path,key=components[path])
@@ -296,10 +301,33 @@ def check_available_set(dictionaries, owners, components, complete, output=None,
             pass
     else:
         csv_rows(output/'requirement-findings.csv',CSV_COLUMNS+('scope_original_reason','scope_original'),rows())
-    summary = {'scope':'AVAILABLE_SET','by_kind':{kind:{k:counts[k] for k in ('satisfied','failed','unknown')}
+    summary = {'scope':scope,'by_kind':{kind:{k:counts[k] for k in ('satisfied','failed','unknown')}
                                                   for kind,counts in sorted(by_kind.items())},
                'by_reason':dict(sorted(by_reason.items())), 'finding_count':sum(by_reason.values()),
                'emitted_count':sum(emitted_by_reason.values()),
                'omitted_baseline_unsatisfied_rows':omitted_rows, 'satisfied_rows_written':satisfied_written,'satisfied_by_identical_provider':identical_satisfied, 'stored_examples':len(examples), 'example_limit_per_reason':EXAMPLE_LIMIT,
                'limitations':limitation}
     return summary, examples
+
+
+def image_inventory_complete(manifest):
+    scope = manifest.get('image', {}).get('input_evidence_scope', {})
+    return (manifest.get('filesystem_path_inventory_complete') is True
+            and scope.get('file_contents') != 'NOT_RESTORED'
+            and not any(item.get('dimension') == 'filesystem' for item in manifest.get('limitations', []))
+            and all(obj.get('complete') for obj in manifest['elf_objects']))
+
+
+def image_requirements(a, b, config, output, test_scope):
+    profiles = config['loader']['environments']
+    if 'linking' not in config['analysis']['modes'] or all(
+            profiles.get(side, m.get('loader_environment')) for side, m in zip(('baseline','candidate'), (a,b))):
+        return None, []
+    objects = [{o['path']: o for o in m['elf_objects']} for m in (a,b)]
+    paths = objects[0].keys()
+    return check_available_set(objects, dict.fromkeys(paths, ('','')), {p:p for p in paths},
+                               [image_inventory_complete(m) for m in (a,b)],
+                               output if config['report']['csv'] else None,
+                               include_satisfied=config['report']['include_satisfied_requirements'],
+                               row_mode=config['report']['requirement_rows'], test_scope=test_scope,
+                               scope='IMAGE_AVAILABLE_SET')

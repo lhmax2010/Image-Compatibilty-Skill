@@ -217,6 +217,7 @@ def main(argv: list[str] | None = None) -> int:
             checkpoint_manifests = save_manifests(output, a, b, artifacts=tools.artifact_integrity)
             stage = 'comparison'
             test_scope = TestScope(config)
+            image_reqs = None
             if all(repo_inputs):
                 from compat.repository import compare_repository
                 repo,findings = compare_repository(a,b,config,output,review=review,test_scope=test_scope)
@@ -225,6 +226,9 @@ def main(argv: list[str] | None = None) -> int:
                     from compat.linking_details import LinkingDetails
                     linking_details = resources.enter_context(LinkingDetails(workspace / 'linking-details.sqlite'))
                 findings = compare_static(a, b, config, linking_details=linking_details, review=review, test_scope=test_scope)
+                from compat.requirements import image_requirements
+                image_reqs, examples = image_requirements(a,b,config,output,test_scope)
+                findings.extend(examples)
                 if linking_details is not None:
                     csv_path = output / 'linking-details.csv' if config['report']['csv'] else None
                     findings.extend(linking_details.finish(csv_path))
@@ -265,6 +269,8 @@ def main(argv: list[str] | None = None) -> int:
             a['cross_matrix'] = b['cross_matrix'] = matrix
             stage = 'coverage'
             result = build_results(a, b, findings, tests, matrix, config, repository=repo, linking_details=linking_details, test_scope=test_scope)
+            if image_reqs is not None:
+                result['image_requirements'] = image_reqs
             result['review'] = review.summary(findings)
             result['compiler_runtime_summary'] = runtime
             result['_runtime_rows'] = runtime_rows
