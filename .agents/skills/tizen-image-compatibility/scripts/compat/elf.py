@@ -338,6 +338,11 @@ def collect_elf(path: Path, virtual: str, tools: Tools, mode: str, *, bounded=Fa
             and not relocations['stdout_truncated'] and not relocations.get('stderr_truncated') and not relocations['stderr'].strip())
         obj.update(parse_readelf(result['stdout'], relocations['stdout'] if relocation_complete else
                                  '' if relocations else None))
+        if obj.get('type','').startswith('REL') and result['returncode'] == 0 and not result['stdout_truncated']:
+            from .kernel_modules import read_metadata
+            word = {'ELF32':4,'ELF64':8}.get(obj.get('class'))
+            endian = next((s for s in ('little','big') if s in obj.get('endianness','')),None)
+            obj['module_metadata'] = read_metadata(path,SECTION_ROWS.findall(result['stdout']),word,endian)
         obj['instrumentation'] = instrumentation(obj)
         obj['evidence'] = [result['stdout_evidence'], result['stderr_evidence']]
         obj['complete'] = result['returncode'] == 0 and not result.get('error') and not result['stdout_truncated'] and 'machine' in obj

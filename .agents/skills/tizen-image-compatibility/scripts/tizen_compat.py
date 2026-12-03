@@ -263,12 +263,19 @@ def main(argv: list[str] | None = None) -> int:
                 if cell['status'] == 'UNKNOWN':
                     findings.append(finding('runtime', cell['image'], cell['compiler'] + ':cross-compatibility coverage', None,
                         cell.get('runtime_reason', cell.get('reason', 'Incomplete matrix')), 'UNKNOWN', 'INFO'))
+            modules = None
+            if repo is None and 'kernel' in config['analysis']['modes']:
+                from compat.kernel_modules import compare_modules
+                modules, observations = compare_modules(a,b)
+                findings.extend(observations)
             from compat.compiler_runtime import runtime_summary
             runtime, runtime_rows, runtime_findings = runtime_summary(a,b,config,repo,test_scope)
             findings = finalize(findings + runtime_findings, config, test_scope)
             a['cross_matrix'] = b['cross_matrix'] = matrix
             stage = 'coverage'
             result = build_results(a, b, findings, tests, matrix, config, repository=repo, linking_details=linking_details, test_scope=test_scope)
+            if modules is not None:
+                result['kernel_modules'] = modules
             if image_reqs is not None:
                 result['image_requirements'] = image_reqs
             result['review'] = review.summary(findings)

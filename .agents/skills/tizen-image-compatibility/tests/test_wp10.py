@@ -32,3 +32,24 @@ class ImageTests(ReplayFixture):
         summary,_,_ = runtime_summary(m,m,self.config,None,TestScope(self.config))
         self.assertEqual(summary['scope'],'IMAGE_AVAILABLE_SET')
         self.assertEqual(summary['mixed']['MIXED_CXX_RUNTIME']['candidate'],1)
+
+    def test_t_kmod_crc(self):
+        from compat.kernel_modules import compare_modules,read_metadata
+        def module(magic,crc):
+            info = b'vermagic='+magic+b'\0depends=x\0'
+            record = crc.to_bytes(4,'little')+b'x'+bytes(59)
+            path = self.base/'sample'
+            path.write_bytes(info+record)
+            sections = [(0,'.modinfo','PROGBITS','0','0',hex(len(info)),''),(1,'__versions','PROGBITS',
+                        '0',hex(len(info)),'40','')]
+            return read_metadata(path,sections,4,'little')
+        def side(meta,extra):
+            return self.manifest(elf('/m.ko',type='REL',module_metadata=meta),elf(extra,type='REL'))
+        old = module(b'one',2)
+        self.assertEqual(old,dict(vermagic='one',depends='x',import_crc={'x':2}))
+        for new,equal,changed,gap in ((module(b'one',3),1,1,0),(module(b'two',2),0,0,0),({},0,0,1)):
+            totals,rows = compare_modules(side(old,'/old.ko'),side(new,'/new.ko'))
+            self.assertEqual((totals['vermagic_equal'],totals['total_changed_crcs'],totals['crc_unmeasured']),
+                             (equal,changed,gap))
+            self.assertEqual(len([r for r in rows if r['severity']=='INFO']),2)
+            self.assertEqual(len([r for r in rows if r['severity']=='HIGH']),1-gap)

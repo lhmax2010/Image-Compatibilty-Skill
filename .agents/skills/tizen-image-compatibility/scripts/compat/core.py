@@ -559,7 +559,7 @@ class Tools:
 def expected_collectors(config):
     modes = set(config['analysis']['modes'])
     return [tool for tool, dimensions in (
-        ('readelf', {'elf', 'abi', 'linking', 'compiler_runtime', 'performance'}),
+        ('readelf', {'elf', 'abi', 'linking', 'compiler_runtime', 'performance', 'kernel'}),
         ('rpm', {'packages'}),
     ) if modes & dimensions]
 
