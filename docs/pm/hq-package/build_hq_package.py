@@ -16,6 +16,7 @@ CONFIG_EXAMPLES = {'workflow.json', 'runtime-workflow.json', 'synthetic-config.y
 IP = re.compile(r'(?<!\d)(?:\d{1,3}\.){3}\d{1,3}(?!\d)')
 IPV6 = re.compile(r'(?<![\w:])(?:[0-9a-f]{0,4}:){2,}[0-9a-f:.]*(?![\w:])', re.I)
 HOME = re.compile(r'/(?:home|Users)/[^/\s]+|[A-Za-z]:[\\/]Users[\\/]', re.I)
+WORK_PACKAGE = re.compile(r'WP-(\d+[a-z]?)', re.I)
 VERSIONS = {'1':'1.5.2','2':'1.5.2','3':'1.5.2','3b':'1.5.2','4':'1.5.3','6':'1.5.3'}
 
 
@@ -61,10 +62,6 @@ def copy_tree(commit,root):
         payload = git('cat-file','blob',oid)
         if path == SOURCE+'/examples/runtime-workflow.json':
             payload = payload.replace(b'/path/to/', b'inputs/')
-        if dest.suffix=='.md':
-            def heading(match):
-                return match[1]+'v'+VERSIONS[match[2]]
-            payload = re.sub(r'^(#{1,6} )WP-(\d+[a-z]?)\b',heading,payload.decode(),flags=re.M).encode()
         dest.parent.mkdir(parents=True,exist_ok=True)
         dest.write_bytes(payload)
         dest.chmod(0o755 if mode=='100755' else 0o644)
@@ -76,6 +73,21 @@ def files(root):
             raise ValueError('Unexpected entry: '+str(path.relative_to(root)))
         if path.is_file():
             yield path
+
+
+def neutralize_markdown(root):
+    def version(match):
+        key = match[1].lower()
+        if key not in VERSIONS:
+            raise ValueError('Missing release mapping for '+match[0])
+        return 'v'+VERSIONS[key]
+
+    for path in files(root):
+        if path.suffix.lower() == '.md':
+            original = path.read_bytes()
+            revised = WORK_PACKAGE.sub(version, original.decode()).encode()
+            if revised != original:
+                path.write_bytes(revised)
 
 
 def verify_scripts(commit, root):
@@ -124,7 +136,8 @@ def guard(root,deny):
         contents = p.read_text(encoding='utf-8')
         text = name+'\n'+contents
         if (any(v in text.casefold() for v in deny) or HOME.search(text)
-                or forbidden_address(text, name)):
+                or forbidden_address(text, name)
+                or (not name.startswith(SKILL+'/tests/') and WORK_PACKAGE.search(text))):
             errors.append(name)
     if errors:
         raise ValueError('Disclosure guard rejected: '+', '.join(errors))
@@ -205,6 +218,7 @@ def main():
         template = git('show',commit+':'+HQ+'/README.template.md').decode()
         (root/'README.md').write_text(template.replace('@VERSION@',version))
         sandbox(work,['bash',name+'/demo/run_demo.sh','/tmp/example-run','/work/'+name+'/'+SKILL+'/examples'])
+        neutralize_markdown(root)
         (root/'SHA256SUMS').write_text(checks(root))
         candidate = work/completed.name
         archive(root,candidate)

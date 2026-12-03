@@ -32,6 +32,29 @@ class DeliveryTests(unittest.TestCase):
                     with self.assertRaisesRegex(ValueError, 'Disclosure guard'):
                         builder.guard(root, set())
 
+    def test_markdown_and_non_test_guard(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            tests = root/builder.SKILL/'tests'
+            tests.mkdir(parents=True)
+            (tests/'test_case.py').write_text('"""WP-4 test fixture."""')
+            for rel in ('README.md', 'demo/notes.MD', builder.SKILL+'/examples/README.md',
+                        builder.SKILL+'/references/workflow.md', builder.SKILL+'/tests/notes.md'):
+                doc = root/rel
+                doc.parent.mkdir(parents=True,exist_ok=True)
+                doc.write_text('## WP-3b changes\nThe WP-4 per-symbol CSV remains available.\n')
+            builder.neutralize_markdown(root)
+            for doc in builder.files(root):
+                if doc.suffix.lower() == '.md':
+                    self.assertEqual(doc.read_text(), '## v1.5.2 changes\nThe v1.5.3 per-symbol CSV remains available.\n')
+            builder.guard(root,set())
+            (root/'demo/notes.txt').write_text('Inline WP-4 reference')
+            with self.assertRaisesRegex(ValueError,'demo/notes.txt'):
+                builder.guard(root,set())
+            (root/'README.md').write_text('WP-999')
+            with self.assertRaisesRegex(ValueError,'Missing release mapping'):
+                builder.neutralize_markdown(root)
+
     def test_scripts_match_pinned_git_blobs(self):
         commit = builder.git('rev-parse','HEAD').decode().strip()
         with tempfile.TemporaryDirectory() as temp:
