@@ -106,6 +106,7 @@ def ext_tree(image, target, log):
                        timeout=300,check=True)
     with log.open('ab') as stream:
         stream.write(b'\nEXTRACT\n')
+        stream.flush()
         subprocess.run(cmd+[shutil.which('debugfs'),'-R','rdump / /out','/input'],stdout=stream,
                        stderr=subprocess.STDOUT,timeout=600,check=True)
     extracting = False

@@ -169,6 +169,28 @@ def make_summary(a, b, result, config, objective=None, reused=False):
     return summary
 
 
+def completion_text(summary):
+    coverage = summary['coverage_status'].lower()
+    notes = []
+    for question, answer in summary['verdicts'].items():
+        if answer['status']=='NOT_EXECUTED':
+            notes.append(question.replace('_',' ')+': '+answer['reason'])
+    for side in ('baseline','candidate'):
+        measured = summary['statistics'][side]['export_coverage']
+        paths,unique = measured['paths'],measured['unique_content']
+        gap = paths['applicable']-paths['complete']
+        if gap:
+            notes.append(f"{side}: {gap} incomplete paths, {unique['applicable']-unique['complete']} known unique contents")
+    return f'Report complete. Analysis coverage: {coverage}.'+(' '+'; '.join(notes) if notes else '')
+
+
+def confirm_outputs(output, summary):
+    for name in summary['report_paths'].values():
+        if name != 'run-summary.json' and not (output/name).exists():
+            raise OSError(f'Missing expected report output: {name}')
+    summary['report_status'] = 'COMPLETE'
+
+
 def blocked_summary(objective, phase, reason):
     message = str(reason)
     error = {'reason': message[:600]}
@@ -176,7 +198,7 @@ def blocked_summary(objective, phase, reason):
         error.update(reason_code='TOOL_TIMEOUT', tool=message.partition(': ')[2])
     if isinstance(reason, ArtifactIntegrityError):
         error.update(reason_code=reason.reason_code, artifact_kind=reason.kind)
-    return {'schema':SCHEMA, 'scope':None, 'requested_objective':objective, 'objective_completion':'BLOCKED',
+    return {'schema':SCHEMA, 'report_status':'INCOMPLETE', 'scope':None, 'requested_objective':objective, 'objective_completion':'BLOCKED',
             'execution_status':phase, 'compatibility_status':'UNKNOWN', 'coverage_status':'NOT_EXECUTED',
             'review_gate':'NONE', 'statistics':{}, 'high_risk_findings':[], 'errors':[error], 'report_paths':{},
             'next_step':'Resolve the reported blocker and use a new output directory.'}

@@ -379,6 +379,9 @@ def generate(output: Path, a: dict[str, Any], b: dict[str, Any], results: dict[s
         for reason in sorted({x['reason'] for x in results['limitations']}):
             lines.append('- ' + esc(reason))
         lines += ['', 'Excluded dimensions: ' + ', '.join(results['excluded_dimensions']), '', 'See index.html, results.json and evidence/ for details.']
+        if handoff:
+            from .run_summary import completion_text
+            lines[:0] = [completion_text(handoff),'']
         (output / 'summary.md').write_text('\n'.join(lines) + '\n')
     if report['html']:
         finding_preview = 100 if compact and results.get('repository') else 1000
@@ -486,5 +489,8 @@ def generate(output: Path, a: dict[str, Any], b: dict[str, Any], results: dict[s
         content += '<h2>Normalization policy</h2><ul>' + ''.join('<li>' + esc(v) + '</li>' for v in results['normalization_policy']) + '</ul>'
         content += '<h2>Limitations</h2>' + table([[x['dimension'], x['component'], x['reason']] for x in results['limitations']], ['Dimension', 'Component', 'Reason'])
         content += '<p>Excluded dimensions: ' + esc(results['excluded_dimensions']) + '</p>'
+        if handoff:
+            from .run_summary import completion_text
+            content = '<p>'+esc(completion_text(handoff))+'</p>'+content
         template = (Path(__file__).resolve().parents[2] / 'assets' / 'report_template.html').read_text()
         (output / 'index.html').write_text(template.replace('{{CONTENT}}', content))

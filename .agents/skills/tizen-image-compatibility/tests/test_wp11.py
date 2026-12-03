@@ -83,3 +83,18 @@ class BatchTests(unittest.TestCase):
         without = [finding('a')]
         self.assertTrue(prioritize(without,a,b,[],None,self.base)['coverage_note'])
         self.assertEqual(without[0]['review']['priority_tier'],3)
+
+    def test_t_status_wording(self):
+        from compat.run_summary import completion_text, confirm_outputs
+        s = dict(report_paths={'file':'file'},coverage_status='PARTIAL',
+                 verdicts={'requirements':{'status':'NOT_EXECUTED','reason':'no provider set'}},
+                 statistics={k:dict(export_coverage={'paths':{'complete':1,'applicable':3},
+                 'unique_content':{'complete':1,'applicable':2}}) for k in ('baseline','candidate')})
+        self.assertIn('Report complete. Analysis coverage: partial.',completion_text(s))
+        self.assertIn('2 incomplete paths, 1 known unique contents',completion_text(s))
+        with self.assertRaises(OSError):
+            confirm_outputs(self.base,s)
+        self.assertNotIn('report_status',s)
+        (self.base/'file').touch()
+        confirm_outputs(self.base,s)
+        self.assertEqual(s['report_status'],'COMPLETE')

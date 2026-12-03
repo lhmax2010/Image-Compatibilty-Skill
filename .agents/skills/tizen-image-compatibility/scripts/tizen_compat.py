@@ -307,6 +307,8 @@ def main(argv: list[str] | None = None) -> int:
             generate(output, a, b, result, config, objective=args.objective, reused=bool(args.baseline_manifest),
                      tools=tools, checkpoint_manifests=checkpoint_manifests if repo is not None and config['report']['compress_manifests'] else None)
             result['run_summary']['artifact_integrity'] = tools.artifact_integrity
+            from compat.run_summary import confirm_outputs
+            confirm_outputs(output,result['run_summary'])
             save(output, result['run_summary'])
             finalized = True
             review_notice = pending_headline(result['review'])
