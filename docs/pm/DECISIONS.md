@@ -472,3 +472,13 @@ identical findings. Addendum A requires D-TWO-ANSWERS (separate prebuilt and
 candidate verdicts), D-COVERAGE-TWO-WAYS (paths and content), D-BOOT-SCOPE
 (partition-specific evidence) and D-PROVENANCE (tool, input and configuration
 identities and execution environment). WP-11 targets rc7 after both gates pass.
+
+## WP-11, release target 1.6.0-rc7
+
+- D-PREP-PLAN. Inventory both release sources before extraction, including one-sided profiles, checksum evidence, partition capability, required tools and the available space.
+- D-PREP-RESUME. Record the verified inputs and outputs of archive, partition, filesystem and inventory stages. A changed or damaged stage invalidates its successors.
+- D-BATCH. Compare pairs serially by default. Preserve each failure and expose the outcomes, outstanding checks, scope and provenance in one index.
+- D-REVIEW-PRIORITY. Preserve owner decisions and the full queue. Prioritize public interfaces, distinguishing lost names from demonstrated alternative encodings with the same demangled name.
+- D-STATUS-WORDING. Track the completion of report writing separately from the coverage of compatibility checks.
+
+The SR set previously required manual pairing and indexing. Missing archives, storage stalls, device restrictions and limited scratch space affected preparation. Five partial coverage labels obscured report completion. The largest queue held 36,002 symbols in 494 groups.
