@@ -176,3 +176,5 @@ package deltas for each image.
 | Resources and scope | Paired installed size −29.2 MB, text −38.9 MB, load memory −38.3 MB, mixed runtimes 0. Shared-latest base fallback on both sides. Builds two months apart. |
 
 **Open for image-pair v3.** Name normalization can select extra packages. The v2 listed-but-not-found counts were −5 / −4. Verify exact list membership before attributing size or compatibility differences to a toolchain.
+
+**Closed — rc7 HQ packaging review.** PM accepted the corrected candidate, SHA-256 `f77d79990cf6791e0b3d85486f46afb8446924f9cf8c66a3c77cad517adce319`. Script identity was verified for 76/76 files, non-test work-package labels were removed, and standard EROFS was documented as Preview.

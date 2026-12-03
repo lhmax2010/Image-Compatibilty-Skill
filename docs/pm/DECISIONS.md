@@ -502,3 +502,5 @@ D-VERDICT-RENDER. Present both existing verdicts as readable answers in human-fa
 ## Owner decision on GitHub access
 
 Use ordinary `git push` and `git pull` on `main` only. Read-only `git fetch` is permitted. The owner prohibits tags, GitHub Releases, GitHub Actions, workflow runs and dispatches, the GitHub CLI and GitHub API calls. Run compilation, regression tests and whitespace checks locally before pushing.
+
+PM accepted the corrected v1.6.0-rc7 HQ candidate with SHA-256 `f77d79990cf6791e0b3d85486f46afb8446924f9cf8c66a3c77cad517adce319`. All 76 shipped scripts matched Git byte for byte. The work-package disclosure gate passed for non-test files, and the guide listed standard EROFS extraction as Preview.
