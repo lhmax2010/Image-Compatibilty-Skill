@@ -3,7 +3,7 @@ name: tizen-image-compatibility
 description: Compare two local Tizen root filesystems, flashing images, RPM repositories or existing manifests for ELF exports, ABI changes and package risks. Summarize evidence and verification gaps without running image binaries.
 ---
 
-# Tizen Image Compatibility v1.6.0-rc6
+# Tizen Image Compatibility v1.6.0-rc7
 
 Resolve scripts relative to this file. The baseline is the existing build and the candidate is the proposed build. Ask only for missing input locations or the direction if unclear.
 
@@ -30,3 +30,5 @@ For original entry points, manifest reuse, optional SQLite, SDK or authorized de
 
 
 For a pending weak C++ removal review, open `weak-export-review.csv` for library decisions or `weak-export-review-details.csv` for symbol decisions. An owner can fill the decision columns and pass either file or both through `tizen_compat.py --review-decisions` in a new run. A symbol decision overrides the library decision. Use `policy.weak_cxx_export_removal: incompatible` for legacy grading. Manifests and evidence are compressed by default. See [workflow settings and reuse](references/workflow.md).
+
+For a release with several profiles, run `compat_workflow.py plan --baseline OLD --candidate NEW --output PLAN --work BATCH`. Alternatively pass `--sources releases.json` with baseline and candidate arrays of local folders or archive descriptors containing profile, source and optional published sha256. HTTPS archive URLs are read only when explicitly supplied. Inspect plan.md and plan.json before running `compat_workflow.py batch --plan PLAN/plan.json --output BATCH`. Use the same command and directory to validate and reuse stage receipts. Read batch-index.html for completed and blocked pairs. A batch with blocked pairs returns 3 while preserving completed reports.

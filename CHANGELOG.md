@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.6.0-rc7
+
+- Plan paired release archives, verify reusable preparation stages and index per-profile reports. Rank owner review groups by public-interface and demangled replacement evidence. Report writing and analysis coverage have separate statuses.
+
 ## v1.6.0-rc6
 
 - Bound requirement closure memory and publish separate prebuilt and candidate verdicts, content coverage, boot partition scope and run provenance.
