@@ -450,3 +450,10 @@ repository and flags the fallback. Only packages listed in the image's
 `.packages` list enter the comparison.
 
 Version 1 missed the `armv7l/` and `noarch/` subfolders.
+
+## WP-10 image validation decisions
+
+- D-IMG-AVAILSET applies available-set requirements and compiler-runtime closure analysis when path-based loader configuration is absent.
+- D-KMOD-CRC compares module version magic and imported CRCs offline. A difference requires review of kernel and module build pairing.
+- D-SAME-CONTENT collects identical ELF bytes once per side and retains each path and its evidence. Investigate the repeated incomplete object before changing its classification.
+- D-VERSION-HEADER keeps the distributed skill title synchronized with VERSION and preserves the archived HQ package.
