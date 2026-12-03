@@ -439,3 +439,14 @@ Repository installed size sums sizes across the compared package
 repositories. The next measurement will use the image `.packages`
 lists to split growth by image membership and establish the
 image-scope package delta.
+
+## D-IMG-PAIR-V2
+
+Image-pair comparisons read each build's product repository index
+at `repos/product/<arch>/packages/`, including the `armv7l/` and
+`noarch/` subfolders. The script uses the build's own base repository
+when the build data identifies one. Otherwise it uses the shared `latest`
+repository and flags the fallback. Only packages listed in the image's
+`.packages` list enter the comparison.
+
+Version 1 missed the `armv7l/` and `noarch/` subfolders.
