@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.6.0-rc5
+
+- Compare image available-set requirements and module import CRCs. Reuse ELF facts by content and verify the distributed version title.
+
 ## v1.6.0-rc4
 
 - Preserve numeric CSV cells, including negative resource deltas, while retaining formula protection for text.
