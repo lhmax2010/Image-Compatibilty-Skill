@@ -312,7 +312,12 @@ def check_available_set(dictionaries, owners, components, complete, output=None,
 
 def image_inventory_complete(manifest):
     scope = manifest.get('image', {}).get('input_evidence_scope', {})
-    return (manifest.get('filesystem_path_inventory_complete') is True
+    receipt = manifest.get('collector_execution', {}).get('readelf', {})
+    objects = manifest['elf_objects']
+    scanned = ((receipt.get('status') == 'COMPLETE' and receipt.get('attempted') == len(objects))
+               or (not objects and receipt.get('status') == 'NOT_EXECUTED'
+                   and receipt.get('reason_code') == 'NO_ELF_OBJECTS'))
+    return (scanned and manifest.get('filesystem_path_inventory_complete') is True
             and scope.get('file_contents') != 'NOT_RESTORED'
             and not any(item.get('dimension') == 'filesystem' for item in manifest.get('limitations', []))
             and all(obj.get('complete') for obj in manifest['elf_objects']))

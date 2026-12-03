@@ -13,7 +13,8 @@ class ImageTests(ReplayFixture):
                            exports=[symbol(export+'@@V')])
             consumer = elf('/a',needed=['p'],imports=[symbol('s@V')|{'version_file':'p'},
                                                        symbol('missing@V')|{'version_file':'p'}])
-            return self.manifest(provider,consumer)|{'filesystem_path_inventory_complete':True}
+            return self.manifest(provider,consumer)|{'filesystem_path_inventory_complete':True,
+                'collector_execution':{'readelf':{'status':'COMPLETE','attempted':2}}}
         a,b = side('s'),side('other')
         self.write_inputs(a,b)
         rc,out = self.replay('img')
@@ -22,6 +23,11 @@ class ImageTests(ReplayFixture):
         self.assertEqual(stats['scope'],'IMAGE_AVAILABLE_SET')
         self.assertEqual(stats['by_kind']['VERSIONED_IMPORT'],dict(satisfied=0,failed=1,unknown=1))
         self.assertEqual(stats['by_reason']['ALSO_UNSATISFIED_IN_BASELINE'],1)
+        for receipt in ({}, {'readelf':{'status':'NOT_EXECUTED','reason_code':'DISABLED'}}):
+            summary,_ = image_requirements(a,b|{'elf_objects':[],'collector_execution':receipt},
+                                           self.config,None,None)
+            self.assertEqual(summary['by_kind']['DT_NEEDED']['failed'],0)
+            self.assertEqual(summary['by_kind']['DT_NEEDED']['unknown'],1)
         self.config['loader']['environments'] = dict(baseline={'model':'glibc'},candidate={'model':'glibc'})
         self.assertEqual(image_requirements(a,b,self.config,None,None),(None,[]))
 
