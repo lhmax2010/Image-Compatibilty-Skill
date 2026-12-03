@@ -8,6 +8,18 @@
 
 `main` 保存完整项目、永久测试、设计与验收记录，以及经过核验的交付包和摘要。旧 review 分支属于历史记录。新的 HQ 候选包在本地从固定的 Git 提交构建，通过验收后随 `main` 提交。
 
+## 推送前的本地检查
+
+在仓库根目录运行以下命令。检查待提交的变更时，同时运行 `git diff --cached --check`。已提交的改动可用 `git diff --check <基线提交>..HEAD` 核查。
+
+```bash
+skill=.agents/skills/tizen-image-compatibility
+PYTHONPYCACHEPREFIX="$PWD/.local-work/pycache" python3 -m compileall -q "$skill/scripts" "$skill/tests"
+mkdir -p .local-work/tmp
+TMPDIR="$PWD/.local-work/tmp" PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s "$skill/tests" -v
+git diff --check
+```
+
 ## 后续上传范围
 
 | 内容 | 处理 |
