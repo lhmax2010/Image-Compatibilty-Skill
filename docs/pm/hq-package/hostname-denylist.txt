@@ -1,0 +1,5 @@
+# Case-insensitive domain suffixes or exact internal names, one per line.
+# HQ_EXTRA_DENYLIST can point to an additional private list at build time.
+.internal
+.corp
+.localdomain

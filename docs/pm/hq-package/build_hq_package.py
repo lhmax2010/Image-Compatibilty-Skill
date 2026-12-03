@@ -1,0 +1,178 @@
+"""Build, extract and accept a deterministic HQ delivery from one Git commit."""
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path, PurePosixPath
+import re
+import shutil
+import socket
+import subprocess
+import tarfile
+import tempfile
+
+SKILL = 'tizen-image-compatibility'
+SOURCE = '.agents/skills/' + SKILL
+HQ = 'docs/pm/hq-package'
+CONFIG_EXAMPLES = {'workflow.json', 'runtime-workflow.json', 'synthetic-config.yaml'}
+IP = re.compile(r'(?<![\d.])(?:\d{1,3}\.){3}\d{1,3}(?![\d.])')
+HOME = re.compile(r'/(?:home|Users)/[^/\s]+|[A-Za-z]:[\\/]Users[\\/]', re.I)
+VERSIONS = {'1':'1.5.2','2':'1.5.2','3':'1.5.2','3b':'1.5.2','4':'1.5.3','6':'1.5.3'}
+
+
+def git(*args):
+    return subprocess.check_output(['git', *args])
+
+
+def sha(path):
+    h = hashlib.sha256()
+    with path.open('rb') as stream:
+        for chunk in iter(lambda:stream.read(1024*1024), b''):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def omit(name):
+    p = PurePosixPath(name)
+    return ('__pycache__' in p.parts or name.startswith('scripts/arm_smoke_admission/') or
+            name.startswith('tests/review/') and name!='tests/review/benchmark_v12.py' or
+            p.match('tests/wp*.py') or p.name in {'wp1-sdk-tool.sh','measure_artifact_integrity.py',
+            'test_arm_smoke_admission.py'} or name in {'references/implementation.md','examples/validation.txt'} or
+            name.startswith('examples/') and name[9:] not in CONFIG_EXAMPLES)
+
+
+def copy_tree(commit,root):
+    entries = git('ls-tree','-rz',commit,'--',SOURCE,HQ+'/demo')
+    for row in entries.split(b'\0'):
+        if not row:
+            continue
+        header,raw = row.split(b'\t',1)
+        mode,kind,oid = header.decode().split()
+        path = raw.decode()
+        if path.startswith(SOURCE+'/'):
+            rel = path[len(SOURCE)+1:]
+            if omit(rel):
+                print('Excluded',rel,flush=True)
+                continue
+            dest = root/SKILL/rel
+        else:
+            dest = root/path[len(HQ)+1:]
+        if kind!='blob' or mode not in ('100644','100755'):
+            raise ValueError('Unexpected Git entry: '+path)
+        payload = git('cat-file','blob',oid)
+        if dest.suffix=='.md':
+            def heading(match):
+                return match[1]+'v'+VERSIONS[match[2]]
+            payload = re.sub(r'^(#{1,6} )WP-(\d+[a-z]?)\b',heading,payload.decode(),flags=re.M).encode()
+        dest.parent.mkdir(parents=True,exist_ok=True)
+        dest.write_bytes(payload)
+        dest.chmod(0o755 if mode=='100755' else 0o644)
+
+
+def files(root):
+    for path in sorted(root.rglob('*')):
+        if path.is_symlink() or not (path.is_dir() or path.is_file()):
+            raise ValueError('Unexpected entry: '+str(path.relative_to(root)))
+        if path.is_file():
+            yield path
+
+
+def guard(root,deny):
+    errors = []
+    for p in files(root):
+        name = p.relative_to(root).as_posix()
+        contents = p.read_text(encoding='utf-8')
+        text = name+'\n'+contents
+        if (any(v in text.casefold() for v in deny) or HOME.search(text)
+                or any(all(int(n)<=255 for n in m[0].split('.')) for m in IP.finditer(text))):
+            errors.append(name)
+    if errors:
+        raise ValueError('Disclosure guard rejected: '+', '.join(errors))
+    print('PASS disclosure guards',flush=True)
+
+
+def checks(root):
+    return ''.join(sha(p)+'  ./'+p.relative_to(root).as_posix()+'\n'
+                   for p in files(root) if p!=root/'SHA256SUMS')
+
+
+def sandbox(work, cmd):
+    # All writable host storage is in work. The temporary namespace has no network.
+    args = ['bwrap','--unshare-all','--die-with-parent','--ro-bind','/usr','/usr',
+            '--ro-bind','/etc','/etc','--ro-bind','/sys','/sys','--proc','/proc','--dev','/dev']
+    for name in ('bin','sbin','lib','lib64'):
+        if Path('/'+name).exists():
+            args += ['--symlink','usr/'+name,'/'+name]
+    args += ['--bind',str(work),'/work','--size',str(4*1024**3),'--tmpfs','/tmp',
+             '--dir','/var/tmp','--chdir','/work','--clearenv']
+    for k,v in {'PATH':'/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin','HOME':'/work/home',
+                'TMPDIR':'/tmp','LC_ALL':'C.UTF-8','PYTHONDONTWRITEBYTECODE':'1','PYTHONHASHSEED':'0'}.items():
+        args += ['--setenv',k,v]
+    subprocess.run(args+['--',*cmd],check=True)
+
+
+def archive(root,out):
+    # GNU tar sorts directory entries and normalizes headers, gzip -n omits host metadata.
+    with out.open('xb') as stream, subprocess.Popen(['tar','--format=gnu','--sort=name',
+            '--mtime=@0','--owner=0','--group=0','--numeric-owner','--mode=u+rwX,go+rX,go-w',
+            '-cf','-','-C',str(root.parent),root.name],stdout=subprocess.PIPE) as tar:
+        try:
+            subprocess.run(['gzip','-n','-9'],stdin=tar.stdout,stdout=stream,check=True)
+        finally:
+            tar.stdout.close()
+        if tar.wait():
+            raise RuntimeError('tar failed')
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--commit',default='HEAD')
+    parser.add_argument('--output',type=Path,required=True)
+    args = parser.parse_args()
+    commit = git('rev-parse','--verify','--end-of-options',args.commit+'^{commit}').decode().strip()
+    version = git('show',commit+':'+SOURCE+'/VERSION').decode().strip()
+    if not re.fullmatch(r'\d+\.\d+\.\d+(?:-rc\d+)?',version):
+        raise ValueError('Invalid version')
+    # Recover project-specific private identifiers from the fixed packaging specification.
+    prompt = git('show',commit+':docs/pm/work-packages/WP-12/PROMPT.md').decode()
+    org = re.search(r'`github\.com/([\w-]+)`',prompt)[1]
+    remote = git('config','--get','remote.origin.url').decode().strip()
+    repo = re.split(r'[:/]',remote)[-1].removesuffix('.git')
+    deny = {org,repo.casefold(),'docs/pm',socket.gethostname().casefold()}
+    lists = [git('show',commit+':'+HQ+'/hostname-denylist.txt').decode()]
+    if extra := os.environ.get('HQ_EXTRA_DENYLIST'):
+        lists.append(Path(extra).read_text())
+    deny.update(v.strip().casefold() for txt in lists for v in txt.splitlines() if v.strip() and not v.lstrip().startswith('#'))
+    dest = args.output.resolve()
+    dest.mkdir(parents=True,exist_ok=True)
+    name = SKILL+'-'+version
+    completed = dest/(name+'.tar.gz')
+    if completed.exists():
+        raise FileExistsError(completed)
+    with tempfile.TemporaryDirectory(dir=dest,prefix='.hq-') as stage:
+        work = Path(stage)
+        (work/'home').mkdir()
+        root = work/name
+        copy_tree(commit,root)
+        template = git('show',commit+':'+HQ+'/README.template.md').decode()
+        (root/'README.md').write_text(template.replace('@VERSION@',version))
+        sandbox(work,['bash',name+'/demo/run_demo.sh','/tmp/example-run','/work/'+name+'/'+SKILL+'/examples'])
+        (root/'SHA256SUMS').write_text(checks(root))
+        candidate = work/completed.name
+        archive(root,candidate)
+        fresh = work/'unpacked'
+        fresh.mkdir()
+        subprocess.run(['tar','-xzf',candidate,'-C',fresh],check=True)
+        installed = fresh/name
+        subprocess.run(['sha256sum','--quiet','-c','SHA256SUMS'],cwd=installed,check=True)
+        if checks(installed)!=(installed/'SHA256SUMS').read_text():
+            raise ValueError('Unexpected installed file inventory')
+        sandbox(work,['python3','-m','unittest','discover','-s','unpacked/'+name+'/'+SKILL+'/tests','-v'])
+        sandbox(work,['bash','unpacked/'+name+'/demo/run_demo.sh','/tmp/acceptance-run'])
+        guard(installed,deny)
+        os.link(candidate,completed)
+        print('PASS',sha(completed),completed.name,completed.stat().st_size,'bytes,',sum(1 for _ in files(installed)),'files')
+
+
+if __name__=='__main__':
+    main()
