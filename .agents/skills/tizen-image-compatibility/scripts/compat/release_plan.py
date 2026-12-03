@@ -3,15 +3,14 @@ import hashlib
 import json
 import re
 import shutil
-import struct
 import tarfile
 from pathlib import Path, PurePosixPath
 from urllib.parse import urlsplit
 from urllib.request import urlopen
 
-from .core import InputError, atomic_output, hash_file
+from .core import InputError, atomic_output, load_config
 from .flash import identify, PROBE_BYTES
-from .erofs import INCOMPAT, COMPAT
+from .erofs import blocker, decode_superblock
 
 SIDES = ('baseline', 'candidate')
 MOUNTS = {'rootfs.img': '.', 'system-data.img': 'opt', 'hal.img': 'hal', 'modules.img': 'modules', 'boot.img': 'boot'}
@@ -75,7 +74,7 @@ def entries(items, base):
         if not remote(source) and sums.is_file():
             for line in sums.read_text().splitlines():
                 fields = line.split(maxsplit=1)
-                if len(fields)==2 and fields[1].lstrip('*')==path.name:
+                if len(fields)==2 and fields[1].lstrip('*')==path.name.removesuffix('.part'):
                     if expected and expected.lower()!=fields[0].lower():
                         raise InputError('Conflicting published archive checksums')
                     expected = fields[0]
@@ -83,7 +82,16 @@ def entries(items, base):
     return result
 
 
-def inspect(entry, tools):
+class PlanTools:
+    def __init__(self,config):
+        self.config = config
+
+    def path(self,name):
+        command = self.config['tools'].get(name,name)
+        return shutil.which(command) if command else None
+
+
+def inspect(entry, tools, config):
     source = entry['source']
     sha,size = fingerprint(source)
     expected = entry.get('published_sha256')
@@ -114,31 +122,44 @@ def inspect(entry, tools):
             if not fmt and not path.name.endswith('.img'):
                 continue
             part = {'name':path.name,'bytes':member.size,'format':fmt or 'unrecognized','mount':MOUNTS.get(path.name)}
-            part['extractable'] = fmt=='ext' and part['mount'] is not None and all(tools[t] for t in ('debugfs','bwrap'))
-            if fmt=='erofs' and len(prefix)>=1112:
-                compat = struct.unpack_from('<I',prefix,1032)[0]
-                incompat = struct.unpack_from('<I',prefix,1104)[0]
-                part.update(compat_mask=compat,incompat_mask=incompat,unknown_features=bool(compat&~sum(COMPAT) or incompat&~sum(INCOMPAT)))
+            part['extractable'] = fmt=='ext' and part['mount'] is not None and all(tools[t] for t in ('debugfs','e2fsck','bwrap'))
+            if fmt in ('erofs','vdfs'):
+                command = config['preparation'][fmt+'_adapter'].get('command',[])
+                adapter = bool(command and Path(command[0]).is_absolute() and shutil.which(command[0]))
+                reason = None if adapter else 'VDFS_EXTRACTOR_UNAVAILABLE'
+                if fmt=='erofs':
+                    layer = decode_superblock(prefix[1024:1152],member.size)
+                    part['superblock'] = layer
+                    reason = blocker(layer,PlanTools(config))
+                    if adapter and not layer['extra_devices']:
+                        reason = None
+                part['extractable'] = not reason and part['mount'] is not None
+                if reason:
+                    part['reason'] = reason
             if not part['extractable']:
-                part['reason'] = 'Partition has no admitted batch extractor or mount mapping'
+                part.setdefault('reason','Partition has no admitted batch extractor or mount mapping')
             parts.append(part)
     if not root_tree and not any(p['extractable'] for p in parts):
         raise_reason = 'No extractable root tree or mapped partition'
-    elif any(p['mount']=='.' and not p['extractable'] for p in parts):
+    elif any(p['name'] in ('rootfs.img','system-data.img') and not p['extractable'] for p in parts):
         raise_reason = 'Root partition cannot be extracted'
     else:
         raise_reason = None
-    entry.update(layers=['tar'],partitions=parts,root_tree=root_tree,expanded_bytes=total)
+    with source_stream(source) as raw:
+        magic = raw.read(6)
+    compression = 'gzip' if magic.startswith(b'\x1f\x8b') else 'xz' if magic.startswith(b'\xfd7zXZ') else None
+    entry.update(layers=([compression] if compression else [])+['tar'],partitions=parts,root_tree=root_tree,expanded_bytes=total)
     if raise_reason:
         raise InputError(raise_reason)
 
 
-def create(sources, output, base, work=None):
+def create(sources, output, base, work=None, engine_config=None):
     if output.exists() and any(output.iterdir()):
         raise InputError('Use an empty plan output directory')
     work = (work or output).resolve()
     free = shutil.disk_usage(next(p for p in (work,*work.parents) if p.is_dir())).free
-    tools = {t:shutil.which(t) for t in ('debugfs','bwrap','readelf','rpm','fsck.erofs')}
+    config = load_config(engine_config)
+    tools = {t:PlanTools(config).path(t) for t in ('debugfs','e2fsck','bwrap','readelf','rpm','fsck.erofs','tar')}
     sides = {side:entries(sources[side],base) for side in SIDES}
     pairs = []
     for profile in sorted(set.union(*(set(v) for v in sides.values()))):
@@ -152,7 +173,7 @@ def create(sources, output, base, work=None):
                 continue
             row['inputs'][side] = entry
             try:
-                inspect(entry,tools)
+                inspect(entry,tools,config)
             except (ValueError,RuntimeError,OSError,EOFError,tarfile.TarError) as exc:
                 blocked = True
                 row['reasons'].append(side+' '+str(exc))

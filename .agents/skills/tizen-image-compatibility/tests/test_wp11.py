@@ -98,3 +98,27 @@ class BatchTests(unittest.TestCase):
         (self.base/'file').touch()
         confirm_outputs(self.base,s)
         self.assertEqual(s['report_status'],'COMPLETE')
+
+    def test_demangler_observes_equivalent_encodings(self):
+        import shutil
+        from compat.core import Tools, DEFAULTS
+        from compat.review_priority import demangle
+        if not shutil.which('c++filt'):
+            self.skipTest('GNU c++filt unavailable')
+        first,second = '_Z1fPKiS0_', '_Z1fPKiPKi'
+        labels,note = demangle({first,second},Tools(self.base,DEFAULTS),self.base)
+        self.assertIsNone(note)
+        self.assertEqual(labels[first],labels[second])
+        self.assertNotEqual(labels[first],first)
+
+    def test_partial_archive_uses_original_checksum(self):
+        from compat.release_plan import entries, inspect, PlanTools
+        from compat.core import DEFAULTS, InputError
+        p = Path(self.archive('alpha'))
+        part = p.with_name(p.name+'.part')
+        p.rename(part)
+        (self.base/'SHA256SUMS').write_text('0'*64+'  '+p.name+'\n')
+        entry = entries([{'profile':'alpha','source':str(part)}],self.base)['alpha']
+        with self.assertRaisesRegex(InputError,'checksum mismatch'):
+            inspect(entry,{},DEFAULTS)
+        self.assertEqual(entry['checksum'],'MISMATCH')

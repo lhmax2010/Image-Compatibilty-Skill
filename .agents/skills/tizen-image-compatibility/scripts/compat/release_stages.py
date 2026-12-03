@@ -37,8 +37,13 @@ class Stages:
         key = digest(canonical(inputs).encode())
         receipt = self.root/(name+'.json')
         if not self.changed and receipt.is_file() and not receipt.is_symlink():
-            old = json.loads(receipt.read_text())
-            generation = self.root/old['generation']
+            try:
+                old = json.loads(receipt.read_text())
+                if not all(isinstance(old.get(k),str) for k in ('generation','input_sha256','output_sha256')):
+                    old = {}
+            except (ValueError,AttributeError):
+                old = {}
+            generation = self.root/old.get('generation','')
             if (generation.parent==self.root and generation.name.startswith(name+'-')
                     and not generation.is_symlink() and generation.is_dir() and old['input_sha256']==key
                     and identity(generation,DEFAULTS)['sha256']==old['output_sha256']):
@@ -86,7 +91,7 @@ def select(entry, archive, out):
             with (out/name).open('xb') as dst:
                 shutil.copyfileobj(tar.extractfile(member),dst,1024**2)
             with (out/name).open('rb') as src:
-                if identify(src.read(PROBE_BYTES))!='ext':
+                if identify(src.read(PROBE_BYTES))!=part['format'] or part['format'] not in ('ext','erofs','vdfs'):
                     raise InputError('Partition signature mismatch')
     if selected or hash_file(archive)!=entry['sha256']:
         raise InputError('Partition or archive identity mismatch')
@@ -129,9 +134,9 @@ def ext_tree(image, target, log):
                 path.chmod(stat.S_IMODE(mode) & ~0o6000)
 
 
-def filesystem(entry, archive, parts, out):
+def filesystem(entry, archive, parts, out, config):
     if entry['root_tree']:
-        Image(archive,out,Tools(out,DEFAULTS),'root',prepare_input=False)
+        Image(archive,out,Tools(out,config),'root',prepare_input=False)
         if hash_file(archive)!=entry['sha256']:
             raise InputError('Archive changed during filesystem extraction')
         return
@@ -139,10 +144,24 @@ def filesystem(entry, archive, parts, out):
     root.mkdir()
     for name,mount in MOUNTS.items():
         if (parts/name).is_file():
-            ext_tree(parts/name,root/mount,out/(name+'.log'))
+            kind = next(p['format'] for p in entry['partitions'] if p['name']==name)
+            target = root/mount
+            if kind=='ext':
+                ext_tree(parts/name,target,out/(name+'.log'))
+            else:
+                if target.is_symlink() or target.exists() and any(target.iterdir()):
+                    raise InputError('Adapter mountpoint must be an empty directory')
+                from .preparation import prepare
+                work = out/(name+'-prepared')
+                work.mkdir()
+                record = prepare(parts/name,work,Tools(work,config))
+                if record['status']!='READY' or not record['coverage']['complete']:
+                    raise InputError('Extractor did not attest complete coverage')
+                (work/'rootfs').replace(target)
 
 
-def prepare_side(stages,entry):
+def prepare_side(stages,entry,config=None):
+    config = config or DEFAULTS
     # Local sources are rehashed on every invocation, including a resume.
     local = not remote(entry['source'])
     sha = hash_file(Path(entry['source'])) if local else entry['sha256']
@@ -152,5 +171,5 @@ def prepare_side(stages,entry):
     archive = Path(entry['source']) if local else stored/'archive'
     parts,h2 = stages.run('partitions',[h1,entry['partitions']],entry['expanded_bytes'],
                           lambda out:select(entry,archive,out))
-    tree,h3 = stages.run('filesystem',[h2,h1],entry['expanded_bytes'],lambda out:filesystem(entry,archive,parts,out))
+    tree,h3 = stages.run('filesystem',[h2,h1,config['preparation'],hash_file(Path(__file__))],entry['expanded_bytes'],lambda out:filesystem(entry,archive,parts,out,config))
     return tree/'root',h3

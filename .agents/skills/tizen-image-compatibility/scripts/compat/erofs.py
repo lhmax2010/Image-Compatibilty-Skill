@@ -23,6 +23,10 @@ def superblock(path):
     with path.open('rb') as stream:
         stream.seek(OFFSET)
         data = stream.read(128)
+    return decode_superblock(data,path.stat().st_size)
+
+
+def decode_superblock(data, image_bytes):
     if len(data)<96 or data[:4]!=b'\xe2\xe1\xf5\xe0':
         raise PreparationError('EROFS_SUPERBLOCK_INVALID','Missing or incomplete superblock')
     compat = struct.unpack_from('<I',data,8)[0]
@@ -33,7 +37,7 @@ def superblock(path):
     block_size = 1 << block_bits if 9 <= block_bits <= 16 else 0
     # Unknown newer feature layouts can change geometry; preserve their raw flags
     # for a reviewed vendor adapter and enforce standard geometry only when known.
-    if not block_size or not unknown and (not blocks or block_size*blocks > path.stat().st_size):
+    if not block_size or not unknown and (not blocks or block_size*blocks > image_bytes):
         raise PreparationError('EROFS_SUPERBLOCK_INVALID','Invalid block geometry or truncated image')
     algorithm_bits = compression if incompatible & 0x02 else None
     return {'format':'erofs','superblock_offset':OFFSET,'block_size':block_size,'blocks_low':blocks,

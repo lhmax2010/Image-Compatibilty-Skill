@@ -29,6 +29,10 @@ def prioritize(findings,a,b,pairs,tools,output):
                 f.get('reason_code') in ('EXPORT_REMOVED','DEFAULT_VERSION_LOOKUP_LOST'))]
     packages = [p for m in (a,b) for k in ('packages','available_packages') for p in m.get(k,[])]
     public = {p['name'] for p in packages if any('/include/' in path for path in p.get('files',[]))}
+    names_in_input = {p['name'] for p in packages}
+    public.update(req['name'] for p in packages if p['name'].endswith('-devel')
+                  for req in p.get('requires',[]) if req.get('name') in names_in_input and
+                  req.get('name') in (p['name'][:-6],'lib'+p['name'][:-6]))
     public.update(p['name'][:-6] for p in packages if p['name'].endswith('-devel'))
     objects = {o['path']:o for o in b.get('elf_objects',[])}
     mapping = {p['component']:p['candidate_object'] for p in pairs if p.get('safe_pair')}

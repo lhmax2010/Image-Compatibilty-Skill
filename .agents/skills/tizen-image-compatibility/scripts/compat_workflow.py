@@ -195,7 +195,7 @@ def main(argv=None):
         command = sub.add_parser(name)
         command.add_argument('--config',type=Path,required=name=='run')
         if name=='plan':
-            for option in ('sources','baseline','candidate','output','work'):
+            for option in ('sources','baseline','candidate','output','work','engine-config'):
                 command.add_argument('--'+option,type=Path)
     for name in ('status','summary'):
         sub.add_parser(name).add_argument('--output',type=Path,required=True)
@@ -221,7 +221,7 @@ def main(argv=None):
                 sources,base = {'baseline':[str(args.baseline)],'candidate':[str(args.candidate)]},Path.cwd()
             else:
                 parser.error('Both release folders are required')
-            value = create(sources,args.output,base,args.work)
+            value = create(sources,args.output,base,args.work,args.engine_config)
         elif args.command in ('status','summary'):
             value = read_json(args.output/'run-summary.json', MAX_SUMMARY_JSON)
             if value.get('schema')!=SCHEMA:

@@ -3,10 +3,10 @@ from collections import Counter
 import fcntl
 import html
 import json
-import os
 from pathlib import Path
 import subprocess
 import sys
+import tarfile
 
 from .core import InputError, canonical, digest, hash_file, load_config
 from .release_plan import SIDES, save
@@ -42,6 +42,7 @@ def collect_report(roots, out, engine_config):
 
 def report_fields(data):
     missing = [name for name,answer in data['verdicts'].items() if answer['status']=='NOT_EXECUTED']
+    missing.extend(data.get('required_checks_not_executed',[]))
     for gap in data.get('errors',[]):
         if gap.get('reason'):
             missing.append(gap['reason'])
@@ -51,7 +52,7 @@ def report_fields(data):
     return {'report_generated':True,'required_checks_completed':complete,'missing_checks':missing,
             'verdicts':data['verdicts'],'coverage':{s:data['statistics'][s]['export_coverage'] for s in SIDES},
             'incompatible':data['finding_counts'].get('INCOMPATIBLE',0),'review':data.get('review',{}),
-            'kernel_modules':data.get('kernel_modules',{}),'resource':data.get('resource',{}).get('runtime_totals',{}),
+            'kernel_modules':data.get('kernel_modules',{}),'resource':data.get('resource',{}).get('totals',{}).get('runtime',{}),
             'provenance':data['provenance'],'scope':data['scope']}
 
 
@@ -68,7 +69,7 @@ def run_pair(pair, output, engine_config, engine):
         for side in SIDES:
             step = Stages(output/side)
             row['stages'][side] = step.events
-            root,key = prepare_side(step,pair['inputs'][side])
+            root,key = prepare_side(step,pair['inputs'][side],load_config(engine_config))
             roots.append(root)
             keys.append(key)
             changed |= step.changed
@@ -81,7 +82,7 @@ def run_pair(pair, output, engine_config, engine):
         report = generation/'report'
         row.update(report_fields(json.loads((report/'run-summary.json').read_text())))
         row['report'] = str(report.relative_to(output.parent)/'index.html')
-    except (ValueError,OSError,RuntimeError,KeyError,subprocess.SubprocessError,EOFError) as exc:
+    except (ValueError,OSError,RuntimeError,KeyError,subprocess.SubprocessError,EOFError,tarfile.TarError) as exc:
         row.update(failure_stage=side+'/'+(step.current or 'preflight') if step else 'preflight',reason=str(exc))
     return row
 

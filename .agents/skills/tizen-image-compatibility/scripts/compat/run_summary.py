@@ -162,6 +162,8 @@ def make_summary(a, b, result, config, objective=None, reused=False):
                           'Review the recorded collection gaps, then repeat with complete inputs and tools.')}
     summary.update({key: result[key] for key in ('comparison_validity', 'confounders', 'build_profile','kernel_modules','provenance')
                     if key in result})
+    summary['required_checks_not_executed'] = sorted(name for name,counts in result.get('coverage',{}).items()
+            if not counts.get('excluded') and counts.get('unexecuted',0))
     from .image_verdicts import candidate_verdict, prebuilt_verdict
     summary['verdicts'] = {'prebuilt_binary_risk':prebuilt_verdict(result,stats,config),
                            'candidate_self_consistency':candidate_verdict(b,config,
