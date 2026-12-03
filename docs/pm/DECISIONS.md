@@ -482,3 +482,8 @@ identities and execution environment). WP-11 targets rc7 after both gates pass.
 - D-STATUS-WORDING. Track the completion of report writing separately from the coverage of compatibility checks.
 
 The SR set previously required manual pairing and indexing. Missing archives, storage stalls, device restrictions and limited scratch space affected preparation. Five partial coverage labels obscured report completion. The largest queue held 36,002 symbols in 494 groups.
+
+## WP-12 HQ delivery candidate
+
+- D-HQ-BUILDER. Build the HQ distribution from a pinned Git tree with a reproducible archive, verified examples, cleaning rules, disclosure guards and fresh-install acceptance. Earlier HQ candidates were assembled manually.
+- D-HQ-V160. Prepare a guide and nine synthetic demonstrations covering the current candidate for the December 10 decision. Keep the engine and version frozen during native validation. Final release requires a separate PM instruction.
