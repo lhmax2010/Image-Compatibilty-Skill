@@ -90,7 +90,7 @@ class ImageTests(ReplayFixture):
         sample = self.base/'example'
         sample.write_bytes(b'fixture')
         output = ('  Class: ELF64\n  Type: DYN\n  Machine: Synthetic\n'
-                  '  [ 0] NULL 000000 000000 000000 00 0 0 0\n')
+                  '  [ 0] NULL 000000 000000 000000 00 0 0 0\n  NOTE 0x000000 0x000168 0x000168 0x00000 0x00000 R 0x4\n')
         response = dict(returncode=1,error='',stdout=output,stderr='',stdout_truncated=False,
                         stderr_truncated=False,stdout_evidence='evidence/x',stderr_evidence='evidence/y')
         with patch.object(self.tools,'path',return_value='readelf'), patch.object(

@@ -352,7 +352,7 @@ def collect_elf(path: Path, virtual: str, tools: Tools, mode: str, *, bounded=Fa
             sections = SECTION_ROWS.findall(result['stdout'])
             programs = PROGRAM_ROWS.findall(result['stdout'])
             if (sections and not any(r[2]=='NOTE' for r in sections)
-                    and not any(r[0]=='NOTE' for r in programs)):
+                    and not any(r[0]=='NOTE' and int(r[3],16) for r in programs)):
                 interfaces = tools.run([tool,*flags[:-1],str(path)],max_capture_bytes=cap,full_output=True)
                 if interfaces['returncode'] == 0:
                     result = interfaces
