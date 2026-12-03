@@ -166,3 +166,13 @@ package deltas for each image.
 | K-13 | Kimi K-F13 | P3 | SDB admission sleep/env | v1.6 |
 | PUB-1 | PM | — | Owner: temporary public repo, private after the task; no Releases; push/pull only | Closed (decided 2026-11-26) |
 | PUB-3 | PM | P3 | No remote tags; two old review/* branches remain; keep, do not push tags | Closed (keep) |
+
+## Native v1.6.0-rc7 acceptance
+
+| Scope | Native evidence supplied by PM |
+|---|---|
+| Full repositories | Kit 15, Python 3.10, suite 446 OK, 5,689 RPMs per side. Findings reproduced: 6,901 INCOMPATIBLE, 0 failed requirements, 756 review groups. Peak RSS 6,024.7 MB (previously 9,650 MB), 1,970.6 s, provenance present, report status COMPLETE. |
+| Installed-list image comparison | 2,348 / 2,346 RPMs. 5,287 INCOMPATIBLE: 4,195 EXPORT_REMOVED, 1,091 DEFAULT_VERSION_LOOKUP_LOST, 1 VERSION_DEFINITION_REMOVED. 172 with observed baseline importers. Review 504 groups / 69,001 symbols. Candidate requirements 0 failed / 592,753 satisfied / 15,536 unknown. |
+| Resources and scope | Paired installed size −29.2 MB, text −38.9 MB, load memory −38.3 MB, mixed runtimes 0. Shared-latest base fallback on both sides. Builds two months apart. |
+
+**Open for image-pair v3.** Name normalization can select extra packages. The v2 listed-but-not-found counts were −5 / −4. Verify exact list membership before attributing size or compatibility differences to a toolchain.

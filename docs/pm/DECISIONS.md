@@ -488,3 +488,13 @@ The SR set previously required manual pairing and indexing. Missing archives, st
 - D-HQ-BUILDER. Build the HQ distribution from a pinned Git tree with a reproducible archive, verified examples, cleaning rules, disclosure guards and fresh-install acceptance. Earlier HQ candidates were assembled manually.
 - D-HQ-V160. Prepare a guide and nine synthetic demonstrations covering the current candidate for the December 10 decision. Keep the engine and version frozen during native validation. Final release requires a separate PM instruction.
 - PM correction before acceptance. The staging-only loopback substitution in the first candidate was not PM-approved. Remove that substitution. Compare the complete shipped script inventory and bytes against the build commit. Apply the published loopback and unspecified-address exceptions to the disclosure scan. Synthetic address fixtures use loopback endpoints in the source tests themselves.
+
+## Native v1.6.0-rc7 acceptance and the installed image pair
+
+PM reports kit 15 and 446 tests OK on Python 3.10. The full comparison covered 5,689 RPMs per side. Findings matched earlier runs, with 6,901 INCOMPATIBLE, zero failed requirements and 756 review groups. Peak RSS fell from 9,650 MB to 6,024.7 MB. Wall time was 1,970.6 s. Provenance and COMPLETE report status were present.
+
+The image-pair v2 comparison restricted the input by installed-package lists and selected 2,348 / 2,346 RPMs. The 5,287 INCOMPATIBLE observations comprise 4,195 EXPORT_REMOVED, 1,091 DEFAULT_VERSION_LOOKUP_LOST and one VERSION_DEFINITION_REMOVED. Of these, 172 had observed baseline importers. The review queue contained 504 groups and 69,001 symbols. Candidate self-consistency counted 0 failed, 592,753 satisfied and 15,536 unknown. Paired installed size fell by 29.2 MB, text by 38.9 MB and load memory by 38.3 MB. Mixed runtimes counted zero.
+
+Both sides used the shared-latest base fallback and the builds were two months apart. The negative missing-package counters (−5 / −4) indicate possible excess selections during normalization. Reconcile list membership in image-pair v3.
+
+D-VERDICT-RENDER. Present both existing verdicts as readable answers in human-facing reports. Preserve the underlying fields, status values and counting rules.
