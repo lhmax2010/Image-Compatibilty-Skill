@@ -377,6 +377,8 @@ def generate(output: Path, a: dict[str, Any], b: dict[str, Any], results: dict[s
         if handoff:
             content += table([[label,handoff[key]] for label,key in headline], ['Status field','Value'])
             content += '<p><a href="run-summary.json">Download the compact run summary</a></p>'
+        if handoff.get('provenance'):
+            content += '<h2>Run details</h2>'+table(list(handoff['provenance'].items()),['Field','Value'])
         if results.get('rootfs_symbol_detail'):
             content += '<p>Exact-path ELF detail: <a href="elf-symbol-summary.csv">libraries</a> · <a href="symbol-differences.csv">symbols</a>.</p>'
         if resource_tables:

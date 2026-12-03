@@ -160,7 +160,7 @@ def make_summary(a, b, result, config, objective=None, reused=False):
                                   for f in high], 'report_paths':paths,
             'next_step': ('Review symbol or Finding evidence for the requested objective.' if completion == 'COMPLETE' else
                           'Review the recorded collection gaps, then repeat with complete inputs and tools.')}
-    summary.update({key: result[key] for key in ('comparison_validity', 'confounders', 'build_profile','kernel_modules')
+    summary.update({key: result[key] for key in ('comparison_validity', 'confounders', 'build_profile','kernel_modules','provenance')
                     if key in result})
     return summary
 

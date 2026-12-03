@@ -35,3 +35,19 @@ class ReportTests(ReplayFixture):
                         'quick',self.tools,self.workspace)
         self.assertEqual(seen,[{}])
         self.assertEqual(len(m['elf_objects']),3)
+
+    def test_t_provenance(self):
+        import subprocess
+        from compat.provenance import tool_identity
+        root = self.base/'skill'
+        root.mkdir()
+        (root/'SKILL.md').write_text('fixture')
+        self.assertEqual(len(tool_identity(root)['packaged_files_sha256']),64)
+        def git(*args):
+            subprocess.run(['git','-C',str(root),*args],check=True,capture_output=True)
+        git('init')
+        git('add','SKILL.md')
+        git('-c','user.name=test','-c','user.email=test@example.invalid','commit','-m','fixture')
+        self.assertFalse(tool_identity(root)['dirty'])
+        (root/'SKILL.md').write_text('changed')
+        self.assertTrue(tool_identity(root)['dirty'])

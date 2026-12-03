@@ -72,6 +72,9 @@ def parser() -> argparse.ArgumentParser:
 
 
 def main(argv: list[str] | None = None) -> int:
+    from compat.provenance import now, provenance
+    from compat.core import hash_file
+    started = now()
     args = parser().parse_args(argv)
     tools = None
     claimed = False
@@ -287,6 +290,19 @@ def main(argv: list[str] | None = None) -> int:
                 result['scope'] = 'BOOT_PACKAGE'
             if repo:
                 result['repository'] = repo
+            from compat.report_io import manifest_path
+            sources = {}
+            for side in ('baseline','candidate'):
+                source = getattr(args,side)
+                original = getattr(args,side+'_manifest')
+                if original:
+                    path,kind = manifest_path(original),'manifest'
+                elif source.is_file():
+                    path,kind = source,'archive_or_image'
+                else:
+                    path,kind = output/checkpoint_manifests[side],'collection_manifest'
+                sources[side] = {'kind':kind,'sha256':hash_file(path)}
+            result['provenance'] = provenance(started,sources,config,tools)
             stage = 'report'
             generate(output, a, b, result, config, objective=args.objective, reused=bool(args.baseline_manifest),
                      tools=tools, checkpoint_manifests=checkpoint_manifests if repo is not None and config['report']['compress_manifests'] else None)
