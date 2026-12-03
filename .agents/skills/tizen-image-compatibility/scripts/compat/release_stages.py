@@ -1,0 +1,154 @@
+"""Content-checked preparation stages. A successful receipt selects one immutable generation."""
+import json
+import os
+import shutil
+import stat
+import subprocess
+import tarfile
+import tempfile
+from pathlib import Path, PurePosixPath
+
+from .core import DEFAULTS, InputError, Tools, canonical, digest, hash_file
+from .images import Image
+from .preparation import identity
+from .release_plan import MOUNTS, RESERVE, fingerprint, remote, save
+from .flash import identify, PROBE_BYTES
+
+
+def space(path, required):
+    free = shutil.disk_usage(path).free
+    if free < required + RESERVE:
+        raise InputError(f'Insufficient space: {free} free, {required} requested plus {RESERVE} reserve')
+    return {'free':free,'estimated_bytes':required,'reserve':RESERVE}
+
+
+class Stages:
+    def __init__(self, root):
+        self.root = root
+        self.changed = False
+        self.events = []
+        self.current = None
+        root.mkdir(parents=True, exist_ok=True)
+        if root.is_symlink():
+            raise InputError('Stage directory is a symbolic link')
+
+    def run(self, name, inputs, estimate, build):
+        self.current = name
+        key = digest(canonical(inputs).encode())
+        receipt = self.root/(name+'.json')
+        if not self.changed and receipt.is_file() and not receipt.is_symlink():
+            old = json.loads(receipt.read_text())
+            generation = self.root/old['generation']
+            if (generation.parent==self.root and generation.name.startswith(name+'-')
+                    and not generation.is_symlink() and generation.is_dir() and old['input_sha256']==key
+                    and identity(generation,DEFAULTS)['sha256']==old['output_sha256']):
+                self.events.append({'stage':name,'action':'SKIPPED'})
+                return generation,old['output_sha256']
+        self.changed = True
+        budget = space(self.root,estimate)
+        generation = Path(tempfile.mkdtemp(dir=self.root,prefix=name+'-'))
+        event = {'stage':name,'action':'STARTED','space':budget}
+        self.events.append(event)
+        build(generation)
+        checksum = identity(generation,DEFAULTS)['sha256']
+        save(receipt,{'stage':name,'inputs':inputs,'input_sha256':key,'output_sha256':checksum,
+                      'generation':generation.name,'space':budget})
+        event['action'] = 'COMPLETED'
+        return generation,checksum
+
+
+def verify_archive(entry, out):
+    if remote(entry['source']):
+        with (out/'archive').open('xb') as dest:
+            sha,size = fingerprint(entry['source'],dest)
+    else:
+        sha,size = fingerprint(entry['source'])
+    if sha!=entry['sha256'] or size!=entry['bytes']:
+        raise InputError('Release archive no longer matches the plan; create a fresh plan')
+    save(out/'identity.json',{'sha256':sha,'bytes':size})
+
+
+def select(entry, archive, out):
+    if entry['root_tree']:
+        save(out/'root-tar.json',{'sha256':entry['sha256']})
+        return
+    selected = {p['name']:p for p in entry['partitions'] if p['extractable']}
+    if not selected or set(selected)-MOUNTS.keys():
+        raise InputError('No supported mapped partition selection')
+    with tarfile.open(archive,'r|*') as tar:
+        for member in tar:
+            name = str(PurePosixPath(member.name))
+            if name not in selected:
+                continue
+            part = selected.pop(name)
+            if not member.isfile() or member.size!=part['bytes']:
+                raise InputError('Partition member changed')
+            with (out/name).open('xb') as dst:
+                shutil.copyfileobj(tar.extractfile(member),dst,1024**2)
+            with (out/name).open('rb') as src:
+                if identify(src.read(PROBE_BYTES))!='ext':
+                    raise InputError('Partition signature mismatch')
+    if selected or hash_file(archive)!=entry['sha256']:
+        raise InputError('Partition or archive identity mismatch')
+
+
+def ext_tree(image, target, log):
+    if target.is_symlink() or target.exists() and (not target.is_dir() or any(target.iterdir())):
+        raise InputError('Partition mountpoint must be an empty directory')
+    target.mkdir(mode=0o700,exist_ok=True)
+    # The extractor sees only host tools, the one image and one writable subtree.
+    cmd = [shutil.which('bwrap'),'--unshare-all','--die-with-parent','--cap-drop','ALL',
+           '--ro-bind','/usr','/usr','--symlink','usr/lib','/lib','--symlink','usr/lib64','/lib64',
+           '--ro-bind',str(image),'/input','--bind',str(target),'/out','--chdir','/out','--']
+    with log.open('wb') as stream:
+        subprocess.run(cmd+[shutil.which('e2fsck'),'-fn','/input'],stdout=stream,stderr=subprocess.STDOUT,
+                       timeout=300,check=True)
+    with log.open('ab') as stream:
+        stream.write(b'\nEXTRACT\n')
+        subprocess.run(cmd+[shutil.which('debugfs'),'-R','rdump / /out','/input'],stdout=stream,
+                       stderr=subprocess.STDOUT,timeout=600,check=True)
+    extracting = False
+    with log.open('rb') as stream:
+        for line in stream:
+            if line==b'EXTRACT\n':
+                extracting = True
+            elif extracting and line.strip() and not line.startswith(b'debugfs ') and b' while changing ownership of /out/' not in line:
+                raise InputError('Unexpected filesystem extraction diagnostic; inspect the stage log')
+    if not any(target.iterdir()):
+        raise InputError('Extractor produced an empty partition')
+    target.chmod(0o700)
+    for directory, dirs, files in os.walk(target,followlinks=False):
+        for name in dirs+files:
+            path = Path(directory)/name
+            mode = path.lstat().st_mode
+            if not (stat.S_ISREG(mode) or stat.S_ISDIR(mode) or stat.S_ISLNK(mode)):
+                raise InputError('Unusable special file in extracted tree')
+            if not stat.S_ISLNK(mode) and mode & 0o6000:
+                path.chmod(stat.S_IMODE(mode) & ~0o6000)
+
+
+def filesystem(entry, archive, parts, out):
+    if entry['root_tree']:
+        Image(archive,out,Tools(out,DEFAULTS),'root',prepare_input=False)
+        if hash_file(archive)!=entry['sha256']:
+            raise InputError('Archive changed during filesystem extraction')
+        return
+    root = out/'root'
+    root.mkdir()
+    for name,mount in MOUNTS.items():
+        if (parts/name).is_file():
+            ext_tree(parts/name,root/mount,out/(name+'.log'))
+
+
+def prepare_side(stages,entry):
+    # Local sources are rehashed on every invocation, including a resume.
+    local = not remote(entry['source'])
+    sha = hash_file(Path(entry['source'])) if local else entry['sha256']
+    if sha!=entry['sha256']:
+        raise InputError('Archive changed; refresh release plan')
+    stored,h1 = stages.run('archive',entry,0 if local else entry['bytes'],lambda out:verify_archive(entry,out))
+    archive = Path(entry['source']) if local else stored/'archive'
+    parts,h2 = stages.run('partitions',[h1,entry['partitions']],entry['expanded_bytes'],
+                          lambda out:select(entry,archive,out))
+    tree,h3 = stages.run('filesystem',[h2,h1],entry['expanded_bytes'],lambda out:filesystem(entry,archive,parts,out))
+    return tree/'root',h3

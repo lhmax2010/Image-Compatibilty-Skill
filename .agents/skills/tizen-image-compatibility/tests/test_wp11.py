@@ -33,3 +33,20 @@ class BatchTests(unittest.TestCase):
         with patch('compat.release_plan.shutil.disk_usage') as usage:
             usage.return_value.free = 1
             self.assertEqual(create(sources,self.base/'low',self.base)['pairs'][0]['status'],'BLOCKED')
+
+    def test_t_resume(self):
+        from compat.release_stages import Stages
+        root = self.base/'stages'
+        def chain(source):
+            stage = Stages(root)
+            def build(path):
+                (path/'item').write_text(source)
+            output,key = stage.run('archive',source,0,build)
+            stage.run('filesystem',key,0,build)
+            return output,[e['action'] for e in stage.events]
+        first,events = chain('1')
+        self.assertEqual(events,['COMPLETED']*2)
+        self.assertEqual(chain('1')[1],['SKIPPED']*2)
+        first.joinpath('item').write_text('damage')
+        self.assertEqual(chain('1')[1],['COMPLETED']*2)
+        self.assertEqual(chain('2')[1],['COMPLETED']*2)
