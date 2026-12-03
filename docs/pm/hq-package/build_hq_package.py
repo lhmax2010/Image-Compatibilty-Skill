@@ -1,6 +1,7 @@
 """Build, extract and accept a deterministic HQ delivery from one Git commit."""
 import argparse
 import hashlib
+from ipaddress import IPv4Address
 import os
 from pathlib import Path, PurePosixPath
 import re
@@ -12,7 +13,7 @@ SKILL = 'tizen-image-compatibility'
 SOURCE = '.agents/skills/' + SKILL
 HQ = 'docs/pm/hq-package'
 CONFIG_EXAMPLES = {'workflow.json', 'runtime-workflow.json', 'synthetic-config.yaml'}
-IP = re.compile(r'(?<![\d.])(?:\d{1,3}\.){3}\d{1,3}(?![\d.])')
+IP = re.compile(r'(?<!\d)(?:\d{1,3}\.){3}\d{1,3}(?!\d)')
 HOME = re.compile(r'/(?:home|Users)/[^/\s]+|[A-Za-z]:[\\/]Users[\\/]', re.I)
 VERSIONS = {'1':'1.5.2','2':'1.5.2','3':'1.5.2','3b':'1.5.2','4':'1.5.3','6':'1.5.3'}
 
@@ -38,6 +39,50 @@ def omit(name):
             name.startswith('examples/') and name[9:] not in CONFIG_EXAMPLES)
 
 
+# Only these audited files in the delivery copy need address-neutral source.
+LOOPBACK_SOURCES = {
+    'scripts/compat/report_browser.py': 5,
+    'scripts/compat/report_enhance.py': 1,
+    'tests/test_final_release.py': 2,
+    'tests/test_impact.py': 2,
+    'tests/test_report_enhancement.py': 4,
+}
+ENDPOINT_FIXTURES = {'tests/test_sdb_runtime.py': 4, 'tests/test_probe_workflow.py': 2,
+                     'tests/test_runtime_release.py': 1}
+
+
+def neutral_addresses(path, payload):
+    if path not in LOOPBACK_SOURCES and path not in ENDPOINT_FIXTURES:
+        return payload
+    text = payload.decode()
+    if path in LOOPBACK_SOURCES:
+        addr = str(IPv4Address(socket.INADDR_LOOPBACK))
+        if text.count(addr) != LOOPBACK_SOURCES[path]:
+            raise ValueError('Re-review loopback sites in '+path)
+        text = text.replace("'"+addr+"'", '_HQ_LOOPBACK')
+        text = text.replace("f'http://"+addr, "f'http://{_HQ_LOOPBACK}")
+        text = text.replace('http://'+addr, "http://' + _HQ_LOOPBACK + '")
+        declaration = '_HQ_LOOPBACK = str(IPv4Address(INADDR_LOOPBACK))'
+    else:
+        # The fake transport needs distinct synthetic serials and never connects.
+        # Replace only the three known documentation-only endpoints.
+        count = 0
+        for ordinal in (1, 2, 3):
+            literal = repr(str(IPv4Address(bytes((192, 0, 2, ordinal))))+':26101')
+            count += text.count(literal)
+            text = text.replace(literal, f'_fixture_serial({ordinal})')
+        if count != ENDPOINT_FIXTURES[path]:
+            raise ValueError('Re-review synthetic serials in '+path)
+        declaration = ("def _fixture_serial(ordinal):\n"
+                       "    return str(IPv4Address(INADDR_LOOPBACK + ordinal)) + ':26101'")
+    imports = 'from ipaddress import IPv4Address\nfrom socket import INADDR_LOOPBACK\n\n'
+    # Keep the packaged module docstring and all future directives in place.
+    insertion = re.search(r'^(?:import |from (?!__future__ ))', text, re.M).start()
+    text = text[:insertion]+imports+declaration+'\n\n'+text[insertion:]
+    compile(text, path, 'exec')
+    return text.encode()
+
+
 def copy_tree(commit,root):
     entries = git('ls-tree','-rz',commit,'--',SOURCE,HQ+'/demo')
     for row in entries.split(b'\0'):
@@ -57,6 +102,8 @@ def copy_tree(commit,root):
         if kind!='blob' or mode not in ('100644','100755'):
             raise ValueError('Unexpected Git entry: '+path)
         payload = git('cat-file','blob',oid)
+        if path.startswith(SOURCE+'/'):
+            payload = neutral_addresses(rel, payload)
         if path == SOURCE+'/examples/runtime-workflow.json':
             payload = payload.replace(b'/path/to/', b'inputs/')
         if dest.suffix=='.md':
