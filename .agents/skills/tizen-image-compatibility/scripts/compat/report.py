@@ -293,6 +293,7 @@ def generate(output: Path, a: dict[str, Any], b: dict[str, Any], results: dict[s
         if banner:
             lines[:0] = [banner, '']
         if handoff:
+            lines[2:2] = [f"**{key.replace('_',' ').title()}** {esc(value)}" for key,value in handoff['verdicts'].items()] + ['']
             lines += [f'- **{label}** {esc(handoff[key])}' for label, key in headline] + ['']
             lines += ['See `run-summary.json` for the compact machine-readable handoff.', '']
         linking = results.get('linking_summary', {})
@@ -375,6 +376,7 @@ def generate(output: Path, a: dict[str, Any], b: dict[str, Any], results: dict[s
         if review_notice:
             content += '<p class="status">'+esc(review_notice)+'</p>'
         if handoff:
+            content += table([[k.replace('_',' ').title(),v] for k,v in handoff['verdicts'].items()],['Question','Assessment'])
             content += table([[label,handoff[key]] for label,key in headline], ['Status field','Value'])
             content += '<p><a href="run-summary.json">Download the compact run summary</a></p>'
         if handoff.get('provenance'):

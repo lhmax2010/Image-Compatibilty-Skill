@@ -137,6 +137,8 @@ class LinkingDetails:
         """))
         self.counts = {'rows': sum(by_status.values()), 'by_status': by_status, 'by_state': by_state,
                        'by_kind': kinds, 'aggregated_findings': len(self.records), 'csv_written': csv_path is not None}
+        self.counts['candidate_by_status'] = dict(self.db.execute(
+            "SELECT status,count(*) FROM checks WHERE direction='candidate' AND image='candidate' GROUP BY status"))
         direct = defaultdict(Counter)
         for consumer, status, count in self.db.execute("""
             SELECT consumer, status, count(*) FROM (

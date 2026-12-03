@@ -51,3 +51,22 @@ class ReportTests(ReplayFixture):
         self.assertFalse(tool_identity(root)['dirty'])
         (root/'SKILL.md').write_text('changed')
         self.assertTrue(tool_identity(root)['dirty'])
+
+    def test_t_two_answers(self):
+        from compat.image_verdicts import candidate_verdict
+        from compat.report import build_results, generate
+        import json
+        m = self.manifest()
+        self.config['analysis']['modes'] = ['abi']
+        result = build_results(m,m,[],[],[],self.config)
+        result['scope'] = 'RUNTIME_ROOTFS'
+        generate(self.output,m,m,result,self.config)
+        v = result['run_summary']['verdicts']['candidate_self_consistency']
+        self.assertEqual(v['status'],'NOT_EXECUTED')
+        self.assertNotIn('failed',v)
+        for file in ('summary.md','index.html'):
+            self.assertIn('Linking checks were disabled.',(self.output/file).read_text())
+        self.config['analysis']['modes'] = ['linking']
+        m = self.manifest(elf('/app',needed=['absent'])) | {'filesystem_path_inventory_complete':True,
+            'collector_execution':{'readelf':{'status':'COMPLETE','attempted':1}}}
+        self.assertEqual(candidate_verdict(m,self.config)['failed'],1)
