@@ -54,8 +54,8 @@ Every row and column in findings.csv matched rc5, including multiplicity, after 
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Boot AArch64 | 44388 | 49720 | 48576 | +9.43% | 1.11 | 461 | 0 |
 | Boot ARMv7 | 47996 | 54184 | 53412 | +11.28% | 1.59 | 544 | 0 |
-| Headed ARMv7 (replay) | 2901888 | 5685940 | 2902872 | +0.03% | 205.10 | 106536 | 495 |
-| Headless AArch64 | 1440860 | 2895148 | 1421788 | -1.32% | 406.56 | 44876 | 240 |
+| Headed ARMv7 (replay) | 2901888 | 5685940 | 2903872 | +0.07% | 76.29 | 106536 | 495 |
+| Headless AArch64 | 1440860 | 2895148 | 1420280 | -1.43% | 269.35 | 44876 | 240 |
 | Headless ARMv7 | 1516028 | 3017600 | 1506656 | -0.62% | 83.97 | 40934 | 231 |
 
 | Pair | Input scope | Prebuilt risk | Candidate status | Candidate satisfied/failed/unknown | Baseline complete/applicable paths, contents | Candidate complete/applicable paths, contents |
@@ -67,3 +67,5 @@ Every row and column in findings.csv matched rc5, including multiplicity, after 
 | Headless ARMv7 | RUNTIME_ROOTFS | RISK_OBSERVED | UNKNOWN | 278841/0/1750 | 2126/2133, 1924/1931 | 2194/2201, 1992/1999 |
 
 Each report includes the effective configuration digest, tool version and Git identity, timestamps, host and readelf versions. The two recorded input digests in each run were independently recomputed from the persisted fresh or reused manifests. Boot reports give separate HAL, module and other coverage and mark installed RPM inventory inapplicable.
+
+The AArch64 headless and headed replay measurements above use the immutable rc6 distribution. The earlier source-tree runs overlapped later documentation or development commits. The packaged repeat reproduced every rc5 finding row and verified both manifest digests on each pair. The other three measurements identify the clean rc6 Git commit.
