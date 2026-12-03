@@ -372,3 +372,41 @@ metric even when other objects had valid values.
 - Growth budgets and rankings use matched measurements plus measured
   additions and removals. Missing measurements on a present peer
   contribute no growth.
+
+## Native v1.6.0-rc3 acceptance
+
+The PM accepted native RC3 (`984aebd961c21b9d0b593ca8bf6e9c53608227f3`)
+with Kit 15 and a passing 424-test suite. The full run took 1,910.3 s
+at 9,650 MB peak RSS.
+
+The compatibility decision matched RC7. There were 6,901 INCOMPATIBLE
+Findings and zero failed requirements. Review remained at 756 groups
+and 87,725 symbols. The seven additional UNKNOWN Findings were all
+`SCRIPTLET_CHANGED`.
+
+| Compiler-runtime metric | Native RC3 result |
+| --- | --- |
+| `libstdcxx` dependent objects | 3,558 → 3,613 |
+| `libcxx` dependent objects | 37 → 37 |
+| Mixed C++ runtime | 0 |
+| Mixed unwinder | 0 |
+
+| Runtime ELF metric | Paired delta (bytes) |
+| --- | ---: |
+| `text` | −57,954,052 |
+| `rodata` | −10,296,841 |
+| `load_mem_bytes` | −58,984,912 |
+| `eh` | +8,618,614 |
+| `symtab` | +39,532,796 |
+| `other` | +14,955,793 |
+| `file_bytes` | −3,849,452 |
+
+**Open.** Package installed size grew by 610,959,380 bytes (+3.4%).
+The `rpm_bytes` total decreased by 135,328,570 bytes. The source of
+the installed-size growth remains to be explained.
+
+**Fixed.** RC1 had two suite errors when readelf results lacked
+`stderr_truncated`. RC2 fixed the lookup. RC2 also produced null
+aggregate load and section totals when some individual measurements
+were missing. RC3 fixed this under `D-RES-TOTALS`, and the native run
+returned numeric totals.

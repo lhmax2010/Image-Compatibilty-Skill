@@ -109,6 +109,28 @@ informational objects under shape `OTHER`. The tool's
 `export_incomplete_by_reason` is correct.
 [Native RC7 decision](DECISIONS.md#native-rc7-acceptance-final-release-candidate)
 
+## Native v1.6.0-rc3 acceptance
+
+The run used Kit 15, and the 424-test suite passed. The full run took 1,910.3 s
+at 9,650 MB peak RSS. Compatibility matched RC7 with 6,901 INCOMPATIBLE
+Findings, zero failed requirements and unchanged review at 756 groups
+and 87,725 symbols. All seven additional UNKNOWN Findings were
+`SCRIPTLET_CHANGED`.
+
+`libstdcxx` dependents rose from 3,558 to 3,613. `libcxx` dependents
+stayed at 37. Mixed C++ runtime and mixed unwinder counts were both zero.
+Runtime ELF paired deltas in bytes were `text` −57,954,052, `rodata`
+−10,296,841, `load_mem_bytes` −58,984,912, `eh` +8,618,614,
+`symtab` +39,532,796, `other` +14,955,793 and `file_bytes` −3,849,452.
+
+| Issue | Status |
+| --- | --- |
+| Two RC1 suite errors caused by missing `stderr_truncated` metadata | Fixed in RC2. Both regressions passed. |
+| Null RC2 load and section totals with partial measurements | Fixed and verified on native RC3 under `D-RES-TOTALS`. |
+| Installed package size grew by 610,959,380 bytes (+3.4%) as `rpm_bytes` fell by 135,328,570 bytes | Open. Explain the installed-size growth. |
+
+[Native RC3 decision](DECISIONS.md#native-v160-rc3-acceptance)
+
 ## Deferred / owner-decided
 
 | Issue | Source | Sev | Decision | Target |
