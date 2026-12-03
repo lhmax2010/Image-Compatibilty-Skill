@@ -45,3 +45,25 @@ CRC, changed module and equal-version-magic counts.
 |---|---|---|---|---|---|---|---|
 | Boot ARMv7 | 59 | 59 | 0 | 59 | 1859 | 0 | 0 |
 | Boot AArch64 | 67 | 67 | 0 | 67 | 2284 | 0 | 0 |
+
+## rc6 revalidation
+
+Every row and column in findings.csv matched rc5, including multiplicity, after ignoring row order. The four fresh collections used the retained prepared roots and the original per-pair configurations. RSS is GNU time maximum resident KiB. The headed row measures manifest replay only.
+
+| Pair | rc4 RSS | rc5 RSS | rc6 RSS | vs rc4 | Seconds | Findings | Incompatible |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Boot AArch64 | 44388 | 49720 | 48576 | +9.43% | 1.11 | 461 | 0 |
+| Boot ARMv7 | 47996 | 54184 | 53412 | +11.28% | 1.59 | 544 | 0 |
+| Headed ARMv7 (replay) | 2901888 | 5685940 | 2902872 | +0.03% | 205.10 | 106536 | 495 |
+| Headless AArch64 | 1440860 | 2895148 | 1421788 | -1.32% | 406.56 | 44876 | 240 |
+| Headless ARMv7 | 1516028 | 3017600 | 1506656 | -0.62% | 83.97 | 40934 | 231 |
+
+| Pair | Input scope | Prebuilt risk | Candidate status | Candidate satisfied/failed/unknown | Baseline complete/applicable paths, contents | Candidate complete/applicable paths, contents |
+| --- | --- | --- | --- | --- | --- | --- |
+| Boot AArch64 | BOOT_PACKAGE | REVIEW_REQUIRED | NOT_EXECUTED | not executed | 25/25, 25/25 | 25/25, 25/25 |
+| Boot ARMv7 | BOOT_PACKAGE | REVIEW_REQUIRED | NOT_EXECUTED | not executed | 25/25, 25/25 | 25/25, 25/25 |
+| Headed ARMv7 (replay) | RUNTIME_ROOTFS | RISK_OBSERVED | UNKNOWN | 379659/0/3069 | 3032/3039, 2825/2832 | 3032/3039, 2825/2832 |
+| Headless AArch64 | RUNTIME_ROOTFS | RISK_OBSERVED | UNKNOWN | 268157/0/1754 | 2125/2131, 1926/1932 | 2193/2199, 1994/2000 |
+| Headless ARMv7 | RUNTIME_ROOTFS | RISK_OBSERVED | UNKNOWN | 278841/0/1750 | 2126/2133, 1924/1931 | 2194/2201, 1992/1999 |
+
+Each report includes the effective configuration digest, tool version and Git identity, timestamps, host and readelf versions. The two recorded input digests in each run were independently recomputed from the persisted fresh or reused manifests. Boot reports give separate HAL, module and other coverage and mark installed RPM inventory inapplicable.

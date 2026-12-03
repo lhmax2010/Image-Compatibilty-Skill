@@ -75,3 +75,11 @@ The first suite sandbox was too small for the report reserve, and its
 read-only system paths prevented RPM fixture bookkeeping. The final suite
 ran with workspace-backed writable scratch and fixture paths. All 433 tests
 completed with 13 optional skips and zero failures or errors.
+
+## rc6 PM conditions
+
+The instrumented rc5 ARMv7 run peaked at 1,256,336 KiB through collection and 3,016,264 KiB during requirement comparison. With 800 cached closures per side, the expanded closure sets already held over 14 million symbol slots per side. The available-set model now shares provider counters between closures. Collection also removes each content group from its work table as it is consumed. The regression observes an empty table after three equal inputs. The SR table gives counts and peak memory for each pair.
+
+The prebuilt verdict and the candidate-only requirement verdict have separate coverage. Boot partitions omit system providers, so the latter reports NOT_EXECUTED with a reason. Repeated unreadable content now counts once by SHA and once per affected path in the path denominator. Each report identifies its inputs and tool build.
+
+438 tests ran, 425 passed, 13 skipped, zero failed. The five targeted tests are test_reuse_table_empty_after_collection, test_t_two_answers, test_t_coverage_two_ways, test_t_boot_scope and test_t_provenance. Compileall, diff whitespace and package checksum checks passed. Release payload commit a2a80f3. Detailed measurements are in VALIDATION.md.
