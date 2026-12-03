@@ -42,3 +42,9 @@ The comparison covered every file in both replay outputs. All CSVs, manifests an
 | Batch and resume | 1 reported pair, 1 blocked pair, 7 verified stage skips |
 
 The release version remains 1.6.0-rc8 pending PM acceptance and separate release authorization.
+
+## Local verification after workflow removal
+
+Commit `6ab8081178f6ba26d425cc5f4fea24d00f688ce7` removed the push-triggered workflow. Local compileall, the 448-test source suite (13 skips, zero failures or errors), whitespace checks and standalone package assembly passed. The PM acceptance of the corrected rc7 HQ archive is recorded in both PM registers.
+
+Two fresh HQ builds from `a4cce754738178af50ac9866c5b405b7499eb8ca` matched each other and the committed rc8 archive byte for byte. Both installations passed the 76-script comparison, disclosure guards, 433-test suite (13 skips, zero failures or errors) and all nine demos above. The saved boot and headless SR replays were independently reconciled again, including both CSV digests and the machine-readable verdicts. The remaining image-pair normalization issue is open for v3.
