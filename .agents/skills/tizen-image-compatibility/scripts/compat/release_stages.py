@@ -99,6 +99,7 @@ def ext_tree(image, target, log):
     # The extractor sees only host tools, the one image and one writable subtree.
     cmd = [shutil.which('bwrap'),'--unshare-all','--die-with-parent','--cap-drop','ALL',
            '--ro-bind','/usr','/usr','--symlink','usr/lib','/lib','--symlink','usr/lib64','/lib64',
+           '--dev-bind','/dev/null','/dev/null','--proc','/proc','--dir','/etc','--symlink','/proc/mounts','/etc/mtab',
            '--ro-bind',str(image),'/input','--bind',str(target),'/out','--chdir','/out','--']
     with log.open('wb') as stream:
         subprocess.run(cmd+[shutil.which('e2fsck'),'-fn','/input'],stdout=stream,stderr=subprocess.STDOUT,

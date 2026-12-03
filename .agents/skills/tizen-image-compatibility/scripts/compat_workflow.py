@@ -199,8 +199,18 @@ def main(argv=None):
                 command.add_argument('--'+option,type=Path)
     for name in ('status','summary'):
         sub.add_parser(name).add_argument('--output',type=Path,required=True)
+    batch_cmd = sub.add_parser('batch')
+    batch_cmd.add_argument('--plan',type=Path,required=True)
+    batch_cmd.add_argument('--output',type=Path,required=True)
+    batch_cmd.add_argument('--engine-config',type=Path)
+    batch_cmd.add_argument('--max-parallel',type=int,choices=[1],default=1)
     args = parser.parse_args(argv)
     try:
+        if args.command=='batch':
+            from compat.release_batch import batch
+            result = batch(read_json(args.plan,MAX_SUMMARY_JSON),args.output,args.engine_config)
+            print(json.dumps(result['totals']))
+            return 3 if result['blocked_pairs'] else 0
         if args.command=='plan' and not args.config:
             from compat.release_plan import create
             if not args.output or bool(args.sources)==bool(args.baseline or args.candidate):
