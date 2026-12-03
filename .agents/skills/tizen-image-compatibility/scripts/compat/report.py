@@ -188,9 +188,12 @@ def generate(output: Path, a: dict[str, Any], b: dict[str, Any], results: dict[s
                 artifacts[name] = record_report_artifact(output/name)
     results['manifest_files'] = checkpoint_manifests or save_manifests(output, a, b, report['compress_manifests'], artifacts)
     results['symbol_differences_mode'] = report.get('symbol_differences', 'changes')
-    review_groups = weak_review.export(output, results['findings'], tools, write_csv=report['csv'])
+    from .review_priority import prioritize
+    priority = prioritize(results['findings'],a,b,results.get('repository',{}).get('elf_pairs',[]),tools,output)
+    results.setdefault('review',{}).update(priority)
+    review_groups = weak_review.export(output, results['findings'], tools, write_csv=report['csv'], predecoded=True)
     review_classes = Counter(row['cxx_class'] for rows in review_groups.values() for row in rows)
-    review_libraries = sorted(review_groups, key=lambda key: (-len(review_groups[key]), key))
+    review_libraries = sorted(review_groups, key=lambda key: (review_groups[key][0].get('priority_tier',3),-len(review_groups[key]),key))
     compact = report['json'] and not report['inline_finding_text']
     serialized = compact_findings(a, b, results) if report['json'] else []
     tables = report_compact.ReportTables()

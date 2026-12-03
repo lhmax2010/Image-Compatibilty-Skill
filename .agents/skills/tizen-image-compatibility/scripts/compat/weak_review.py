@@ -156,14 +156,16 @@ def review_records(findings):
     return list({item['review']['review_id']:item['review'] for item in findings if 'review' in item}.values())
 
 
-def export(output, findings, tools, write_csv=True):
+def export(output, findings, tools, write_csv=True, predecoded=False):
     records = review_records(findings)
     groups = defaultdict(list)
     all_groups = defaultdict(list)
     names = sorted({row['symbol'].partition('@')[0] for row in records
                     if '\n' not in row['symbol'] and '\r' not in row['symbol']})
     demangled = {}
-    if tools and names:
+    if predecoded:
+        demangled = {r['symbol'].partition('@')[0]:r.get('demangled','') for r in records}
+    elif tools and names:
         if binary := tools.path('c++filt'):
             with tempfile.TemporaryFile(dir=output) as stream:
                 stream.write(('\n'.join(names)+'\n').encode())
@@ -185,14 +187,14 @@ def export(output, findings, tools, write_csv=True):
             item['review']['demangled'] = demangled.get(symbol,'')
     if write_csv:
         def summary_rows():
-            for ident, members in sorted(all_groups.items(), key=lambda pair: (-len(pair[1]),pair[0])):
+            for ident, members in sorted(all_groups.items(), key=lambda pair: (pair[1][0].get('priority_tier',3),-len(pair[1]),pair[0])):
                 row = members[0]
                 examples = list(dict.fromkeys(r['demangled'] for r in members if r['demangled']))[:5]
                 decision = next((m['group_decision'] for m in members if 'group_decision' in m), EMPTY_DECISION)
                 by_kind = Counter(m.get('review_kind','WEAK_CXX') for m in members)
                 yield {key:row[key] for key in ('package', 'soname', 'path')} | {
                     kind:by_kind[kind] for kind in GROUP_KIND_COLUMNS} | dict(
-                    review_id=ident, symbols=len(members), cxx_class_counts=dict(Counter(m['cxx_class'] for m in members)),
+                    review_id=ident, priority_tier=row.get('priority_tier',3), symbols=len(members), cxx_class_counts=dict(Counter(m['cxx_class'] for m in members)),
                     examples='; '.join(examples), **dict(zip(DECISION_COLUMNS, decision)))
 
         def detail_rows():
@@ -202,6 +204,6 @@ def export(output, findings, tools, write_csv=True):
                 else:
                     yield row
 
-        csv_rows(output/'weak-export-review.csv', GROUP_COLUMNS+GROUP_KIND_COLUMNS, summary_rows())
-        csv_rows(output/'weak-export-review-details.csv', COLUMNS+('group_review_id','review_kind'), detail_rows())
+        csv_rows(output/'weak-export-review.csv', GROUP_COLUMNS+GROUP_KIND_COLUMNS+('priority_tier',), summary_rows())
+        csv_rows(output/'weak-export-review-details.csv', COLUMNS+('group_review_id','review_kind','priority_tier','symbol_tag','replacement_names'), detail_rows())
     return groups

@@ -67,3 +67,19 @@ class BatchTests(unittest.TestCase):
         self.assertEqual(index['totals']['reports'],1)
         self.assertEqual(index['pairs'][0]['failure_stage'],'baseline/preflight')
         self.assertTrue((self.base/'batch'/'batch-index.html').is_file())
+
+    def test_t_review_priority(self):
+        from compat.review_priority import prioritize
+        def finding(n):
+            return dict(id=n,component='/'+n,review=dict(symbol='_Z1fv',package='public',group_review_id=n))
+        a = dict(packages=[{'name':'public-devel'}])
+        b = dict(elf_objects=[elf('/a',exports=[{'name':'_Z1fIvEvT_','binding':'GLOBAL','visibility':'DEFAULT'}])])
+        rows = [finding('a'),finding('b'),dict(id='c',component='/a',status='INCOMPATIBLE',
+                reason_code='EXPORT_REMOVED',baseline={'name':'_Z1fv'})]
+        with patch('compat.review_priority.demangle',return_value=({'_Z1fv':'f()','_Z1fIvEvT_':'f()'},None)):
+            prioritize(rows,a,b,[],None,self.base)
+        self.assertEqual([r['review']['priority_tier'] for r in rows[:2]],[2,1])
+        self.assertEqual(rows[2]['mangling_change']['tag'],'MANGLING_CHANGED')
+        without = [finding('a')]
+        self.assertTrue(prioritize(without,a,b,[],None,self.base)['coverage_note'])
+        self.assertEqual(without[0]['review']['priority_tier'],3)
