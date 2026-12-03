@@ -44,7 +44,16 @@ async function initialize() {
   elements.summary.textContent = Object.entries(overview.summary.change)
     .map(([name, count]) => name + ': ' + count.toLocaleString()).join(' · ');
   for (const value of Object.keys(overview.summary.change)) elements.change.add(new Option(value, value));
-  elements.coverage.textContent = JSON.stringify({before: overview.before_coverage, after: overview.after_coverage}, null, 2);
+  const coverageLines = [];
+  for (const [side, coverage] of [['Before', overview.before_coverage], ['After', overview.after_coverage]]) {
+    coverageLines.push(side);
+    if (!coverage || !Object.keys(coverage).length) coverageLines.push('  Not recorded');
+    for (const [dimension, counts] of Object.entries(coverage || {})) {
+      const totals = Object.entries(counts || {}).filter(([, value]) => value === null || typeof value !== 'object');
+      coverageLines.push('  ' + dimension + ': ' + (totals.map(([key, value]) => key + ': ' + (value ?? 'UNKNOWN')).join(' · ') || 'No totals recorded'));
+    }
+  }
+  elements.coverage.textContent = coverageLines.join('\n');
   await showPage(0);
 }
 

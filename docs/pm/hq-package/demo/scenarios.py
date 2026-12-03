@@ -2,6 +2,7 @@
 import csv
 import html
 import json
+import re
 from pathlib import Path
 import shutil
 import subprocess
@@ -34,6 +35,18 @@ def report(out, args, codes):
     data = read(out/'run-summary.json')
     require(data.get('report_status')=='COMPLETE','completed report')
     return data
+
+
+def check_markdown(out):
+    reports = sorted(out.rglob('*.md'))
+    expected = [out/name/'summary.md' for name in ('static','resources','requirements','modules-report')]
+    require(all(p in reports for p in expected) and any((out/'batch') in p.parents for p in reports),
+            'all required demo Markdown surfaces')
+    residue = re.compile(r"""&quot;|&#x27;|&amp;quot;|\{\s*["'][^"'\n]*["']\s*:""")
+    for path in reports:
+        if match := residue.search(path.read_text()):
+            raise ValueError(f'T-MARKDOWN-CLEAN: {path.relative_to(out)} contains {match[0]!r}')
+    print(f'PASS T-MARKDOWN-CLEAN ({len(reports)} Markdown files)', flush=True)
 
 
 def sources(base):
@@ -207,6 +220,7 @@ if __name__=='__main__':
     out=Path(sys.argv[1]).resolve()
     out.mkdir(parents=True,exist_ok=False)
     facts=demo(out)
+    check_markdown(out)
     (out/'demo-summary.json').write_text(json.dumps(facts,indent=2)+'\n')
     if len(sys.argv)>2:
         examples=Path(sys.argv[2])
@@ -219,7 +233,8 @@ if __name__=='__main__':
         (examples/'demo-summary.json').write_text(json.dumps(facts,indent=2)+'\n')
         (examples/'index.html').write_text('<!doctype html><meta charset="utf-8"><title>Synthetic examples</title>'
             '<h1>Observed synthetic examples</h1><ol>'+''.join('<li>'+html.escape(f['observation'])+
-            '<pre>'+html.escape(json.dumps(f['measured'],indent=2))+'</pre></li>' for f in facts)+'</ol>\n')
+            '<ul>'+''.join('<li>'+html.escape(k.replace('_',' '))+': '+html.escape(str(v))+'</li>'
+            for k,v in f['measured'].items())+'</ul></li>' for f in facts)+'</ol>\n')
         (examples/'README.md').write_text('# Synthetic examples\n\nOpen [the observed results](index.html) or '
             '[the measured counts](demo-summary.json). Inspect [resource totals](size-totals.csv), '
             '[individual objects](size-objects.csv), [the review queue](owner-review.csv) or '

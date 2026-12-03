@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 import re
 
+from .report_text import html_text, markdown_text, readable
 from .core import hash_file, write_json
 from . import runtime_plan
 
@@ -85,7 +86,7 @@ def collect(config, output, *, plan=None, live_attempts=None):
     md = ['# Tizen compatibility workflow','',
           'Formal compatibility: UNKNOWN','']
     if results['runtime_run_note']:
-        md.extend([html.escape(results['runtime_run_note']),''])
+        md.extend([markdown_text(results['runtime_run_note']),''])
     if static:
         md.extend(['## Static analysis','',f"Scope: {static['scope']}",f"Findings: {static['findings']:,}",
                    f"Package assessment rows: {sum(static['package_rows'].values()):,}",''])
@@ -106,11 +107,11 @@ def collect(config, output, *, plan=None, live_attempts=None):
         if r['result'] in ('BLOCKED', 'OBSERVATION_INCOMPLETE', 'BEHAVIOR_MISMATCH', 'NOT_VERIFIED'):
             capture = r.get('captured_output') or r.get('receipt')
             stderr = capture.get('stderr', '') if isinstance(capture, dict) else ''
-            reason = r.get('error') or ' '.join(str(stderr).split()) or 'Behavior or cleanup did not match the contract'
-            incomplete.append(f"- {html.escape(r['artifact_id'])}: {html.escape(str(reason)[:300])}")
+            reason = r.get('error') or ' '.join(readable(stderr).split()) or 'Behavior or cleanup did not match the contract'
+            incomplete.append(f"- {markdown_text(r['artifact_id'])}: {markdown_text(readable(reason)[:300])}")
         cells=(r['scope'],r['artifact_id'],r['result'],r.get('target_returncode',''),r.get('behavior_match'),
                r.get('target_cleanup_status'),r.get('formal_runtime_status'),item['disposition'])
-        md.append('| '+' | '.join(html.escape(str(v)).replace('|','\\|').replace('\n',' ') for v in cells)+' |')
+        md.append('| '+' | '.join(markdown_text(v).replace('|','\\|').replace('\n',' ') for v in cells)+' |')
     if incomplete:
         md.extend(['','## Incomplete observations','',*incomplete])
     md.extend(['','## Expected Runtime tests','',
@@ -120,7 +121,7 @@ def collect(config, output, *, plan=None, live_attempts=None):
         test = record['test']
         cells = (test['test_id'], test['target']['scope'], test['artifact_id'],
                  f"{test['repetition']}/{test['repetitions']}", test['required'], record['status'], record['reason'])
-        md.append('| '+' | '.join(html.escape(str(value)).replace('|','\\|').replace('\n',' ') for value in cells)+' |')
+        md.append('| '+' | '.join(markdown_text(value).replace('|','\\|').replace('\n',' ') for value in cells)+' |')
     if not reconciled['tests']:
         md.append('\nNo expected Runtime plan supplied. Imported observations remain unverified.')
     md.extend(['','Full build arguments, stdout/stderr hashes, Loader files, version checks, binding events,',
@@ -128,11 +129,14 @@ def collect(config, output, *, plan=None, live_attempts=None):
     summary='\n'.join(md)
     (output/'summary.md').write_text(summary)
     # Include the detailed sections in HTML. Escaping keeps untrusted tool output inert.
-    sections=[('Overview',summary),('Expected Runtime tests and reconciliation',reconciled),
+    overview = {'Formal compatibility': results['formal_compatibility'], 'Runtime outcomes': reconciled['counts']}
+    if results['runtime_run_note']:
+        overview['Run note'] = results['runtime_run_note']
+    sections=[('Overview',overview),('Expected Runtime tests and reconciliation',reconciled),
               ('Static finding and package counts',static),('Compile and link',builds),
               ('Runtime, Loader, behavior and cleanup',rows),('Coverage limitations',results['limitations'])]
     body=''.join('<details><summary>'+html.escape(title)+'</summary><pre>'+
-                 html.escape(data if isinstance(data,str) else json.dumps(data,indent=2,ensure_ascii=False))+
+                 html_text(data)+
                  '</pre></details>' for title,data in sections)
     (output/'index.html').write_text('<!doctype html><html lang="en"><meta charset="utf-8">'
                                    '<title>Tizen compatibility workflow</title><h1>Tizen compatibility workflow</h1>'

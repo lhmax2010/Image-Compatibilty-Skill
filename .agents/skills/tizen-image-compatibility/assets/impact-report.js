@@ -100,7 +100,7 @@ async function showFinding(panel, id) {
   link(panel, 'Open original Finding ' + id, '/#/finding/' + enc(id));
   element(panel, 'p', data.status + ' · ' + data.strength + ' · ' + data.assessment + ' · ' + data.reason);
   if (data.proof) {
-    element(panel, 'h3', 'Dual resolver observation');
+    element(panel, 'h3', 'Dual resolver observation (original JSON evidence)');
     element(panel, 'pre', JSON.stringify(data.proof, null, 2));
   }
   element(panel, 'h3', 'Original Evidence');

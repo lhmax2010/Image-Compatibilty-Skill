@@ -1,5 +1,6 @@
 """Release checks for the installed script bytes and disclosure policy."""
 from pathlib import Path
+import shutil
 import tempfile
 import unittest
 
@@ -54,6 +55,24 @@ class DeliveryTests(unittest.TestCase):
             (root/'README.md').write_text('WP-999')
             with self.assertRaisesRegex(ValueError,'Missing release mapping'):
                 builder.neutralize_markdown(root)
+
+    def test_t_markdown_clean(self):
+        from demo.scenarios import check_markdown
+        with tempfile.TemporaryDirectory() as temp:
+            work = Path(temp)
+            (work/'home').mkdir()
+            shutil.copytree(builder.SOURCE, work/builder.SKILL, ignore=shutil.ignore_patterns('__pycache__'))
+            shutil.copytree(Path(__file__).parent/'demo', work/'demo')
+            builder.sandbox(work, ['bash', 'demo/run_demo.sh', '/work/result'])
+            result = work/'result'
+            summary = (result/'resources/summary.md').read_text()
+            self.assertIn('Mixed C++ runtimes: baseline 0, candidate 0 (0 already on baseline)', summary)
+            self.assertIn('Closure coverage (image available set): baseline 1 verified / 0 incomplete of 1', summary)
+            for residue in ('&quot;', '&#x27;', '&amp;quot;', '{"field": 3}', "{'field': 3}"):
+                with self.subTest(residue=residue):
+                    (result/'unexpected.md').write_text(residue)
+                    with self.assertRaisesRegex(ValueError, 'T-MARKDOWN-CLEAN'):
+                        check_markdown(result)
 
     def test_scripts_match_pinned_git_blobs(self):
         commit = builder.git('rev-parse','HEAD').decode().strip()

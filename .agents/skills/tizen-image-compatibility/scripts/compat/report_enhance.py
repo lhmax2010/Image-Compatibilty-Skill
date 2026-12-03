@@ -9,6 +9,7 @@ import resource
 import shlex
 import time
 
+from .report_text import html_text
 from .report_io import ResourceGuard, canonical, csv_rows, digest, hash_file, write_json, manifest_path, open_payload
 from .report_store import Store, COUNTS, unpack
 from .report_symbols import build_pairs, compare_symbols, summarize_packages
@@ -216,10 +217,10 @@ def assets(output, data):
     asset_dir = Path(__file__).resolve().parents[2] / 'assets'
     for name in ('enhanced-report.js', 'enhanced-report.css'):
         (output / name).write_bytes((asset_dir / name).read_bytes())
-    fragment = '<p>' + html.escape(data['notice']) + '</p><pre>' + html.escape(json.dumps({
+    fragment = '<p>' + html.escape(data['notice']) + '</p><pre>' + html_text({
         'original_overall': data['original_overall'], 'original_verification': data['original_verification'],
         'finding_count': data['finding_count'], 'status_counts': data['status_counts'],
-        'images': data['images'], 'linking': data['linking']}, ensure_ascii=False, indent=2)) + '</pre>'
+        'images': data['images'], 'linking': data['linking']}) + '</pre>'
     template = (asset_dir / 'enhanced-report.html').read_text()
     command = shlex.join(['python3', str(Path(__file__).resolve().parents[1] / 'enhance_report.py'), 'serve', '--report', str(output)])
     (output / 'index.html').write_text(template.replace('<!--OVERVIEW-->', fragment).replace('<!--COMMAND-->', html.escape(command)))

@@ -4,8 +4,6 @@ from __future__ import annotations
 from collections import Counter
 from itertools import islice
 import csv
-import html
-import json
 import tempfile
 from pathlib import Path
 from typing import Any
@@ -22,6 +20,7 @@ from .linker import summarize_unknowns
 from . import report_compact, weak_review
 from .test_scope import TestScope
 from .symbol_references import compact_findings
+from .report_text import html_text, markdown_text, runtime_observations
 from .report_io import FINDING_DETAIL_COLUMNS, FINDING_SCOPE_COLUMNS, cell as csv_cell, csv_rows, finding_cells
 from .core import DIMENSIONS, SCHEMA, STATUSES, canonical, expected_collectors, write_json
 
@@ -260,11 +259,9 @@ def generate(output: Path, a: dict[str, Any], b: dict[str, Any], results: dict[s
                   if compact else results)
         write_json(output / 'results.json', source | {'findings':serialized,'coverage':coverage_view},
                    compact=True, sort_keys=not compact)
-    def esc(value: Any) -> str:
-        return html.escape(value if isinstance(value, str) else json.dumps(value, ensure_ascii=False, sort_keys=True))
     def table(rows: list[list[Any]], headers: list[str]) -> str:
-        return '<table><thead><tr>' + ''.join('<th>' + esc(x) + '</th>' for x in headers) + '</tr></thead><tbody>' + ''.join(
-            '<tr>' + ''.join('<td><pre>' + esc(x) + '</pre></td>' for x in row) + '</tr>' for row in rows) + '</tbody></table>'
+        return '<table><thead><tr>' + ''.join('<th>' + html_text(x) + '</th>' for x in headers) + '</tr></thead><tbody>' + ''.join(
+            '<tr>' + ''.join('<td><pre>' + html_text(x) + '</pre></td>' for x in row) + '</tr>' for row in rows) + '</tbody></table>'
     summary = results['summary']
     review_notice = weak_review.pending_headline(results.get('review', {}))
     from .run_summary import verdict_rows
@@ -281,6 +278,7 @@ def generate(output: Path, a: dict[str, Any], b: dict[str, Any], results: dict[s
     resource_tables = []
     package_note = results['package_field_changes']['coverage_note'] if 'package_field_changes' in results else None
     runtime = results.get('compiler_runtime_summary',{})
+    runtime_notes = runtime_observations(runtime) if runtime else []
     runtime_columns = ['Family','Baseline objects','Candidate objects','Baseline packages','Candidate packages','Gained','Dropped']
     runtime_table = [[key,*values.values()] for key,values in runtime.get('families',{}).items()]
     if resource_detail:
@@ -301,7 +299,7 @@ def generate(output: Path, a: dict[str, Any], b: dict[str, Any], results: dict[s
                       if row['growth_percent'] is not None else 'not recorded') for row in rows]))
     if report['markdown']:
         lines = ['# Tizen image compatibility', '', f"**Result: {results['status']}** — baseline consumers on candidate.", '',
-            f"Baseline: {esc(a['image']['name'])}; candidate: {esc(b['image']['name'])}.", '',
+            f"Baseline: {markdown_text(a['image']['name'])}; candidate: {markdown_text(b['image']['name'])}.", '',
             f"Tests: {summary['total_tests']}; passed: {summary['passed_tests']}; failed: {summary['failed_tests']}; unknown: {summary['unknown_tests']}.",
             f"Findings: {summary['findings']}; incompatible: {summary['by_status']['INCOMPATIBLE']}; unknown: {summary['by_status']['UNKNOWN']}.", '',
             'Static findings are not executable test counts. No runtime execution means no runtime pass.', '']
@@ -311,7 +309,7 @@ def generate(output: Path, a: dict[str, Any], b: dict[str, Any], results: dict[s
             lines[:0] = [banner, '']
         if handoff:
             lines[2:2] = [line for label, answer in answers for line in (f"**{label}:** {answer}", '')]
-            lines += [f'- **{label}** {esc(handoff[key])}' for label, key in headline] + ['']
+            lines += [f'- **{label}** {markdown_text(handoff[key])}' for label, key in headline] + ['']
             lines += ['See `run-summary.json` for the compact machine-readable handoff.', '']
         linking = results.get('linking_summary', {})
         if package_note:
@@ -319,25 +317,24 @@ def generate(output: Path, a: dict[str, Any], b: dict[str, Any], results: dict[s
         if runtime:
             lines += ['## Compiler runtime dependencies','','| '+' | '.join(runtime_columns)+' |',
                       '| '+' | '.join('---' for _ in runtime_columns)+' |']
-            lines += ['| '+' | '.join(esc(v) for v in row)+' |' for row in runtime_table]+['']
-            lines += [f'- {label} {esc(runtime[key])}' for key,label in (
-                ('transitions','Transitions'),('mixed','Mixed closure observations'),('closure','Closure coverage'))]+['']
+            lines += ['| '+' | '.join(markdown_text(v) for v in row)+' |' for row in runtime_table]+['']
+            lines += [f'- {label}: {markdown_text(observation)}' for label, observation in runtime_notes]+['']
         if resource_tables:
             lines += ['## Size and resources','',f"Resource gate: {results['resource']['gate']}.", '']
             for heading,columns,rows in resource_tables:
                 lines += ['### '+heading,'','| '+' | '.join(columns)+' |','| '+' | '.join('---' for _ in columns)+' |']
-                lines += ['| '+' | '.join(esc(value).replace('|','&#124;').replace('\n',' ') for value in row)+' |'
+                lines += ['| '+' | '.join(markdown_text(value).replace('|','&#124;').replace('\n',' ') for value in row)+' |'
                           for row in rows]+['']
         if linking:
             lines += ['## Linking UNKNOWN by reason', '',
                       '| Reason | Findings | Next action |', '| --- | ---: | --- |']
-            lines += [f"| {esc(code)} | {entry['count']} | {esc(entry['next_action'])} |"
+            lines += [f"| {markdown_text(code)} | {entry['count']} | {markdown_text(entry['next_action'])} |"
                       for code, entry in sorted(linking.items())] + ['']
         lines += ['## Collector execution', '', '**' + results['execution']['status'] + '**', '']
         for side, collectors in results['execution']['collectors'].items():
             for tool, entry in collectors.items():
                 reasons = [e.get('path',e.get('archive','*')) + ' (' + e['reason'] + ')' for e in entry.get('errors', [])]
-                lines.append('- ' + esc(side + ' ' + tool + ' ' + entry['status'] + ' ' +
+                lines.append('- ' + markdown_text(side + ' ' + tool + ' ' + entry['status'] + ' ' +
                                         (entry.get('reason') or ', '.join(reasons[:10]))))
         lines += ['', '## Coverage', '', '| Dimension | Applicable | Complete | Partial | Unexecuted | Compatible | Incompatible | Unknown | Complete coverage % | Compatible / applicable % |', '|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|']
         for dim, cov in results['coverage'].items():
@@ -345,41 +342,41 @@ def generate(output: Path, a: dict[str, Any], b: dict[str, Any], results: dict[s
         lines += ['', 'Quality gate: ' + results['quality_gate']['status'] + '; compatibility=' + results['quality_gate']['compatibility_status'] + '; coverage=' + results['quality_gate']['coverage_status'] + '; strict=' + results['quality_gate']['strict_status'] + '; execution=' + results['quality_gate']['execution_status'], '', '## Incompatible interfaces (first 200; full list in JSON/CSV)', '']
         for item in [f for f in results['findings'] if f['status'] == 'INCOMPATIBLE'][:200]:
             if item['status'] == 'INCOMPATIBLE':
-                lines.append(f"- {item['severity']} `{esc(item['component'])}` / `{esc(item['interface'])}`: {esc(item['potential_impact'])} ({item['id']})")
-        lines += ['', '## Package compatibility', '', 'Installed package counts: baseline=' + str(results['package_inventory']['baseline_package_count']) + '; candidate=' + str(results['package_inventory']['candidate_package_count']) + '. null means UNKNOWN, not zero.', '',
+                lines.append(f"- {item['severity']} `{markdown_text(item['component'])}` / `{markdown_text(item['interface'])}`: {markdown_text(item['potential_impact'])} ({item['id']})")
+        lines += ['', '## Package compatibility', '', 'Installed package counts: baseline=' + str(results['package_inventory']['baseline_package_count']) + '; candidate=' + str(results['package_inventory']['candidate_package_count']) + '. An unrecorded count is UNKNOWN, not zero.', '',
                   '| Package | GCC baseline version | LLVM candidate version | ABI | API | Linking | Complete coverage % | Overall |', '|---|---|---|---|---|---|---:|---|']
         for package in results['package_results'][:200]:
-            lines.append('| ' + ' | '.join(esc(v) for v in [package['scope'] + ':' + package['name'], package['baseline_version'], package['candidate_version'], package['abi']['status'], package['api']['status'], package['linking']['status'], package['coverage']['coverage_percent'], package['overall']]) + ' |')
+            lines.append('| ' + ' | '.join(markdown_text(v) for v in [package['scope'] + ':' + package['name'], package['baseline_version'], package['candidate_version'], package['abi']['status'], package['api']['status'], package['linking']['status'], package['coverage']['coverage_percent'], package['overall']]) + ' |')
         lines += ['', 'First 200 packages shown; full records, ownership, findings and gaps are in results.json and packages.csv.']
         if repo := results.get('repository'):
             lines += ['', '## '+repo['scope'], '',
                       'Available RPMs and their payloads are separate from installed product inventories.',
-                      'Baseline: '+canonical(repo['baseline']), 'Candidate: '+canonical(repo['candidate']),
-                      'Package changes: '+canonical(repo['inventory_states']),
+                      'Baseline: '+markdown_text(repo['baseline']), 'Candidate: '+markdown_text(repo['candidate']),
+                      'Package changes: '+markdown_text(repo['inventory_states']),
                       'See packages.csv, package-symbol-summary.csv, elf-symbol-summary.csv, symbol-differences.csv and extraction-errors.csv.']
             if repo.get('requirements'):
-                lines += ['Available-set requirements: '+canonical(repo['requirements']),
+                lines += ['Available-set requirements: '+markdown_text(repo['requirements']),
                           'See requirement-findings.csv for published detail rows when CSV is enabled. Set report.requirement_rows to all to include pre-existing baseline failures.']
         if scope_counts.get('objects'):
             lines += ['', '## Test binaries (not gating)', '', f"Objects: {scope_counts['objects']}; findings: {scope_counts['findings']}.",
-                      esc(scope_counts['by_original_reason'])]
+                      markdown_text(scope_counts['by_original_reason'])]
             if results.get('test_binaries')!='exclude':
-                lines += [''] + [f"- `{esc(row['path'])}` · {row['findings']}" for row in scope_objects]
+                lines += [''] + [f"- `{markdown_text(row['path'])}` · {row['findings']}" for row in scope_objects]
         if results.get('review', {}).get('pending'):
             lines += ['', '## '+weak_review.TITLE, '', *weak_review.RATIONALES, '',
                       'Counts by C++ class', '', '| C++ class | Count |', '| --- | ---: |',
-                      *(f'| {esc(name)} | {count} |' for name, count in sorted(review_classes.items())), '',
+                      *(f'| {markdown_text(name)} | {count} |' for name, count in sorted(review_classes.items())), '',
                       ('Top 20 libraries by pending count. See weak-export-review.csv for library decisions and weak-export-review-details.csv for individual decisions.'
                        if report['csv'] else 'Top 20 libraries by pending count. CSV output is disabled.')]
-            lines += ['- '+esc((pkg+' ' if pkg else '')+lib.replace('\n',' '))+' — '+str(len(review_groups[pkg,lib]))
+            lines += ['- '+markdown_text((pkg+' ' if pkg else '')+lib.replace('\n',' '))+' — '+str(len(review_groups[pkg,lib]))
                       for pkg,lib in review_libraries[:20]]
         lines += ['', '## Cross-compatibility matrix', '', '| Compiler | Image | Compile | Link | Deploy | Execute | Behavior | Overall |', '|---|---|---|---|---|---|---|---|']
         for cell in results['matrix']:
-            lines.append('| ' + ' | '.join(esc(cell.get(k, 'UNKNOWN')) for k in ('compiler', 'image', 'compile_status', 'link_status',
+            lines.append('| ' + ' | '.join(markdown_text(cell.get(k, 'UNKNOWN')) for k in ('compiler', 'image', 'compile_status', 'link_status',
                          'deployment_status', 'execution_status', 'behavior_status', 'status')) + ' |')
         lines += ['', '## Limitations', '']
         for reason in sorted({x['reason'] for x in results['limitations']}):
-            lines.append('- ' + esc(reason))
+            lines.append('- ' + markdown_text(reason))
         lines += ['', 'Excluded dimensions: ' + ', '.join(results['excluded_dimensions']), '', 'See index.html, results.json and evidence/ for details.']
         if handoff:
             from .run_summary import completion_text
@@ -390,11 +387,11 @@ def generate(output: Path, a: dict[str, Any], b: dict[str, Any], results: dict[s
         exports_for_html = {(scope, obj['path']): obj.get('exports', ())
                             for scope, manifest in (('runtime', a), ('sdk', a.get('sdk_package_manifest', {})))
                             for obj in manifest.get('elf_objects', [])}
-        content = ('<p class="status">'+esc(banner)+'</p>' if banner else '')
+        content = ('<p class="status">'+html_text(banner)+'</p>' if banner else '')
         content += '<h1>Tizen image compatibility</h1><h2>Executive summary</h2>'
-        content += '<p class="status">' + esc(results['status']) + '</p>'
+        content += '<p class="status">' + html_text(results['status']) + '</p>'
         if review_notice:
-            content += '<p class="status">'+esc(review_notice)+'</p>'
+            content += '<p class="status">'+html_text(review_notice)+'</p>'
         if handoff:
             content += table(answers,['Question','Assessment'])
             content += table([[label,handoff[key]] for label,key in headline], ['Status field','Value'])
@@ -404,22 +401,22 @@ def generate(output: Path, a: dict[str, Any], b: dict[str, Any], results: dict[s
         if results.get('rootfs_symbol_detail'):
             content += '<p>Exact-path ELF detail: <a href="elf-symbol-summary.csv">libraries</a> · <a href="symbol-differences.csv">symbols</a>.</p>'
         if resource_tables:
-            content += '<h2>Size and resources</h2><p>Resource gate: '+esc(results['resource']['gate'])+'</p>'
+            content += '<h2>Size and resources</h2><p>Resource gate: '+html_text(results['resource']['gate'])+'</p>'
             for heading,columns,rows in resource_tables:
-                content += '<h3>'+esc(heading)+'</h3>'+table(rows,columns)
+                content += '<h3>'+html_text(heading)+'</h3>'+table(rows,columns)
         if package_note:
-            content += '<p>'+esc(package_note)+'</p>'
+            content += '<p>'+html_text(package_note)+'</p>'
         if runtime:
             content += '<h2>Compiler runtime dependencies</h2>'+table(runtime_table,runtime_columns)
-            content += table([[key,runtime[key]] for key in ('transitions','mixed','closure')],['Measurement','Counts'])
+            content += table(runtime_notes,['Measurement','Counts'])
         content += table([[a['image'], b['image'], summary]], ['Baseline image', 'Candidate image', 'Tests and findings'])
         content += '<p>Direction: baseline consumers on candidate. UNKNOWN is not a pass. Static findings and executable tests are counted separately.</p>'
-        content += '<h2>Collector execution</h2><p>' + esc(results['execution']['status']) + '</p>' + table(
+        content += '<h2>Collector execution</h2><p>' + html_text(results['execution']['status']) + '</p>' + table(
             [[side, tool, {**entry, 'errors': entry.get('errors', [])[:10]}]
              for side, collectors in results['execution']['collectors'].items() for tool, entry in collectors.items()],
             ['Image', 'Collector', 'Recorded execution (first 10 errors)'])
         content += '<h2>Coverage and gate</h2>' + table([[d, {k: v for k, v in c.items() if k != 'units'}] for d, c in results['coverage'].items()], ['Dimension', 'Coverage'])
-        content += '<p>Quality gate: ' + esc(results['quality_gate']) + '</p>'
+        content += '<h3>Quality gate</h3>' + table(results['quality_gate'].items(), ['Field','Result'])
         content += '<h2>Compatibility overview</h2>' + table([[k, v] for k, v in results['dimensions'].items()], ['Dimension', 'Statuses'])
         content += '<h2>Cross-compatibility matrix</h2>' + table([[c.get(k, 'UNKNOWN') for k in ('compiler', 'image', 'header_status', 'compile_status', 'link_status', 'deployment_status', 'execution_status', 'behavior_status', 'status')] for c in results['matrix']],
             ['Compiler', 'Image', 'Headers', 'Compile', 'Link', 'Deploy', 'Execute', 'Behavior', 'Overall'])
@@ -428,11 +425,11 @@ def generate(output: Path, a: dict[str, Any], b: dict[str, Any], results: dict[s
                           for t in results['tests'][:100]], ['ID', 'Test', 'Compiler', 'Image', 'Overall', 'Compile', 'Link', 'Deploy', 'Execute', 'Behavior', 'Reason', 'Evidence'])
         inventory = results['package_inventory']
         if repo := results.get('repository'):
-            content += '<h2>'+esc(repo['scope'])+'</h2><p>Available RPM packages. Loaded product state and provider selection are unverified.</p>'
+            content += '<h2>'+html_text(repo['scope'])+'</h2><p>Available RPM packages. Loaded product state and provider selection are unverified.</p>'
             content += table([[side,repo[side]] for side in ('baseline','candidate')],['Image','RPM, ELF, symbol and coverage counts'])
-            content += '<p>Package relationships: '+esc(repo['inventory_states'])+'</p>'
+            content += '<h3>Package relationships</h3>'+table(repo['inventory_states'].items(),['State','Packages'])
             if repo.get('requirements'):
-                content += '<p>Available-set requirements: '+esc(repo['requirements'])+'</p>'
+                content += '<h3>Available-set requirements</h3>'+table(repo['requirements'].items(),['Measure','Result'])
                 if report['csv']:
                     content += '<p><a href="requirement-findings.csv">Available-set requirement detail rows</a></p>'
             content += '<p>Full tables: '+ ' · '.join('<a href="'+name+'">'+name+'</a>' for name in (
@@ -441,29 +438,29 @@ def generate(output: Path, a: dict[str, Any], b: dict[str, Any], results: dict[s
                                for p in repo['packages'][:200]],['Package','Arch','Inventory','Baseline','Candidate','ABI result'])
             content += '<p>Package rows: '+str(len(repo['packages']))+'; preview: '+str(min(200,len(repo['packages'])))+'.</p>'
         if scope_counts.get('objects'):
-            content += '<h2>Test binaries (not gating)</h2><p>'+esc(scope_counts)+'</p>'
+            content += '<h2>Test binaries (not gating)</h2>'+table(scope_counts.items(),['Measure','Result'])
             if results.get('test_binaries')!='exclude':
                 content += table([[row[k] for k in ('path','findings','by_original_reason')] for row in scope_objects[:200]],
                                  ['Path','Findings','Original reasons'])
                 if len(scope_objects)>200:
                     content += '<p>First 200 objects shown. Full records are in the machine-readable report.</p>'
         if results.get('review', {}).get('pending'):
-            content += '<h2>'+esc(weak_review.TITLE)+'</h2>'+''.join('<p>'+esc(text)+'</p>' for text in weak_review.RATIONALES)
+            content += '<h2>'+html_text(weak_review.TITLE)+'</h2>'+''.join('<p>'+html_text(text)+'</p>' for text in weak_review.RATIONALES)
             content += '<p>Counts by C++ class</p>' + table(sorted(review_classes.items()), ['C++ class', 'Count'])
             if report['csv']:
                 content += '<p><a href="weak-export-review.csv">Library decisions</a> · <a href="weak-export-review-details.csv">Symbol details</a></p>'
             for pkg, lib in review_libraries:
                 rows = review_groups[pkg,lib]
-                content += '<details><summary>'+esc(f'{pkg} {lib} ({len(rows)})')+'</summary>'
+                content += '<details><summary>'+html_text(f'{pkg} {lib} ({len(rows)})')+'</summary>'
                 content += table([[r[k] for k in ('review_id','symbol','demangled','cxx_class','review_kind')] for r in rows[:5]],
                                  ['Review ID','Symbol','Demangled','C++ class','Review kind'])
                 if len(rows) > 5:
                     content += '<p>First 5 shown. Remaining symbols are in the machine-readable report.</p>'
                 content += '</details>'
-        content += '<h2>Package compatibility</h2><p>Installed package counts: baseline=' + esc(inventory['baseline_package_count']) + '; candidate=' + esc(inventory['candidate_package_count']) + '. null means UNKNOWN. First 1000 packages shown; full records in JSON/CSV.</p>'
+        content += '<h2>Package compatibility</h2><p>Installed package counts: baseline=' + html_text(inventory['baseline_package_count']) + '; candidate=' + html_text(inventory['candidate_package_count']) + '. null means UNKNOWN. First 1000 packages shown; full records in JSON/CSV.</p>'
         content += '<input id="package-filter" aria-label="Filter packages" placeholder="Filter packages…">'
         for package in results['package_results'][:1000]:
-            content += '<details class="package" data-package-id="' + esc(package['id']) + '" data-status="' + esc(package['overall']) + '" data-verification="' + esc(package['verification']) + '"><summary>' + esc(package['scope'] + ':' + package['name'] + ' · ' + package['overall'] + ' · ' + package['verification']) + '</summary>'
+            content += '<details class="package" data-package-id="' + html_text(package['id']) + '" data-status="' + html_text(package['overall']) + '" data-verification="' + html_text(package['verification']) + '"><summary>' + html_text(package['scope'] + ':' + package['name'] + ' · ' + package['overall'] + ' · ' + package['verification']) + '</summary>'
             content += table([[package['baseline_version'], package['candidate_version'], package['abi']['status'], package['api']['status'], package['linking']['status'], package['coverage']['coverage_percent'], package['overall']]], ['GCC baseline version', 'LLVM candidate version', 'ABI', 'API', 'Linking', 'Complete coverage %', 'Overall'])
             # Full symbol sets remain in JSON; a bounded per-package preview avoids huge DOMs.
             preview = {k: package[k] for k in ('id', 'match_status', 'replacement_hint', 'finding_ids', 'missing_interfaces', 'limitations', 'evidence')}
@@ -476,23 +473,23 @@ def generate(output: Path, a: dict[str, Any], b: dict[str, Any], results: dict[s
             content += table([[k, v] for k, v in preview.items()], ['Detail (bounded preview)', 'Value']) + '</details>'
         content += '<h3>Candidate-only inventory (first 1000)</h3>' + table([[p['package']['name'], p['package']['version'], p['reason']] for p in inventory['candidate_additions'][:1000]], ['Package', 'Version', 'Assessment boundary'])
         integrity = results['finding_integrity']
-        content += '<p>Finding integrity: ' + esc({k:v for k,v in integrity.items() if k!='deduplicated'} |
+        content += '<p>Finding integrity: ' + html_text({k:v for k,v in integrity.items() if k!='deduplicated'} |
                                                 {'deduplicated_ids':len(integrity['deduplicated'])}) + '</p>'
         content += '<h2>Detailed differences</h2><input id="filter" aria-label="Filter findings" placeholder="Filter findings…">'
         content += f'<p>First {finding_preview} findings shown. Complete details are in results.json and findings.csv.</p>'
         for item in results['findings'][:finding_preview]:
-            content += '<details class="finding" data-finding-id="' + esc(item['id']) + '" data-status="' + esc(item['status']) + '"><summary>' + esc(f"{item['severity']} · {item['status']} · {item['component']} · {item['interface']}") + '</summary>'
+            content += '<details class="finding" data-finding-id="' + html_text(item['id']) + '" data-status="' + html_text(item['status']) + '"><summary>' + html_text(f"{item['severity']} · {item['status']} · {item['component']} · {item['interface']}") + '</summary>'
             content += table([[k, v] for k, v in item.items()], ['Field', 'Value'])
             content += '</details>'
         for title, key in [('Missing interfaces', 'missing_interfaces'), ('Normalized differences', 'normalized_differences')]:
             selected = set(results[key])
             preview = list(islice((f for f in results['findings'] if f['id'] in selected), 1000))
             content += '<h2>' + title + '</h2><p>Total: ' + str(len(selected)) + '; shown: ' + str(len(preview)) + '; hidden: ' + str(len(selected) - len(preview)) + '.</p>' + table([[f['id'], f['component'], f['interface'], f['potential_impact']] for f in preview], ['ID', 'Component', 'Interface', 'Reason / impact'])
-        content += '<h2>Normalization policy</h2><ul>' + ''.join('<li>' + esc(v) + '</li>' for v in results['normalization_policy']) + '</ul>'
+        content += '<h2>Normalization policy</h2><ul>' + ''.join('<li>' + html_text(v) + '</li>' for v in results['normalization_policy']) + '</ul>'
         content += '<h2>Limitations</h2>' + table([[x['dimension'], x['component'], x['reason']] for x in results['limitations']], ['Dimension', 'Component', 'Reason'])
-        content += '<p>Excluded dimensions: ' + esc(results['excluded_dimensions']) + '</p>'
+        content += '<p>Excluded dimensions: ' + html_text(results['excluded_dimensions']) + '</p>'
         if handoff:
             from .run_summary import completion_text
-            content = '<p>'+esc(completion_text(handoff))+'</p>'+content
+            content = '<p>'+html_text(completion_text(handoff))+'</p>'+content
         template = (Path(__file__).resolve().parents[2] / 'assets' / 'report_template.html').read_text()
         (output / 'index.html').write_text(template.replace('{{CONTENT}}', content))

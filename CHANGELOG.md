@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.6.0-rc9
+
+- Display mixed compiler runtimes, transitions, closure coverage and other structured report fields as readable text. CSV, manifest and run-summary data formats are unchanged.
+
 ## 1.6.0-rc8
 
 - Render prebuilt binary risk and candidate self-consistency as readable answers in Markdown, HTML and batch reports. Machine-readable verdicts and compatibility rules are unchanged.

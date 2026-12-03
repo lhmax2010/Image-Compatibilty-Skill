@@ -12,9 +12,18 @@ function node(tag, text, parent, className) {
 }
 function link(parent, label, route) { const a = node('a', label, parent); a.href = '#/' + route; return a; }
 function enc(value) { return encodeURIComponent(value); }
+function displayValue(value) {
+  if (value === null || value === undefined) return 'Not recorded';
+  if (Array.isArray(value)) return value.map(item => '- ' + displayValue(item)).join('\n') || 'None recorded';
+  if (typeof value !== 'object') return String(value);
+  return Object.entries(value).map(([label, item]) => {
+    const text = displayValue(item);
+    return label + (item && typeof item === 'object' ? ':\n  ' + text.replaceAll('\n', '\n  ') : ': ' + text);
+  }).join('\n') || 'None recorded';
+}
 function pretty(parent, value, title = 'Details') {
   const d = node('details', undefined, parent); node('summary', title, d);
-  node('pre', JSON.stringify(value, null, 2), d); return d;
+  node('pre', displayValue(value), d); return d;
 }
 function evidence(parent, refs) {
   if (!refs || !refs.length) { node('p', 'Evidence references: UNKNOWN / not recorded', parent); return; }
@@ -40,7 +49,7 @@ function table(parent, columns, rows) {
     for (const [, getter] of columns) {
       const td = node('td', undefined, tr), value = getter(row, td);
       if (value !== undefined) {
-        td.textContent = value === null ? 'UNKNOWN' : typeof value === 'object' ? JSON.stringify(value) : String(value);
+        td.textContent = value === null ? 'UNKNOWN' : displayValue(value);
         if (statuses.includes(value) && value) td.className = 'status-' + value;
       }
     }
@@ -139,7 +148,7 @@ async function render() {
       await findings(app, {group: id});
     } else if (route === 'finding') {
       const data = await api('finding', {id}); if (token !== generation) return;
-      node('h2', data.id + ' · ' + data.status, app); node('pre', JSON.stringify(data, null, 2), app); evidence(app, data.evidence);
+      node('h2', data.id + ' · ' + data.status, app); node('h3', 'Original finding payload (JSON)', app); node('pre', JSON.stringify(data, null, 2), app); evidence(app, data.evidence);
       const ownership = data.package_ownership || {};
       for (const [role, side] of [['consumer', ownership.consumer_image || data.consumer_image || 'baseline'], ['candidate_provider', 'candidate'], ['root_consumer', data.root_consumer_image || 'baseline']]) {
         for (const owner of ownership[role]?.owners || []) { const p = node('p', role + ': ', app); link(p, owner, 'package/' + enc(side) + '/' + enc(owner)); }

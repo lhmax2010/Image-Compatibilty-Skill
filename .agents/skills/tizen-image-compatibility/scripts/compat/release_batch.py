@@ -9,6 +9,7 @@ import sys
 import tarfile
 
 from .core import InputError, canonical, digest, hash_file, load_config
+from .report_text import html_text
 from .run_summary import verdict_rows
 from .release_plan import SIDES, save
 from .release_stages import Stages, prepare_side
@@ -120,7 +121,7 @@ def batch(plan,output,engine_config=None):
                   'blocked_pairs':[r['profile'] for r in rows if not r['report_generated']]}
         save(output/'batch-summary.json',result)
         page = ['<!doctype html><meta charset="utf-8"><title>Batch report</title><h1>Batch report</h1>',
-                '<p>'+html.escape(json.dumps(totals))+'</p>']
+                '<pre>'+html_text(totals)+'</pre>']
         for row in rows:
             page.append('<h2>'+html.escape(row['profile'])+'</h2>')
             if row.get('report'):
@@ -128,6 +129,6 @@ def batch(plan,output,engine_config=None):
             for label, answer in verdict_rows(row.get('verdicts', {})):
                 page.append('<p><strong>'+html.escape(label)+':</strong> '+html.escape(answer)+'</p>')
             details = {k:v for k,v in row.items() if k != 'verdicts'}
-            page.append('<pre>'+html.escape(json.dumps(details,indent=2))+'</pre>')
+            page.append('<pre>'+html_text(details)+'</pre>')
         (output/'batch-index.html').write_text('\n'.join(page))
         return result
