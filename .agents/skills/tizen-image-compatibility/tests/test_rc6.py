@@ -15,6 +15,10 @@ class ReportTests(ReplayFixture):
         m['filesystem'] = [{'path':'/modules'},{'path':'/hal'}]
         self.assertEqual(boot_parts(m)['modules']['elf_paths'],1)
         self.assertEqual(boot_parts(m)['hal']['installed_rpm'],'NOT_APPLICABLE')
+        from compat.image_verdicts import candidate_verdict
+        answer = candidate_verdict(m,self.config)
+        self.assertEqual(answer['status'],'NOT_EXECUTED')
+        self.assertNotIn('failed',answer)
         m['filesystem'].append({'path':'/usr/bin'})
         self.assertIsNone(boot_parts(m))
 

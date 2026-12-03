@@ -60,6 +60,8 @@ def candidate_verdict(m,config,loader_counts=None):
     from .test_scope import TestScope
     if 'linking' not in config['analysis']['modes']:
         return not_executed('Linking checks were disabled.')
+    if boot_parts(m) is not None:
+        return not_executed('Boot partitions omit the candidate system provider set.')
     repo = m.get('repository')
     objects = m['elf_objects']
     if not repo and config['loader']['environments'].get('candidate',m.get('loader_environment')):
@@ -79,6 +81,7 @@ def candidate_verdict(m,config,loader_counts=None):
         model = 'RPM_AVAILABLE_SET' if repo else 'IMAGE_AVAILABLE_SET'
         providers = Providers(objects)
         summary = Counter(satisfied=0, failed=0, unknown=0)
+        evaluated = 0
         scoped = TestScope(config)
         for o in objects:
             if not runtime_object(o) or (scoped.mode=='exclude' and scoped.matches(o.get('package_path') or o['path'])):
@@ -89,6 +92,7 @@ def candidate_verdict(m,config,loader_counts=None):
                 summary['unknown'] += 1
                 continue
             for req in obligations(o):
+                evaluated += 1
                 state = providers.evaluate(abi,o.get('needed',[]),req)
                 weak = req[0]!='COPY_RELOCATION' and req[-1]
                 if state=='SATISFIED':
@@ -97,6 +101,8 @@ def candidate_verdict(m,config,loader_counts=None):
                     summary['failed'] += 1
                 else:
                     summary['unknown'] += 1
+        if not evaluated:
+            return not_executed('No candidate requirements could be evaluated from the collected inventories.')
     if not sum(summary.values()):
         return not_executed('No applicable candidate requirements were evaluated.')
     partial = summary['unknown'] or not complete

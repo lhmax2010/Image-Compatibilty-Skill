@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.6.0-rc6
+
+- Bound requirement closure memory and publish separate prebuilt and candidate verdicts, content coverage, boot partition scope and run provenance.
+
 ## v1.6.0-rc5
 
 - Compare image available-set requirements and module import CRCs. Reuse ELF facts by content and verify the distributed version title.
