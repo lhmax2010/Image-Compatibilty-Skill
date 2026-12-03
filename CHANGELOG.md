@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.6.0
+
+- Publish the PM-authorized HQ package following rc9 verification.
+
 ## 1.6.0-rc9
 
 - Display mixed compiler runtimes, transitions, closure coverage and other structured report fields as readable text. CSV, manifest and run-summary data formats are unchanged.

@@ -510,3 +510,7 @@ PM accepted the corrected v1.6.0-rc7 HQ candidate with SHA-256 `f77d79990cf6791e
 The PM verified the rc8 candidate digest, all 76 shipped scripts, disclosure checks, the 433-test package suite and all nine demo scenarios. The restored repository contained 147 commits on its sole branch at `1317bb7`.
 
 For rc9, present the compiler-runtime counts and closure coverage separately for each side and label the evidence scope. Keep machine-readable records and explicitly labelled original evidence available. Exercise all demo-generated Markdown reports as a package acceptance check.
+
+## PM authorized 1.6.0
+
+The PM verified the rc9 HQ candidate and authorized version 1.6.0. Build the final HQ archive twice from a pinned commit and require byte identity, internal checksums, shipped-script equality, disclosure guards, the unpacked test suite, nine demos and T-MARKDOWN-CLEAN. Preserve the earlier archives.
