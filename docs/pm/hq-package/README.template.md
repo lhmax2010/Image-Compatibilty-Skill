@@ -56,6 +56,8 @@ Start with `index.html` or `summary.md`. **Report complete. Analysis coverage: â
 | Kernel modules | Compare vermagic and classic versioned import CRCs. A changed CRC flags a contract difference. Missing sections leave gaps. |
 | Provenance | Check tool version, commit or packaged file digest, input identities, effective configuration digest, collector versions and times before comparing runs. |
 
+Read the candidate self-consistency counts together. **Failed** counts requirements with a confirmed failure in the stated scope. **Satisfied** counts requirements for which the check found supporting evidence. **Not determinable** is the report wording for the `unknown` counter. It includes unresolved checks or incomplete object inventories. When failed is zero and unknown is positive, the status is **UNKNOWN**: the check found no confirmed failure, and the unresolved cases keep coverage partial. **NOT_EXECUTED** means the check did not run and has no measured counts.
+
 `run-summary.json` records statuses, coverage, gates and artifact integrity. Use `findings.csv`, `results.json` and `evidence/` to trace individual findings. Resource, symbol, requirement and package CSVs support independent counting. Distinguish boot-package scope from a complete runtime filesystem.
 
 Exit 0 means the configured gate passed. Exit 1 can accompany a completed report with a confirmed break or failed gate. Exit 2 indicates invalid invocation or input. Exit 3 covers execution or integrity failures and partial workflow objectives. Read the reason before deciding whether to rerun.
