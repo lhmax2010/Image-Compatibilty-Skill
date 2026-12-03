@@ -1,0 +1,100 @@
+# Tizen Image Compatibility Skill v@VERSION@
+
+Compare a baseline build with a candidate on Linux. The offline workflow examines what baseline consumers need, what the candidate supplies, and which conclusions the evidence supports. Run commands below from the extracted package directory.
+
+## 1. Package contents
+
+| Location | Use |
+|---|---|
+| `tizen-image-compatibility/` | Install this entire directory in the agent's skills folder, or use its CLI directly |
+| `tizen-image-compatibility/examples/` | Sample configuration, observed synthetic results and an HTML overview |
+| `demo/run_demo.sh` | Recreate nine examples, including their complete reports |
+| `SHA256SUMS` | Check every delivered file against its digest |
+
+## 2. Requirements
+
+Use Linux, Python 3.10 or later, and GNU readelf. RPM payload analysis additionally needs RPM query and extraction tools. The demo needs GCC, G++ and binutils. YAML configuration needs PyYAML. Optional tools include filesystem extractors, c++filt for review priority, and abidiff for DWARF evidence. The offline comparison runs unprivileged.
+
+## 3. Quick start
+
+```bash
+sha256sum --quiet -c SHA256SUMS
+skill=tizen-image-compatibility
+python3 "$skill/scripts/compat_workflow.py" doctor
+bash demo/run_demo.sh demo-output
+```
+
+Use a fresh demo output directory. The nine checks cover tool availability, static changes, partial workflow coverage, owner decisions, test scope, resource growth, candidate dependencies, module CRCs, and a batch with one blocked pair. The last check repeats the batch and verifies stage reuse. Read the per-scenario reports or open the [packaged example overview](tizen-image-compatibility/examples/index.html).
+
+## 4. Running on real inputs
+
+Keep report and work directories separate from the inputs. Supply the old build as baseline. These commands use relative example locations.
+
+```bash
+engine="$skill/scripts/tizen_compat.py"
+workflow="$skill/scripts/compat_workflow.py"
+python3 "$engine" --baseline inputs/old-rpms --candidate inputs/new-rpms --rpm-mode payload --mode static --output reports/repository
+python3 "$engine" --baseline inputs/old-root --candidate inputs/new-root --mode static --output reports/rootfs
+python3 "$engine" --baseline inputs/old.tar.gz --candidate inputs/new.tar.gz --mode static --output reports/archive
+python3 "$workflow" plan --baseline inputs/old-images --candidate inputs/new-images --output plans/current --work reports/batch
+python3 "$workflow" batch --plan plans/current/plan.json --output reports/batch
+```
+
+Inspect the plan for ambiguous, unpaired or unsupported inputs. Repeat the last command with the same plan and output to verify and resume eligible stages. Open `reports/batch/batch-index.html` for completed reports and blocked pairs. For a single configured job, copy `examples/workflow.json` from the skill, set paths relative to the job file, then run `plan --config job.json`, `run --config job.json`, and `summary --output reports/job` through the workflow CLI.
+
+## 5. Reading the results
+
+Start with `index.html` or `summary.md`. **Report complete. Analysis coverage: …** describes two distinct results. A complete report can document partial or absent verification.
+
+| Question or measure | How to interpret it |
+|---|---|
+| Risk to prebuilt binaries | Which baseline interfaces a candidate can still supply. Inspect confirmed breaks, pending reviews and the covered scope. |
+| Is the candidate itself complete? | The available-set check counts satisfied, failed and unknown requirements within the supplied input. `NOT_EXECUTED` means that the check did not run. Actual loader selection needs target environment evidence. |
+| Coverage | Path coverage counts each eligible path. Unique-content coverage counts repeated identical bytes once. Compare numerators, denominators and omissions for both sides. |
+| Resources | Read side totals, measured and unmeasured counts, paired deltas and the largest changes by object, package or directory. Size does not change the compatibility verdict. Package installed bytes describe the selected package scope. |
+| Compiler runtimes | Counts describe observed C++ runtimes and unwinders. Mixed or missing evidence deserves inspection. Runtime correctness requires execution evidence. |
+| Kernel modules | Compare vermagic and classic versioned import CRCs. A changed CRC flags a contract difference. Missing sections leave gaps. |
+| Provenance | Check tool version, commit or packaged file digest, input identities, effective configuration digest, collector versions and times before comparing runs. |
+
+`run-summary.json` records statuses, coverage, gates and artifact integrity. Use `findings.csv`, `results.json` and `evidence/` to trace individual findings. Resource, symbol, requirement and package CSVs support independent counting. Distinguish boot-package scope from a complete runtime filesystem.
+
+Exit 0 means the configured gate passed. Exit 1 can accompany a completed report with a confirmed break or failed gate. Exit 2 indicates invalid invocation or input. Exit 3 covers execution or integrity failures and partial workflow objectives. Read the reason before deciding whether to rerun.
+
+## 6. Owner review
+
+Start with `weak-export-review.csv`. Its detail file contains individual symbols. Tier 1 prioritizes public-package groups requiring individual review. In tier 2 all members of such a group have a `MANGLING_CHANGED` candidate. This tag records a different spelling with the same demangled label. It does not prove the old linker identity remains available. Other groups are tier 3. Check the coverage note when demangling evidence is missing.
+
+Copy the review CSV, fill in decision, reviewer and rationale, then apply it to the collected manifests in a fresh report directory.
+
+```bash
+python3 "$engine" --reuse reports/repository --review-decisions decisions.csv --mode static --output reports/reviewed
+```
+
+Unresolved cases remain UNKNOWN. Review applies to eligible weak C++ copies, unique C++ data and executable exports. Test-scoped changes are listed separately. Check the remaining confirmed findings after applying decisions.
+
+## 7. Feature status
+
+| Feature | Status and conditions |
+|---|---|
+| ELF, RPM payload and metadata, resource summaries, owner review, local images and resumable batches | Available |
+| Known standard EROFS layouts | Available with matching local extraction tools and supported features |
+| VD EROFS with unrecognized features and VDFS partitions | In development. A trusted vendor extractor and any required companion data are needed. |
+| Permission and security metadata fidelity in non-root batch extraction | Not available. Validate ownership, capabilities and security labels independently. |
+| HTTPS archive inputs | In development. Provide local verified inputs. |
+| Loader simulation and on-device runtime probes | Preview. Require matched loader evidence or separately authorized device execution. |
+
+## 8. Known limitations
+
+Incomplete inventories cannot establish that an interface was removed. Consumers outside the input, loader search order, interposition and dynamic loading can remain UNKNOWN. RPM repositories describe available archives. Confirm the installed set against the product image. Resource measurements cover artifacts. Device memory consumption, boot timing and package transaction effects need other evidence.
+
+DWARF comparison requires matching debug data. Large enhanced SQLite reports need independently verified disk capacity. Full-size SQLite acceptance, a matched two-image runtime matrix and independent target supervision remain open. Linux is the verified platform. SDKs, target access and vendor extractors are optional external inputs.
+
+## 9. More documentation and tests
+
+Read [Quick start](tizen-image-compatibility/references/QUICK_START.md), [Workflow](tizen-image-compatibility/references/workflow.md), [Correctness rules](tizen-image-compatibility/references/correctness.md), [Image preparation](tizen-image-compatibility/references/image_preparation.md), and [Report schema](tizen-image-compatibility/references/report_schema.md).
+
+Run the installed unit suite and retain the skip reasons for optional toolchains.
+
+```bash
+python3 -m unittest discover -s tizen-image-compatibility/tests -v
+```
