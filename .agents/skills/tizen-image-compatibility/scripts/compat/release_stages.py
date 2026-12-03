@@ -123,15 +123,32 @@ def ext_tree(image, target, log):
                 raise InputError('Unexpected filesystem extraction diagnostic; inspect the stage log')
     if not any(target.iterdir()):
         raise InputError('Extractor produced an empty partition')
-    target.chmod(0o700)
-    for directory, dirs, files in os.walk(target,followlinks=False):
+    normalize_copy_modes(target,log.with_suffix('.modes.json'))
+
+
+def normalize_copy_modes(target,record):
+    # Only the new, private extraction is adjusted. Keep the observed modes in
+    # a separate receipt and leave original-image permission coverage unknown.
+    changed = {}
+    def accessible(path, mode):
+        original = stat.S_IMODE(mode)
+        required = 0o700 if stat.S_ISDIR(mode) else 0o400
+        access = (original & ~0o6000) | required
+        if original != access:
+            changed[path.relative_to(target).as_posix()] = {'extracted':original,'working_copy':access}
+            path.chmod(access)
+    accessible(target,target.stat().st_mode)
+    def fail(error):
+        raise error
+    for directory, dirs, files in os.walk(target,followlinks=False,onerror=fail):
         for name in dirs+files:
             path = Path(directory)/name
             mode = path.lstat().st_mode
             if not (stat.S_ISREG(mode) or stat.S_ISDIR(mode) or stat.S_ISLNK(mode)):
                 raise InputError('Unusable special file in extracted tree')
-            if not stat.S_ISLNK(mode) and mode & 0o6000:
-                path.chmod(stat.S_IMODE(mode) & ~0o6000)
+            if not stat.S_ISLNK(mode):
+                accessible(path,mode)
+    save(record,changed)
 
 
 def filesystem(entry, archive, parts, out, config):

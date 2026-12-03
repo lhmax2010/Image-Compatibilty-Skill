@@ -122,3 +122,25 @@ class BatchTests(unittest.TestCase):
         with self.assertRaisesRegex(InputError,'checksum mismatch'):
             inspect(entry,{},DEFAULTS)
         self.assertEqual(entry['checksum'],'MISMATCH')
+
+    def test_restrictive_working_copy_modes_remain_hashable(self):
+        from compat.release_stages import normalize_copy_modes
+        from compat.preparation import identity
+        from compat.core import DEFAULTS
+        import json
+        root = self.base/'copy'
+        child = root/'private'
+        child.mkdir(parents=True)
+        item = child/'payload'
+        item.write_bytes(b'fixture')
+        item.chmod(0)
+        child.chmod(0)
+        outside = self.base/'original'
+        outside.write_bytes(b'original')
+        outside.chmod(0o640)
+        (root/'link').symlink_to(outside)
+        record = self.base/'modes.json'
+        normalize_copy_modes(root,record)
+        self.assertEqual(identity(root,DEFAULTS)['bytes'],7)
+        self.assertEqual(json.loads(record.read_text())['private/payload'],{'extracted':0,'working_copy':0o400})
+        self.assertEqual(outside.stat().st_mode & 0o777,0o640)
