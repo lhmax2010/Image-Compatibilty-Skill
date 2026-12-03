@@ -26,7 +26,7 @@ class DeliveryTests(unittest.TestCase):
                 builder.guard(root, set())
             for value in ('126.255.255.255', '128.0.0.0', '0.0.0.1', '192.0.2.1',
                           'http://[2001:db8::1]:80', 'fe80::a%dev', '::ffff:127.0.0.1',
-                          '1:2:3:4:5:6:7:8', '::'):
+                          '1:2:3:4:5:6:7:8', 'address:2001:db8::1', '::'):
                 with self.subTest(value=value):
                     sample.write_text(value)
                     with self.assertRaisesRegex(ValueError, 'Disclosure guard'):
