@@ -105,3 +105,30 @@ class ImageTests(ReplayFixture):
         version = (SKILL/'VERSION').read_text().strip()
         titles = [s for s in (SKILL/'SKILL.md').read_text().splitlines() if s.startswith('# ')]
         self.assertEqual(titles,[f'# Tizen Image Compatibility v{version}'])
+
+    def test_t_img_rootfs_cli(self):
+        import shutil
+        import subprocess
+        from make_synthetic_fixture import create
+        from tizen_compat import main
+
+        compiler = shutil.which('gcc')
+        if not compiler:
+            self.skipTest('GCC is needed to build the synthetic ELF pair')
+        roots = self.base/'roots'
+        create(roots)
+        lib = roots/'baseline/usr/lib'
+        source = self.base/'consumer.c'
+        source.write_text('extern int public_removed(void); int call(void){return public_removed();}')
+        consumer = lib/'consumer'
+        subprocess.run([compiler,'-shared','-fPIC','-nostdlib',str(source),'-L'+str(lib),
+                        '-lsynthetic','-o',str(consumer)],check=True,timeout=30)
+        shutil.copyfile(consumer,roots/'candidate/usr/lib/consumer')
+        config = self.base/'modes.json'
+        config.write_text(json.dumps({'analysis':{'modes':['linking']}}))
+        rc = main(['--baseline',str(roots/'baseline'),'--candidate',str(roots/'candidate'),
+                   '--mode','static','--config',str(config),'--output',str(self.base/"image-result")])
+        self.assertEqual(rc,1)
+        stats = json.loads((self.base/"image-result"/'run-summary.json').read_text())['statistics']['requirements']
+        self.assertEqual(stats['scope'],'IMAGE_AVAILABLE_SET')
+        self.assertEqual(stats['by_kind']['VERSIONED_IMPORT']['failed'],1)
