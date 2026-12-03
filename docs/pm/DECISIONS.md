@@ -498,3 +498,7 @@ The image-pair v2 comparison restricted the input by installed-package lists and
 Both sides used the shared-latest base fallback and the builds were two months apart. The negative missing-package counters (−5 / −4) indicate possible excess selections during normalization. Reconcile list membership in image-pair v3.
 
 D-VERDICT-RENDER. Present both existing verdicts as readable answers in human-facing reports. Preserve the underlying fields, status values and counting rules.
+
+## Owner decision on GitHub access
+
+Use ordinary `git push` and `git pull` on `main` only. Read-only `git fetch` is permitted. The owner prohibits tags, GitHub Releases, GitHub Actions, workflow runs and dispatches, the GitHub CLI and GitHub API calls. Run compilation, regression tests and whitespace checks locally before pushing.
