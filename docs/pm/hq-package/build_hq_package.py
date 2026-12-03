@@ -1,14 +1,11 @@
 """Build, extract and accept a deterministic HQ delivery from one Git commit."""
 import argparse
 import hashlib
-import json
 import os
 from pathlib import Path, PurePosixPath
 import re
-import shutil
 import socket
 import subprocess
-import tarfile
 import tempfile
 
 SKILL = 'tizen-image-compatibility'
@@ -60,6 +57,8 @@ def copy_tree(commit,root):
         if kind!='blob' or mode not in ('100644','100755'):
             raise ValueError('Unexpected Git entry: '+path)
         payload = git('cat-file','blob',oid)
+        if path == SOURCE+'/examples/runtime-workflow.json':
+            payload = payload.replace(b'/path/to/', b'inputs/')
         if dest.suffix=='.md':
             def heading(match):
                 return match[1]+'v'+VERSIONS[match[2]]
@@ -103,6 +102,14 @@ def sandbox(work, cmd):
     for name in ('bin','sbin','lib','lib64'):
         if Path('/'+name).exists():
             args += ['--symlink','usr/'+name,'/'+name]
+    # RPM checks the payload prefix for free space even during a database-only test.
+    # Present a private writable share directory with read-only host entries.
+    share = work/'test-share'
+    if not share.exists():
+        share.mkdir()
+        for entry in Path('/usr/share').iterdir():
+            (share/entry.name).symlink_to('/run/readonly-share/'+entry.name)
+    args += ['--ro-bind','/usr/share','/run/readonly-share','--bind',str(share),'/usr/share']
     args += ['--bind',str(work),'/work','--size',str(4*1024**3),'--tmpfs','/tmp',
              '--dir','/var/tmp','--chdir','/work','--clearenv']
     for k,v in {'PATH':'/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin','HOME':'/work/home',
@@ -169,6 +176,9 @@ def main():
             raise ValueError('Unexpected installed file inventory')
         sandbox(work,['python3','-m','unittest','discover','-s','unpacked/'+name+'/'+SKILL+'/tests','-v'])
         sandbox(work,['bash','unpacked/'+name+'/demo/run_demo.sh','/tmp/acceptance-run'])
+        if checks(installed) != (root/'SHA256SUMS').read_text() or (installed/'SHA256SUMS').read_bytes() != (root/'SHA256SUMS').read_bytes():
+            raise ValueError('Package changed during acceptance')
+        print('Rebuilt archive',sha(candidate),candidate.stat().st_size,'bytes,',sum(1 for _ in files(installed)),'files',flush=True)
         guard(installed,deny)
         os.link(candidate,completed)
         print('PASS',sha(completed),completed.name,completed.stat().st_size,'bytes,',sum(1 for _ in files(installed)),'files')

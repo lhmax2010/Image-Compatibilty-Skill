@@ -2,7 +2,6 @@
 import csv
 import html
 import json
-import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -211,9 +210,17 @@ if __name__=='__main__':
     (out/'demo-summary.json').write_text(json.dumps(facts,indent=2)+'\n')
     if len(sys.argv)>2:
         examples=Path(sys.argv[2])
+        # Export real, stable report rows. Full reports contain paths and run-specific evidence.
+        for source, name in [('resources/resource-summary.csv','size-totals.csv'),
+                             ('resources/resource-objects.csv','size-objects.csv'),
+                             ('pending/weak-export-review.csv','owner-review.csv'),
+                             ('decisions.csv','owner-decisions.csv')]:
+            shutil.copyfile(out/source,examples/name)
         (examples/'demo-summary.json').write_text(json.dumps(facts,indent=2)+'\n')
         (examples/'index.html').write_text('<!doctype html><meta charset="utf-8"><title>Synthetic examples</title>'
             '<h1>Observed synthetic examples</h1><ol>'+''.join('<li>'+html.escape(f['observation'])+
             '<pre>'+html.escape(json.dumps(f['measured'],indent=2))+'</pre></li>' for f in facts)+'</ol>\n')
         (examples/'README.md').write_text('# Synthetic examples\n\nOpen [the observed results](index.html) or '
-            '[the measured counts](demo-summary.json). Run the included demo for complete reports and evidence.\n')
+            '[the measured counts](demo-summary.json). Inspect [resource totals](size-totals.csv), '
+            '[individual objects](size-objects.csv), [the review queue](owner-review.csv) or '
+            '[the filled decisions](owner-decisions.csv). Run the included demo for complete reports and evidence.\n')
