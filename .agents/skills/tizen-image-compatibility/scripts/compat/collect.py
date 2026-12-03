@@ -2,6 +2,9 @@
 from __future__ import annotations
 
 from concurrent.futures import ThreadPoolExecutor
+import copy
+from threading import Lock
+from concurrent.futures import Future
 import io
 import json
 import os
@@ -14,7 +17,7 @@ from typing import Any
 from .report_io import evidence_path, open_payload
 from .core import (DEFAULT_CAPTURE_BYTES, VERSION, SCHEMA, Tools, atomic_output, canonical, digest, expected_collectors,
                    hash_file, limitation)
-from .elf import ELF_INVENTORY_REVISION, collect_elf
+from .elf import ELF_INVENTORY_REVISION, collect_elf, raw_header
 from .images import Image
 from .packages import collect_package_inventory
 from .source import normalize_text, parse_header
@@ -230,15 +233,12 @@ def collect(image: Image, name: str, label: str, mode: str, tools: Tools,
             m['limitations'].append(limitation('filesystem', f'Unreadable: {exc.strerror}', virtual))
     for error in image.errors:
         m['limitations'].append(limitation('filesystem', f'Directory traversal failed: {error.strerror}', '*'))
-    def elf_job(job: tuple[Path, str]) -> dict[str, Any]:
-        path, virtual = job
-        cap = tools.config['analysis']['max_readelf_bytes']
-        def stamp():
-            metadata = path.stat()
-            return (metadata.st_ino, metadata.st_dev, metadata.st_size, metadata.st_mtime_ns, metadata.st_ctime_ns)
+    def stamp(path):
+        metadata = path.stat()
+        return (metadata.st_ino, metadata.st_dev, metadata.st_size, metadata.st_mtime_ns, metadata.st_ctime_ns)
 
-        before = stamp()
-        content_sha256 = hash_file(path)
+    def collect_content(path, virtual, before, content_sha256):
+        cap = tools.config['analysis']['max_readelf_bytes']
         key = digest(canonical([VERSION, CACHE_REVISION, ELF_INVENTORY_REVISION, cap, mode, virtual, content_sha256,
                                 tools.versions.get('readelf'), tools.versions.get('nm')]).encode())
         cache_file = cache / (key + '.json') if cache else None
@@ -258,13 +258,13 @@ def collect(image: Image, name: str, label: str, mode: str, tools: Tools,
                     if digest(blob) != Path(ref).stem:
                         raise ValueError('Cache evidence digest mismatch')
                     tools.store_evidence(io.BytesIO(blob), Path(ref).stem)
-                if stamp() != before:
+                if stamp(path) != before:
                     raise ValueError('ELF source changed during collection')
                 return stored | {'sha256':content_sha256}
             except (OSError, ValueError):
                 pass
         obj = collect_elf(path, virtual, tools, mode)
-        if stamp() == before:
+        if stamp(path) == before:
             obj['sha256'] = content_sha256
         else:
             obj.update(complete=False, resolution_metadata_complete=False, export_inventory_complete=False,
@@ -282,6 +282,37 @@ def collect(image: Image, name: str, label: str, mode: str, tools: Tools,
                 # Caching is optional. Keep accepted analysis when publication fails.
                 pass
         return obj
+    pending = {}
+    lock = Lock()
+
+    def elf_job(job):
+        path, virtual = job
+        before = stamp(path)
+        content = hash_file(path)
+        with lock:
+            first = content not in pending
+            if first:
+                pending[content] = Future()
+            task = pending[content]
+        if first:
+            try:
+                task.set_result(collect_content(path,virtual,before,content))
+            except BaseException as error:
+                task.set_exception(error)
+                raise
+        obj = task.result()
+        if not first:
+            obj = copy.deepcopy(obj)
+            obj['path'] = virtual
+        if stamp(path) != before:
+            obj = obj | dict(complete=False,resolution_metadata_complete=False,export_inventory_complete=False,
+                             export_inventory_status='UNKNOWN',export_inventory_reason_code='OBJECT_INCOMPLETE',
+                             error='ELF source changed during collection',sha256=None)
+        if not obj.get('complete'):
+            tools.records.append(dict(tool='readelf',side=label,path=virtual,reason_code='OBJECT_INCOMPLETE',
+                                      returncode=obj.get('readelf_exit_code'),header=raw_header(path)))
+        return obj
+
     if 'readelf' in collectors:
         pool = ThreadPoolExecutor(max_workers=tools.config['analysis']['workers'])
         try:

@@ -53,3 +53,49 @@ class ImageTests(ReplayFixture):
                              (equal,changed,gap))
             self.assertEqual(len([r for r in rows if r['severity']=='INFO']),2)
             self.assertEqual(len([r for r in rows if r['severity']=='HIGH']),1-gap)
+
+    def test_t_same_content(self):
+        from unittest.mock import patch
+        from compat.collect import collect
+        from compat.images import Image
+        from compat.elf import collect_elf
+        root = self.base/'root'
+        root.mkdir()
+        header = bytearray(52)
+        header[:7] = b'\x7fELF\x01\x01\x01'
+        header[18] = 40
+        for name in ('one','two'):
+            (root/name).write_bytes(header)
+        self.config['analysis']['modes'] = ['elf']
+        image = Image(root,self.workspace,self.tools,'baseline')
+        failed = dict(returncode=1,error='',stdout='',stderr='bad header',stdout_truncated=False,
+                      stdout_evidence='evidence/x',stderr_evidence='evidence/y')
+        with patch('compat.collect.collect_elf',wraps=collect_elf) as extract, patch.object(
+                self.tools,'run', return_value=failed) as tool_run:
+            m = collect(image,'fixture','baseline','quick',self.tools,self.workspace)
+        self.assertEqual(extract.call_count,1)
+        self.assertEqual(tool_run.call_count,1)
+        a,b = m['elf_objects']
+        self.assertEqual([a['path'],b['path']],['/one','/two'])
+        self.assertEqual(a['evidence'],b['evidence'])
+        rows = [r for r in self.tools.records if r.get('reason_code')=='OBJECT_INCOMPLETE']
+        self.assertEqual(len(rows),2)
+        self.assertEqual(rows[0]['header'],dict(file_size=52,type=0,machine=40,
+                         e_shnum=0,e_phnum=0,e_shstrndx=0,**{'class':'ELF32'}))
+        self.assertIn('returncode',rows[0])
+
+    def test_optional_note_exit(self):
+        from unittest.mock import patch
+        from compat.elf import collect_elf
+        sample = self.base/'example'
+        sample.write_bytes(b'fixture')
+        output = ('  Class: ELF64\n  Type: DYN\n  Machine: Synthetic\n'
+                  '  [ 0] NULL 000000 000000 000000 00 0 0 0\n')
+        response = dict(returncode=1,error='',stdout=output,stderr='',stdout_truncated=False,
+                        stderr_truncated=False,stdout_evidence='evidence/x',stderr_evidence='evidence/y')
+        with patch.object(self.tools,'path',return_value='readelf'), patch.object(
+                self.tools,'run',side_effect=[response,response|{'returncode':0}]) as run:
+            result = collect_elf(sample,'/sample',self.tools,'quick')
+        self.assertTrue(result['complete'])
+        self.assertEqual(result['notes_status'],'NOT_VERIFIED')
+        self.assertNotIn('-n',run.call_args.args[0])

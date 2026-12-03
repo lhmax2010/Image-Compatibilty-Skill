@@ -10,7 +10,7 @@ from .profile import instrumentation
 
 HEADER_KEYS = {'Class': 'class', 'Data': 'endianness', 'OS/ABI': 'osabi',
                'ABI Version': 'abi_version', 'Type': 'type', 'Machine': 'machine', 'Flags': 'flags'}
-ELF_INVENTORY_REVISION = 12
+ELF_INVENTORY_REVISION = 13
 DYNAMIC_SYMBOL_ROW = re.compile(r'^[ \t]*(\d+):[ \t]+([0-9a-fA-F]+)[ \t]+(0[xX][0-9a-fA-F]+|\d+)[ \t]+(\S+)[ \t]+(\S+)'
                                 r'[ \t]+(\S+)[ \t]+(\S+)(?:[ \t](.*))?$')
 DYNSYM_TYPES = frozenset(('NOTYPE', 'OBJECT', 'FUNC', 'SECTION', 'FILE', 'COMMON', 'TLS', 'IFUNC', 'GNU_IFUNC'))
@@ -319,6 +319,23 @@ def diagnostic_classes(stderr):
     return sorted(classes)
 
 
+def raw_header(path):
+    with path.open('rb') as stream:
+        raw = stream.read(64)
+    facts = dict(file_size=path.stat().st_size)
+    if raw[:4] != b'\x7fELF' or len(raw)<16 or raw[4] not in (1,2) or raw[5] not in (1,2):
+        return facts
+    wide = raw[4] == 2
+    if len(raw) < (64 if wide else 52):
+        return facts
+    endian = 'little' if raw[5]==1 else 'big'
+    facts['class'] = 'ELF64' if wide else 'ELF32'
+    for key,offset in [('type',16),('machine',18),('e_phnum',56 if wide else 44),
+                       ('e_shnum',60 if wide else 48),('e_shstrndx',62 if wide else 50)]:
+        facts[key] = int.from_bytes(raw[offset:offset+2],endian)
+    return facts
+
+
 def collect_elf(path: Path, virtual: str, tools: Tools, mode: str, *, bounded=False) -> dict[str, Any]:
     obj: dict[str, Any] = {'path': virtual, 'size': path.stat().st_size, 'complete': False, 'resolution_metadata_complete': False,
                            'local_anchor_rows': 0, 'local_placeholder_rows': 0,
@@ -328,6 +345,19 @@ def collect_elf(path: Path, virtual: str, tools: Tools, mode: str, *, bounded=Fa
         flags = ['-W', '-h', '-l', '-d', '--dyn-syms', '-V', '-S', '-A', '-n']
         cap = tools.config['analysis']['max_readelf_bytes']
         result = tools.run([tool, *flags, str(path)], max_capture_bytes=cap, full_output=True)
+        initial = result
+        if (result['returncode'] == 1 and not result['stderr'] and not result.get('error')
+                and not result['stdout_truncated'] and not result.get('stderr_truncated')):
+            # Some binutils builds return 1 for -n on a valid file with no notes.
+            sections = SECTION_ROWS.findall(result['stdout'])
+            programs = PROGRAM_ROWS.findall(result['stdout'])
+            if (sections and not any(r[2]=='NOTE' for r in sections)
+                    and not any(r[0]=='NOTE' for r in programs)):
+                interfaces = tools.run([tool,*flags[:-1],str(path)],max_capture_bytes=cap,full_output=True)
+                if interfaces['returncode'] == 0:
+                    result = interfaces
+                    obj['notes_status'] = 'NOT_VERIFIED'
+        obj['readelf_exit_code'] = result['returncode']
         relocations = None
         has_copy_candidate = bool(re.search(
             r'^\s*\d+: +[0-9a-fA-F]+ +(?:0[xX][0-9a-fA-F]+|\d+) +OBJECT +\S+ +\S+ +\d+ +\S+@\S+ \(\d+\)$',
@@ -345,6 +375,8 @@ def collect_elf(path: Path, virtual: str, tools: Tools, mode: str, *, bounded=Fa
             obj['module_metadata'] = read_metadata(path,SECTION_ROWS.findall(result['stdout']),word,endian)
         obj['instrumentation'] = instrumentation(obj)
         obj['evidence'] = [result['stdout_evidence'], result['stderr_evidence']]
+        if result is not initial:
+            obj['evidence'].extend([initial['stdout_evidence'], initial['stderr_evidence']])
         obj['complete'] = result['returncode'] == 0 and not result.get('error') and not result['stdout_truncated'] and 'machine' in obj
         if obj['complete'] and not result.get('error') and not result.get('stderr_truncated'):
             obj['elf_runtime_role'] = elf_runtime_role(result['stdout'], obj['size'], result['stderr'])
