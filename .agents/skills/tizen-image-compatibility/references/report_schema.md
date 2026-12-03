@@ -134,3 +134,10 @@ Package list responses defer full coverage/limitations to the individual package
   `TRIGGER_CHANGED` describe static header observations. Runtime reasons
   `MIXED_CXX_RUNTIME` and `MIXED_UNWINDER` describe verified static
   closures. Legacy manifests can omit all the new fields.
+
+Image comparisons can append `statistics.requirements` with scope
+`IMAGE_AVAILABLE_SET`, using the repository report's `by_kind` and `by_reason`
+fields. Compiler-runtime closure counters carry a scope per image.
+`kernel_modules` counts paired module paths, measured version magic and changed
+import CRCs. Missing measurements have separate counters. A module with both
+changes carries both codes in `module_reason_codes`.

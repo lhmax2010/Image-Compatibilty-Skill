@@ -6,3 +6,12 @@ Use the [Quick Start](QUICK_START.md) for an independent CLI install or follow t
 
 The v1.6 [resource and runtime report guide](.agents/skills/tizen-image-compatibility/references/USER_GUIDE.md#resource-budgets-and-runtime-families)
 describes resource CI, RPM header changes and compiler-runtime closure coverage.
+
+### Images without loader configuration
+
+For a static image comparison, read `statistics.requirements` in
+`run-summary.json`. The `IMAGE_AVAILABLE_SET` scope compares baseline consumer
+requirements against the observed ELF providers in each input. The `by_kind`
+counters include satisfied, failed and unknown requirements. Use
+`requirement-findings.csv` for individual changes and the per-side closure
+counters in `compiler_runtime_summary` for mixed-runtime observations.

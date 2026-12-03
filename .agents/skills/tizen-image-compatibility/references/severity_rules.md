@@ -57,3 +57,8 @@ retain exit 3 and take priority.
 
 Compare script hashes and interpreter settings before install or upgrade
 validation. The compiler-runtime mixed checks require a complete closure.
+
+Image available-set requirements use repository obligation grading, including
+the baseline control and incomplete-inventory gate. Module import CRC and
+version magic changes are HIGH UNKNOWN. The module finding records import
+counts and the kernel/module pairing action.

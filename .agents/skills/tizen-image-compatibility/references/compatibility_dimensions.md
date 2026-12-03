@@ -44,3 +44,7 @@ The paired-object transition rows compare gained and dropped families.
 Mixed-family checks reuse the static glibc closure for Rootfs and use
 unique complete providers in the RPM available set for repositories.
 An unresolved, ambiguous or incomplete closure increases the coverage gap.
+
+The kernel dimension reads version magic, dependency metadata and the classic
+64-byte module version records from relocatable module files. It compares by
+image path. The linking dimension also supports an observed image available set.
