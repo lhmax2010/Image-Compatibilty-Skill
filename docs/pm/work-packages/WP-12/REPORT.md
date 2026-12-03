@@ -1,5 +1,7 @@
 # WP-12 HQ delivery checks for PM acceptance
 
+This report covers the corrected rc7 candidate. See the [rc8 rendering and HQ verification report](RC8_REPORT.md) for the subsequent candidate.
+
 ## 1. Changes with SHAs
 
 | Commit | Contents |
