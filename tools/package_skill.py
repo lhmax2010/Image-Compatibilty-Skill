@@ -64,6 +64,9 @@ def package(tree, destination):
     version = entries['VERSION'].decode('ascii').strip()
     if not re.fullmatch(r'\d+\.\d+\.\d+(?:-rc[1-9]\d*)?', version):
         raise ValueError('VERSION must be a semantic release version or numbered release candidate')
+    title = f'# Tizen Image Compatibility v{version}'.encode('ascii')
+    if title not in entries['SKILL.md'].splitlines():
+        raise ValueError('SKILL.md title must match VERSION')
     destination.mkdir(parents=True, exist_ok=False)
     filename = f'{NAME}-v{version}.tar.gz'
     archive = destination/filename

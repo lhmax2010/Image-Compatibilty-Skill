@@ -99,3 +99,9 @@ class ImageTests(ReplayFixture):
         self.assertTrue(result['complete'])
         self.assertEqual(result['notes_status'],'NOT_VERIFIED')
         self.assertNotIn('-n',run.call_args.args[0])
+
+    def test_t_version_header(self):
+        from test_framework import SKILL
+        version = (SKILL/'VERSION').read_text().strip()
+        titles = [s for s in (SKILL/'SKILL.md').read_text().splitlines() if s.startswith('# ')]
+        self.assertEqual(titles,[f'# Tizen Image Compatibility v{version}'])
