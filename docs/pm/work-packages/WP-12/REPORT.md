@@ -8,7 +8,7 @@
 | `fda7faf` | Builder, pinned source selection, cleaning and disclosure gates |
 | `22c4a5a` | HQ guide, nine checked scenarios and generated examples |
 | `e0f4d0a` | Private RPM fixture storage, stable CSV examples and post-test inventory check |
-| `8d32404f71270f727fcedc1c99f09f86ec8c11b1` | Approved staging-only loopback representation and equivalence checks. This is the input commit for both builds. |
+| `8d32404f71270f727fcedc1c99f09f86ec8c11b1` | Initial staging-only loopback substitution. The PM did not approve it. |
 | `cbe83dd606edbe8b497d19197b506aa675fc85f0` | Candidate archive and outer checksum |
 
 Verified workspace-local backups were taken after each commit. The repository skill scripts and VERSION match the starting tree.
@@ -76,7 +76,7 @@ cmp .local-work/hq-a/*.tar.gz .local-work/hq-b/*.tar.gz
 
 ## 6. Deviations
 
-The PM-authorized HQ-only substitution uses the standard IPv4 loopback constant in two delivered modules. Six synthetic test modules use equivalent loopback handling or distinct local fixture endpoints. The strict disclosure gate remains active for all files.
+The initial candidate changed two shipped production modules during staging. The PM did not approve this substitution. It has been removed from the builder. The first candidate did not receive PM acceptance.
 
 The initial package test exposed an RPM database-only fixture failure on a read-only share. The builder now supplies a namespace-private writable share with read-only host entries. The complete suite passed in both fresh builds without changing the test or the engine.
 

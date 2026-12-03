@@ -1,7 +1,7 @@
 """Build, extract and accept a deterministic HQ delivery from one Git commit."""
 import argparse
 import hashlib
-from ipaddress import IPv4Address
+from ipaddress import IPv6Address
 import os
 from pathlib import Path, PurePosixPath
 import re
@@ -14,6 +14,7 @@ SOURCE = '.agents/skills/' + SKILL
 HQ = 'docs/pm/hq-package'
 CONFIG_EXAMPLES = {'workflow.json', 'runtime-workflow.json', 'synthetic-config.yaml'}
 IP = re.compile(r'(?<!\d)(?:\d{1,3}\.){3}\d{1,3}(?!\d)')
+IPV6 = re.compile(r'(?<![\w:])(?:[0-9a-f]{0,4}:){2,}[0-9a-f:.]*(?![\w:])', re.I)
 HOME = re.compile(r'/(?:home|Users)/[^/\s]+|[A-Za-z]:[\\/]Users[\\/]', re.I)
 VERSIONS = {'1':'1.5.2','2':'1.5.2','3':'1.5.2','3b':'1.5.2','4':'1.5.3','6':'1.5.3'}
 
@@ -39,50 +40,6 @@ def omit(name):
             name.startswith('examples/') and name[9:] not in CONFIG_EXAMPLES)
 
 
-# Only these audited files in the delivery copy need address-neutral source.
-LOOPBACK_SOURCES = {
-    'scripts/compat/report_browser.py': 5,
-    'scripts/compat/report_enhance.py': 1,
-    'tests/test_final_release.py': 2,
-    'tests/test_impact.py': 2,
-    'tests/test_report_enhancement.py': 4,
-}
-ENDPOINT_FIXTURES = {'tests/test_sdb_runtime.py': 4, 'tests/test_probe_workflow.py': 2,
-                     'tests/test_runtime_release.py': 1}
-
-
-def neutral_addresses(path, payload):
-    if path not in LOOPBACK_SOURCES and path not in ENDPOINT_FIXTURES:
-        return payload
-    text = payload.decode()
-    if path in LOOPBACK_SOURCES:
-        addr = str(IPv4Address(socket.INADDR_LOOPBACK))
-        if text.count(addr) != LOOPBACK_SOURCES[path]:
-            raise ValueError('Re-review loopback sites in '+path)
-        text = text.replace("'"+addr+"'", '_HQ_LOOPBACK')
-        text = text.replace("f'http://"+addr, "f'http://{_HQ_LOOPBACK}")
-        text = text.replace('http://'+addr, "http://' + _HQ_LOOPBACK + '")
-        declaration = '_HQ_LOOPBACK = str(IPv4Address(INADDR_LOOPBACK))'
-    else:
-        # The fake transport needs distinct synthetic serials and never connects.
-        # Replace only the three known documentation-only endpoints.
-        count = 0
-        for ordinal in (1, 2, 3):
-            literal = repr(str(IPv4Address(bytes((192, 0, 2, ordinal))))+':26101')
-            count += text.count(literal)
-            text = text.replace(literal, f'_fixture_serial({ordinal})')
-        if count != ENDPOINT_FIXTURES[path]:
-            raise ValueError('Re-review synthetic serials in '+path)
-        declaration = ("def _fixture_serial(ordinal):\n"
-                       "    return str(IPv4Address(INADDR_LOOPBACK + ordinal)) + ':26101'")
-    imports = 'from ipaddress import IPv4Address\nfrom socket import INADDR_LOOPBACK\n\n'
-    # Keep the packaged module docstring and all future directives in place.
-    insertion = re.search(r'^(?:import |from (?!__future__ ))', text, re.M).start()
-    text = text[:insertion]+imports+declaration+'\n\n'+text[insertion:]
-    compile(text, path, 'exec')
-    return text.encode()
-
-
 def copy_tree(commit,root):
     entries = git('ls-tree','-rz',commit,'--',SOURCE,HQ+'/demo')
     for row in entries.split(b'\0'):
@@ -102,8 +59,6 @@ def copy_tree(commit,root):
         if kind!='blob' or mode not in ('100644','100755'):
             raise ValueError('Unexpected Git entry: '+path)
         payload = git('cat-file','blob',oid)
-        if path.startswith(SOURCE+'/'):
-            payload = neutral_addresses(rel, payload)
         if path == SOURCE+'/examples/runtime-workflow.json':
             payload = payload.replace(b'/path/to/', b'inputs/')
         if dest.suffix=='.md':
@@ -123,6 +78,45 @@ def files(root):
             yield path
 
 
+def verify_scripts(commit, root):
+    prefix = SOURCE+'/scripts/'
+    tracked = git('ls-tree', '-rz', '--name-only', commit, '--', prefix).decode().split('\0')
+    expected = {name[len(prefix):] for name in tracked if name and not omit(name[len(SOURCE)+1:])}
+    scripts = root/SKILL/'scripts'
+    actual = {path.relative_to(scripts).as_posix() for path in files(scripts)}
+    if expected != actual:
+        raise ValueError('Script inventory mismatch: '+', '.join(sorted(expected ^ actual)))
+    for name in sorted(actual):
+        if (scripts/name).read_bytes() != git('show', commit+':'+prefix+name):
+            raise ValueError('Script bytes differ: '+name)
+    print(f'PASS all {len(actual)} shipped scripts equal Git commit {commit}', flush=True)
+
+
+def forbidden_address(text, name):
+    for match in IP.finditer(text):
+        octets = [int(n) for n in match[0].split('.')]
+        if max(octets) <= 255 and octets[0] != 127 and any(octets):
+            return True
+    # These strings in the frozen Python tree are syntax, not address literals.
+    # Remove only the specific slice, cgroup record or tokenizer alternatives.
+    if name == SKILL+'/tests/test_frozen_runtime.py':
+        text = re.sub(r'sys\.argv\[\d+::\d+\]', '', text)
+    elif name == SKILL+'/scripts/compat/report_io.py':
+        text = text.replace("line.startswith('0::')", '')
+    elif name == SKILL+'/tests/test_wp1.py':
+        text = text.replace("'/proc/self/cgroup':'0::/", "'/proc/self/cgroup':'/")
+    elif name == SKILL+'/scripts/compat/source.py':
+        text = text.replace('##|::|->', '##|->')
+    for match in IPV6.finditer(text):
+        try:
+            address = IPv6Address(match[0].rstrip('.'))
+        except ValueError:
+            continue
+        if not address.is_loopback:
+            return True
+    return False
+
+
 def guard(root,deny):
     errors = []
     for p in files(root):
@@ -130,7 +124,7 @@ def guard(root,deny):
         contents = p.read_text(encoding='utf-8')
         text = name+'\n'+contents
         if (any(v in text.casefold() for v in deny) or HOME.search(text)
-                or any(all(int(n)<=255 for n in m[0].split('.')) for m in IP.finditer(text))):
+                or forbidden_address(text, name)):
             errors.append(name)
     if errors:
         raise ValueError('Disclosure guard rejected: '+', '.join(errors))
@@ -221,6 +215,7 @@ def main():
         subprocess.run(['sha256sum','--quiet','-c','SHA256SUMS'],cwd=installed,check=True)
         if checks(installed)!=(installed/'SHA256SUMS').read_text():
             raise ValueError('Unexpected installed file inventory')
+        verify_scripts(commit, installed)
         sandbox(work,['python3','-m','unittest','discover','-s','unpacked/'+name+'/'+SKILL+'/tests','-v'])
         sandbox(work,['bash','unpacked/'+name+'/demo/run_demo.sh','/tmp/acceptance-run'])
         if checks(installed) != (root/'SHA256SUMS').read_text() or (installed/'SHA256SUMS').read_bytes() != (root/'SHA256SUMS').read_bytes():

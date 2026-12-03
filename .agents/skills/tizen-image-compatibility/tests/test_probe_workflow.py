@@ -84,7 +84,7 @@ class WorkflowTests(unittest.TestCase):
     def test_manifest_and_authorized_target_must_both_match(self):
         pin=self.record()
         artifact=probe_bundle.load(self.manifest,pin,self.bundle)['demo']
-        spec={'scope':'SR_HEADED_RUNTIME','image_family':'llvm','sdb_serial':'192.0.2.2:26101',
+        spec={'scope':'SR_HEADED_RUNTIME','image_family':'llvm','sdb_serial':'127.0.0.2:26101',
               'build_id':'tizen-unified-toolchain_20261120.082536_tizen-headed-armv7l',
               'cpu_serial_sha256':'0'*64,'provider_sha256':dict.fromkeys(
                   ('ld-linux.so.3','libc.so.6','libgcc_s.so.1','libm.so.6','libstdc++.so.6'),'1'*64)}
@@ -92,7 +92,7 @@ class WorkflowTests(unittest.TestCase):
                                'artifact_sha256':{'demo':artifact['sha256']}}
         spec['authorization']['target_sha256']=probe_bundle.target_pin(spec)
         validate_enrollment(spec,artifact,True)
-        spec['sdb_serial']='192.0.2.3:26101'
+        spec['sdb_serial']='127.0.0.3:26101'
         with self.assertRaisesRegex(InputError,'manifest and target'):
             validate_enrollment(spec,artifact,True)
 

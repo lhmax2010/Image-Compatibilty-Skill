@@ -487,3 +487,4 @@ The SR set previously required manual pairing and indexing. Missing archives, st
 
 - D-HQ-BUILDER. Build the HQ distribution from a pinned Git tree with a reproducible archive, verified examples, cleaning rules, disclosure guards and fresh-install acceptance. Earlier HQ candidates were assembled manually.
 - D-HQ-V160. Prepare a guide and nine synthetic demonstrations covering the current candidate for the December 10 decision. Keep the engine and version frozen during native validation. Final release requires a separate PM instruction.
+- PM correction before acceptance. The staging-only loopback substitution in the first candidate was not PM-approved. Remove that substitution. Compare the complete shipped script inventory and bytes against the build commit. Apply the published loopback and unspecified-address exceptions to the disclosure scan. Synthetic address fixtures use loopback endpoints in the source tests themselves.

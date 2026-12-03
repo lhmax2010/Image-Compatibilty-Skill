@@ -121,7 +121,7 @@ class SdbRuntimeTests(unittest.TestCase):
             root=Path(root)
             source=root/'src'
             source.write_bytes(DATA)
-            spec={'sdb_serial':'192.0.2.1:26101','scope':scope,'image_family':'llvm',
+            spec={'sdb_serial':'127.0.0.1:26101','scope':scope,'image_family':'llvm',
                   'build_id':'tizen-unified-toolchain_20261120.082536_tizen-'+
                              ('headed' if scope==sdb.HEADED else 'headless')+'-armv7l',
                   'cpu_serial_sha256':'a'*64,'provider_sha256':self.fixture.pins,
@@ -198,7 +198,7 @@ class SdbRuntimeTests(unittest.TestCase):
 
     def test_transport_marker_and_bound_service_size(self):
         tools=Mock()
-        transport=sdb.SdbTransport(tools,'/trusted/sdb','192.0.2.1:26101')
+        transport=sdb.SdbTransport(tools,'/trusted/sdb','127.0.0.1:26101')
 
         def reply(argv,**unused):
             marker=re.search(r'__SR_[a-f0-9]+__',argv[-1]).group()
@@ -209,7 +209,7 @@ class SdbRuntimeTests(unittest.TestCase):
         response=transport.shell('true')
         self.assertEqual(response.returncode,17)
         self.assertEqual(response.text,'answer\n')
-        self.assertEqual(tools.run.call_args.args[0][:4],['/trusted/sdb','-s','192.0.2.1:26101','shell'])
+        self.assertEqual(tools.run.call_args.args[0][:4],['/trusted/sdb','-s','127.0.0.1:26101','shell'])
         tools.reset_mock()
         with self.assertRaisesRegex(sdb.InputError,'legacy service length'):
             transport.shell(' '*2000)
@@ -219,7 +219,7 @@ class SdbRuntimeTests(unittest.TestCase):
         tools=Mock()
         tools.run.return_value={'error':'','returncode':1,'stderr':'error: service name too long'}
         with self.assertRaises(sdb.SdbRuntimeError) as failure:
-            sdb.SdbTransport(tools,'sdb','192.0.2.1:26101').shell('true')
+            sdb.SdbTransport(tools,'sdb','127.0.0.1:26101').shell('true')
         self.assertEqual(failure.exception.code,'SDB_PROTOCOL_REJECTED')
 
     def test_remote_fragments_parse(self):

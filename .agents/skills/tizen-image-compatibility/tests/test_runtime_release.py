@@ -178,7 +178,7 @@ class ExpectedRuntimeTests(unittest.TestCase):
         second = runtime_plan.expected_case(second_artifact,TARGET)
         self.plan['tests'].append(second)
         first_artifact = self.artifact | {'bundle_path':'case/probe'}
-        enrollment = {'sdb_serial':'192.0.2.3:26101'}
+        enrollment = {'sdb_serial':'127.0.0.3:26101'}
         schedule = [(self.test,enrollment,first_artifact,self.root),(second,enrollment,second_artifact,self.root)]
 
         def blocked(transport,spec,artifact,source,output,**options):
