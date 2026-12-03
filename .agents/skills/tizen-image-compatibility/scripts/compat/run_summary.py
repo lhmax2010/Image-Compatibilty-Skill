@@ -171,6 +171,34 @@ def make_summary(a, b, result, config, objective=None, reused=False):
     return summary
 
 
+def verdict_rows(verdicts):
+    """Plain-text answers shared by the human reports. The caller handles markup."""
+    rows = []
+    for key, answer in verdicts.items():
+        label = 'Prebuilt binary risk' if key == 'prebuilt_binary_risk' else 'Candidate self-consistency'
+        if scope := answer.get('scope'):
+            scopes = {'RPM_AVAILABLE_SET':'RPM available set', 'IMAGE_AVAILABLE_SET':'image available set',
+                      'STATIC_LOADER_ENVIRONMENT':'static loader environment'}
+            label += ' (' + scopes.get(scope, scope) + ')'
+        status = answer['status']
+        if status == 'NOT_EXECUTED':
+            rows.append((label, status + ' — ' + answer['reason']))
+            continue
+        if key == 'prebuilt_binary_risk':
+            exports = answer['incompatible_exports']
+            groups = answer['pending_review_groups']
+            text = (f"{exports:,} incompatible export{'s' if exports != 1 else ''} "
+                    f"({answer['with_observed_baseline_importers']:,} with observed baseline importers), "
+                    f"{groups:,} review group{'s' if groups != 1 else ''} pending.")
+            if count := answer['test_scope_findings']:
+                text += f" Test-scoped findings: {count:,}."
+        else:
+            text = (f"{answer['failed']:,} failed, {answer['satisfied']:,} satisfied, "
+                    f"{answer['unknown']:,} not determinable.")
+        rows.append((label, f"{status.replace('_', ' ')} — {text} Coverage {answer['coverage'].lower()}."))
+    return rows
+
+
 def completion_text(summary):
     coverage = summary['coverage_status'].lower()
     notes = []

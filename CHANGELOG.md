@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.6.0-rc8
+
+- Render prebuilt binary risk and candidate self-consistency as readable answers in Markdown, HTML and batch reports. Machine-readable verdicts and compatibility rules are unchanged.
+
 ## 1.6.0-rc7
 
 - Plan paired release archives, verify reusable preparation stages and index per-profile reports. Rank owner review groups by public-interface and demangled replacement evidence. Report writing and analysis coverage have separate statuses.

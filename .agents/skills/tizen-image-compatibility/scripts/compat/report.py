@@ -267,7 +267,9 @@ def generate(output: Path, a: dict[str, Any], b: dict[str, Any], results: dict[s
             '<tr>' + ''.join('<td><pre>' + esc(x) + '</pre></td>' for x in row) + '</tr>' for row in rows) + '</tbody></table>'
     summary = results['summary']
     review_notice = weak_review.pending_headline(results.get('review', {}))
+    from .run_summary import verdict_rows
     handoff = results.get('run_summary', {})
+    answers = verdict_rows(handoff.get('verdicts', {}))
     banner = ''
     if results.get('comparison_validity') == 'CONFOUNDED':
         shares = ', '.join(f"{c['kind']} (baseline {c['baseline_share']:.1%}, candidate {c['candidate_share']:.1%})"
@@ -308,7 +310,7 @@ def generate(output: Path, a: dict[str, Any], b: dict[str, Any], results: dict[s
         if banner:
             lines[:0] = [banner, '']
         if handoff:
-            lines[2:2] = [f"**{key.replace('_',' ').title()}** {esc(value)}" for key,value in handoff['verdicts'].items()] + ['']
+            lines[2:2] = [line for label, answer in answers for line in (f"**{label}:** {answer}", '')]
             lines += [f'- **{label}** {esc(handoff[key])}' for label, key in headline] + ['']
             lines += ['See `run-summary.json` for the compact machine-readable handoff.', '']
         linking = results.get('linking_summary', {})
@@ -394,7 +396,7 @@ def generate(output: Path, a: dict[str, Any], b: dict[str, Any], results: dict[s
         if review_notice:
             content += '<p class="status">'+esc(review_notice)+'</p>'
         if handoff:
-            content += table([[k.replace('_',' ').title(),v] for k,v in handoff['verdicts'].items()],['Question','Assessment'])
+            content += table(answers,['Question','Assessment'])
             content += table([[label,handoff[key]] for label,key in headline], ['Status field','Value'])
             content += '<p><a href="run-summary.json">Download the compact run summary</a></p>'
         if handoff.get('provenance'):

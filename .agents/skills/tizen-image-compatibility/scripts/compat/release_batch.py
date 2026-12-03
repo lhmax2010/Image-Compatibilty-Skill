@@ -9,6 +9,7 @@ import sys
 import tarfile
 
 from .core import InputError, canonical, digest, hash_file, load_config
+from .run_summary import verdict_rows
 from .release_plan import SIDES, save
 from .release_stages import Stages, prepare_side
 
@@ -124,6 +125,9 @@ def batch(plan,output,engine_config=None):
             page.append('<h2>'+html.escape(row['profile'])+'</h2>')
             if row.get('report'):
                 page.append('<a href="'+html.escape(row['report'],quote=True)+'">Open comparison</a>')
-            page.append('<pre>'+html.escape(json.dumps(row,indent=2))+'</pre>')
+            for label, answer in verdict_rows(row.get('verdicts', {})):
+                page.append('<p><strong>'+html.escape(label)+':</strong> '+html.escape(answer)+'</p>')
+            details = {k:v for k,v in row.items() if k != 'verdicts'}
+            page.append('<pre>'+html.escape(json.dumps(details,indent=2))+'</pre>')
         (output/'batch-index.html').write_text('\n'.join(page))
         return result
