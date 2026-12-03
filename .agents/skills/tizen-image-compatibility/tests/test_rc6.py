@@ -17,3 +17,21 @@ class ReportTests(ReplayFixture):
         self.assertEqual(boot_parts(m)['hal']['installed_rpm'],'NOT_APPLICABLE')
         m['filesystem'].append({'path':'/usr/bin'})
         self.assertIsNone(boot_parts(m))
+
+    def test_reuse_table_empty_after_collection(self):
+        from unittest.mock import patch
+        from compat.collect import collect, consume_groups
+        from compat.images import Image
+        root = self.base/'root'
+        root.mkdir()
+        for n in ('a','b','c'):
+            (root/n).write_bytes(b'\x7fELF'+bytes(48))
+        seen = []
+        def track(table):
+            seen.append(table)
+            yield from consume_groups(table)
+        with patch('compat.collect.consume_groups',track):
+            m = collect(Image(root,self.workspace,self.tools,'baseline'),'sample','baseline',
+                        'quick',self.tools,self.workspace)
+        self.assertEqual(seen,[{}])
+        self.assertEqual(len(m['elf_objects']),3)

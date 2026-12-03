@@ -3,8 +3,6 @@ from __future__ import annotations
 
 from concurrent.futures import ThreadPoolExecutor
 import copy
-from threading import Lock
-from concurrent.futures import Future
 import io
 import json
 import os
@@ -28,6 +26,12 @@ NETWORK = re.compile(r'(lib(ssl|crypto|gnutls|nss|curl|nghttp2)|/ssl/|/NetworkMa
 SECURITY = re.compile(r'(selinux|smack|apparmor|seccomp|/security/|/polkit|/sudoers|/passwd$|/group$|/dbus-1/system.d/)')
 CACHE_REVISION = 2
 MAX_CACHE_OBJECT_BYTES = 128 * 1024 * 1024
+
+
+def consume_groups(groups):
+    """Transfer each job to its worker without retaining completed content groups."""
+    while groups:
+        yield groups.popitem()
 
 
 def read_cache_file(path, limit):
@@ -282,28 +286,15 @@ def collect(image: Image, name: str, label: str, mode: str, tools: Tools,
                 # Caching is optional. Keep accepted analysis when publication fails.
                 pass
         return obj
-    pending = {}
-    lock = Lock()
+    def collect_group(group):
+        content, entries = group
+        path, virtual, before = entries[0]
+        facts = collect_content(path, virtual, before, content)
+        return [path_record(facts if index == 0 else copy.deepcopy(facts), *entry)
+                for index, entry in enumerate(entries)]
 
-    def elf_job(job):
-        path, virtual = job
-        before = stamp(path)
-        content = hash_file(path)
-        with lock:
-            first = content not in pending
-            if first:
-                pending[content] = Future()
-            task = pending[content]
-        if first:
-            try:
-                task.set_result(collect_content(path,virtual,before,content))
-            except BaseException as error:
-                task.set_exception(error)
-                raise
-        obj = task.result()
-        if not first:
-            obj = copy.deepcopy(obj)
-            obj['path'] = virtual
+    def path_record(obj, path, virtual, before):
+        obj['path'] = virtual
         if stamp(path) != before:
             obj = obj | dict(complete=False,resolution_metadata_complete=False,export_inventory_complete=False,
                              export_inventory_status='UNKNOWN',export_inventory_reason_code='OBJECT_INCOMPLETE',
@@ -314,9 +305,14 @@ def collect(image: Image, name: str, label: str, mode: str, tools: Tools,
         return obj
 
     if 'readelf' in collectors:
+        groups = {}
+        for path, virtual in elf_jobs:
+            before = stamp(path)
+            groups.setdefault(hash_file(path), []).append((path, virtual, before))
         pool = ThreadPoolExecutor(max_workers=tools.config['analysis']['workers'])
         try:
-            m['elf_objects'] = sorted(pool.map(elf_job, elf_jobs), key=lambda x: x['path'])
+            m['elf_objects'] = sorted((obj for rows in pool.map(collect_group, consume_groups(groups))
+                                       for obj in rows), key=lambda x: x['path'])
         finally:
             pool.shutdown(wait=True, cancel_futures=True)
     source_files = {f['path']: f for f in m['filesystem']}

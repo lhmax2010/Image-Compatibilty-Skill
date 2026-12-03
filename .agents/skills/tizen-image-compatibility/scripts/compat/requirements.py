@@ -88,14 +88,13 @@ class Providers:
         key = abi, tuple(sorted(set(needed)))
         if key not in self.closures:
             seen, incomplete = self.closure_names(abi,needed)
-            guaranteed, partial = set(),set()
+            providers = []
             for name in seen:
                 bucket = abi, name
                 total = self.total[bucket]
                 incomplete |= self.complete[bucket] != total or total == 0
-                for symbol, present in self.default_by_provider[bucket].items():
-                    (guaranteed if present==total else partial).add(symbol)
-            self.closures[key] = guaranteed, partial, incomplete
+                providers.append((self.default_by_provider[bucket], total))
+            self.closures[key] = providers, incomplete
         return self.closures[key]
 
     def evaluate(self, abi, needed, requirement):
@@ -105,9 +104,14 @@ class Providers:
         if kind == 'DT_NEEDED':
             return 'SATISFIED' if total else 'MISSING'
         if kind == 'UNVERSIONED_IMPORT':
-            definite, partial, incomplete = self.closure(abi, needed)
-            return ('SATISFIED' if name in definite else 'AMBIGUOUS' if name in partial else
-                    'INCOMPLETE' if incomplete else 'MISSING')
+            providers, incomplete = self.closure(abi, needed)
+            partial = False
+            for symbols, total in providers:
+                present = symbols.get(name, 0)
+                if present and present == total:
+                    return 'SATISFIED'
+                partial |= bool(present)
+            return 'AMBIGUOUS' if partial else 'INCOMPLETE' if incomplete else 'MISSING'
         if kind == 'VERSION_NODE':
             if not total:
                 return 'NO_PROVIDER'
