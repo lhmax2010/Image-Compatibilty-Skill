@@ -2,7 +2,7 @@
 
 Internal Developer Release for Linux. Compare the public interfaces required by applications built for a baseline Tizen image against a candidate image. The default Python CLI runs offline and records findings, coverage and reviewable evidence. The same directory works as an Agent Skill in Cline.
 
-Current `main` release is v1.7.0. The [HQ archive and checksum](docs/pm/hq-package/v1.7.0/) are the current distribution.
+Current `main` release is v1.7.0. The [HQ archive and checksum](docs/pm/hq-package/v1.7.0/) are the current distribution. Archive SHA-256: `8fcabdbab18a069ac348a5c537fb97775837ee47fc5678a0f19ae0f4379be61e`.
 
 ## Test scope and owner review
 
@@ -31,7 +31,7 @@ Recommend `llvm-cxxfilt` for current constrained-template encodings. Discovery p
 
 ## Start here
 
-1. Get the [v1.7.0 archive and checksum](docs/pm/hq-package/v1.7.0/). Verify the SHA-256 in `SHA256SUMS`, then extract the complete `tizen-image-compatibility` directory.
+1. Get the [v1.7.0 archive and checksum](docs/pm/hq-package/v1.7.0/). Verify SHA-256 `8fcabdbab18a069ac348a5c537fb97775837ee47fc5678a0f19ae0f4379be61e` against `SHA256SUMS`, then extract the complete `tizen-image-compatibility` directory.
 2. Use the [Quick Start](QUICK_START.md) for your first static comparison. Python 3.10+ on Linux is required. Use Linux, WSL or a remote Linux shell with Cline.
 3. Use the [User Guide](USER_GUIDE.md) for project/user Cline installation, report navigation, SDKs and authorized Runtime. See the [release notes](RELEASE_NOTES.md) and [verification record](RELEASE_ACCEPTANCE.md).
 
