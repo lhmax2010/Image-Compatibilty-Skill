@@ -164,6 +164,8 @@ package deltas for each image.
 | K-10 | Kimi K-F10 | P3 | COMPLETE without evidence; add evidence_complete | v1.6 |
 | K-12 | Kimi K-F12 | P3 | Stamp vs re-hash; document "inputs must be frozen" | docs |
 | K-13 | Kimi K-F13 | P3 | SDB admission sleep/env | v1.6 |
+| MANGLE-FALLBACK | PM | — | Deferred: retry each name left encoded by the selected demangler with the other available demangler. Record both tool identities in provenance and count names still undecoded. Headed ARMv7 removed-name evidence: LLVM 364, GNU 81. | v1.7 |
+| REVIEW-DEMANGLER | PM | — | Deferred: weak_review.py demangled column uses the same selected demangler and per-name fallback as review_priority, replacing its c++filt-only path. | v1.7 |
 | PUB-1 | PM | — | Owner: temporary public repo, private after the task; no Releases; push/pull only | Closed (decided 2026-11-26) |
 | PUB-3 | PM | P3 | No remote tags; two old review/* branches remain; keep, do not push tags | Closed (keep) |
 

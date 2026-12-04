@@ -2,8 +2,7 @@
 
 Internal Developer Release for Linux. Compare the public interfaces required by applications built for a baseline Tizen image against a candidate image. The default Python CLI runs offline and records findings, coverage and reviewable evidence. The same directory works as an Agent Skill in Cline.
 
-Current `main` development candidate is v1.6.0-rc1. The v1.5.3 release
-decision uses the archived v1.5.3-rc7 HQ package.
+Current `main` release is v1.6.1, accepted by PM.
 
 ## Test scope and owner review
 
@@ -32,7 +31,7 @@ Recommend `llvm-cxxfilt` for current constrained-template encodings. Discovery p
 
 ## Start here
 
-1. Get the approved internal v1.5.2 archive and checksum. Extract the complete `tizen-image-compatibility` directory.
+1. Get the [PM-accepted v1.6.1 archive and checksum](docs/pm/hq-package/v1.6.1/). Verify SHA-256 `b38f3d4b4613d3e30cd16677bca8a1a9ae5d21e46f553e1a32cbb01963cb0eb5`, then extract the complete `tizen-image-compatibility` directory.
 2. Use the [Quick Start](QUICK_START.md) for your first static comparison. Python 3.10+ on Linux is required. Use Linux, WSL or a remote Linux shell with Cline.
 3. Use the [User Guide](USER_GUIDE.md) for project/user Cline installation, report navigation, SDKs and authorized Runtime. See the [release notes](RELEASE_NOTES.md) and [verification record](RELEASE_ACCEPTANCE.md).
 

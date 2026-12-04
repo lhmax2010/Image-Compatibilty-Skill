@@ -530,3 +530,7 @@ WP-13 real validation used the retained LLVM 22.1.8 demangler after older GNU to
 PM verified the first 1.6.1 candidate checksums, shipped scripts, installed tests, demos and static-executable coverage. The reuse-to-reuse CSV comparison is accepted. The candidate remains pending acceptance.
 
 Prefer llvm-cxxfilt, then its numbered variants in descending version order, then c++filt. Preserve explicit configuration overrides. Record the selected executable and version with review-priority observations and run provenance. Count unchanged candidate and removed names and warn that mangling-change coverage is incomplete when names remain encoded. Verify both forced tool selections on the retained system manifests.
+
+## PM acceptance of 1.6.1
+
+PM accepted main `fc95b6899dbb2117c200d6423a20237801ca35d6` and archive SHA-256 `b38f3d4b4613d3e30cd16677bca8a1a9ae5d21e46f553e1a32cbb01963cb0eb5`. Package checksums, script identity, the 444-test installed suite and four demangler tests passed. The synthetic real-tool check verified automatic LLVM selection, the GNU 2.42 partial-coverage warning and forced LLVM decoding. Full evidence is recorded in work-packages/WP-13/PM_ACCEPTANCE.md. Per-name fallback and shared weak-review demangling are deferred to v1.7 in ISSUE_REGISTER.md.
