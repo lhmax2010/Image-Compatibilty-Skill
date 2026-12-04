@@ -52,3 +52,7 @@ python3 "$SKILL/scripts/tizen_compat.py" \
 ```
 
 Use local directories or single RPMs. Install or provide trusted host `rpm`, `rpm2cpio` and `readelf` in the analysis environment. The RPM report records available packages and per-package ELF contracts. Start with `index.html` and the standalone package, ELF, symbol and extraction CSVs. [RPM analysis, metadata mode and EROFS fallback](.agents/skills/tizen-image-compatibility/references/rpm_repository.md)
+
+## Reading the results
+
+When failed is zero and unknown is positive, the readable candidate answer begins **No failures found** and states how many requirements could not be determined. Read **failed**, **satisfied** and **unknown** together. The machine status remains **UNKNOWN** until the unresolved requirements can be evaluated. Coverage remains partial.

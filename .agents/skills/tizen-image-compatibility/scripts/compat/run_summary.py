@@ -192,6 +192,10 @@ def verdict_rows(verdicts):
                     f"{groups:,} review group{'s' if groups != 1 else ''} pending.")
             if count := answer['test_scope_findings']:
                 text += f" Test-scoped findings: {count:,}."
+        elif answer['failed'] == 0 and answer['unknown'] > 0:
+            rows.append((label, f"No failures found — {answer['unknown']:,} requirements could not be determined; "
+                               f"coverage {answer['coverage'].lower()}. Satisfied: {answer['satisfied']:,}."))
+            continue
         else:
             text = (f"{answer['failed']:,} failed, {answer['satisfied']:,} satisfied, "
                     f"{answer['unknown']:,} not determinable.")

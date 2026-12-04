@@ -52,4 +52,4 @@ class VerdictRenderTests(ReplayFixture):
                          failed=0,satisfied=592753,unknown=15536)
         self.check_surfaces(risk, candidate, [
             ('Prebuilt binary risk','RISK OBSERVED — 5,287 incompatible exports (172 with observed baseline importers), 504 review groups pending.'),
-            ('Candidate self-consistency (RPM available set)','UNKNOWN — 0 failed, 592,753 satisfied, 15,536 not determinable. Coverage partial.')])
+            ('Candidate self-consistency (RPM available set)','No failures found — 15,536 requirements could not be determined; coverage partial. Satisfied: 592,753.')])
