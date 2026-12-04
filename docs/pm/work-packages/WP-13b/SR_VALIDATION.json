@@ -1,0 +1,453 @@
+{
+  "header_target_audit": [
+    {
+      "profile": "tizen-headed-armv7l",
+      "sides": {
+        "baseline": {
+          "header_targets": 0,
+          "collected_headers": 0,
+          "legacy_complete": false
+        },
+        "candidate": {
+          "header_targets": 0,
+          "collected_headers": 0,
+          "legacy_complete": false
+        }
+      }
+    },
+    {
+      "profile": "tizen-headless-aarch64",
+      "sides": {
+        "baseline": {
+          "header_targets": 0,
+          "collected_headers": 0,
+          "legacy_complete": false
+        },
+        "candidate": {
+          "header_targets": 0,
+          "collected_headers": 0,
+          "legacy_complete": false
+        }
+      }
+    },
+    {
+      "profile": "tizen-headless-armv7l",
+      "sides": {
+        "baseline": {
+          "header_targets": 0,
+          "collected_headers": 0,
+          "legacy_complete": false
+        },
+        "candidate": {
+          "header_targets": 0,
+          "collected_headers": 0,
+          "legacy_complete": false
+        }
+      }
+    }
+  ],
+  "all_exit": 3,
+  "paired_exit": 1,
+  "archive_download_bytes": 0,
+  "reused_archives": 10,
+  "all_seconds": 2176.706912566966,
+  "paired_seconds": 1080.723887803033,
+  "historical_input_audit": {
+    "historical_input_hashes_checked": 9,
+    "historical_inputs_unchanged": true,
+    "legacy_integrity_reports_verified": 3
+  },
+  "comparison": [
+    {
+      "incompatible_by_reason": {},
+      "review": 1,
+      "symbols": 1,
+      "tiers": {
+        "weak-export-review.csv": {
+          "3": 1
+        },
+        "weak-export-review-details.csv": {
+          "3": 1
+        }
+      },
+      "coverage": {
+        "baseline": {
+          "paths": {
+            "complete": 25,
+            "applicable": 25
+          },
+          "unique_content": {
+            "complete": 25,
+            "applicable": 25,
+            "paths_without_digest": 0,
+            "top_gap_path_counts_by_reason": {}
+          }
+        },
+        "candidate": {
+          "paths": {
+            "complete": 25,
+            "applicable": 25
+          },
+          "unique_content": {
+            "complete": 25,
+            "applicable": 25,
+            "paths_without_digest": 0,
+            "top_gap_path_counts_by_reason": {}
+          }
+        }
+      },
+      "profile": "tizen-boot-aarch64-rpi",
+      "matched": true,
+      "summary_before_bytes": 102494,
+      "summary_after_bytes": 45040,
+      "not_requested": [
+        "dwarf_layout",
+        "installed_package_inventory",
+        "loader_resolution",
+        "performance",
+        "runtime",
+        "sdk_headers"
+      ],
+      "candidate": {
+        "status": "NOT_EXECUTED",
+        "coverage": "NOT_EXECUTED"
+      },
+      "kernel_module_counts": {
+        "modules_compared": 67,
+        "vermagic_equal": 67,
+        "vermagic_changed": 0,
+        "modules_crc_changed": 67,
+        "total_changed_crcs": 2284,
+        "vermagic_unmeasured": 0,
+        "crc_unmeasured": 0
+      }
+    },
+    {
+      "incompatible_by_reason": {},
+      "review": 1,
+      "symbols": 1,
+      "tiers": {
+        "weak-export-review.csv": {
+          "3": 1
+        },
+        "weak-export-review-details.csv": {
+          "3": 1
+        }
+      },
+      "coverage": {
+        "baseline": {
+          "paths": {
+            "complete": 25,
+            "applicable": 25
+          },
+          "unique_content": {
+            "complete": 25,
+            "applicable": 25,
+            "paths_without_digest": 0,
+            "top_gap_path_counts_by_reason": {}
+          }
+        },
+        "candidate": {
+          "paths": {
+            "complete": 25,
+            "applicable": 25
+          },
+          "unique_content": {
+            "complete": 25,
+            "applicable": 25,
+            "paths_without_digest": 0,
+            "top_gap_path_counts_by_reason": {}
+          }
+        }
+      },
+      "profile": "tizen-boot-armv7l-rpi",
+      "matched": true,
+      "summary_before_bytes": 147234,
+      "summary_after_bytes": 45010,
+      "not_requested": [
+        "dwarf_layout",
+        "installed_package_inventory",
+        "loader_resolution",
+        "performance",
+        "runtime",
+        "sdk_headers"
+      ],
+      "candidate": {
+        "status": "NOT_EXECUTED",
+        "coverage": "NOT_EXECUTED"
+      },
+      "kernel_module_counts": {
+        "modules_compared": 59,
+        "vermagic_equal": 59,
+        "vermagic_changed": 0,
+        "modules_crc_changed": 59,
+        "total_changed_crcs": 1859,
+        "vermagic_unmeasured": 0,
+        "crc_unmeasured": 0
+      }
+    },
+    {
+      "incompatible_by_reason": {
+        "EXPORT_REMOVED": 495
+      },
+      "review": 494,
+      "symbols": 36002,
+      "tiers": {
+        "weak-export-review.csv": {
+          "1": 4,
+          "3": 490
+        },
+        "weak-export-review-details.csv": {
+          "3": 35748,
+          "1": 254
+        }
+      },
+      "coverage": {
+        "baseline": {
+          "paths": {
+            "complete": 3032,
+            "applicable": 3032
+          },
+          "unique_content": {
+            "complete": 2825,
+            "applicable": 2825,
+            "paths_without_digest": 0,
+            "top_gap_path_counts_by_reason": {}
+          }
+        },
+        "candidate": {
+          "paths": {
+            "complete": 3032,
+            "applicable": 3032
+          },
+          "unique_content": {
+            "complete": 2825,
+            "applicable": 2825,
+            "paths_without_digest": 0,
+            "top_gap_path_counts_by_reason": {}
+          }
+        }
+      },
+      "profile": "tizen-headed-armv7l",
+      "matched": true,
+      "summary_before_bytes": 3475266,
+      "summary_after_bytes": 45586,
+      "not_requested": [
+        "dwarf_layout",
+        "loader_resolution",
+        "performance",
+        "runtime",
+        "sdk_headers"
+      ],
+      "candidate": {
+        "status": "UNKNOWN",
+        "scope": "IMAGE_AVAILABLE_SET",
+        "failed": 0,
+        "satisfied": 379659,
+        "unknown": 3069,
+        "coverage": "PARTIAL"
+      },
+      "kernel_module_counts": {
+        "modules_compared": 0,
+        "vermagic_equal": 0,
+        "vermagic_changed": 0,
+        "modules_crc_changed": 0,
+        "total_changed_crcs": 0,
+        "vermagic_unmeasured": 0,
+        "crc_unmeasured": 0
+      }
+    },
+    {
+      "incompatible_by_reason": {
+        "EXPORT_REMOVED": 240
+      },
+      "review": 263,
+      "symbols": 9198,
+      "tiers": {
+        "weak-export-review.csv": {
+          "1": 2,
+          "3": 261
+        },
+        "weak-export-review-details.csv": {
+          "3": 9031,
+          "1": 167
+        }
+      },
+      "coverage": {
+        "baseline": {
+          "paths": {
+            "complete": 2125,
+            "applicable": 2125
+          },
+          "unique_content": {
+            "complete": 1926,
+            "applicable": 1926,
+            "paths_without_digest": 0,
+            "top_gap_path_counts_by_reason": {}
+          }
+        },
+        "candidate": {
+          "paths": {
+            "complete": 2193,
+            "applicable": 2193
+          },
+          "unique_content": {
+            "complete": 1994,
+            "applicable": 1994,
+            "paths_without_digest": 0,
+            "top_gap_path_counts_by_reason": {}
+          }
+        }
+      },
+      "profile": "tizen-headless-aarch64",
+      "matched": true,
+      "summary_before_bytes": 1444103,
+      "summary_after_bytes": 45197,
+      "not_requested": [
+        "dwarf_layout",
+        "loader_resolution",
+        "performance",
+        "runtime",
+        "sdk_headers"
+      ],
+      "candidate": {
+        "status": "UNKNOWN",
+        "scope": "IMAGE_AVAILABLE_SET",
+        "failed": 0,
+        "satisfied": 268157,
+        "unknown": 1754,
+        "coverage": "PARTIAL"
+      },
+      "kernel_module_counts": {
+        "modules_compared": 0,
+        "vermagic_equal": 0,
+        "vermagic_changed": 0,
+        "modules_crc_changed": 0,
+        "total_changed_crcs": 0,
+        "vermagic_unmeasured": 0,
+        "crc_unmeasured": 0
+      }
+    },
+    {
+      "incompatible_by_reason": {
+        "EXPORT_REMOVED": 231
+      },
+      "review": 273,
+      "symbols": 9400,
+      "tiers": {
+        "weak-export-review.csv": {
+          "1": 2,
+          "3": 271
+        },
+        "weak-export-review-details.csv": {
+          "3": 9233,
+          "1": 167
+        }
+      },
+      "coverage": {
+        "baseline": {
+          "paths": {
+            "complete": 2126,
+            "applicable": 2126
+          },
+          "unique_content": {
+            "complete": 1924,
+            "applicable": 1924,
+            "paths_without_digest": 0,
+            "top_gap_path_counts_by_reason": {}
+          }
+        },
+        "candidate": {
+          "paths": {
+            "complete": 2194,
+            "applicable": 2194
+          },
+          "unique_content": {
+            "complete": 1992,
+            "applicable": 1992,
+            "paths_without_digest": 0,
+            "top_gap_path_counts_by_reason": {}
+          }
+        }
+      },
+      "profile": "tizen-headless-armv7l",
+      "matched": true,
+      "summary_before_bytes": 2555624,
+      "summary_after_bytes": 45171,
+      "not_requested": [
+        "dwarf_layout",
+        "loader_resolution",
+        "performance",
+        "runtime",
+        "sdk_headers"
+      ],
+      "candidate": {
+        "status": "UNKNOWN",
+        "scope": "IMAGE_AVAILABLE_SET",
+        "failed": 0,
+        "satisfied": 278841,
+        "unknown": 1750,
+        "coverage": "PARTIAL"
+      },
+      "kernel_module_counts": {
+        "modules_compared": 0,
+        "vermagic_equal": 0,
+        "vermagic_changed": 0,
+        "modules_crc_changed": 0,
+        "total_changed_crcs": 0,
+        "vermagic_unmeasured": 0,
+        "crc_unmeasured": 0
+      }
+    }
+  ],
+  "reuse_summary_sizes": [
+    {
+      "profile": "headed",
+      "before_bytes": 3473831,
+      "after_bytes": 43848,
+      "counts_unchanged": true,
+      "external_ledger_reuse_verified": true,
+      "integrity_counts": {
+        "files": 11657,
+        "verified": 11657,
+        "failed": 0,
+        "total_bytes": 160583772,
+        "status": "VERIFIED"
+      },
+      "seconds": 914.3756309360033,
+      "exit": 1
+    },
+    {
+      "profile": "aarch64",
+      "before_bytes": 1442651,
+      "after_bytes": 43442,
+      "counts_unchanged": true,
+      "external_ledger_reuse_verified": true,
+      "integrity_counts": {
+        "files": 4759,
+        "verified": 4759,
+        "failed": 0,
+        "total_bytes": 65490247,
+        "status": "VERIFIED"
+      },
+      "seconds": 561.5080504750367,
+      "exit": 1
+    },
+    {
+      "profile": "armv7",
+      "before_bytes": 2554178,
+      "after_bytes": 43422,
+      "counts_unchanged": true,
+      "external_ledger_reuse_verified": true,
+      "integrity_counts": {
+        "files": 8538,
+        "verified": 8538,
+        "failed": 0,
+        "total_bytes": 87196982,
+        "status": "VERIFIED"
+      },
+      "seconds": 769.866700804967,
+      "exit": 1
+    }
+  ]
+}
