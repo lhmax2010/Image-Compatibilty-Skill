@@ -155,6 +155,12 @@ class SnapshotTests(unittest.TestCase):
         public=Client(DEFAULTS,self.base/'public.log')
         self.assertEqual(public.url('http://download.tizen.org/fixture/'),
                          'https://download.tizen.org/fixture/')
+        self.assertEqual(public.url('http://download.tizen.org:80/fixture/'),
+                         'https://download.tizen.org/fixture/')
+        for value in ('http://user:pass@127.0.0.1:8080','user:pass@127.0.0.1:8080'):
+            with patch('compat.snapshot.getproxies',return_value={'https':value}):
+                with self.assertRaisesRegex(InputError,'Credential-bearing proxies'):
+                    Client(self.config,self.base/'proxy.log')
         for url in ('https://user@download.tizen.org/x','https://download.tizen.org/../x',
                     'https://127.0.0.2/x'):
             with self.assertRaises(SnapshotError):public.url(url)

@@ -59,7 +59,8 @@ class Client:
         self.downloaded = 0
         self.budget = None
         proxies = getproxies()
-        if any(urlsplit(value).username or urlsplit(value).password
+        if any(urlsplit(value if '://' in value else 'http://'+value).username
+               or urlsplit(value if '://' in value else 'http://'+value).password
                for key,value in proxies.items() if key in ('http','https')):
             raise InputError('Credential-bearing proxies are not supported')
         self.opener = build_opener(ProxyHandler(proxies), HTTPSHandler(context=ssl.create_default_context()), NoRedirect())
@@ -70,10 +71,10 @@ class Client:
                 or any(filename(unquote(part)) != part for part in p.path.split('/') if part)):
             raise SnapshotError('NAME_REJECTED', 'URL is outside the configured snapshot boundary')
         loopback = p.hostname in ('127.0.0.1','localhost') and self.config['allow_http_loopback']
+        if p.scheme == 'http' and not loopback:
+            p = p._replace(scheme='https',netloc=p.hostname if p.port in (None,80) else p.netloc)
         if p.port not in (None,443) and not loopback:
             raise SnapshotError('HTTP_ERROR','Nonstandard snapshot port refused')
-        if p.scheme == 'http' and not loopback:
-            p = p._replace(scheme='https')
         if p.scheme != 'https' and not (loopback and p.scheme == 'http'):
             raise SnapshotError('HTTP_ERROR','Snapshot requests require verified HTTPS')
         return urlunsplit(p)
