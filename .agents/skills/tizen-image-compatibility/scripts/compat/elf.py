@@ -325,7 +325,9 @@ def static_exports_from_evidence(manifest, source):
         if (obj.get('export_inventory_reason_code') != 'DYNSYM_ROWS_INCONSISTENT'
                 or not obj.get('type','').startswith('EXEC')):
             continue
-        for ref in obj.get('export_inventory_evidence',[])[::2]:
+        for index, ref in enumerate(obj.get('export_inventory_evidence',[])):
+            if index % 2:
+                continue
             path = evidence_path(source,ref)
             if path.is_file():
                 with open_payload(path) as stream:
