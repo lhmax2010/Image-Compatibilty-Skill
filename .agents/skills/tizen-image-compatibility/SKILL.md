@@ -35,3 +35,10 @@ For a release with several profiles, run `compat_workflow.py plan --baseline OLD
 
 
 Snapshot directory input explicitly enables network access. The default host is download.tizen.org with verified HTTPS. For one-side inventory use `plan --baseline-snapshot URL --work snapshot-inventory`. For two snapshots use `plan --baseline-snapshot OLD --candidate-snapshot NEW --work snapshot-work`, inspect snapshot-work/snapshot-plan/plan.md, then `batch --baseline-snapshot OLD --candidate-snapshot NEW --work snapshot-work --resume`. Optional `--profiles a,b` selects exact profiles and `--max-download-bytes N` bounds archive traffic. Plan fetches metadata and archive HEAD only. Batch verifies SHA-256 before the existing extraction/analysis flow. Repeating batch validates and reuses downloaded archives and completed stages. Use the public snapshot-directory examples in the repository README. Single snapshot inventory performs no compatibility analysis.
+
+
+Snapshot CLI examples, after setting OLD and NEW to explicitly supplied snapshot-directory URLs.
+
+    python3 "$SKILL/scripts/compat_workflow.py" plan --baseline-snapshot "$OLD" --work snapshot-inventory
+    python3 "$SKILL/scripts/compat_workflow.py" plan --baseline-snapshot "$OLD" --candidate-snapshot "$NEW" --work snapshot-work
+    python3 "$SKILL/scripts/compat_workflow.py" batch --baseline-snapshot "$OLD" --candidate-snapshot "$NEW" --work snapshot-work --resume

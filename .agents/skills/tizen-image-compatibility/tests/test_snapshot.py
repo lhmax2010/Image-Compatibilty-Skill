@@ -63,6 +63,8 @@ class SnapshotTests(unittest.TestCase):
                 mode = fixture.modes.get(path,'')
                 offset = int(call['range'].split('=')[1].split('-')[0]) if call['range'] else 0
                 version = '"new"' if mode=='changed' and offset else '"old"'
+                if mode=='error':
+                    self.send_response(500);self.end_headers();return
                 ranged = offset and mode!='ignored'
                 self.send_response(206 if ranged else 200)
                 self.send_header('Content-Length',str(len(data)-offset if ranged else len(data)))
@@ -129,7 +131,7 @@ class SnapshotTests(unittest.TestCase):
     def test_profile_failure_statuses(self):
         for case,expected in [('none','NO_ARCHIVE'),('missing','CHECKSUM_MISSING'),
                               ('entry','CHECKSUM_ENTRY_MISSING'),('multiple','MULTIPLE_ARCHIVES'),
-                              ('unsafe','NAME_REJECTED')]:
+                              ('unsafe','NAME_REJECTED'),('http','HTTP_ERROR')]:
             with self.subTest(case=case):
                 path=self.add_archive('candidate',P)
                 sums=path.rsplit('/',1)[0]+'/SHA256SUMS'
@@ -138,6 +140,7 @@ class SnapshotTests(unittest.TestCase):
                 elif case=='missing':self.files.pop(sums)
                 elif case=='entry':self.files[sums]=b'0'*64+b'  another.packages\n'
                 elif case=='multiple':self.files[sums]+=b'0'*64+b'  extra.tar.gz\n'
+                elif case=='http':self.modes[sums]='error'
                 else:self.files[sums]=b'0'*64+b'  ../escape.tar.gz\n'
                 self.output=self.base/case
                 self.assertEqual(self.planning()['pairs'][0]['status'],expected)
@@ -214,6 +217,20 @@ class SnapshotTests(unittest.TestCase):
         self.assertEqual(result['failed'][0]['reason'],'DOWNLOAD_BUDGET')
         self.assertEqual(result['download_bytes'],0)
         self.assertFalse(any(c['method']=='GET' and c['path'].endswith('.tar.gz') for c in self.calls))
+
+    def test_byte_budget_admits_a_smaller_complete_pair(self):
+        self.add_side('baseline',[P,Q]);self.add_side('candidate',[P,Q])
+        self.add_archive('baseline',Q);self.add_archive('candidate',Q)
+        data=self.planning()
+        needed=sum(e['bytes'] for e in data['pairs'][0]['inputs'].values())
+        with patch('compat.snapshot.shutil.disk_usage') as disk, \
+             patch('compat.release_plan.create',return_value={}), \
+             patch('compat.release_batch.batch',return_value={}):
+            disk.return_value.free=needed+1
+            result=batch(data,self.base/'budget',self.config,max_download_bytes=needed)
+        self.assertEqual(result['download_bytes'],needed)
+        self.assertEqual(len(result['downloads']),2)
+        self.assertEqual(result['failed'][0]['reason'],'DOWNLOAD_BUDGET')
 
     def test_sources_export_round_trips_to_existing_batch(self):
         data=self.planning()
