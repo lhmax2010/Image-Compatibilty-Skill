@@ -1,0 +1,19 @@
+{
+  "first_verified_archives": 10,
+  "archive_body_bytes_total": 2509243603,
+  "interruption_state": "INTERRUPTED",
+  "interruption_exit": -2,
+  "retained_partial_bytes": 1048576,
+  "resumed_range_status": 206,
+  "resumed_range": "bytes=1048576-",
+  "if_range_present": true,
+  "rerun_archives_reused": 10,
+  "rerun_archive_download_bytes": 0,
+  "unchanged_resume_stage_actions": {
+    "SKIPPED": 35
+  },
+  "unchanged_report_digests": true,
+  "reports": 5,
+  "expected_unpaired_profile": "tizen-headed-aarch64",
+  "batch_exit": 3
+}

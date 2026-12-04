@@ -545,3 +545,11 @@ D-SNAPSHOT-PLAN. Fetch metadata and archive headers only. Report exact inventory
 D-SNAPSHOT-DOWNLOAD. Download serially into content-addressed storage with validators, bounded retries, interruption-safe partials, checksum verification and isolated pair failures.
 D-SNAPSHOT-HANDOFF. Export ordinary sources and use existing release planning, preparation and reporting after download verification.
 D-SNAPSHOT-SCOPE. Preserve the existing coverage boundaries for boot, FAT and HAL content. Trusted vendor filesystem extraction remains a separate future task.
+
+## WP-14 real snapshot acceptance
+
+The specified public snapshot roots produced five exact paired profiles and one candidate NO_ARCHIVE. The metadata-only plan logged 37 requests, including 12 archive HEAD requests and no archive GET. Paired archives totaled 2,509,243,603 bytes. One interrupted transfer retained 1,048,576 bytes and resumed with Range/If-Range and HTTP 206; all ten archives passed SHA-256 verification. Subsequent cache runs downloaded zero bytes. The unchanged-code resume skipped all 35 stages and preserved all 25 checked report-file digests.
+
+The three system comparisons matched the accepted 1.6.1 GNU-demangler validation in incompatible reasons, review groups, symbols, tiers, export coverage and candidate requirement counts. The two boot comparisons retained BOOT_PACKAGE and NOT_EXECUTED user-space self-consistency. The snapshot batch exits 3 for the expected missing archive while retaining all five completed comparisons. Source regression: 471 run, 458 PASS, 13 optional-tool/fixture SKIP, zero failures or errors. Count-only evidence is committed under work-packages/WP-14; images and complete reports stay local.
+
+VERSION is 1.7.0-rc1. No HQ archive is built for this candidate. The vendor trusted EROFS/VDFS extractor work previously numbered WP-14 is explicitly renumbered WP-15 and remains outside this delivery.

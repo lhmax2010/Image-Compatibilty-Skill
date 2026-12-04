@@ -1,0 +1,241 @@
+{
+  "schema": "tizen-snapshot-plan/1",
+  "pairs": [
+    {
+      "profile": "tizen-boot-aarch64-rpi",
+      "architecture": "aarch64",
+      "status": "PAIRED",
+      "inputs": {
+        "baseline": {
+          "profile": "tizen-boot-aarch64-rpi",
+          "status": "AVAILABLE",
+          "checksum_url": "https://download.tizen.org/snapshots/TIZEN/Tizen/Tizen-Unified-Dev/tizen-unified-dev_20261127.020800/images/standard/tizen-boot-aarch64-rpi/SHA256SUMS",
+          "bytes": 29927335,
+          "etag": "\"6b0940ad-1c8a7a7\"",
+          "last_modified": "Fri, 27 Nov 2026 08:34:53 GMT",
+          "name": "tizen-unified-dev_20261127.020800_tizen-boot-aarch64-rpi.tar.gz",
+          "sha256": "c99ae9897a12bc0e95f502497336e2bb9c6c22e8481cf6d8a3a7726115f11d0a",
+          "archive_url": "https://download.tizen.org/snapshots/TIZEN/Tizen/Tizen-Unified-Dev/tizen-unified-dev_20261127.020800/images/standard/tizen-boot-aarch64-rpi/tizen-unified-dev_20261127.020800_tizen-boot-aarch64-rpi.tar.gz",
+          "snapshot_url": "https://download.tizen.org/snapshots/TIZEN/Tizen/Tizen-Unified-Dev/tizen-unified-dev_20261127.020800/",
+          "snapshot_id": "tizen-unified-dev_20261127.020800",
+          "manifest_sha256": "c175fdd95f6c100074cadcf0edf754ee5e6178287ff6328ea53359b84c82b042",
+          "cached": false
+        },
+        "candidate": {
+          "profile": "tizen-boot-aarch64-rpi",
+          "status": "AVAILABLE",
+          "checksum_url": "https://download.tizen.org/snapshots/TIZEN/Tizen/Tizen-Unified-Toolchain/tizen-unified-toolchain_20261127.023012/images/standard/tizen-boot-aarch64-rpi/SHA256SUMS",
+          "bytes": 28869718,
+          "etag": "\"6b093e5a-1b88456\"",
+          "last_modified": "Fri, 27 Nov 2026 08:24:58 GMT",
+          "name": "tizen-unified-toolchain_20261127.023012_tizen-boot-aarch64-rpi.tar.gz",
+          "sha256": "edafdbf7c2d709550b503438ac2bb1f19e16a02b3c9546463178e1f75ca2469b",
+          "archive_url": "https://download.tizen.org/snapshots/TIZEN/Tizen/Tizen-Unified-Toolchain/tizen-unified-toolchain_20261127.023012/images/standard/tizen-boot-aarch64-rpi/tizen-unified-toolchain_20261127.023012_tizen-boot-aarch64-rpi.tar.gz",
+          "snapshot_url": "https://download.tizen.org/snapshots/TIZEN/Tizen/Tizen-Unified-Toolchain/tizen-unified-toolchain_20261127.023012/",
+          "snapshot_id": "tizen-unified-toolchain_20261127.023012",
+          "manifest_sha256": "dfb36d21c963245fe8e9a8ea9dbf6debe6a1fd8eb4860c7087e71313f5adebfb",
+          "cached": false
+        }
+      }
+    },
+    {
+      "profile": "tizen-boot-armv7l-rpi",
+      "architecture": "armv7l",
+      "status": "PAIRED",
+      "inputs": {
+        "baseline": {
+          "profile": "tizen-boot-armv7l-rpi",
+          "status": "AVAILABLE",
+          "checksum_url": "https://download.tizen.org/snapshots/TIZEN/Tizen/Tizen-Unified-Dev/tizen-unified-dev_20261127.020800/images/standard/tizen-boot-armv7l-rpi/SHA256SUMS",
+          "bytes": 28691136,
+          "etag": "\"6b0940b3-1b5cac0\"",
+          "last_modified": "Fri, 27 Nov 2026 08:34:59 GMT",
+          "name": "tizen-unified-dev_20261127.020800_tizen-boot-armv7l-rpi.tar.gz",
+          "sha256": "aeb045288a5f346dc6165123808887f031d21fc9b0d4784ca9a118245ac40db0",
+          "archive_url": "https://download.tizen.org/snapshots/TIZEN/Tizen/Tizen-Unified-Dev/tizen-unified-dev_20261127.020800/images/standard/tizen-boot-armv7l-rpi/tizen-unified-dev_20261127.020800_tizen-boot-armv7l-rpi.tar.gz",
+          "snapshot_url": "https://download.tizen.org/snapshots/TIZEN/Tizen/Tizen-Unified-Dev/tizen-unified-dev_20261127.020800/",
+          "snapshot_id": "tizen-unified-dev_20261127.020800",
+          "manifest_sha256": "0aa657718cbc3096a4576e0ff43de130e689483ef10817f66306321991372f56",
+          "cached": false
+        },
+        "candidate": {
+          "profile": "tizen-boot-armv7l-rpi",
+          "status": "AVAILABLE",
+          "checksum_url": "https://download.tizen.org/snapshots/TIZEN/Tizen/Tizen-Unified-Toolchain/tizen-unified-toolchain_20261127.023012/images/standard/tizen-boot-armv7l-rpi/SHA256SUMS",
+          "bytes": 28548894,
+          "etag": "\"6b093e5f-1b39f1e\"",
+          "last_modified": "Fri, 27 Nov 2026 08:25:03 GMT",
+          "name": "tizen-unified-toolchain_20261127.023012_tizen-boot-armv7l-rpi.tar.gz",
+          "sha256": "a64b22460d636b0c7b9d2b8eb5c5bc35f9e7d7d1995c3eae7cc9fc794bd7ba88",
+          "archive_url": "https://download.tizen.org/snapshots/TIZEN/Tizen/Tizen-Unified-Toolchain/tizen-unified-toolchain_20261127.023012/images/standard/tizen-boot-armv7l-rpi/tizen-unified-toolchain_20261127.023012_tizen-boot-armv7l-rpi.tar.gz",
+          "snapshot_url": "https://download.tizen.org/snapshots/TIZEN/Tizen/Tizen-Unified-Toolchain/tizen-unified-toolchain_20261127.023012/",
+          "snapshot_id": "tizen-unified-toolchain_20261127.023012",
+          "manifest_sha256": "b8656d2aa6862a82bbd99ca699a03356fd32fc42de0e793c837d238502a0e8bd",
+          "cached": false
+        }
+      }
+    },
+    {
+      "profile": "tizen-headed-aarch64",
+      "architecture": "aarch64",
+      "status": "NO_ARCHIVE",
+      "inputs": {
+        "baseline": {
+          "profile": "tizen-headed-aarch64",
+          "status": "AVAILABLE",
+          "checksum_url": "https://download.tizen.org/snapshots/TIZEN/Tizen/Tizen-Unified-Dev/tizen-unified-dev_20261127.020800/images/standard/tizen-headed-aarch64/SHA256SUMS",
+          "bytes": 655698359,
+          "etag": "\"6b0945ea-271529b7\"",
+          "last_modified": "Fri, 27 Nov 2026 08:57:14 GMT",
+          "name": "tizen-unified-dev_20261127.020800_tizen-headed-aarch64.tar.gz",
+          "sha256": "914fcfbf284442dc86aa2b05f366229481ad53ab4e7275cab2febd9bc160dae1",
+          "archive_url": "https://download.tizen.org/snapshots/TIZEN/Tizen/Tizen-Unified-Dev/tizen-unified-dev_20261127.020800/images/standard/tizen-headed-aarch64/tizen-unified-dev_20261127.020800_tizen-headed-aarch64.tar.gz",
+          "snapshot_url": "https://download.tizen.org/snapshots/TIZEN/Tizen/Tizen-Unified-Dev/tizen-unified-dev_20261127.020800/",
+          "snapshot_id": "tizen-unified-dev_20261127.020800",
+          "manifest_sha256": "088bc9515f75333bc65ec2b97d6404fb619dcfb3be66662c1566cc96711bf6f2",
+          "cached": false
+        },
+        "candidate": {
+          "profile": "tizen-headed-aarch64",
+          "status": "NO_ARCHIVE",
+          "checksum_url": "https://download.tizen.org/snapshots/TIZEN/Tizen/Tizen-Unified-Toolchain/tizen-unified-toolchain_20261127.023012/images/standard/tizen-headed-aarch64/SHA256SUMS",
+          "reason": "Profile has no archive"
+        }
+      }
+    },
+    {
+      "profile": "tizen-headed-armv7l",
+      "architecture": "armv7l",
+      "status": "PAIRED",
+      "inputs": {
+        "baseline": {
+          "profile": "tizen-headed-armv7l",
+          "status": "AVAILABLE",
+          "checksum_url": "https://download.tizen.org/snapshots/TIZEN/Tizen/Tizen-Unified-Dev/tizen-unified-dev_20261127.020800/images/standard/tizen-headed-armv7l/SHA256SUMS",
+          "bytes": 604178785,
+          "etag": "\"6b094600-24030961\"",
+          "last_modified": "Fri, 27 Nov 2026 08:57:36 GMT",
+          "name": "tizen-unified-dev_20261127.020800_tizen-headed-armv7l.tar.gz",
+          "sha256": "1e7d15e2637328e5f7ec33c554b4e61283e45aa4e431e7d712f220c012e5f7e2",
+          "archive_url": "https://download.tizen.org/snapshots/TIZEN/Tizen/Tizen-Unified-Dev/tizen-unified-dev_20261127.020800/images/standard/tizen-headed-armv7l/tizen-unified-dev_20261127.020800_tizen-headed-armv7l.tar.gz",
+          "snapshot_url": "https://download.tizen.org/snapshots/TIZEN/Tizen/Tizen-Unified-Dev/tizen-unified-dev_20261127.020800/",
+          "snapshot_id": "tizen-unified-dev_20261127.020800",
+          "manifest_sha256": "eef8914eb7cab18570cbb1931a5712d40403ef81b71ddd5634a095353f3af05b",
+          "cached": false
+        },
+        "candidate": {
+          "profile": "tizen-headed-armv7l",
+          "status": "AVAILABLE",
+          "checksum_url": "https://download.tizen.org/snapshots/TIZEN/Tizen/Tizen-Unified-Toolchain/tizen-unified-toolchain_20261127.023012/images/standard/tizen-headed-armv7l/SHA256SUMS",
+          "bytes": 575507177,
+          "etag": "\"6b0943a5-224d8ae9\"",
+          "last_modified": "Fri, 27 Nov 2026 08:47:33 GMT",
+          "name": "tizen-unified-toolchain_20261127.023012_tizen-headed-armv7l.tar.gz",
+          "sha256": "67e0d42931ad8721d1f944e84177f76b81753c03e3888c810344957c4f0b87bb",
+          "archive_url": "https://download.tizen.org/snapshots/TIZEN/Tizen/Tizen-Unified-Toolchain/tizen-unified-toolchain_20261127.023012/images/standard/tizen-headed-armv7l/tizen-unified-toolchain_20261127.023012_tizen-headed-armv7l.tar.gz",
+          "snapshot_url": "https://download.tizen.org/snapshots/TIZEN/Tizen/Tizen-Unified-Toolchain/tizen-unified-toolchain_20261127.023012/",
+          "snapshot_id": "tizen-unified-toolchain_20261127.023012",
+          "manifest_sha256": "9aca2c8306eae103af7f8b17da0337dec5e1dadb9d3e8dcf7fd358f9ff5285af",
+          "cached": false
+        }
+      }
+    },
+    {
+      "profile": "tizen-headless-aarch64",
+      "architecture": "aarch64",
+      "status": "PAIRED",
+      "inputs": {
+        "baseline": {
+          "profile": "tizen-headless-aarch64",
+          "status": "AVAILABLE",
+          "checksum_url": "https://download.tizen.org/snapshots/TIZEN/Tizen/Tizen-Unified-Dev/tizen-unified-dev_20261127.020800/images/standard/tizen-headless-aarch64/SHA256SUMS",
+          "bytes": 320120103,
+          "etag": "\"6b094447-1314a527\"",
+          "last_modified": "Fri, 27 Nov 2026 08:50:15 GMT",
+          "name": "tizen-unified-dev_20261127.020800_tizen-headless-aarch64.tar.gz",
+          "sha256": "d42485743a8059cb9230b8f1297cd9ab91bfd56f21ceb9d6384cc6d143f5f05b",
+          "archive_url": "https://download.tizen.org/snapshots/TIZEN/Tizen/Tizen-Unified-Dev/tizen-unified-dev_20261127.020800/images/standard/tizen-headless-aarch64/tizen-unified-dev_20261127.020800_tizen-headless-aarch64.tar.gz",
+          "snapshot_url": "https://download.tizen.org/snapshots/TIZEN/Tizen/Tizen-Unified-Dev/tizen-unified-dev_20261127.020800/",
+          "snapshot_id": "tizen-unified-dev_20261127.020800",
+          "manifest_sha256": "32ef19149f2a00bb0247be2f5b2812d391578a8cf77c9ab950f5926c733af438",
+          "cached": false
+        },
+        "candidate": {
+          "profile": "tizen-headless-aarch64",
+          "status": "AVAILABLE",
+          "checksum_url": "https://download.tizen.org/snapshots/TIZEN/Tizen/Tizen-Unified-Toolchain/tizen-unified-toolchain_20261127.023012/images/standard/tizen-headless-aarch64/SHA256SUMS",
+          "bytes": 309127345,
+          "etag": "\"6b0941c9-126ce8b1\"",
+          "last_modified": "Fri, 27 Nov 2026 08:39:37 GMT",
+          "name": "tizen-unified-toolchain_20261127.023012_tizen-headless-aarch64.tar.gz",
+          "sha256": "0304d70d4319d8a9b2bfe1911657dc343ea40c547a0430e2d18db32431c25313",
+          "archive_url": "https://download.tizen.org/snapshots/TIZEN/Tizen/Tizen-Unified-Toolchain/tizen-unified-toolchain_20261127.023012/images/standard/tizen-headless-aarch64/tizen-unified-toolchain_20261127.023012_tizen-headless-aarch64.tar.gz",
+          "snapshot_url": "https://download.tizen.org/snapshots/TIZEN/Tizen/Tizen-Unified-Toolchain/tizen-unified-toolchain_20261127.023012/",
+          "snapshot_id": "tizen-unified-toolchain_20261127.023012",
+          "manifest_sha256": "fd2d63c434abeda791955f2e660856ae5875a923dc9a8c27fa40d489f89edc3a",
+          "cached": false
+        }
+      }
+    },
+    {
+      "profile": "tizen-headless-armv7l",
+      "architecture": "armv7l",
+      "status": "PAIRED",
+      "inputs": {
+        "baseline": {
+          "profile": "tizen-headless-armv7l",
+          "status": "AVAILABLE",
+          "checksum_url": "https://download.tizen.org/snapshots/TIZEN/Tizen/Tizen-Unified-Dev/tizen-unified-dev_20261127.020800/images/standard/tizen-headless-armv7l/SHA256SUMS",
+          "bytes": 299349352,
+          "etag": "\"6b09444f-11d7b568\"",
+          "last_modified": "Fri, 27 Nov 2026 08:50:23 GMT",
+          "name": "tizen-unified-dev_20261127.020800_tizen-headless-armv7l.tar.gz",
+          "sha256": "46f3412fa4ea7e33b4ba56fb429f2413a7437209561e652f671a06f8820071ed",
+          "archive_url": "https://download.tizen.org/snapshots/TIZEN/Tizen/Tizen-Unified-Dev/tizen-unified-dev_20261127.020800/images/standard/tizen-headless-armv7l/tizen-unified-dev_20261127.020800_tizen-headless-armv7l.tar.gz",
+          "snapshot_url": "https://download.tizen.org/snapshots/TIZEN/Tizen/Tizen-Unified-Dev/tizen-unified-dev_20261127.020800/",
+          "snapshot_id": "tizen-unified-dev_20261127.020800",
+          "manifest_sha256": "93ee8648f7febad865a08d81651b190aa18a188c9ec0c14c2ad84fdc0820321a",
+          "cached": false
+        },
+        "candidate": {
+          "profile": "tizen-headless-armv7l",
+          "status": "AVAILABLE",
+          "checksum_url": "https://download.tizen.org/snapshots/TIZEN/Tizen/Tizen-Unified-Toolchain/tizen-unified-toolchain_20261127.023012/images/standard/tizen-headless-armv7l/SHA256SUMS",
+          "bytes": 284923758,
+          "etag": "\"6b0941e3-10fb976e\"",
+          "last_modified": "Fri, 27 Nov 2026 08:40:03 GMT",
+          "name": "tizen-unified-toolchain_20261127.023012_tizen-headless-armv7l.tar.gz",
+          "sha256": "bfffa5d1917c1988a58b390b6a517f8daaf1b6cc4d42628513a56a9cbc02abc8",
+          "archive_url": "https://download.tizen.org/snapshots/TIZEN/Tizen/Tizen-Unified-Toolchain/tizen-unified-toolchain_20261127.023012/images/standard/tizen-headless-armv7l/tizen-unified-toolchain_20261127.023012_tizen-headless-armv7l.tar.gz",
+          "snapshot_url": "https://download.tizen.org/snapshots/TIZEN/Tizen/Tizen-Unified-Toolchain/tizen-unified-toolchain_20261127.023012/",
+          "snapshot_id": "tizen-unified-toolchain_20261127.023012",
+          "manifest_sha256": "5284748ebfbd04ec8f50250d5b1efb8f75b78f4b7a506d8e6b250d27ce80dd83",
+          "cached": false
+        }
+      }
+    }
+  ],
+  "download_bytes": 2509243603,
+  "archive_bytes": 2509243603,
+  "inventory_archive_bytes": 3164941962,
+  "cached_bytes": 0,
+  "free_bytes": 299077873664,
+  "space_sufficient": true,
+  "request_summary": {
+    "requests": 37,
+    "methods": {
+      "GET": 25,
+      "HEAD": 12
+    },
+    "statuses": {
+      "200": 35,
+      "404": 2
+    },
+    "archive_head": 12,
+    "archive_get": 0,
+    "archive_body_bytes": 0,
+    "all_requests_verified_https": true,
+    "journal_sha256": "53c88d463afd3cb77f08feb937d674f3e410ae2d2470706a0229a34fdb3c8855"
+  },
+  "publication_note": "Public projection; workspace-specific work and cache paths are omitted."
+}
