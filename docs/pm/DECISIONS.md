@@ -524,3 +524,9 @@ D-STATIC-EXEC. A demonstrated static ET_EXEC without interpreter, dynamic segmen
 D-SELF-WORDING. When no candidate requirement has failed and some remain unresolved, begin the human answer with No failures found and state the unresolved count and coverage. Machine-readable status values retain their existing meaning.
 
 WP-13 real validation used the retained LLVM 22.1.8 demangler after older GNU tools left a constrained candidate encoded. Exact matching remains first. The designated finding gained a MANGLING_CHANGED observation with replacement evidence and match exact because that demangler produced equal signatures. The requested template_args-specific expectation remains a validation qualification. Strict Finding identity was verified against a 1.6.0 --reuse control; the pre-existing difference between collection and reuse is itemized in the maintenance report.
+
+## D-DEMANGLER
+
+PM verified the first 1.6.1 candidate checksums, shipped scripts, installed tests, demos and static-executable coverage. The reuse-to-reuse CSV comparison is accepted. The candidate remains pending acceptance.
+
+Prefer llvm-cxxfilt, then its numbered variants in descending version order, then c++filt. Preserve explicit configuration overrides. Record the selected executable and version with review-priority observations and run provenance. Count unchanged candidate and removed names and warn that mangling-change coverage is incomplete when names remain encoded. Verify both forced tool selections on the retained system manifests.
