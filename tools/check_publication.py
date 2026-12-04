@@ -17,6 +17,8 @@ def violations(root=Path('.')):
         elif path.is_file():payload=path.read_bytes()
         else:continue
         for match in PERSONAL.finditer(payload):
+            # Literal documentation metasyntax does not identify an account.
+            if match[1]==b'<user>':continue
             if '/tests/' in name and match[1] in SYNTHETIC:continue
             errors.append(name);break
     return errors
