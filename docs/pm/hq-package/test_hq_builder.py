@@ -112,3 +112,13 @@ class DeliveryTests(unittest.TestCase):
     def test_f1_tracked_publication_guard(self):
         import subprocess
         subprocess.run(['python3','tools/check_publication.py'],check=True)
+
+    def test_f5_issue_status_and_optional_skip_register(self):
+        text=Path('docs/pm/ISSUE_REGISTER.md').read_text()
+        rows={line.split('|')[1].strip():line.split('|')[-2].strip()
+              for line in text.splitlines() if line.startswith('|')}
+        for issue in ('OBJ-1','AGT-1','F-24','F-22 + K-F08','K-11','PUB-2'):
+            self.assertIn('Closed',rows[issue])
+        self.assertIn('PARTIAL',rows['F-16'])
+        self.assertIn('REPORT-PAGING',text)
+        self.assertEqual(sum(line.startswith('| test_') for line in text.splitlines()),13)
