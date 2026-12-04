@@ -101,8 +101,11 @@ class DemanglerTests(Environment):
         a=self.blank()|dict(elf_objects=[elf('/sample',exports=[symbol(OLD)])])
         b=self.blank()|dict(elf_objects=[elf('/sample',exports=[symbol(NEW)])])
         result=build_results(a,b,[],[],[],config)
+        result['scope']='RUNTIME_ROOTFS'
         result['provenance']=provenance('synthetic',{},config,tools)
         generate(tools.output,a,b,result,config,tools=tools,objective='STATIC_REPORT')
+        from compat.run_summary import save
+        save(tools.output,result['run_summary'])
         summary=json.loads((tools.output/'run-summary.json').read_text())
         self.assertEqual(summary['provenance']['demangler']['path'],config['tools']['demangler'])
         self.assertEqual(summary['provenance']['demangler']['version'],['Synthetic demangler 22'])
