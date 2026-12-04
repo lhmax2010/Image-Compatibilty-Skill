@@ -1,6 +1,6 @@
 # Tizen Image Compatibility v1.7.0 User Guide
 
-Current release family: 1.7.0. See VERSION in the Skill for the exact candidate identifier.
+Current release family: 1.7.0. See VERSION in the Skill for the exact release identifier.
 
 ## Install for Cline or use the CLI
 

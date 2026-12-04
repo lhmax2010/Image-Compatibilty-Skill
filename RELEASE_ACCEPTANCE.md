@@ -1,8 +1,8 @@
 # v1.7.0 release acceptance
 
-Current release family: 1.7.0. See VERSION in the Skill for the exact candidate identifier.
+Current release family: 1.7.0. See VERSION in the Skill for the exact release identifier.
 
-The active candidate acceptance is recorded under docs/pm/work-packages/WP-13b/. The results below are historical installation checks retained for traceability; they do not assert new candidate test counts.
+The active release acceptance is recorded under docs/pm/work-packages/WP-13b/PM_ACCEPTANCE.md. The results below are historical installation checks retained for traceability; they do not assert new release test counts.
 
 **Local release candidate accepted for a scoped offline pilot and the synthetic headquarters demo. Full company production rollout remains NOT READY.** The [production readiness decision](docs/production-readiness/PRODUCTION_READINESS.md) records separate functional, security, portability, company Agent, demo and distribution gates.
 

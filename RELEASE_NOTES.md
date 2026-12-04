@@ -1,8 +1,8 @@
 # Tizen Image Compatibility Skill v1.7.0
 
-Current release family: 1.7.0. See VERSION in the Skill for the exact candidate identifier.
+Current release family: 1.7.0. See VERSION in the Skill for the exact release identifier.
 
-**Internal production-readiness candidate**
+**Internal Developer Release**
 
 The offline `compat_workflow.py` entry validates paired local inputs, an explicit objective and report destinations. It produces a bounded handoff with separate execution, objective, compatibility and coverage statuses. The original CLIs and schema 1.2 reports remain supported.
 
@@ -22,4 +22,4 @@ Static-executable export coverage, constrained-template mangling observations an
 
 ## 1.7.0
 
-Opt-in snapshot-directory discovery, exact profile pairing, metadata-only plans, verified resumable downloads and the existing static batch handoff. Hardening separates the integrity ledger from the agent summary, isolates pair failures, applies requested-work completion, bounds extraction headers and listings, protects the loopback browser with per-start tokens and validates packaged anchors. This candidate does not certify product runtime compatibility.
+Opt-in snapshot-directory discovery, exact profile pairing, metadata-only plans, verified resumable downloads and the existing static batch handoff. Hardening separates the integrity ledger from the agent summary, isolates pair failures, applies requested-work completion, bounds extraction headers and listings, protects the loopback browser with per-start tokens and validates packaged anchors. This release does not certify product runtime compatibility.

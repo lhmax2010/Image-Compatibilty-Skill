@@ -1,6 +1,6 @@
 # Quick Start
 
-Current release family: 1.7.0. See VERSION in the Skill for the exact candidate identifier.
+Current release family: 1.7.0. See VERSION in the Skill for the exact release identifier.
 
 Install the complete `tizen-image-compatibility` directory from the internal v1.7.0 archive. Keep its name and set `SKILL` to its absolute path. Run Python 3.10+ on Linux, including WSL or a remote Linux terminal. Use `readelf` (GNU binutils) for ELF analysis and `rpm` when RPM inventory matters. The default static CLI needs no Python packages, network, SDK, SDB, QEMU or root. A host C compiler is only needed to generate the synthetic example.
 

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.7.0
+
+Publish the PM-authorized 1.7.0 HQ package from the accepted candidate. Version and release documentation only; production scripts and compatibility grading are unchanged.
+
 ## 1.7.0-rc2
 
 Harden requested-work completion, external integrity ledgers, batch failure isolation and exit codes, remote transfer bounds, archive extraction limits and browser access. Refresh publication hygiene, user-facing guides and reproducible package anchor checks. Compatibility grading remains unchanged.

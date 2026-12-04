@@ -1,6 +1,6 @@
 # User Guide
 
-Current release family: 1.7.0. See VERSION in the Skill for the exact candidate identifier.
+Current release family: 1.7.0. See VERSION in the Skill for the exact release identifier.
 
 The complete [v1.7.0 User Guide](.agents/skills/tizen-image-compatibility/references/USER_GUIDE.md) ships inside the Skill directory at `references/USER_GUIDE.md`. It covers project and user Cline installations, CLI configuration, report browsing and querying, Impact, History, optional SDK builds, SDB authorization, exact binding and expected-test reconciliation.
 
