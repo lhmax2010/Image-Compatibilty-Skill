@@ -514,3 +514,11 @@ For rc9, present the compiler-runtime counts and closure coverage separately for
 ## PM authorized 1.6.0
 
 The PM verified the rc9 HQ candidate and authorized version 1.6.0. Build the final HQ archive twice from a pinned commit and require byte identity, internal checksums, shipped-script equality, disclosure guards, the unpacked test suite, nine demos and T-MARKDOWN-CLEAN. Preserve the earlier archives.
+
+## WP-13 maintenance decisions
+
+D-MANGLE-LOOSE. Preserve exact demangled matching and label it exact. Permit a separate template_args observation after removing only the function's own balanced template arguments. Retain overload parameter types, qualified class identity and qualifiers. These observations change review evidence and priority only.
+
+D-STATIC-EXEC. A demonstrated static ET_EXEC without interpreter, dynamic segment, dynamic section, needed libraries or dynamic symbol table has no applicable dynamic exports. Preserve the object and its static role in detail output. Missing collection evidence cannot establish this classification.
+
+D-SELF-WORDING. When no candidate requirement has failed and some remain unresolved, begin the human answer with No failures found and state the unresolved count and coverage. Machine-readable status values retain their existing meaning.
