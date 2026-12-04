@@ -354,7 +354,16 @@ def main(argv: list[str] | None = None) -> int:
                 if reusable:
                     receipt['report_paths'].update(checkpoint_manifests)
                     receipt['next_step'] = 'The collected manifests are reusable with --reuse and a new output directory.'
-                save(output, receipt)
+                try:
+                    save(output, receipt)
+                except ArtifactIntegrityError as ledger_error:
+                    # A corrupt ledger cannot prevent the independent failure receipt.
+                    receipt.pop('artifact_integrity',None)
+                    receipt['errors']=[{'reason':str(ledger_error),'reason_code':ledger_error.reason_code,
+                                        'artifact_kind':ledger_error.kind}]
+                    receipt['manifests_reusable']=False
+                    receipt['next_step']='Resolve artifact integrity before reusing this report.'
+                    save(output,receipt)
             except OSError as exc:
                 print(f'Could not persist the failure summary: {exc}', file=sys.stderr)
 

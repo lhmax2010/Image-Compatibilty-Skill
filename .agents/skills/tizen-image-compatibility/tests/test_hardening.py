@@ -244,3 +244,21 @@ assert load_config(None)['report']['json']
                     snapshot={'snapshot_id':side},sha256=__import__('hashlib').sha256(path.read_bytes()).hexdigest())
         plan=release_plan.create(sources,self.base/'plan',self.base)
         self.assertEqual([p['profile'] for p in plan['pairs']],['alpha','beta'])
+
+    def test_a1_ledger_write_failure_is_exit_three(self):
+        from tizen_compat import main
+        from compat.core import write_json
+        from test_artifact_integrity import flip_crc
+        for side in ('baseline','candidate'):
+            write_json(self.output/(side+'-manifest.json.gz'),self.blank())
+        target=self.base/'replay';replace=Path.replace
+        def corrupt(staging,path):
+            result=replace(staging,path)
+            if path.name==artifacts.INTEGRITY_FILE:flip_crc(path)
+            return result
+        with patch.object(Path,'replace',corrupt),redirect_stdout(io.StringIO()),redirect_stderr(io.StringIO()):
+            code=main(['--reuse',str(self.output),'--output',str(target)])
+        self.assertEqual(code,3)
+        summary=json.loads((target/'run-summary.json').read_text())
+        self.assertEqual(summary['report_status'],'INCOMPLETE')
+        self.assertEqual(summary['errors'][0]['reason_code'],'ARTIFACT_INTEGRITY_FAILED')
