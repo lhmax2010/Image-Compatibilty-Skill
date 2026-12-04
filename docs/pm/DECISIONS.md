@@ -534,3 +534,14 @@ Prefer llvm-cxxfilt, then its numbered variants in descending version order, the
 ## PM acceptance of 1.6.1
 
 PM accepted main `fc95b6899dbb2117c200d6423a20237801ca35d6` and archive SHA-256 `b38f3d4b4613d3e30cd16677bca8a1a9ae5d21e46f553e1a32cbb01963cb0eb5`. Package checksums, script identity, the 444-test installed suite and four demangler tests passed. The synthetic real-tool check verified automatic LLVM selection, the GNU 2.42 partial-coverage warning and forced LLVM decoding. Full evidence is recorded in work-packages/WP-13/PM_ACCEPTANCE.md. Per-name fallback and shared weak-review demangling are deferred to v1.7 in ISSUE_REGISTER.md.
+
+## WP-14 snapshot directory input
+
+D-SNAPSHOT-OPT-IN. Snapshot URLs explicitly authorize plan/batch network reads. Journal every request and retain snapshot identities and checksums in report provenance.
+D-SNAPSHOT-HOST. Default to the public snapshot host, rewrite its HTTP links to verified HTTPS, refuse cross-host redirects, honor credential-free environment proxies and use standard-library urllib.
+D-SNAPSHOT-DISCOVERY. Use the standard-profile listing for names, required SHA256SUMS for exact archive identity, optional manifest metadata and HEAD for exact archive bytes.
+D-SNAPSHOT-PAIRING. Pair exact profile names and retain explicit one-sided, absent-archive, checksum, unsafe-name and HTTP outcomes. Support profile selection and one-side inventory.
+D-SNAPSHOT-PLAN. Fetch metadata and archive headers only. Report exact inventory, paired download, cache and free-space bytes. Optional package-list counts are deferred.
+D-SNAPSHOT-DOWNLOAD. Download serially into content-addressed storage with validators, bounded retries, interruption-safe partials, checksum verification and isolated pair failures.
+D-SNAPSHOT-HANDOFF. Export ordinary sources and use existing release planning, preparation and reporting after download verification.
+D-SNAPSHOT-SCOPE. Preserve the existing coverage boundaries for boot, FAT and HAL content. Trusted vendor filesystem extraction remains a separate future task.

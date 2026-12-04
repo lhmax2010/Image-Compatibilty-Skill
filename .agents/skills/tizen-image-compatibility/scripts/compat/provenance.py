@@ -31,6 +31,7 @@ def tool_identity(root):
 
 def provenance(start, sources, config, tools):
     return {'tool_version':VERSION,**tool_identity(SKILL),'inputs':sources,
+            **({'snapshots':config['analysis']['source_snapshots']} if config['analysis']['source_snapshots'] else {}),
             'effective_config_sha256':hashlib.sha256(canonical(config).encode()).hexdigest(),
             'host_os':platform.system()+' '+platform.release(),'python_version':platform.python_version(),
             'readelf_version':tools.versions.get('readelf',{}).get('version'),

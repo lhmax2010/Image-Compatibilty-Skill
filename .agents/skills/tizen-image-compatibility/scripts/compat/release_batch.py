@@ -23,13 +23,15 @@ def engine_identity():
     return digest(canonical([(p.relative_to(root).as_posix(),hash_file(p)) for p in sources]).encode())
 
 
-def collect_report(roots, out, engine_config):
+def collect_report(roots, out, engine_config, snapshot_sources=None):
     # Record unavailable metadata explicitly for nonprivileged extraction.
     config = load_config(engine_config)
     for side in SIDES:
         scope = config['analysis']['input_scope'].setdefault(side,{})
         scope.update(dict.fromkeys(('uid_gid_mode','xattrs','acl','smack','file_capabilities','hardlinks',
                                     'ramdisk','special_files'),False))
+    if snapshot_sources:
+        config['analysis']['source_snapshots'] = snapshot_sources
     save(out/'config.json',config)
     script = Path(__file__).resolve().parents[1]/'tizen_compat.py'
     cmd = [sys.executable,str(script),'--baseline',str(roots[0]),'--candidate',str(roots[1]),
@@ -81,8 +83,16 @@ def run_pair(pair, output, engine_config, engine):
         step = Stages(output/'comparison')
         row['stages'][side] = step.events
         step.changed = changed
-        generation,_ = step.run('inventory',keys+[engine,hash_file(engine_config) if engine_config else None],
-                                pair['report_bytes'],lambda out:collect_report(roots,out,engine_config))
+        snapshots = {s:e['snapshot'] for s,e in pair['inputs'].items() if 'snapshot' in e}
+        inputs = keys+[engine,hash_file(engine_config) if engine_config else None]
+        if snapshots:
+            inputs.append(snapshots)
+        def build_report(out):
+            if snapshots:
+                collect_report(roots,out,engine_config,snapshot_sources=snapshots)
+            else:
+                collect_report(roots,out,engine_config)
+        generation,_ = step.run('inventory',inputs,pair['report_bytes'],build_report)
         report = generation/'report'
         row.update(report_fields(json.loads((report/'run-summary.json').read_text())))
         row['report'] = str(report.relative_to(output.parent)/'index.html')

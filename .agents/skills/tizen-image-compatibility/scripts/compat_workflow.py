@@ -200,13 +200,48 @@ def main(argv=None):
     for name in ('status','summary'):
         sub.add_parser(name).add_argument('--output',type=Path,required=True)
     batch_cmd = sub.add_parser('batch')
-    batch_cmd.add_argument('--plan',type=Path,required=True)
-    batch_cmd.add_argument('--output',type=Path,required=True)
+    batch_cmd.add_argument('--plan',type=Path)
+    batch_cmd.add_argument('--output',type=Path)
+    batch_cmd.add_argument('--work',type=Path)
+    batch_cmd.add_argument('--max-download-bytes',type=int)
+    batch_cmd.add_argument('--resume',action='store_true')
     batch_cmd.add_argument('--engine-config',type=Path)
     batch_cmd.add_argument('--max-parallel',type=int,choices=[1],default=1)
+    plan_cmd = sub.choices['plan']
+    for command in (plan_cmd,batch_cmd):
+        command.add_argument('--baseline-snapshot')
+        command.add_argument('--candidate-snapshot')
+        command.add_argument('--profiles')
+    plan_cmd.add_argument('--export-sources',type=Path)
     args = parser.parse_args(argv)
     try:
+        if args.command in ('plan','batch') and (args.baseline_snapshot or args.candidate_snapshot):
+            from compat.snapshot import plan as snapshot_plan, batch as snapshot_batch
+            if not args.baseline_snapshot or not args.work:
+                parser.error('Snapshot input requires --baseline-snapshot and --work')
+            if (args.command=='plan' and (args.sources or args.baseline or args.candidate or args.config)
+                    or args.command=='batch' and (args.plan or not args.candidate_snapshot)):
+                parser.error('Choose snapshot inputs or the existing local/source plan inputs')
+            if args.command=='batch' and args.max_download_bytes is not None and args.max_download_bytes<0:
+                parser.error('--max-download-bytes must be nonnegative')
+            import time
+            work = args.work.resolve()
+            output = args.output or work/('snapshot-plan' if args.command=='plan' else 'snapshot-batch')
+            config = load_config(args.engine_config)
+            if args.command=='batch' and output.exists() and (output/'.snapshot-batch').exists() and not args.resume:
+                raise InputError('Use --resume for the existing snapshot batch')
+            planned = output if args.command=='plan' else work/'snapshot-plans'/str(time.time_ns())
+            value = snapshot_plan(args.baseline_snapshot,args.candidate_snapshot,planned,work,config,args.profiles,
+                                  args.export_sources if args.command=='plan' else None)
+            if args.command=='plan':
+                print((planned/'plan.md').read_text())
+                return 0
+            result = snapshot_batch(value,output,config,args.engine_config,args.max_download_bytes)
+            print(json.dumps({key:result[key] for key in ('state','downloads','failed','download_bytes')}))
+            return 3 if result['failed'] or (result['release_batch'] and result['release_batch']['blocked_pairs']) else 0
         if args.command=='batch':
+            if not args.plan or not args.output:
+                parser.error('batch requires --plan and --output, or explicit snapshot inputs')
             from compat.release_batch import batch
             result = batch(read_json(args.plan,MAX_SUMMARY_JSON),args.output,args.engine_config)
             print(json.dumps(result['totals']))

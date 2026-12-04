@@ -79,6 +79,8 @@ def entries(items, base):
                         raise InputError('Conflicting published archive checksums')
                     expected = fields[0]
         result[profile] = {'source':source if remote(source) else str(path),'published_sha256':expected}
+        if 'snapshot' in spec:
+            result[profile]['snapshot'] = spec['snapshot']
     return result
 
 

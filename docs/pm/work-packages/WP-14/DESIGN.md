@@ -1,0 +1,13 @@
+# Snapshot directory design
+
+Network discovery is opt-in through the plan and batch commands. A snapshot client validates the hostname, scheme, credentials, path components and redirect target before each request. Production HTTP URLs become HTTPS and use normal TLS verification. The only cleartext exception is an explicitly enabled, allowlisted loopback fixture. Environment proxies are honored without credential-bearing proxy URLs or cookie handling. Metadata and profile counts, request timeouts, archive wall time, retry counts and download bytes are bounded.
+
+The autoindex contributes only plain profile names. Other navigation links are ignored. SHA256SUMS selects one exact snapshot/profile archive. HEAD supplies exact bytes and validators. Optional manifest metadata is parsed and hashed. Discovery records every request in a JSONL journal and the plan receipt. Failed profile discovery retains a reason. Two-snapshot download totals include only PAIRED profiles, deduplicated by checksum; inventory totals separately include available unpaired archives.
+
+Downloads are serial and content-addressed under the work directory. A per-content lock prevents simultaneous writes. Verified cache entries are hashed before reuse. Part files and validators survive interruption. Range uses If-Range; changed validators and ignored Range restart from zero. A checksum mismatch discards only the generated partial and receives one retry. A failed pair leaves the remaining pairs eligible.
+
+The byte budget selects whole pairs in profile order and also caps actual archive bytes read, including retry traffic. Disk admission covers the selected download set. Preparation and reporting retain the existing stage resource checks. A zero byte budget permits verified cache-only operation.
+
+The handoff writes normal source descriptors with explicit profile, verified local path, SHA-256 and snapshot metadata. The original release planner inspects partitions only after verification. Existing staged preparation and the serial release batch produce reports. Snapshot identity participates in the inventory stage key and flows into each report's provenance. Resume validates the same archives, stages and report identities. Historical outputs remain intact.
+
+Tests use a synthetic loopback HTTP tree. Acceptance A and B preserve private request journals, partial receipts, download identities and full reports in local workspace storage. Publication contains only the public snapshot identities, exact byte counts and anonymized validation summaries. The optional package-list count enrichment is outside the initial implementation.

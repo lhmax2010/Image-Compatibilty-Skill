@@ -38,7 +38,9 @@ DEFAULTS: dict[str, Any] = {
                  'workers': 4, 'timeout_seconds': 60, 'max_text_bytes': 4194304,
                  'extract_timeout_seconds': 3600, 'rpmdb_timeout_seconds': 900, 'abi_timeout_seconds': 1800,
                  'max_readelf_bytes': 512 * 1024**2,
-                 'max_extract_bytes': 107374182400, 'max_extract_files': 2000000, 'input_scope': {}},
+                 'max_extract_bytes': 107374182400, 'max_extract_files': 2000000, 'input_scope': {}, 'source_snapshots': {}},
+    'snapshot': {'allowed_hosts':['download.tizen.org'], 'allow_http_loopback':False, 'max_profiles':256,
+                 'timeout_seconds':30, 'download_timeout_seconds':3600, 'retries':2, 'backoff_seconds':1, 'max_metadata_bytes':8*1024**2},
     'tools': {},
     'rpm_payload': {'mode': 'payload', 'max_bytes': 1073741824, 'max_elf_bytes': 268435456,
                     'max_files': 100000, 'max_packages': 100000, 'timeout_seconds': 3600,
@@ -155,7 +157,7 @@ def validate_config(c: dict[str, Any]) -> None:
             require(type(value) is type(default) or
                     (type(default) is int and type(value) is float), f'Invalid type: {section}.{key}')
             if type(default) is int:
-                require(value >= (0 if key in ('header_limit', 'tolerance_percent') else 1),
+                require(value >= (0 if key in ('header_limit', 'tolerance_percent', 'retries', 'backoff_seconds') else 1),
                         f'Invalid range: {section}.{key}')
     require(all(x in DIMENSIONS for x in c['analysis']['modes']), 'Unknown analysis dimension')
     budgets = c['resource']['budgets']
@@ -199,6 +201,11 @@ def validate_config(c: dict[str, Any]) -> None:
     require(all(k in DIMENSIONS and v in SEVERITIES for k, v in c['severity_overrides'].items()),
             'severity_overrides must map dimension to severity')
     require(all(isinstance(v, str) or v is False for v in c['tools'].values()), 'Tool must be path or false')
+    require(bool(c['snapshot']['allowed_hosts']) and all(isinstance(host,str) and
+            re.fullmatch(r'[a-z0-9][a-z0-9.-]*',host) for host in c['snapshot']['allowed_hosts']),
+            'Snapshot hosts must be plain lowercase hostnames')
+    require(set(c['analysis']['source_snapshots']) <= {'baseline','candidate'}, 'Invalid snapshot source sides')
+
     rpm_payload = c['rpm_payload']
     require(rpm_payload['mode'] in ('payload','metadata'), 'Invalid RPM payload mode')
     for key, maximum in {'max_bytes': 16*1024**3, 'max_elf_bytes': 1024**3, 'max_files': 2000000,
