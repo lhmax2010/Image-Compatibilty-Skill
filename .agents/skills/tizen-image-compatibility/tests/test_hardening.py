@@ -28,7 +28,11 @@ class Hardening(Environment):
     def test_a1_summary_budget_and_ledger_reuse(self):
         ledger = {f'evidence/{n:064x}.txt.gz':dict(kind='evidence',sha256='a'*64,
                   compressed_bytes=123,uncompressed_bytes=456,crc_ok=True) for n in range(12000)}
-        summary = {'artifact_integrity':ledger}
+        from compat.report import build_results
+        a,b=self.blank(),self.blank()
+        result=build_results(a,b,[],[],[],self.config);result['scope']='RUNTIME_ROOTFS'
+        summary=run_summary.make_summary(a,b,result,self.config)
+        summary['artifact_integrity']=ledger
         run_summary.save(self.output,summary)
         self.assertLessEqual((self.output/'run-summary.json').stat().st_size,65536)
         receipt=json.loads((self.output/'run-summary.json').read_text())['artifact_integrity']
