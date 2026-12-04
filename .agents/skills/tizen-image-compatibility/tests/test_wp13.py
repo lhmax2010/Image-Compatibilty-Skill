@@ -30,6 +30,13 @@ class ManglingTests(Environment):
         self.assertEqual(row['mangling_change']['match'],'template_args')
         self.assertEqual(row['mangling_change']['candidate_exports'],['_ZN4demo3BoxC1IiLl0EEEOT_'])
         self.assertEqual(row['review']['priority_tier'],2)
+        # Constrained-template spelling produced by a newer demangler.
+        candidate = '_ZN4demo3BoxC1IiTnNSt9enable_ifIXsr3std7is_sameIT_iEE5valueEiE4typeELi0EEEOS3_'
+        labels = {'_ZN4demo3BoxC1IiLi0EEEOT_':'demo::Box::Box<int, 0>(int&&)',
+                  candidate:'demo::Box::Box<int, (std::enable_if<std::is_same<int, int>::value, int>::type)0>(int&&)'}
+        observed = self.run_match(candidate, labels)
+        self.assertEqual(observed['mangling_change']['match'],'template_args')
+        self.assertEqual(observed['review']['priority_tier'],2)
 
     def test_overloads_and_class_templates_are_preserved(self):
         labels = {'_ZN4demo3BoxC1IiLi0EEEOT_':'demo::Box<int>::Box<long, 0>(long&&) const &',
