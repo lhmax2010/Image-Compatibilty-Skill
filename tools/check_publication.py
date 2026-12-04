@@ -1,6 +1,7 @@
 """Read-only scan of tracked working-tree bytes for personal account prefixes."""
 from pathlib import Path
 import re
+import os
 import subprocess
 
 PERSONAL=re.compile(rb'/(?:home|Users)/([A-Za-z0-9_.-]+)/')
@@ -12,8 +13,10 @@ def violations(root=Path('.')):
     for raw in subprocess.check_output(['git','ls-files','-z'],cwd=root).split(b'\0'):
         if not raw:continue
         name=raw.decode();path=root/name
-        if not path.is_file() or path.is_symlink():continue
-        for match in PERSONAL.finditer(path.read_bytes()):
+        if path.is_symlink():payload=os.readlink(path).encode()
+        elif path.is_file():payload=path.read_bytes()
+        else:continue
+        for match in PERSONAL.finditer(payload):
             if '/tests/' in name and match[1] in SYNTHETIC:continue
             errors.append(name);break
     return errors

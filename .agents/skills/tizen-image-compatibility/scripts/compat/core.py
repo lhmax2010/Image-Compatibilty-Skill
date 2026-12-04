@@ -126,14 +126,20 @@ def hash_file(path: Path) -> str:
 def load_config(path: Path | None) -> dict[str, Any]:
     conf = copy.deepcopy(DEFAULTS)
     if path:
-        try:
-            import yaml
-        except ImportError as exc:
-            raise InputError('YAML configuration needs PyYAML; omit --config for defaults.') from exc
-        try:
-            incoming = yaml.safe_load(path.read_text())
-        except (OSError, yaml.YAMLError) as exc:
-            raise InputError(f'Cannot read configuration: {exc}') from exc
+        if path.suffix.lower()=='.json':
+            try:
+                incoming=json.loads(path.read_text())
+            except (OSError,ValueError) as exc:
+                raise InputError(f'Cannot read JSON configuration: {exc}') from exc
+        else:
+            try:
+                import yaml
+            except ImportError as exc:
+                raise InputError('YAML configuration needs PyYAML; use JSON or omit --config for defaults.') from exc
+            try:
+                incoming = yaml.safe_load(path.read_text())
+            except (OSError, yaml.YAMLError) as exc:
+                raise InputError(f'Cannot read configuration: {exc}') from exc
         if not isinstance(incoming, dict):
             raise InputError('Configuration must be a mapping')
         for section, values in incoming.items():

@@ -77,7 +77,12 @@ class Hardening(Environment):
             ([{'report_generated':True,'required_checks_completed':False,'incompatible':9}],3),
             ([{'report_generated':True,'required_checks_completed':True,'report_status':'COMPLETE','incompatible':1}],1),
             ([{'report_generated':True,'required_checks_completed':True,'report_status':'COMPLETE','incompatible':0}],0)):
-            self.assertEqual(exit_code({'pairs':rows,'blocked_pairs':[]}),expected)
+            result={'pairs':rows,'blocked_pairs':[],'totals':{}}
+            self.assertEqual(exit_code(result),expected)
+            import compat_workflow
+            source=self.base/'exit-plan.json';source.write_text('{}')
+            with patch('compat.release_batch.batch',return_value=result),redirect_stdout(io.StringIO()):
+                self.assertEqual(compat_workflow.main(['batch','--plan',str(source),'--output',str(self.base/'out')]),expected)
 
     def test_b3_remote_chunked_cut_is_per_input_failure(self):
         entry={'source':'https://127.0.0.1/fixture.tar.gz'}
@@ -113,8 +118,22 @@ import compat_workflow
 from compat.core import load_config
 assert load_config(None)['report']['json']
 """
-        env=__import__('os').environ.copy();env['PYTHONPATH']=str(SKILL/'scripts')
-        result=subprocess.run([sys.executable,'-c',code],env=env,capture_output=True,text=True)
+        config=self.base/'json-config.json';config.write_text('{"analysis":{"modes":["filesystem"]}}')
+        archive=self.base/'pair.tar'
+        with tarfile.open(archive,'w') as out:
+            info=tarfile.TarInfo('etc/config');info.size=1;out.addfile(info,io.BytesIO(b'x'))
+        sources=self.base/'sources.json';sources.write_text(json.dumps({'baseline':[str(archive)],'candidate':[str(archive)]}))
+        blocked=self.base/'blocked';blocked.mkdir();(blocked/'yaml.py').write_text("raise ImportError('blocked optional YAML')")
+        code+='''
+from pathlib import Path
+import sys
+base=Path(sys.argv[1])
+assert load_config(base/'json-config.json')['analysis']['modes']==['filesystem']
+assert compat_workflow.main(['plan','--sources',str(base/'sources.json'),'--output',str(base/'json-plan'),'--engine-config',str(base/'json-config.json')])==0
+assert compat_workflow.main(['batch','--plan',str(base/'json-plan/plan.json'),'--output',str(base/'json-batch'),'--engine-config',str(base/'json-config.json')])==0
+'''
+        env=__import__('os').environ.copy();env['PYTHONPATH']=str(SKILL/'scripts')+':'+str(blocked)
+        result=subprocess.run([sys.executable,'-c',code,str(self.base)],env=env,capture_output=True,text=True)
         self.assertEqual(result.returncode,0,result.stderr)
 
     def test_c2_virtual_exclusions_visible(self):
@@ -170,17 +189,18 @@ assert load_config(None)['report']['json']
     def test_c1_default_static_and_explicit_semantics(self):
         inputs=self.base/'inputs'
         subprocess.run([sys.executable,str(SKILL/'scripts/make_synthetic_fixture.py'),str(inputs)],check=True,capture_output=True)
-        for semantic,expected in ((False,1),(True,3)):
-            cfg=self.base/('semantic.json' if semantic else 'default.json')
-            config={'cross_compilation':{'semantic_headers':semantic}}
-            engine=self.base/('engine-'+str(semantic)+'.json');engine.write_text(json.dumps(config))
-            out=self.base/('static-'+str(semantic))
+        cases=[({},1),({'cross_compilation':{'semantic_headers':True}},3),
+               ({'ci':{'strict':True}},3),({'ci':{'minimum_coverage':{'abi':100}}},3)]
+        for number,(config,expected) in enumerate(cases):
+            cfg=self.base/('job-'+str(number)+'.json')
+            engine=self.base/('engine-'+str(number)+'.json');engine.write_text(json.dumps(config))
+            out=self.base/('static-'+str(number))
             cfg.write_text(json.dumps(dict(baseline=str(inputs/'baseline'),candidate=str(inputs/'candidate'),
                               output=str(out),objective='STATIC_REPORT',engine_config=str(engine))))
             process=subprocess.run([sys.executable,str(SKILL/'scripts/compat_workflow.py'),'run','--config',str(cfg)],capture_output=True,text=True)
             self.assertEqual(process.returncode,expected,process.stderr+process.stdout)
             summary=json.loads((out/'run-summary.json').read_text())
-            self.assertEqual(summary['objective_completion'],'PARTIAL' if semantic else 'COMPLETE')
+            self.assertEqual(summary['objective_completion'],'PARTIAL' if expected==3 else 'COMPLETE')
             self.assertEqual(summary['checks']['runtime']['status'],'NOT_REQUESTED')
             self.assertEqual(summary['checks']['loader_resolution']['status'],'NOT_REQUESTED')
 
