@@ -205,5 +205,5 @@ def export(output, findings, tools, write_csv=True, predecoded=False):
                     yield row
 
         csv_rows(output/'weak-export-review.csv', GROUP_COLUMNS+GROUP_KIND_COLUMNS+('priority_tier',), summary_rows())
-        csv_rows(output/'weak-export-review-details.csv', COLUMNS+('group_review_id','review_kind','priority_tier','symbol_tag','replacement_names'), detail_rows())
+        csv_rows(output/'weak-export-review-details.csv', COLUMNS+('group_review_id','review_kind','priority_tier','symbol_tag','replacement_names','match'), detail_rows())
     return groups

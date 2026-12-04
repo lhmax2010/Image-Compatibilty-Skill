@@ -24,6 +24,35 @@ def demangle(names, tools, directory):
     return decoded,None
 
 
+
+def template_key(text):
+    """Remove only a function's own template arguments, retaining its signature."""
+    if not text or 'operator' in text:
+        return None
+    depth = 0
+    for end, char in enumerate(text):
+        if char == '<':
+            depth += 1
+        elif char == '>':
+            depth -= 1
+            if depth < 0:
+                return None
+        elif char == '(' and depth == 0:
+            prefix = text[:end].rstrip()
+            if not prefix.endswith('>'):
+                return None
+            depth = 0
+            for start in range(len(prefix)-1, -1, -1):
+                if prefix[start] == '>':
+                    depth += 1
+                elif prefix[start] == '<':
+                    depth -= 1
+                    if depth == 0:
+                        return prefix[:start] + text[end:]
+            return None
+    return None
+
+
 def prioritize(findings,a,b,pairs,tools,output):
     relevant = [f for f in findings if 'review' in f or (f.get('status')=='INCOMPATIBLE' and
                 f.get('reason_code') in ('EXPORT_REMOVED','DEFAULT_VERSION_LOOKUP_LOST'))]
@@ -54,22 +83,31 @@ def prioritize(findings,a,b,pairs,tools,output):
             names.add(originals[f['id']])
     decoded,note = demangle(names,tools,output)
     by_label = {}
+    by_template = {}
     for component, symbols in candidates.items():
         labels = defaultdict(set)
+        templates = defaultdict(set)
         for symbol in symbols:
             if symbol in decoded:
                 labels[decoded[symbol]].add(symbol)
+                if key := template_key(decoded[symbol]):
+                    templates[key].add(symbol)
         by_label[component] = labels
+        by_template[component] = templates
     groups = defaultdict(list)
     for f in relevant:
         original = originals.get(f['id'])
         replacements = sorted(by_label[f['component']].get(decoded.get(original),set())-{original})
+        match = 'exact'
+        if not replacements and (key := template_key(decoded.get(original))):
+            replacements = sorted(by_template[f['component']].get(key,set())-{original})
+            match = 'template_args'
         if replacements:
-            f['mangling_change'] = {'tag':'MANGLING_CHANGED','candidate_exports':replacements}
+            f['mangling_change'] = {'tag':'MANGLING_CHANGED','match':match,'candidate_exports':replacements}
         if row := f.get('review'):
             row['demangled'] = decoded.get(original,'')
             if replacements:
-                row.update(symbol_tag='MANGLING_CHANGED',replacement_names=replacements)
+                row.update(symbol_tag='MANGLING_CHANGED',replacement_names=replacements,match=match)
             groups[row['group_review_id']].append(row)
     tiers = Counter()
     for group in groups.values():
