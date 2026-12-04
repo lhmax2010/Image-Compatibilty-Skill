@@ -112,13 +112,18 @@ def ext_tree(image, target, log, config=None):
            '--ro-bind','/usr','/usr','--symlink','usr/lib','/lib','--symlink','usr/lib64','/lib64',
            '--dev-bind','/dev/null','/dev/null','--proc','/proc','--dir','/etc','--symlink','/proc/mounts','/etc/mtab',
            '--ro-bind',str(image),'/input','--bind',str(target),'/out','--chdir','/out','--']
+    commands=tools.copy()
+    for name in ('e2fsck','debugfs'):
+        if not Path(tools[name]).is_relative_to('/usr'):
+            commands[name]='/tool-'+name
+            cmd[-1:-1]=['--ro-bind',tools[name],commands[name]]
     with log.open('wb') as stream:
-        subprocess.run(cmd+[tools['e2fsck'],'-fn','/input'],stdout=stream,stderr=subprocess.STDOUT,
+        subprocess.run(cmd+[commands['e2fsck'],'-fn','/input'],stdout=stream,stderr=subprocess.STDOUT,
                        timeout=300,check=True)
     with log.open('ab') as stream:
         stream.write(b'\nEXTRACT\n')
         stream.flush()
-        subprocess.run(cmd+[tools['debugfs'],'-R','rdump / /out','/input'],stdout=stream,
+        subprocess.run(cmd+[commands['debugfs'],'-R','rdump / /out','/input'],stdout=stream,
                        stderr=subprocess.STDOUT,timeout=600,check=True)
     extracting = False
     with log.open('rb') as stream:

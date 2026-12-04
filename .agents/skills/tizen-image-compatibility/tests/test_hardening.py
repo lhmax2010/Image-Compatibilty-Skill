@@ -55,6 +55,21 @@ class Hardening(Environment):
             result=release_batch.batch(plan,self.base/'batch')
         self.assertEqual(len(result['blocked_pairs']),2)
         self.assertTrue((self.base/'batch/batch-index.html').is_file())
+        # Trusted configured tools outside the standard read-only host subtree
+        # must be explicitly projected, never silently replaced by host defaults.
+        checker=self.base/'checker';debug=self.base/'debugger'
+        for file in (checker,debug):file.write_text('synthetic tool identity')
+        config=copy.deepcopy(self.config)
+        config['tools'].update({'bwrap':'sandbox-override','e2fsck':str(checker),'debugfs':str(debug)})
+        target=self.base/'configured-root'
+        def run(argv,**kwargs):
+            if '-R' in argv:(target/'payload').touch()
+        def which(name):return '/usr/bin/bwrap' if name=='sandbox-override' else name
+        with patch('compat.release_stages.shutil.which',side_effect=which),patch('compat.release_stages.subprocess.run',side_effect=run) as calls:
+            release_stages.ext_tree(image,target,self.base/'configured.log',config)
+        argv=calls.call_args_list[0].args[0]
+        self.assertIn(str(checker),argv)
+        self.assertIn('/tool-e2fsck',argv)
 
     def test_b2_batch_exit_truth_table(self):
         from compat.release_batch import exit_code
@@ -83,6 +98,9 @@ class Hardening(Environment):
             with self.subTest(value=value),patch('pathlib.Path.rglob',side_effect=AssertionError('walk before validation')):
                 with self.assertRaises(InputError):
                     release_plan.create({'baseline':value,'candidate':[]},self.base/'plan',self.base)
+        with patch.object(Path,'is_mount',return_value=True),patch.object(Path,'rglob',side_effect=AssertionError('mount walk')):
+            with self.assertRaises(InputError):
+                release_plan.create({'baseline':[str(self.base)],'candidate':[]},self.base/'mounted-plan',self.base)
 
     def test_b6_json_without_yaml(self):
         code="""import builtins

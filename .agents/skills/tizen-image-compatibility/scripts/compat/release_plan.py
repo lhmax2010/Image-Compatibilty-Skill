@@ -62,7 +62,7 @@ def entries(items, base):
         spec = {'source':item} if isinstance(item,str) else item
         source = str(spec['source'])
         path = Path(urlsplit(source).path) if remote(source) else (base/source).resolve()
-        if not remote(source) and path == Path(path.anchor):
+        if not remote(source) and (path == Path(path.anchor) or path.is_mount()):
             raise InputError('Filesystem root is not an admitted release source')
         if not remote(source) and path.is_dir():
             found = entries([str(p) for p in sorted(path.rglob('*.tar*')) if p.is_file()
@@ -179,7 +179,7 @@ def create(sources, output, base, work=None, engine_config=None):
         for source in sources[side]:
             if not remote(source):
                 path=(base/source).resolve()
-                if path == Path(path.anchor):
+                if (path == Path(path.anchor) or path.is_mount()):
                     raise InputError('Filesystem root is not an admitted release source')
     if output.exists() and any(output.iterdir()):
         raise InputError('Use an empty plan output directory')
