@@ -55,9 +55,16 @@ def completion_checks(a,b,result,config):
     add('export_inventory','abi' in modes and bool(objects),
         all(o.get('export_inventory_complete') is True for o in objects),
         'Applicable dynamic-export inventories must be complete.')
-    add('lexical_headers','api' in modes and any(m.get('public_headers') or m.get('header_inventory_complete') is False for m in manifests),
+    header_targets = any(m.get('public_headers') or any(
+        '/include/' in f.get('path','') and f.get('path','').lower().endswith(('.h','.hpp','.hh','.hxx'))
+        and f.get('type') in (None,'file','symlink') for f in m.get('filesystem',[])) for m in manifests)
+    add('lexical_headers','api' in modes and header_targets,
         all(m.get('header_inventory_complete') is True for m in manifests),
         'Requested lexical declarations need a complete header inventory.')
+    if 'api' in modes and not header_targets:
+        checks['lexical_headers']['status'] = ('NOT_APPLICABLE' if all(
+            m.get('filesystem_path_inventory_complete') is True for m in manifests) else 'PARTIAL')
+        checks['lexical_headers']['reason'] = 'No Header targets in the complete scoped path inventory; a global incompleteness flag alone does not establish applicability.'
     inventories=[m.get('package_inventory',{}) for m in manifests]
     package_requested='packages' in modes and (bool(result.get('repository')) or
                         any(m.get('installed_count') is not None for m in inventories) or

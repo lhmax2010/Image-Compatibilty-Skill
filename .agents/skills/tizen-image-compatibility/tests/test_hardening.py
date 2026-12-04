@@ -240,6 +240,7 @@ assert compat_workflow.main(['batch','--plan',str(base/'json-plan/plan.json'),'-
         cfg['analysis']['modes']=['api','headers','linking']
         for manifest in (a,b):
             manifest['header_inventory_complete']=False
+            manifest['filesystem']=[{'path':'/usr/include/fixture.h','type':'file'}]
             manifest['loader_environment']={'model':'unknown'}
         cfg['cross_compilation'].update(enabled=False,compilers={'GCC':{'c':'cc'}})
         result=build_results(a,b,[],[],[],cfg);result['scope']='RUNTIME_ROOTFS'
@@ -247,6 +248,9 @@ assert compat_workflow.main(['batch','--plan',str(base/'json-plan/plan.json'),'-
         self.assertEqual(checks['lexical_headers']['status'],'PARTIAL')
         self.assertEqual(checks['loader_resolution']['status'],'PARTIAL')
         self.assertEqual(checks['sdk_headers']['status'],'NOT_REQUESTED')
+        for manifest in (a,b):manifest['filesystem']=[]
+        checks=run_summary.completion_checks(a,b,result,cfg)
+        self.assertEqual(checks['lexical_headers']['status'],'NOT_APPLICABLE')
 
     def test_a2_agent_instructions_and_f2_current_docs(self):
         instructions=(SKILL/'SKILL.md').read_text()

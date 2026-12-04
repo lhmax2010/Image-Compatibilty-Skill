@@ -19,3 +19,7 @@ The default configuration does not request loader-resolution proof without a loa
 Remote bodies cannot exceed their planned byte count. The fallback absolute download ceiling applies only when no size is known. TAR raw extension sizes are checked with bounded streaming before stdlib parsing, including gzip/XZ/bzip inputs. Long-name/link and PAX limits are configurable. SquashFS requires a complete bounded listing before extraction and a post-extraction count/byte check. Tools continue to run only through trusted operator configuration. Browser access needs a fresh token and then an HttpOnly/SameSite cookie, on a random loopback port by default.
 
 No target program, device execution, SDK extension or vendor filesystem parser is part of this package. Public evidence contains counts and source identities only. Images and complete SR reports remain local.
+
+## Real Header applicability control
+
+The count-only streamed audit found zero Header paths and zero declarations in all six system manifests. The existing header_inventory_complete flag is nevertheless false because it includes global collection limitations. That flag remains unchanged for compatibility grading. Completion now distinguishes a proven empty scoped Header target set (NOT_APPLICABLE), a disabled analysis (NOT_REQUESTED) and an observed incomplete Header target (PARTIAL). A missing path-inventory proof cannot establish non-applicability. This corrects an intermediate over-conservative C1 guard without increasing API compatibility coverage.
