@@ -292,6 +292,8 @@ def plan(baseline,candidate,output,work,config,profiles=None,export_sources=None
                 entry['cached'] = bool(path)
                 unique[entry['sha256']] = entry
         rows.append(row)
+    if not rows:
+        raise InputError('Snapshot directory inventory contains no profiles')
     inventory_bytes = sum(e['bytes'] for e in unique.values())
     selected_entries = {e['sha256']:e for r in rows if not candidate or r['status']=='PAIRED'
                         for e in r['inputs'].values() if e['status']=='AVAILABLE'}

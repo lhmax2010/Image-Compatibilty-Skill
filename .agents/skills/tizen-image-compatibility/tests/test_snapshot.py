@@ -119,6 +119,12 @@ class SnapshotTests(unittest.TestCase):
         self.assertTrue(all(set(('url','method','status','bytes','seconds','started_at'))<=r.keys() for r in data['requests']))
         self.assertEqual(len((self.output/'requests.jsonl').read_text().splitlines()),len(data['requests']))
 
+    def test_empty_snapshot_cannot_succeed_as_an_empty_batch(self):
+        self.add_side('baseline',[]);self.add_side('candidate',[])
+        with self.assertRaisesRegex(InputError,'contains no profiles'):
+            self.planning()
+        self.assertFalse((self.output/'plan.json').exists())
+
     def test_one_side_subset_and_only_in_candidate(self):
         data=self.planning(False,profiles=P)
         self.assertEqual(data['pairs'][0]['status'],'ONLY_IN_BASELINE')
