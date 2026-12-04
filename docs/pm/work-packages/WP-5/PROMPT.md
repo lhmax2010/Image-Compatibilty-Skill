@@ -5,7 +5,7 @@
 
 You are the implementation engineer for the Tizen Image Compatibility Skill. Claude is the technical PM and independently reviews your commits, tests and evidence. Communicate in English. Do not invent product requirements. If something here is ambiguous, or a demonstrably smaller and safer solution exists, implement the safe interpretation and disclose the deviation.
 
-**Input files** (in `$DOWNLOADS` = `/home/linhao/Downloads`; copy them yourself, do not delete anything there):
+**Input files** (in `$DOWNLOADS` = `<codex-workdir>/Downloads`; copy them yourself, do not delete anything there):
 
 | File | Put it at |
 |---|---|

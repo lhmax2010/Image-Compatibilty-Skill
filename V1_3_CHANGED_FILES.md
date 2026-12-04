@@ -32,8 +32,8 @@ No existing production Python module is modified by v1.3. In particular `core.py
 
 ## External artifacts
 
-- Final enhanced report: `/home/linhao/lss/tizen-static-acceptance/20261117/headless/reports/phase5-report-enhancement/`.
-- Logs, before snapshots, synthetic reports, performance fixtures, browser probes, audit scripts and retained interrupted attempt: `/home/linhao/lss/tizen-static-acceptance/20261117/headless/work/phase5/`.
+- Final enhanced report: `<codex-workdir>/lss/tizen-static-acceptance/20261117/headless/reports/phase5-report-enhancement/`.
+- Logs, before snapshots, synthetic reports, performance fixtures, browser probes, audit scripts and retained interrupted attempt: `<codex-workdir>/lss/tizen-static-acceptance/20261117/headless/work/phase5/`.
 - Phase3/4 reports, evidence, original rootfs, archives and partitions are inputs and remain unchanged. Exact after-checks and artifact sizes are recorded in the validation/performance documents and machine audit files.
 
 No commit, push, branch switch, reset, stash or merge is performed. Final branch/HEAD/main verification and SHA256 changes are saved in `work/phase5/FINAL_WORKSPACE.json` at handoff.

@@ -1,0 +1,1391 @@
+{
+  "schema": "tizen-compat-summary/1",
+  "scope": "RUNTIME_ROOTFS",
+  "requested_objective": "STATIC_REPORT",
+  "objective_completion": "COMPLETE",
+  "execution_status": "PARTIAL",
+  "compatibility_status": "INCOMPATIBLE",
+  "coverage_status": "PARTIAL",
+  "ci_gate_status": "FAIL",
+  "source_evidence": "COLLECTED",
+  "resource_gate": "NOT_CONFIGURED",
+  "resource": {
+    "gate": "NOT_CONFIGURED",
+    "budgets": {},
+    "violation_counts": {},
+    "totals": {
+      "runtime": {
+        "file_bytes": {
+          "baseline": 15032,
+          "candidate": 15064,
+          "paired_delta": 32,
+          "paired_objects": 1,
+          "paired_baseline_bytes": 15032,
+          "added_bytes": 0,
+          "removed_bytes": 0,
+          "measured_objects": {
+            "baseline": 1,
+            "candidate": 1
+          },
+          "unmeasured_objects": {
+            "baseline": 0,
+            "candidate": 0
+          },
+          "delta": 32
+        },
+        "load_file_bytes": {
+          "baseline": 1471,
+          "candidate": 1471,
+          "paired_delta": 0,
+          "paired_objects": 1,
+          "paired_baseline_bytes": 1471,
+          "added_bytes": 0,
+          "removed_bytes": 0,
+          "measured_objects": {
+            "baseline": 1,
+            "candidate": 1
+          },
+          "unmeasured_objects": {
+            "baseline": 0,
+            "candidate": 0
+          },
+          "delta": 0
+        },
+        "load_mem_bytes": {
+          "baseline": 1479,
+          "candidate": 1479,
+          "paired_delta": 0,
+          "paired_objects": 1,
+          "paired_baseline_bytes": 1479,
+          "added_bytes": 0,
+          "removed_bytes": 0,
+          "measured_objects": {
+            "baseline": 1,
+            "candidate": 1
+          },
+          "unmeasured_objects": {
+            "baseline": 0,
+            "candidate": 0
+          },
+          "delta": 0
+        },
+        "section_total_bytes": {
+          "baseline": 2052,
+          "candidate": 2080,
+          "paired_delta": 28,
+          "paired_objects": 1,
+          "paired_baseline_bytes": 2052,
+          "added_bytes": 0,
+          "removed_bytes": 0,
+          "measured_objects": {
+            "baseline": 1,
+            "candidate": 1
+          },
+          "unmeasured_objects": {
+            "baseline": 0,
+            "candidate": 0
+          },
+          "delta": 28
+        },
+        "text": {
+          "baseline": 39,
+          "candidate": 39,
+          "paired_delta": 0,
+          "paired_objects": 1,
+          "paired_baseline_bytes": 39,
+          "added_bytes": 0,
+          "removed_bytes": 0,
+          "measured_objects": {
+            "baseline": 1,
+            "candidate": 1
+          },
+          "unmeasured_objects": {
+            "baseline": 0,
+            "candidate": 0
+          },
+          "delta": 0
+        },
+        "rodata": {
+          "baseline": 0,
+          "candidate": 0,
+          "paired_delta": 0,
+          "paired_objects": 1,
+          "paired_baseline_bytes": 0,
+          "added_bytes": 0,
+          "removed_bytes": 0,
+          "measured_objects": {
+            "baseline": 1,
+            "candidate": 1
+          },
+          "unmeasured_objects": {
+            "baseline": 0,
+            "candidate": 0
+          },
+          "delta": 0
+        },
+        "data": {
+          "baseline": 0,
+          "candidate": 0,
+          "paired_delta": 0,
+          "paired_objects": 1,
+          "paired_baseline_bytes": 0,
+          "added_bytes": 0,
+          "removed_bytes": 0,
+          "measured_objects": {
+            "baseline": 1,
+            "candidate": 1
+          },
+          "unmeasured_objects": {
+            "baseline": 0,
+            "candidate": 0
+          },
+          "delta": 0
+        },
+        "bss": {
+          "baseline": 8,
+          "candidate": 8,
+          "paired_delta": 0,
+          "paired_objects": 1,
+          "paired_baseline_bytes": 8,
+          "added_bytes": 0,
+          "removed_bytes": 0,
+          "measured_objects": {
+            "baseline": 1,
+            "candidate": 1
+          },
+          "unmeasured_objects": {
+            "baseline": 0,
+            "candidate": 0
+          },
+          "delta": 0
+        },
+        "eh": {
+          "baseline": 116,
+          "candidate": 116,
+          "paired_delta": 0,
+          "paired_objects": 1,
+          "paired_baseline_bytes": 116,
+          "added_bytes": 0,
+          "removed_bytes": 0,
+          "measured_objects": {
+            "baseline": 1,
+            "candidate": 1
+          },
+          "unmeasured_objects": {
+            "baseline": 0,
+            "candidate": 0
+          },
+          "delta": 0
+        },
+        "dynlink": {
+          "baseline": 554,
+          "candidate": 552,
+          "paired_delta": -2,
+          "paired_objects": 1,
+          "paired_baseline_bytes": 554,
+          "added_bytes": 0,
+          "removed_bytes": 0,
+          "measured_objects": {
+            "baseline": 1,
+            "candidate": 1
+          },
+          "unmeasured_objects": {
+            "baseline": 0,
+            "candidate": 0
+          },
+          "delta": -2
+        },
+        "debug": {
+          "baseline": 657,
+          "candidate": 688,
+          "paired_delta": 31,
+          "paired_objects": 1,
+          "paired_baseline_bytes": 657,
+          "added_bytes": 0,
+          "removed_bytes": 0,
+          "measured_objects": {
+            "baseline": 1,
+            "candidate": 1
+          },
+          "unmeasured_objects": {
+            "baseline": 0,
+            "candidate": 0
+          },
+          "delta": 31
+        },
+        "symtab": {
+          "baseline": 313,
+          "candidate": 312,
+          "paired_delta": -1,
+          "paired_objects": 1,
+          "paired_baseline_bytes": 313,
+          "added_bytes": 0,
+          "removed_bytes": 0,
+          "measured_objects": {
+            "baseline": 1,
+            "candidate": 1
+          },
+          "unmeasured_objects": {
+            "baseline": 0,
+            "candidate": 0
+          },
+          "delta": -1
+        },
+        "other": {
+          "baseline": 365,
+          "candidate": 365,
+          "paired_delta": 0,
+          "paired_objects": 1,
+          "paired_baseline_bytes": 365,
+          "added_bytes": 0,
+          "removed_bytes": 0,
+          "measured_objects": {
+            "baseline": 1,
+            "candidate": 1
+          },
+          "unmeasured_objects": {
+            "baseline": 0,
+            "candidate": 0
+          },
+          "delta": 0
+        }
+      },
+      "debug": {
+        "file_bytes": {
+          "baseline": 0,
+          "candidate": 0,
+          "paired_delta": 0,
+          "paired_objects": 0,
+          "paired_baseline_bytes": 0,
+          "added_bytes": 0,
+          "removed_bytes": 0,
+          "measured_objects": {
+            "baseline": 0,
+            "candidate": 0
+          },
+          "unmeasured_objects": {
+            "baseline": 0,
+            "candidate": 0
+          },
+          "delta": 0
+        },
+        "load_file_bytes": {
+          "baseline": 0,
+          "candidate": 0,
+          "paired_delta": 0,
+          "paired_objects": 0,
+          "paired_baseline_bytes": 0,
+          "added_bytes": 0,
+          "removed_bytes": 0,
+          "measured_objects": {
+            "baseline": 0,
+            "candidate": 0
+          },
+          "unmeasured_objects": {
+            "baseline": 0,
+            "candidate": 0
+          },
+          "delta": 0
+        },
+        "load_mem_bytes": {
+          "baseline": 0,
+          "candidate": 0,
+          "paired_delta": 0,
+          "paired_objects": 0,
+          "paired_baseline_bytes": 0,
+          "added_bytes": 0,
+          "removed_bytes": 0,
+          "measured_objects": {
+            "baseline": 0,
+            "candidate": 0
+          },
+          "unmeasured_objects": {
+            "baseline": 0,
+            "candidate": 0
+          },
+          "delta": 0
+        },
+        "section_total_bytes": {
+          "baseline": 0,
+          "candidate": 0,
+          "paired_delta": 0,
+          "paired_objects": 0,
+          "paired_baseline_bytes": 0,
+          "added_bytes": 0,
+          "removed_bytes": 0,
+          "measured_objects": {
+            "baseline": 0,
+            "candidate": 0
+          },
+          "unmeasured_objects": {
+            "baseline": 0,
+            "candidate": 0
+          },
+          "delta": 0
+        },
+        "text": {
+          "baseline": 0,
+          "candidate": 0,
+          "paired_delta": 0,
+          "paired_objects": 0,
+          "paired_baseline_bytes": 0,
+          "added_bytes": 0,
+          "removed_bytes": 0,
+          "measured_objects": {
+            "baseline": 0,
+            "candidate": 0
+          },
+          "unmeasured_objects": {
+            "baseline": 0,
+            "candidate": 0
+          },
+          "delta": 0
+        },
+        "rodata": {
+          "baseline": 0,
+          "candidate": 0,
+          "paired_delta": 0,
+          "paired_objects": 0,
+          "paired_baseline_bytes": 0,
+          "added_bytes": 0,
+          "removed_bytes": 0,
+          "measured_objects": {
+            "baseline": 0,
+            "candidate": 0
+          },
+          "unmeasured_objects": {
+            "baseline": 0,
+            "candidate": 0
+          },
+          "delta": 0
+        },
+        "data": {
+          "baseline": 0,
+          "candidate": 0,
+          "paired_delta": 0,
+          "paired_objects": 0,
+          "paired_baseline_bytes": 0,
+          "added_bytes": 0,
+          "removed_bytes": 0,
+          "measured_objects": {
+            "baseline": 0,
+            "candidate": 0
+          },
+          "unmeasured_objects": {
+            "baseline": 0,
+            "candidate": 0
+          },
+          "delta": 0
+        },
+        "bss": {
+          "baseline": 0,
+          "candidate": 0,
+          "paired_delta": 0,
+          "paired_objects": 0,
+          "paired_baseline_bytes": 0,
+          "added_bytes": 0,
+          "removed_bytes": 0,
+          "measured_objects": {
+            "baseline": 0,
+            "candidate": 0
+          },
+          "unmeasured_objects": {
+            "baseline": 0,
+            "candidate": 0
+          },
+          "delta": 0
+        },
+        "eh": {
+          "baseline": 0,
+          "candidate": 0,
+          "paired_delta": 0,
+          "paired_objects": 0,
+          "paired_baseline_bytes": 0,
+          "added_bytes": 0,
+          "removed_bytes": 0,
+          "measured_objects": {
+            "baseline": 0,
+            "candidate": 0
+          },
+          "unmeasured_objects": {
+            "baseline": 0,
+            "candidate": 0
+          },
+          "delta": 0
+        },
+        "dynlink": {
+          "baseline": 0,
+          "candidate": 0,
+          "paired_delta": 0,
+          "paired_objects": 0,
+          "paired_baseline_bytes": 0,
+          "added_bytes": 0,
+          "removed_bytes": 0,
+          "measured_objects": {
+            "baseline": 0,
+            "candidate": 0
+          },
+          "unmeasured_objects": {
+            "baseline": 0,
+            "candidate": 0
+          },
+          "delta": 0
+        },
+        "debug": {
+          "baseline": 0,
+          "candidate": 0,
+          "paired_delta": 0,
+          "paired_objects": 0,
+          "paired_baseline_bytes": 0,
+          "added_bytes": 0,
+          "removed_bytes": 0,
+          "measured_objects": {
+            "baseline": 0,
+            "candidate": 0
+          },
+          "unmeasured_objects": {
+            "baseline": 0,
+            "candidate": 0
+          },
+          "delta": 0
+        },
+        "symtab": {
+          "baseline": 0,
+          "candidate": 0,
+          "paired_delta": 0,
+          "paired_objects": 0,
+          "paired_baseline_bytes": 0,
+          "added_bytes": 0,
+          "removed_bytes": 0,
+          "measured_objects": {
+            "baseline": 0,
+            "candidate": 0
+          },
+          "unmeasured_objects": {
+            "baseline": 0,
+            "candidate": 0
+          },
+          "delta": 0
+        },
+        "other": {
+          "baseline": 0,
+          "candidate": 0,
+          "paired_delta": 0,
+          "paired_objects": 0,
+          "paired_baseline_bytes": 0,
+          "added_bytes": 0,
+          "removed_bytes": 0,
+          "measured_objects": {
+            "baseline": 0,
+            "candidate": 0
+          },
+          "unmeasured_objects": {
+            "baseline": 0,
+            "candidate": 0
+          },
+          "delta": 0
+        }
+      },
+      "test": {
+        "file_bytes": {
+          "baseline": 0,
+          "candidate": 0,
+          "paired_delta": 0,
+          "paired_objects": 0,
+          "paired_baseline_bytes": 0,
+          "added_bytes": 0,
+          "removed_bytes": 0,
+          "measured_objects": {
+            "baseline": 0,
+            "candidate": 0
+          },
+          "unmeasured_objects": {
+            "baseline": 0,
+            "candidate": 0
+          },
+          "delta": 0
+        },
+        "load_file_bytes": {
+          "baseline": 0,
+          "candidate": 0,
+          "paired_delta": 0,
+          "paired_objects": 0,
+          "paired_baseline_bytes": 0,
+          "added_bytes": 0,
+          "removed_bytes": 0,
+          "measured_objects": {
+            "baseline": 0,
+            "candidate": 0
+          },
+          "unmeasured_objects": {
+            "baseline": 0,
+            "candidate": 0
+          },
+          "delta": 0
+        },
+        "load_mem_bytes": {
+          "baseline": 0,
+          "candidate": 0,
+          "paired_delta": 0,
+          "paired_objects": 0,
+          "paired_baseline_bytes": 0,
+          "added_bytes": 0,
+          "removed_bytes": 0,
+          "measured_objects": {
+            "baseline": 0,
+            "candidate": 0
+          },
+          "unmeasured_objects": {
+            "baseline": 0,
+            "candidate": 0
+          },
+          "delta": 0
+        },
+        "section_total_bytes": {
+          "baseline": 0,
+          "candidate": 0,
+          "paired_delta": 0,
+          "paired_objects": 0,
+          "paired_baseline_bytes": 0,
+          "added_bytes": 0,
+          "removed_bytes": 0,
+          "measured_objects": {
+            "baseline": 0,
+            "candidate": 0
+          },
+          "unmeasured_objects": {
+            "baseline": 0,
+            "candidate": 0
+          },
+          "delta": 0
+        },
+        "text": {
+          "baseline": 0,
+          "candidate": 0,
+          "paired_delta": 0,
+          "paired_objects": 0,
+          "paired_baseline_bytes": 0,
+          "added_bytes": 0,
+          "removed_bytes": 0,
+          "measured_objects": {
+            "baseline": 0,
+            "candidate": 0
+          },
+          "unmeasured_objects": {
+            "baseline": 0,
+            "candidate": 0
+          },
+          "delta": 0
+        },
+        "rodata": {
+          "baseline": 0,
+          "candidate": 0,
+          "paired_delta": 0,
+          "paired_objects": 0,
+          "paired_baseline_bytes": 0,
+          "added_bytes": 0,
+          "removed_bytes": 0,
+          "measured_objects": {
+            "baseline": 0,
+            "candidate": 0
+          },
+          "unmeasured_objects": {
+            "baseline": 0,
+            "candidate": 0
+          },
+          "delta": 0
+        },
+        "data": {
+          "baseline": 0,
+          "candidate": 0,
+          "paired_delta": 0,
+          "paired_objects": 0,
+          "paired_baseline_bytes": 0,
+          "added_bytes": 0,
+          "removed_bytes": 0,
+          "measured_objects": {
+            "baseline": 0,
+            "candidate": 0
+          },
+          "unmeasured_objects": {
+            "baseline": 0,
+            "candidate": 0
+          },
+          "delta": 0
+        },
+        "bss": {
+          "baseline": 0,
+          "candidate": 0,
+          "paired_delta": 0,
+          "paired_objects": 0,
+          "paired_baseline_bytes": 0,
+          "added_bytes": 0,
+          "removed_bytes": 0,
+          "measured_objects": {
+            "baseline": 0,
+            "candidate": 0
+          },
+          "unmeasured_objects": {
+            "baseline": 0,
+            "candidate": 0
+          },
+          "delta": 0
+        },
+        "eh": {
+          "baseline": 0,
+          "candidate": 0,
+          "paired_delta": 0,
+          "paired_objects": 0,
+          "paired_baseline_bytes": 0,
+          "added_bytes": 0,
+          "removed_bytes": 0,
+          "measured_objects": {
+            "baseline": 0,
+            "candidate": 0
+          },
+          "unmeasured_objects": {
+            "baseline": 0,
+            "candidate": 0
+          },
+          "delta": 0
+        },
+        "dynlink": {
+          "baseline": 0,
+          "candidate": 0,
+          "paired_delta": 0,
+          "paired_objects": 0,
+          "paired_baseline_bytes": 0,
+          "added_bytes": 0,
+          "removed_bytes": 0,
+          "measured_objects": {
+            "baseline": 0,
+            "candidate": 0
+          },
+          "unmeasured_objects": {
+            "baseline": 0,
+            "candidate": 0
+          },
+          "delta": 0
+        },
+        "debug": {
+          "baseline": 0,
+          "candidate": 0,
+          "paired_delta": 0,
+          "paired_objects": 0,
+          "paired_baseline_bytes": 0,
+          "added_bytes": 0,
+          "removed_bytes": 0,
+          "measured_objects": {
+            "baseline": 0,
+            "candidate": 0
+          },
+          "unmeasured_objects": {
+            "baseline": 0,
+            "candidate": 0
+          },
+          "delta": 0
+        },
+        "symtab": {
+          "baseline": 0,
+          "candidate": 0,
+          "paired_delta": 0,
+          "paired_objects": 0,
+          "paired_baseline_bytes": 0,
+          "added_bytes": 0,
+          "removed_bytes": 0,
+          "measured_objects": {
+            "baseline": 0,
+            "candidate": 0
+          },
+          "unmeasured_objects": {
+            "baseline": 0,
+            "candidate": 0
+          },
+          "delta": 0
+        },
+        "other": {
+          "baseline": 0,
+          "candidate": 0,
+          "paired_delta": 0,
+          "paired_objects": 0,
+          "paired_baseline_bytes": 0,
+          "added_bytes": 0,
+          "removed_bytes": 0,
+          "measured_objects": {
+            "baseline": 0,
+            "candidate": 0
+          },
+          "unmeasured_objects": {
+            "baseline": 0,
+            "candidate": 0
+          },
+          "delta": 0
+        }
+      }
+    },
+    "object_counts": {
+      "runtime": {
+        "baseline": 1,
+        "candidate": 1
+      },
+      "debug": {
+        "baseline": 0,
+        "candidate": 0
+      },
+      "test": {
+        "baseline": 0,
+        "candidate": 0
+      }
+    },
+    "package_totals": {
+      "size": {
+        "baseline": 0,
+        "candidate": 0,
+        "paired_delta": 0,
+        "paired_objects": 0,
+        "paired_baseline_bytes": 0,
+        "added_bytes": 0,
+        "removed_bytes": 0,
+        "measured_objects": {
+          "baseline": 0,
+          "candidate": 0
+        },
+        "unmeasured_objects": {
+          "baseline": 0,
+          "candidate": 0
+        },
+        "delta": 0
+      },
+      "archivesize": {
+        "baseline": 0,
+        "candidate": 0,
+        "paired_delta": 0,
+        "paired_objects": 0,
+        "paired_baseline_bytes": 0,
+        "added_bytes": 0,
+        "removed_bytes": 0,
+        "measured_objects": {
+          "baseline": 0,
+          "candidate": 0
+        },
+        "unmeasured_objects": {
+          "baseline": 0,
+          "candidate": 0
+        },
+        "delta": 0
+      },
+      "longsize": {
+        "baseline": 0,
+        "candidate": 0,
+        "paired_delta": 0,
+        "paired_objects": 0,
+        "paired_baseline_bytes": 0,
+        "added_bytes": 0,
+        "removed_bytes": 0,
+        "measured_objects": {
+          "baseline": 0,
+          "candidate": 0
+        },
+        "unmeasured_objects": {
+          "baseline": 0,
+          "candidate": 0
+        },
+        "delta": 0
+      },
+      "longarchivesize": {
+        "baseline": 0,
+        "candidate": 0,
+        "paired_delta": 0,
+        "paired_objects": 0,
+        "paired_baseline_bytes": 0,
+        "added_bytes": 0,
+        "removed_bytes": 0,
+        "measured_objects": {
+          "baseline": 0,
+          "candidate": 0
+        },
+        "unmeasured_objects": {
+          "baseline": 0,
+          "candidate": 0
+        },
+        "delta": 0
+      },
+      "rpm_bytes": {
+        "baseline": 0,
+        "candidate": 0,
+        "paired_delta": 0,
+        "paired_objects": 0,
+        "paired_baseline_bytes": 0,
+        "added_bytes": 0,
+        "removed_bytes": 0,
+        "measured_objects": {
+          "baseline": 0,
+          "candidate": 0
+        },
+        "unmeasured_objects": {
+          "baseline": 0,
+          "candidate": 0
+        },
+        "delta": 0
+      }
+    },
+    "contributions": {
+      "changed": {
+        "objects": 1,
+        "delta_bytes": 32
+      }
+    }
+  },
+  "package_field_changes": {
+    "by_reason": {
+      "WEAK_DEPENDENCY_CHANGED": 0,
+      "SCRIPTLET_CHANGED": 0,
+      "TRIGGER_CHANGED": 0
+    },
+    "incomplete_pairs": 0,
+    "coverage_note": null
+  },
+  "compiler_runtime_summary": {
+    "families": {
+      "libgcc_s": {
+        "baseline_objects": 0,
+        "candidate_objects": 0,
+        "baseline_packages": 0,
+        "candidate_packages": 0,
+        "gained_objects": 0,
+        "dropped_objects": 0
+      },
+      "libstdcxx": {
+        "baseline_objects": 0,
+        "candidate_objects": 0,
+        "baseline_packages": 0,
+        "candidate_packages": 0,
+        "gained_objects": 0,
+        "dropped_objects": 0
+      },
+      "libcxx": {
+        "baseline_objects": 0,
+        "candidate_objects": 0,
+        "baseline_packages": 0,
+        "candidate_packages": 0,
+        "gained_objects": 0,
+        "dropped_objects": 0
+      },
+      "libunwind": {
+        "baseline_objects": 0,
+        "candidate_objects": 0,
+        "baseline_packages": 0,
+        "candidate_packages": 0,
+        "gained_objects": 0,
+        "dropped_objects": 0
+      },
+      "libatomic": {
+        "baseline_objects": 0,
+        "candidate_objects": 0,
+        "baseline_packages": 0,
+        "candidate_packages": 0,
+        "gained_objects": 0,
+        "dropped_objects": 0
+      },
+      "openmp": {
+        "baseline_objects": 0,
+        "candidate_objects": 0,
+        "baseline_packages": 0,
+        "candidate_packages": 0,
+        "gained_objects": 0,
+        "dropped_objects": 0
+      },
+      "compiler_rt": {
+        "baseline_objects": 0,
+        "candidate_objects": 0,
+        "baseline_packages": 0,
+        "candidate_packages": 0,
+        "gained_objects": 0,
+        "dropped_objects": 0
+      },
+      "sanitizer": {
+        "baseline_objects": 0,
+        "candidate_objects": 0,
+        "baseline_packages": 0,
+        "candidate_packages": 0,
+        "gained_objects": 0,
+        "dropped_objects": 0
+      }
+    },
+    "transitions": {},
+    "mixed": {
+      "MIXED_CXX_RUNTIME": {
+        "baseline": 0,
+        "candidate": 0,
+        "already_on_baseline": 0
+      },
+      "MIXED_UNWINDER": {
+        "baseline": 0,
+        "candidate": 0,
+        "already_on_baseline": 0
+      }
+    },
+    "closure": {
+      "baseline": {
+        "objects": 1,
+        "verified": 1,
+        "incomplete": 0,
+        "scope": "IMAGE_AVAILABLE_SET"
+      },
+      "candidate": {
+        "objects": 1,
+        "verified": 1,
+        "incomplete": 0,
+        "scope": "IMAGE_AVAILABLE_SET"
+      }
+    },
+    "scope": "IMAGE_AVAILABLE_SET"
+  },
+  "statistics": {
+    "baseline": {
+      "installed_rpm_count": null,
+      "rpm_inventory_status": "UNKNOWN",
+      "elf_observed": 1,
+      "elf_collected": 1,
+      "export_objects_applicable": 1,
+      "export_inventories_complete": 1,
+      "exports": 3,
+      "path_inventory_complete": true,
+      "export_coverage_percent": 100.0,
+      "export_coverage": {
+        "paths": {
+          "complete": 1,
+          "applicable": 1
+        },
+        "unique_content": {
+          "complete": 1,
+          "applicable": 1,
+          "paths_without_digest": 0,
+          "top_gap_path_counts_by_reason": {}
+        }
+      }
+    },
+    "candidate": {
+      "installed_rpm_count": null,
+      "rpm_inventory_status": "UNKNOWN",
+      "elf_observed": 1,
+      "elf_collected": 1,
+      "export_objects_applicable": 1,
+      "export_inventories_complete": 1,
+      "exports": 3,
+      "path_inventory_complete": true,
+      "export_coverage_percent": 100.0,
+      "export_coverage": {
+        "paths": {
+          "complete": 1,
+          "applicable": 1
+        },
+        "unique_content": {
+          "complete": 1,
+          "applicable": 1,
+          "paths_without_digest": 0,
+          "top_gap_path_counts_by_reason": {}
+        }
+      }
+    },
+    "requirements": {
+      "scope": "IMAGE_AVAILABLE_SET",
+      "by_kind": {},
+      "by_reason": {},
+      "finding_count": 0,
+      "emitted_count": 0,
+      "omitted_baseline_unsatisfied_rows": 0,
+      "satisfied_rows_written": 0,
+      "satisfied_by_identical_provider": 0,
+      "stored_examples": 0,
+      "example_limit_per_reason": 1000,
+      "limitations": "Input membership cannot prove search order, dlopen or interposition."
+    }
+  },
+  "finding_counts": {
+    "IDENTICAL": 0,
+    "COMPATIBLE": 2,
+    "INCOMPATIBLE": 6,
+    "UNKNOWN": 44,
+    "NOT_APPLICABLE": 2
+  },
+  "errors": [
+    {
+      "side": "baseline",
+      "collector": "rpm",
+      "status": "NOT_EXECUTED",
+      "reason": "RPM database unavailable",
+      "error_count": 0,
+      "reason_code": "RPM_DATABASE_NOT_FOUND"
+    },
+    {
+      "side": "candidate",
+      "collector": "rpm",
+      "status": "NOT_EXECUTED",
+      "reason": "RPM database unavailable",
+      "error_count": 0,
+      "reason_code": "RPM_DATABASE_NOT_FOUND"
+    }
+  ],
+  "linking_summary": {
+    "LOADER_ENV_MISSING": {
+      "count": 2,
+      "check_count": 2,
+      "example_finding_ids": [
+        "TC-4f7c310c9dde87fc",
+        "TC-8735406ff412a5f6"
+      ],
+      "next_action": "Configure loader.environments for the affected image."
+    },
+    "CONTRACT_UNVERIFIED": {
+      "count": 2,
+      "check_count": 2,
+      "example_finding_ids": [
+        "TC-9dfc3f22276bac95",
+        "TC-e510d7d552db2203"
+      ],
+      "next_action": "Provide the required tool, debug information, SDK or authorized target environment."
+    }
+  },
+  "linking_detail_counts": {
+    "rows": 0,
+    "by_status": {},
+    "by_state": {},
+    "by_kind": {},
+    "aggregated_findings": 0,
+    "csv_written": true,
+    "candidate_by_status": {}
+  },
+  "export_incomplete_by_reason": {
+    "baseline": {},
+    "candidate": {}
+  },
+  "removed_exports": {
+    "findings": 1,
+    "by_reason": {
+      "EXPORT_REMOVED": 1
+    },
+    "by_cxx_class": {
+      "c": 1
+    },
+    "by_type": {
+      "FUNC": 1
+    },
+    "by_binding": {
+      "GLOBAL": 1
+    },
+    "versioned": 1,
+    "exports_with_observed_importers": {
+      "baseline": 0,
+      "candidate": 0
+    },
+    "observed_importer_associations": {
+      "baseline": 0,
+      "candidate": 0
+    }
+  },
+  "identical_objects": 0,
+  "identical_objects_with_incomplete_inventory": 0,
+  "informational_inventory_diagnostics": {
+    "baseline": {},
+    "candidate": {}
+  },
+  "local_anchor_rows": {
+    "baseline": 0,
+    "candidate": 0
+  },
+  "local_placeholder_rows": {
+    "baseline": 0,
+    "candidate": 0
+  },
+  "local_placeholder_objects": {
+    "baseline": 0,
+    "candidate": 0
+  },
+  "test_scope": {
+    "objects": 0,
+    "findings": 0,
+    "by_original_reason": {}
+  },
+  "test_binaries": "report",
+  "test_paths": [
+    "(?:^|/)(?:testcase|tests?|unittests?|gtest|usr-ut)(?:/|$)",
+    "(?:-ut|_ut|-test|_test|unittests|-tests)$"
+  ],
+  "coverage_duplicate_check_ids": 0,
+  "coverage_unit_failures": {},
+  "review_gate": "NONE",
+  "review": {
+    "groups_required": 0,
+    "groups_pending": 0,
+    "required": 0,
+    "accepted": 0,
+    "rejected": 0,
+    "pending": 0,
+    "unmatched": 0,
+    "status": "NONE",
+    "by_kind": {},
+    "decisions_sha256": null,
+    "decision_files_sha256": [],
+    "tier_counts": {},
+    "coverage_note": null,
+    "demangler": {
+      "path": "/usr/bin/c++filt",
+      "version": [
+        "GNU c++filt (GNU Binutils for Ubuntu) 2.42",
+        "Copyright (C) 2024 Free Software Foundation, Inc.",
+        "This program is free software; you may redistribute it under the terms of",
+        "the GNU General Public License version 3 or (at your option) any later version.",
+        "This program has absolutely no warranty."
+      ],
+      "status": "COMPLETE",
+      "names": 0,
+      "undemangled_names": 0,
+      "version_status": "COMPLETE",
+      "undemangled_candidate_names": 0,
+      "undemangled_removed_names": 0
+    },
+    "priority_note": "Demangler: /usr/bin/c++filt \u2014 GNU c++filt (GNU Binutils for Ubuntu) 2.42 / Copyright (C) 2024 Free Software Foundation, Inc. / This program is free software; you may redistribute it under the terms of / the GNU General Public License version 3 or (at your option) any later version. / This program has absolutely no warranty."
+  },
+  "missing_reason_codes": 0,
+  "high_risk_findings": [
+    {
+      "id": "TC-36ef5316b586af9e",
+      "dimension": "abi",
+      "component": "/usr/lib/libsynthetic.so.1",
+      "interface": "shared_counter@@TIZEN_SYNTH_1.0:size",
+      "status": "INCOMPATIBLE",
+      "severity": "HIGH"
+    },
+    {
+      "id": "TC-68c29f5339011c9b",
+      "dimension": "abi",
+      "component": "/usr/lib/libsynthetic.so.1",
+      "interface": "public_removed:default lookup",
+      "status": "INCOMPATIBLE",
+      "severity": "HIGH"
+    },
+    {
+      "id": "TC-fc4c7b4be270b4fa",
+      "dimension": "abi",
+      "component": "/usr/lib/libsynthetic.so.1",
+      "interface": "public_removed@@TIZEN_SYNTH_1.0",
+      "status": "INCOMPATIBLE",
+      "severity": "HIGH"
+    },
+    {
+      "id": "TC-2476f21c6d4db91e",
+      "dimension": "api",
+      "component": "/usr/include/synthetic.h",
+      "interface": "public_removed",
+      "status": "INCOMPATIBLE",
+      "severity": "HIGH"
+    },
+    {
+      "id": "TC-972872567bf5a691",
+      "dimension": "api",
+      "component": "/usr/include/synthetic.h",
+      "interface": "public_added",
+      "status": "UNKNOWN",
+      "severity": "HIGH"
+    },
+    {
+      "id": "TC-aff180d4c943f709",
+      "dimension": "commands",
+      "component": "/usr/bin/synthetic",
+      "interface": "commands availability",
+      "status": "INCOMPATIBLE",
+      "severity": "HIGH"
+    },
+    {
+      "id": "TC-e390114c17758d69",
+      "dimension": "filesystem",
+      "component": "/usr/bin/synthetic",
+      "interface": "filesystem availability",
+      "status": "UNKNOWN",
+      "severity": "HIGH"
+    },
+    {
+      "id": "TC-7317ae333d584c87",
+      "dimension": "ipc",
+      "component": "/usr/share/dbus-1/interfaces/synthetic.xml",
+      "interface": "/test:org.synthetic.Test:method:Call",
+      "status": "INCOMPATIBLE",
+      "severity": "HIGH"
+    }
+  ],
+  "report_paths": {
+    "results.json": "results.json",
+    "summary.md": "summary.md",
+    "index.html": "index.html",
+    "findings.csv": "findings.csv",
+    "packages.csv": "packages.csv",
+    "requirement-findings.csv": "requirement-findings.csv",
+    "weak-export-review.csv": "weak-export-review.csv",
+    "weak-export-review-details.csv": "weak-export-review-details.csv",
+    "linking-details.csv": "linking-details.csv",
+    "baseline-manifest.json": "baseline-manifest.json",
+    "candidate-manifest.json": "candidate-manifest.json",
+    "resource-summary.csv": "resource-summary.csv",
+    "resource-objects.csv": "resource-objects.csv",
+    "resource-packages.csv": "resource-packages.csv",
+    "compiler-runtime.csv": "compiler-runtime.csv",
+    "run-summary.json": "run-summary.json",
+    "evidence": "evidence/"
+  },
+  "next_step": "Review symbol or Finding evidence for the requested objective.",
+  "comparison_validity": "COMPARABLE",
+  "confounders": [],
+  "build_profile": {
+    "baseline": {
+      "ASAN": 0.0,
+      "COVERAGE": 0.0,
+      "HWASAN": 0.0,
+      "TSAN": 0.0,
+      "UBSAN": 0.0
+    },
+    "candidate": {
+      "ASAN": 0.0,
+      "COVERAGE": 0.0,
+      "HWASAN": 0.0,
+      "TSAN": 0.0,
+      "UBSAN": 0.0
+    }
+  },
+  "kernel_modules": {
+    "modules_compared": 0,
+    "vermagic_equal": 0,
+    "vermagic_changed": 0,
+    "modules_crc_changed": 0,
+    "total_changed_crcs": 0,
+    "vermagic_unmeasured": 0,
+    "crc_unmeasured": 0
+  },
+  "provenance": {
+    "tool_version": "1.7.0-rc2",
+    "packaged_files_sha256": "58b1f305b47d5a3163bd62be80ffeae5ae59ef2fbe08ad3a7bbff21928b60062",
+    "inputs": {
+      "baseline": {
+        "kind": "collection_manifest",
+        "sha256": "3840ba3cfa0fc0e7657b0646fb1a1f46a7de5d81865b198ac096d01d3b2f4264"
+      },
+      "candidate": {
+        "kind": "collection_manifest",
+        "sha256": "bfcab8d61ce6e981eec64c9bbd4887419ad8a295ca29c682b00f75f4880ac327"
+      }
+    },
+    "effective_config_sha256": "2fb3e4148ce737891e80250219c77276e61d43f7a0e3092719e8c55a209ceefd",
+    "host_os": "Linux 7.0.0-44-generic",
+    "python_version": "3.12.3",
+    "readelf_version": [
+      "GNU readelf (GNU Binutils for Ubuntu) 2.42",
+      "Copyright (C) 2024 Free Software Foundation, Inc."
+    ],
+    "started_at": "2026-12-04T08:30:45.060614+00:00",
+    "ended_at": "2026-12-04T08:30:48.891470+00:00",
+    "demangler": {
+      "path": "/usr/bin/c++filt",
+      "version": [
+        "GNU c++filt (GNU Binutils for Ubuntu) 2.42",
+        "Copyright (C) 2024 Free Software Foundation, Inc.",
+        "This program is free software; you may redistribute it under the terms of",
+        "the GNU General Public License version 3 or (at your option) any later version.",
+        "This program has absolutely no warranty."
+      ],
+      "status": "COMPLETE",
+      "names": 0,
+      "undemangled_names": 0,
+      "version_status": "COMPLETE",
+      "undemangled_candidate_names": 0,
+      "undemangled_removed_names": 0
+    }
+  },
+  "checks": {
+    "path_inventory": {
+      "status": "COMPLETE",
+      "reason": "Complete observable input paths; virtual filesystem exclusions are recorded separately."
+    },
+    "collectors": {
+      "status": "COMPLETE",
+      "reason": "Every applicable requested non-package collector needs a successful execution receipt."
+    },
+    "export_inventory": {
+      "status": "COMPLETE",
+      "reason": "Applicable dynamic-export inventories must be complete."
+    },
+    "lexical_headers": {
+      "status": "COMPLETE",
+      "reason": "Requested lexical declarations need a complete header inventory."
+    },
+    "installed_package_inventory": {
+      "status": "NOT_REQUESTED",
+      "reason": "Installed inventory is requested when a package database is observed; absent databases remain UNKNOWN observations."
+    },
+    "loader_resolution": {
+      "status": "NOT_REQUESTED",
+      "reason": "Requires an explicitly configured matching environment or provider; unrequested checks retain UNKNOWN compatibility observations."
+    },
+    "dwarf_layout": {
+      "status": "NOT_REQUESTED",
+      "reason": "Requires an explicitly configured matching environment or provider; unrequested checks retain UNKNOWN compatibility observations."
+    },
+    "sdk_headers": {
+      "status": "NOT_REQUESTED",
+      "reason": "Requires an explicitly configured matching environment or provider; unrequested checks retain UNKNOWN compatibility observations."
+    },
+    "runtime": {
+      "status": "NOT_REQUESTED",
+      "reason": "Requires an explicitly configured matching environment or provider; unrequested checks retain UNKNOWN compatibility observations."
+    },
+    "performance": {
+      "status": "NOT_REQUESTED",
+      "reason": "Requires an explicitly configured matching environment or provider; unrequested checks retain UNKNOWN compatibility observations."
+    }
+  },
+  "not_requested_checks": [
+    "dwarf_layout",
+    "installed_package_inventory",
+    "loader_resolution",
+    "performance",
+    "runtime",
+    "sdk_headers"
+  ],
+  "filesystem_exclusions": {
+    "baseline": {
+      "reason_code": "VIRTUAL_FILESYSTEM_EXCLUDED",
+      "paths": [],
+      "count": 0
+    },
+    "candidate": {
+      "reason_code": "VIRTUAL_FILESYSTEM_EXCLUDED",
+      "paths": [],
+      "count": 0
+    }
+  },
+  "required_checks_not_executed": [],
+  "verdicts": {
+    "prebuilt_binary_risk": {
+      "status": "RISK_OBSERVED",
+      "coverage": "COMPLETE",
+      "incompatible_exports": 3,
+      "pending_review_groups": 0,
+      "with_observed_baseline_importers": 0,
+      "test_scope_findings": 0
+    },
+    "candidate_self_consistency": {
+      "status": "NOT_EXECUTED",
+      "coverage": "NOT_EXECUTED",
+      "reason": "No candidate requirements could be evaluated from the collected inventories."
+    }
+  },
+  "artifact_integrity": {
+    "file": "artifact-integrity.json.gz",
+    "sha256": "08f6123afcc78e1250f39b5c20de18ce5d48f3c85e75972bae64defd6b192dd7",
+    "files": 27,
+    "verified": 27,
+    "failed": 0,
+    "total_bytes": 28828,
+    "status": "VERIFIED"
+  },
+  "report_status": "COMPLETE"
+}

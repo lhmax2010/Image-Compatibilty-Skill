@@ -1,0 +1,9 @@
+row_type,family,baseline_objects,candidate_objects,baseline_packages,candidate_packages,gained_objects,dropped_objects,transition,component
+family,libgcc_s,0,0,0,0,0,0,UNKNOWN,UNKNOWN
+family,libstdcxx,0,0,0,0,0,0,UNKNOWN,UNKNOWN
+family,libcxx,0,0,0,0,0,0,UNKNOWN,UNKNOWN
+family,libunwind,0,0,0,0,0,0,UNKNOWN,UNKNOWN
+family,libatomic,0,0,0,0,0,0,UNKNOWN,UNKNOWN
+family,openmp,0,0,0,0,0,0,UNKNOWN,UNKNOWN
+family,compiler_rt,0,0,0,0,0,0,UNKNOWN,UNKNOWN
+family,sanitizer,0,0,0,0,0,0,UNKNOWN,UNKNOWN

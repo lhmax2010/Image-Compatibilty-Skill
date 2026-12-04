@@ -27,7 +27,7 @@ git diff --check
 | `.agents/skills/tizen-image-compatibility/` 的源码、配置、Skill、说明、测试、必要的小型合成示例 | 上传；保持 Skill 可完整使用与测试复现 |
 | `README.md`、`AGENTS.md`、`.gitignore`、`docs/` | 上传；保留使用方式、工作区与迁移约定 |
 | 根目录 `V1_*`、审查/整改/验证文档及输入模板 | 上传；属于 PM 和独立审查材料，历史结论须保留原版本语境 |
-| 已纳入 Git 的 `reports/preflight/`、`reports/review/` 小型证据 | 保留；本次共42个文件，约2 MB，不是巨型真实报告。后续新增证据逐项选择，不批量强制添加整个 reports |
+| 历史 `reports/preflight/`、`reports/review/` 原始证据 | WP-13b 已逐文件验证备份并从当前树移出；42 个原始文件保留于历史和本地备份，摘要及哈希清单见 WP-13b/RETIRED_EVIDENCE.md |
 | Phase 7A 生产修复及新增回归 | 随 Skill 源码和测试一起上传 |
 | `.local-backups/`、字节码、虚拟环境、缓存、临时构建 | 仅本地，不上传 |
 | `design.md`、`require.md` | 备份并保留本地；它们是未纳入本轮发布审查的原始输入，PM明确需要后再审核纳入 |

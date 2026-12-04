@@ -20,7 +20,7 @@
 
 上一阶段七份验收文档、原始日志与小型报告位于：
 
-`/home/linhao/lss/tizen-static-acceptance/20261118/phase7a-static-fixes-924ef9f/`
+`<codex-workdir>/lss/tizen-static-acceptance/20261118/phase7a-static-fixes-924ef9f/`
 
 本轮用户限定所有文件操作在当前workspace内，因此没有读取、复制或修改这些外部文件。它们不在本轮Git bundle或工作树备份中，也不会自动上传到新GitHub。若PM需要其完整内容，须先获得将这些指定证据读取并复制进workspace的特许；仅提交本概要不能替代完整原始验收证据。
 

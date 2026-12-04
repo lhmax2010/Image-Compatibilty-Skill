@@ -1,14 +1,14 @@
 FOR CLINESR ONLY — VD-1 revision 4.2 (measurement only, not acceptance)
 
 Rules: Do not commit, push, pull, merge or upload anything. Do not change the RPM folders.
-Create files only inside /home/liushanshan/Toolchain/Tools/Image-Compatibilty-Skill
+Create files only inside <codex-workdir>/Toolchain/Tools/Image-Compatibilty-Skill
 (the script uses .local-work/ there). Run one step at a time. Wait for each step to finish,
 then check its last line. If any line starts with "STOP:" or the expected last line is
 missing, stop and give me the step number and the last 30 lines.
 Do not print or report package names.
 
 Step 1 (download the kit; read-only Git):
-cd /home/liushanshan/Toolchain/Tools/Image-Compatibilty-Skill
+cd <codex-workdir>/Toolchain/Tools/Image-Compatibilty-Skill
 git fetch origin main
 mkdir -p .local-work
 git cat-file -e origin/main:docs/pm/clinesr/vd1_measure.sh || echo "STOP: kit not published on GitHub yet"

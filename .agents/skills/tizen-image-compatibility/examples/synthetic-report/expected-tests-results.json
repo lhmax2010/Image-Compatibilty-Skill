@@ -1,0 +1,1790 @@
+[
+  {
+    "actual_artifact_sha256": null,
+    "actual_stage_results": {
+      "compilation": "UNKNOWN",
+      "exact ID membership": "UNKNOWN",
+      "reference": "UNKNOWN",
+      "target_abi": "UNKNOWN"
+    },
+    "build_provenance": null,
+    "checks": [
+      {
+        "evidence": [],
+        "id": "target_abi",
+        "reason": "Missing, duplicate, failed or unverified stage: target_abi",
+        "status": "UNKNOWN",
+        "verification": "NOT_EXECUTED"
+      },
+      {
+        "evidence": [],
+        "id": "compilation",
+        "reason": "Missing, duplicate, failed or unverified stage: compilation",
+        "status": "UNKNOWN",
+        "verification": "NOT_EXECUTED"
+      },
+      {
+        "evidence": [],
+        "id": "reference",
+        "reason": "Missing, duplicate, failed or unverified stage: reference",
+        "status": "UNKNOWN",
+        "verification": "NOT_EXECUTED"
+      },
+      {
+        "evidence": [],
+        "id": "exact ID membership",
+        "reason": "Missing expected ID",
+        "status": "UNKNOWN",
+        "verification": "NOT_EXECUTED"
+      }
+    ],
+    "compiler": "gcc",
+    "compiler_identity": {
+      "configuration": {},
+      "path": null,
+      "sha256": null
+    },
+    "destination_image": "baseline",
+    "evidence": [],
+    "expected_artifact": null,
+    "id": "ET-651ee07f6e3af9d7ef0f9fe7",
+    "image": "baseline",
+    "kind": "header",
+    "language": "c",
+    "legacy_id": "gcc:c:header:/usr/include/synthetic.h",
+    "name": "header:/usr/include/synthetic.h",
+    "observed_target_abi": null,
+    "probe_configuration": {},
+    "reason": "Missing, duplicate, failed or unverified stage: target_abi; Missing, duplicate, failed or unverified stage: compilation; Missing, duplicate, failed or unverified stage: reference; Missing expected ID",
+    "reference_image": "baseline",
+    "required_stages": [
+      "target_abi",
+      "compilation",
+      "reference"
+    ],
+    "sdk_identity": {
+      "label": "baseline",
+      "path": null
+    },
+    "source_identity": {
+      "path": "header:/usr/include/synthetic.h",
+      "sha256": null
+    },
+    "status": "UNKNOWN",
+    "target_abi": null,
+    "verification": "NOT_EXECUTED"
+  },
+  {
+    "actual_artifact_sha256": null,
+    "actual_stage_results": {
+      "compilation": "UNKNOWN",
+      "exact ID membership": "UNKNOWN",
+      "reference": "UNKNOWN",
+      "target_abi": "UNKNOWN"
+    },
+    "build_provenance": null,
+    "checks": [
+      {
+        "evidence": [],
+        "id": "target_abi",
+        "reason": "Missing, duplicate, failed or unverified stage: target_abi",
+        "status": "UNKNOWN",
+        "verification": "NOT_EXECUTED"
+      },
+      {
+        "evidence": [],
+        "id": "compilation",
+        "reason": "Missing, duplicate, failed or unverified stage: compilation",
+        "status": "UNKNOWN",
+        "verification": "NOT_EXECUTED"
+      },
+      {
+        "evidence": [],
+        "id": "reference",
+        "reason": "Missing, duplicate, failed or unverified stage: reference",
+        "status": "UNKNOWN",
+        "verification": "NOT_EXECUTED"
+      },
+      {
+        "evidence": [],
+        "id": "exact ID membership",
+        "reason": "Missing expected ID",
+        "status": "UNKNOWN",
+        "verification": "NOT_EXECUTED"
+      }
+    ],
+    "compiler": "gcc",
+    "compiler_identity": {
+      "configuration": {},
+      "path": null,
+      "sha256": null
+    },
+    "destination_image": "candidate",
+    "evidence": [],
+    "expected_artifact": null,
+    "id": "ET-f03c03e9aac81c34ea84c657",
+    "image": "candidate",
+    "kind": "header",
+    "language": "c",
+    "legacy_id": "gcc:c:header:/usr/include/synthetic.h",
+    "name": "header:/usr/include/synthetic.h",
+    "observed_target_abi": null,
+    "probe_configuration": {},
+    "reason": "Missing, duplicate, failed or unverified stage: target_abi; Missing, duplicate, failed or unverified stage: compilation; Missing, duplicate, failed or unverified stage: reference; Missing expected ID",
+    "reference_image": "baseline",
+    "required_stages": [
+      "target_abi",
+      "compilation",
+      "reference"
+    ],
+    "sdk_identity": {
+      "label": "candidate",
+      "path": null
+    },
+    "source_identity": {
+      "path": "header:/usr/include/synthetic.h",
+      "sha256": null
+    },
+    "status": "UNKNOWN",
+    "target_abi": null,
+    "verification": "NOT_EXECUTED"
+  },
+  {
+    "actual_artifact_sha256": null,
+    "actual_stage_results": {
+      "compilation": "UNKNOWN",
+      "exact ID membership": "UNKNOWN",
+      "linking": "UNKNOWN",
+      "target_abi": "UNKNOWN"
+    },
+    "build_provenance": null,
+    "checks": [
+      {
+        "evidence": [],
+        "id": "target_abi",
+        "reason": "Missing, duplicate, failed or unverified stage: target_abi",
+        "status": "UNKNOWN",
+        "verification": "NOT_EXECUTED"
+      },
+      {
+        "evidence": [],
+        "id": "compilation",
+        "reason": "Missing, duplicate, failed or unverified stage: compilation",
+        "status": "UNKNOWN",
+        "verification": "NOT_EXECUTED"
+      },
+      {
+        "evidence": [],
+        "id": "linking",
+        "reason": "Missing, duplicate, failed or unverified stage: linking",
+        "status": "UNKNOWN",
+        "verification": "NOT_EXECUTED"
+      },
+      {
+        "evidence": [],
+        "id": "exact ID membership",
+        "reason": "Missing expected ID",
+        "status": "UNKNOWN",
+        "verification": "NOT_EXECUTED"
+      }
+    ],
+    "compiler": "gcc",
+    "compiler_identity": {
+      "configuration": {},
+      "path": null,
+      "sha256": null
+    },
+    "destination_image": null,
+    "evidence": [],
+    "expected_artifact": "build/probe-bf663d7b4a714a3e10cd6a2c.bin",
+    "id": "ET-36e18c3d4e8b11717756d81a",
+    "image": null,
+    "kind": "build",
+    "language": "c",
+    "legacy_id": "gcc:c:c-behavior",
+    "name": "c-behavior",
+    "observed_target_abi": null,
+    "probe_configuration": {},
+    "reason": "Missing, duplicate, failed or unverified stage: target_abi; Missing, duplicate, failed or unverified stage: compilation; Missing, duplicate, failed or unverified stage: linking; Missing expected ID",
+    "reference_image": "baseline",
+    "required_stages": [
+      "target_abi",
+      "compilation",
+      "linking"
+    ],
+    "sdk_identity": {
+      "label": null,
+      "path": null
+    },
+    "source_identity": {
+      "path": "/work/skill/assets/probes/behavior.c",
+      "sha256": "6975eb51727ecbf584beb673c0ad45a8241224e491e9096298c589e5f6f29b09"
+    },
+    "status": "UNKNOWN",
+    "target_abi": null,
+    "verification": "NOT_EXECUTED"
+  },
+  {
+    "actual_artifact_sha256": null,
+    "actual_stage_results": {
+      "artifact": "UNKNOWN",
+      "behavior": "UNKNOWN",
+      "compilation": "UNKNOWN",
+      "deployment": "UNKNOWN",
+      "exact ID membership": "UNKNOWN",
+      "execution": "UNKNOWN",
+      "linking": "UNKNOWN",
+      "native_reference": "UNKNOWN"
+    },
+    "build_provenance": null,
+    "checks": [
+      {
+        "evidence": [],
+        "id": "compilation",
+        "reason": "Missing, duplicate, failed or unverified stage: compilation",
+        "status": "UNKNOWN",
+        "verification": "NOT_EXECUTED"
+      },
+      {
+        "evidence": [],
+        "id": "linking",
+        "reason": "Missing, duplicate, failed or unverified stage: linking",
+        "status": "UNKNOWN",
+        "verification": "NOT_EXECUTED"
+      },
+      {
+        "evidence": [],
+        "id": "artifact",
+        "reason": "Missing, duplicate, failed or unverified stage: artifact",
+        "status": "UNKNOWN",
+        "verification": "NOT_EXECUTED"
+      },
+      {
+        "evidence": [],
+        "id": "deployment",
+        "reason": "Missing, duplicate, failed or unverified stage: deployment",
+        "status": "UNKNOWN",
+        "verification": "NOT_EXECUTED"
+      },
+      {
+        "evidence": [],
+        "id": "execution",
+        "reason": "Missing, duplicate, failed or unverified stage: execution",
+        "status": "UNKNOWN",
+        "verification": "NOT_EXECUTED"
+      },
+      {
+        "evidence": [],
+        "id": "native_reference",
+        "reason": "Missing, duplicate, failed or unverified stage: native_reference",
+        "status": "UNKNOWN",
+        "verification": "NOT_EXECUTED"
+      },
+      {
+        "evidence": [],
+        "id": "behavior",
+        "reason": "Missing, duplicate, failed or unverified stage: behavior",
+        "status": "UNKNOWN",
+        "verification": "NOT_EXECUTED"
+      },
+      {
+        "evidence": [],
+        "id": "exact ID membership",
+        "reason": "Missing expected ID",
+        "status": "UNKNOWN",
+        "verification": "NOT_EXECUTED"
+      }
+    ],
+    "compiler": "gcc",
+    "compiler_identity": {
+      "configuration": {},
+      "path": null,
+      "sha256": null
+    },
+    "destination_image": "baseline",
+    "evidence": [],
+    "expected_artifact": "build/probe-bf663d7b4a714a3e10cd6a2c.bin",
+    "id": "ET-d455c3cbea6264462291d632",
+    "image": "baseline",
+    "kind": "runtime",
+    "language": "c",
+    "legacy_id": "gcc:c-behavior:execution",
+    "name": "c-behavior",
+    "observed_target_abi": null,
+    "probe_configuration": {},
+    "reason": "Missing, duplicate, failed or unverified stage: compilation; Missing, duplicate, failed or unverified stage: linking; Missing, duplicate, failed or unverified stage: artifact; Missing, duplicate, failed or unverified stage: deployment; Missing, duplicate, failed or unverified stage: execution; Missing, duplicate, failed or unverified stage: native_reference; Missing, duplicate, failed or unverified stage: behavior; Missing expected ID",
+    "reference_image": "baseline",
+    "required_stages": [
+      "compilation",
+      "linking",
+      "artifact",
+      "deployment",
+      "execution",
+      "native_reference",
+      "behavior"
+    ],
+    "sdk_identity": {
+      "label": null,
+      "path": null
+    },
+    "source_identity": {
+      "path": "/work/skill/assets/probes/behavior.c",
+      "sha256": "6975eb51727ecbf584beb673c0ad45a8241224e491e9096298c589e5f6f29b09"
+    },
+    "status": "UNKNOWN",
+    "target_abi": null,
+    "verification": "NOT_EXECUTED"
+  },
+  {
+    "actual_artifact_sha256": null,
+    "actual_stage_results": {
+      "artifact": "UNKNOWN",
+      "behavior": "UNKNOWN",
+      "compilation": "UNKNOWN",
+      "deployment": "UNKNOWN",
+      "exact ID membership": "UNKNOWN",
+      "execution": "UNKNOWN",
+      "linking": "UNKNOWN",
+      "native_reference": "UNKNOWN"
+    },
+    "build_provenance": null,
+    "checks": [
+      {
+        "evidence": [],
+        "id": "compilation",
+        "reason": "Missing, duplicate, failed or unverified stage: compilation",
+        "status": "UNKNOWN",
+        "verification": "NOT_EXECUTED"
+      },
+      {
+        "evidence": [],
+        "id": "linking",
+        "reason": "Missing, duplicate, failed or unverified stage: linking",
+        "status": "UNKNOWN",
+        "verification": "NOT_EXECUTED"
+      },
+      {
+        "evidence": [],
+        "id": "artifact",
+        "reason": "Missing, duplicate, failed or unverified stage: artifact",
+        "status": "UNKNOWN",
+        "verification": "NOT_EXECUTED"
+      },
+      {
+        "evidence": [],
+        "id": "deployment",
+        "reason": "Missing, duplicate, failed or unverified stage: deployment",
+        "status": "UNKNOWN",
+        "verification": "NOT_EXECUTED"
+      },
+      {
+        "evidence": [],
+        "id": "execution",
+        "reason": "Missing, duplicate, failed or unverified stage: execution",
+        "status": "UNKNOWN",
+        "verification": "NOT_EXECUTED"
+      },
+      {
+        "evidence": [],
+        "id": "native_reference",
+        "reason": "Missing, duplicate, failed or unverified stage: native_reference",
+        "status": "UNKNOWN",
+        "verification": "NOT_EXECUTED"
+      },
+      {
+        "evidence": [],
+        "id": "behavior",
+        "reason": "Missing, duplicate, failed or unverified stage: behavior",
+        "status": "UNKNOWN",
+        "verification": "NOT_EXECUTED"
+      },
+      {
+        "evidence": [],
+        "id": "exact ID membership",
+        "reason": "Missing expected ID",
+        "status": "UNKNOWN",
+        "verification": "NOT_EXECUTED"
+      }
+    ],
+    "compiler": "gcc",
+    "compiler_identity": {
+      "configuration": {},
+      "path": null,
+      "sha256": null
+    },
+    "destination_image": "candidate",
+    "evidence": [],
+    "expected_artifact": "build/probe-bf663d7b4a714a3e10cd6a2c.bin",
+    "id": "ET-e4fa55b80e1a1d148a43650c",
+    "image": "candidate",
+    "kind": "runtime",
+    "language": "c",
+    "legacy_id": "gcc:c-behavior:execution",
+    "name": "c-behavior",
+    "observed_target_abi": null,
+    "probe_configuration": {},
+    "reason": "Missing, duplicate, failed or unverified stage: compilation; Missing, duplicate, failed or unverified stage: linking; Missing, duplicate, failed or unverified stage: artifact; Missing, duplicate, failed or unverified stage: deployment; Missing, duplicate, failed or unverified stage: execution; Missing, duplicate, failed or unverified stage: native_reference; Missing, duplicate, failed or unverified stage: behavior; Missing expected ID",
+    "reference_image": "baseline",
+    "required_stages": [
+      "compilation",
+      "linking",
+      "artifact",
+      "deployment",
+      "execution",
+      "native_reference",
+      "behavior"
+    ],
+    "sdk_identity": {
+      "label": null,
+      "path": null
+    },
+    "source_identity": {
+      "path": "/work/skill/assets/probes/behavior.c",
+      "sha256": "6975eb51727ecbf584beb673c0ad45a8241224e491e9096298c589e5f6f29b09"
+    },
+    "status": "UNKNOWN",
+    "target_abi": null,
+    "verification": "NOT_EXECUTED"
+  },
+  {
+    "actual_artifact_sha256": null,
+    "actual_stage_results": {
+      "compilation": "UNKNOWN",
+      "exact ID membership": "UNKNOWN",
+      "reference": "UNKNOWN",
+      "target_abi": "UNKNOWN"
+    },
+    "build_provenance": null,
+    "checks": [
+      {
+        "evidence": [],
+        "id": "target_abi",
+        "reason": "Missing, duplicate, failed or unverified stage: target_abi",
+        "status": "UNKNOWN",
+        "verification": "NOT_EXECUTED"
+      },
+      {
+        "evidence": [],
+        "id": "compilation",
+        "reason": "Missing, duplicate, failed or unverified stage: compilation",
+        "status": "UNKNOWN",
+        "verification": "NOT_EXECUTED"
+      },
+      {
+        "evidence": [],
+        "id": "reference",
+        "reason": "Missing, duplicate, failed or unverified stage: reference",
+        "status": "UNKNOWN",
+        "verification": "NOT_EXECUTED"
+      },
+      {
+        "evidence": [],
+        "id": "exact ID membership",
+        "reason": "Missing expected ID",
+        "status": "UNKNOWN",
+        "verification": "NOT_EXECUTED"
+      }
+    ],
+    "compiler": "gcc",
+    "compiler_identity": {
+      "configuration": {},
+      "path": null,
+      "sha256": null
+    },
+    "destination_image": "baseline",
+    "evidence": [],
+    "expected_artifact": null,
+    "id": "ET-d3320c1653c1bdc18487a4a0",
+    "image": "baseline",
+    "kind": "header",
+    "language": "cpp",
+    "legacy_id": "gcc:cpp:header:/usr/include/synthetic.h",
+    "name": "header:/usr/include/synthetic.h",
+    "observed_target_abi": null,
+    "probe_configuration": {},
+    "reason": "Missing, duplicate, failed or unverified stage: target_abi; Missing, duplicate, failed or unverified stage: compilation; Missing, duplicate, failed or unverified stage: reference; Missing expected ID",
+    "reference_image": "baseline",
+    "required_stages": [
+      "target_abi",
+      "compilation",
+      "reference"
+    ],
+    "sdk_identity": {
+      "label": "baseline",
+      "path": null
+    },
+    "source_identity": {
+      "path": "header:/usr/include/synthetic.h",
+      "sha256": null
+    },
+    "status": "UNKNOWN",
+    "target_abi": null,
+    "verification": "NOT_EXECUTED"
+  },
+  {
+    "actual_artifact_sha256": null,
+    "actual_stage_results": {
+      "compilation": "UNKNOWN",
+      "exact ID membership": "UNKNOWN",
+      "reference": "UNKNOWN",
+      "target_abi": "UNKNOWN"
+    },
+    "build_provenance": null,
+    "checks": [
+      {
+        "evidence": [],
+        "id": "target_abi",
+        "reason": "Missing, duplicate, failed or unverified stage: target_abi",
+        "status": "UNKNOWN",
+        "verification": "NOT_EXECUTED"
+      },
+      {
+        "evidence": [],
+        "id": "compilation",
+        "reason": "Missing, duplicate, failed or unverified stage: compilation",
+        "status": "UNKNOWN",
+        "verification": "NOT_EXECUTED"
+      },
+      {
+        "evidence": [],
+        "id": "reference",
+        "reason": "Missing, duplicate, failed or unverified stage: reference",
+        "status": "UNKNOWN",
+        "verification": "NOT_EXECUTED"
+      },
+      {
+        "evidence": [],
+        "id": "exact ID membership",
+        "reason": "Missing expected ID",
+        "status": "UNKNOWN",
+        "verification": "NOT_EXECUTED"
+      }
+    ],
+    "compiler": "gcc",
+    "compiler_identity": {
+      "configuration": {},
+      "path": null,
+      "sha256": null
+    },
+    "destination_image": "candidate",
+    "evidence": [],
+    "expected_artifact": null,
+    "id": "ET-1989ad093f6101d7e2e17b50",
+    "image": "candidate",
+    "kind": "header",
+    "language": "cpp",
+    "legacy_id": "gcc:cpp:header:/usr/include/synthetic.h",
+    "name": "header:/usr/include/synthetic.h",
+    "observed_target_abi": null,
+    "probe_configuration": {},
+    "reason": "Missing, duplicate, failed or unverified stage: target_abi; Missing, duplicate, failed or unverified stage: compilation; Missing, duplicate, failed or unverified stage: reference; Missing expected ID",
+    "reference_image": "baseline",
+    "required_stages": [
+      "target_abi",
+      "compilation",
+      "reference"
+    ],
+    "sdk_identity": {
+      "label": "candidate",
+      "path": null
+    },
+    "source_identity": {
+      "path": "header:/usr/include/synthetic.h",
+      "sha256": null
+    },
+    "status": "UNKNOWN",
+    "target_abi": null,
+    "verification": "NOT_EXECUTED"
+  },
+  {
+    "actual_artifact_sha256": null,
+    "actual_stage_results": {
+      "compilation": "UNKNOWN",
+      "exact ID membership": "UNKNOWN",
+      "linking": "UNKNOWN",
+      "target_abi": "UNKNOWN"
+    },
+    "build_provenance": null,
+    "checks": [
+      {
+        "evidence": [],
+        "id": "target_abi",
+        "reason": "Missing, duplicate, failed or unverified stage: target_abi",
+        "status": "UNKNOWN",
+        "verification": "NOT_EXECUTED"
+      },
+      {
+        "evidence": [],
+        "id": "compilation",
+        "reason": "Missing, duplicate, failed or unverified stage: compilation",
+        "status": "UNKNOWN",
+        "verification": "NOT_EXECUTED"
+      },
+      {
+        "evidence": [],
+        "id": "linking",
+        "reason": "Missing, duplicate, failed or unverified stage: linking",
+        "status": "UNKNOWN",
+        "verification": "NOT_EXECUTED"
+      },
+      {
+        "evidence": [],
+        "id": "exact ID membership",
+        "reason": "Missing expected ID",
+        "status": "UNKNOWN",
+        "verification": "NOT_EXECUTED"
+      }
+    ],
+    "compiler": "gcc",
+    "compiler_identity": {
+      "configuration": {},
+      "path": null,
+      "sha256": null
+    },
+    "destination_image": null,
+    "evidence": [],
+    "expected_artifact": "build/probe-63cb0b386efc8ed19d6dbe24.bin",
+    "id": "ET-75ff6b5521c9cc3d21228be6",
+    "image": null,
+    "kind": "build",
+    "language": "cpp",
+    "legacy_id": "gcc:cpp:cpp-behavior",
+    "name": "cpp-behavior",
+    "observed_target_abi": null,
+    "probe_configuration": {},
+    "reason": "Missing, duplicate, failed or unverified stage: target_abi; Missing, duplicate, failed or unverified stage: compilation; Missing, duplicate, failed or unverified stage: linking; Missing expected ID",
+    "reference_image": "baseline",
+    "required_stages": [
+      "target_abi",
+      "compilation",
+      "linking"
+    ],
+    "sdk_identity": {
+      "label": null,
+      "path": null
+    },
+    "source_identity": {
+      "path": "/work/skill/assets/probes/behavior.cpp",
+      "sha256": "bc77873c11fba5c5b5e03439b83ee52c966af6c46705a7ad9ce981acf63f33ba"
+    },
+    "status": "UNKNOWN",
+    "target_abi": null,
+    "verification": "NOT_EXECUTED"
+  },
+  {
+    "actual_artifact_sha256": null,
+    "actual_stage_results": {
+      "artifact": "UNKNOWN",
+      "behavior": "UNKNOWN",
+      "compilation": "UNKNOWN",
+      "deployment": "UNKNOWN",
+      "exact ID membership": "UNKNOWN",
+      "execution": "UNKNOWN",
+      "linking": "UNKNOWN",
+      "native_reference": "UNKNOWN"
+    },
+    "build_provenance": null,
+    "checks": [
+      {
+        "evidence": [],
+        "id": "compilation",
+        "reason": "Missing, duplicate, failed or unverified stage: compilation",
+        "status": "UNKNOWN",
+        "verification": "NOT_EXECUTED"
+      },
+      {
+        "evidence": [],
+        "id": "linking",
+        "reason": "Missing, duplicate, failed or unverified stage: linking",
+        "status": "UNKNOWN",
+        "verification": "NOT_EXECUTED"
+      },
+      {
+        "evidence": [],
+        "id": "artifact",
+        "reason": "Missing, duplicate, failed or unverified stage: artifact",
+        "status": "UNKNOWN",
+        "verification": "NOT_EXECUTED"
+      },
+      {
+        "evidence": [],
+        "id": "deployment",
+        "reason": "Missing, duplicate, failed or unverified stage: deployment",
+        "status": "UNKNOWN",
+        "verification": "NOT_EXECUTED"
+      },
+      {
+        "evidence": [],
+        "id": "execution",
+        "reason": "Missing, duplicate, failed or unverified stage: execution",
+        "status": "UNKNOWN",
+        "verification": "NOT_EXECUTED"
+      },
+      {
+        "evidence": [],
+        "id": "native_reference",
+        "reason": "Missing, duplicate, failed or unverified stage: native_reference",
+        "status": "UNKNOWN",
+        "verification": "NOT_EXECUTED"
+      },
+      {
+        "evidence": [],
+        "id": "behavior",
+        "reason": "Missing, duplicate, failed or unverified stage: behavior",
+        "status": "UNKNOWN",
+        "verification": "NOT_EXECUTED"
+      },
+      {
+        "evidence": [],
+        "id": "exact ID membership",
+        "reason": "Missing expected ID",
+        "status": "UNKNOWN",
+        "verification": "NOT_EXECUTED"
+      }
+    ],
+    "compiler": "gcc",
+    "compiler_identity": {
+      "configuration": {},
+      "path": null,
+      "sha256": null
+    },
+    "destination_image": "baseline",
+    "evidence": [],
+    "expected_artifact": "build/probe-63cb0b386efc8ed19d6dbe24.bin",
+    "id": "ET-8dece8d66e0afa7541ec5788",
+    "image": "baseline",
+    "kind": "runtime",
+    "language": "cpp",
+    "legacy_id": "gcc:cpp-behavior:execution",
+    "name": "cpp-behavior",
+    "observed_target_abi": null,
+    "probe_configuration": {},
+    "reason": "Missing, duplicate, failed or unverified stage: compilation; Missing, duplicate, failed or unverified stage: linking; Missing, duplicate, failed or unverified stage: artifact; Missing, duplicate, failed or unverified stage: deployment; Missing, duplicate, failed or unverified stage: execution; Missing, duplicate, failed or unverified stage: native_reference; Missing, duplicate, failed or unverified stage: behavior; Missing expected ID",
+    "reference_image": "baseline",
+    "required_stages": [
+      "compilation",
+      "linking",
+      "artifact",
+      "deployment",
+      "execution",
+      "native_reference",
+      "behavior"
+    ],
+    "sdk_identity": {
+      "label": null,
+      "path": null
+    },
+    "source_identity": {
+      "path": "/work/skill/assets/probes/behavior.cpp",
+      "sha256": "bc77873c11fba5c5b5e03439b83ee52c966af6c46705a7ad9ce981acf63f33ba"
+    },
+    "status": "UNKNOWN",
+    "target_abi": null,
+    "verification": "NOT_EXECUTED"
+  },
+  {
+    "actual_artifact_sha256": null,
+    "actual_stage_results": {
+      "artifact": "UNKNOWN",
+      "behavior": "UNKNOWN",
+      "compilation": "UNKNOWN",
+      "deployment": "UNKNOWN",
+      "exact ID membership": "UNKNOWN",
+      "execution": "UNKNOWN",
+      "linking": "UNKNOWN",
+      "native_reference": "UNKNOWN"
+    },
+    "build_provenance": null,
+    "checks": [
+      {
+        "evidence": [],
+        "id": "compilation",
+        "reason": "Missing, duplicate, failed or unverified stage: compilation",
+        "status": "UNKNOWN",
+        "verification": "NOT_EXECUTED"
+      },
+      {
+        "evidence": [],
+        "id": "linking",
+        "reason": "Missing, duplicate, failed or unverified stage: linking",
+        "status": "UNKNOWN",
+        "verification": "NOT_EXECUTED"
+      },
+      {
+        "evidence": [],
+        "id": "artifact",
+        "reason": "Missing, duplicate, failed or unverified stage: artifact",
+        "status": "UNKNOWN",
+        "verification": "NOT_EXECUTED"
+      },
+      {
+        "evidence": [],
+        "id": "deployment",
+        "reason": "Missing, duplicate, failed or unverified stage: deployment",
+        "status": "UNKNOWN",
+        "verification": "NOT_EXECUTED"
+      },
+      {
+        "evidence": [],
+        "id": "execution",
+        "reason": "Missing, duplicate, failed or unverified stage: execution",
+        "status": "UNKNOWN",
+        "verification": "NOT_EXECUTED"
+      },
+      {
+        "evidence": [],
+        "id": "native_reference",
+        "reason": "Missing, duplicate, failed or unverified stage: native_reference",
+        "status": "UNKNOWN",
+        "verification": "NOT_EXECUTED"
+      },
+      {
+        "evidence": [],
+        "id": "behavior",
+        "reason": "Missing, duplicate, failed or unverified stage: behavior",
+        "status": "UNKNOWN",
+        "verification": "NOT_EXECUTED"
+      },
+      {
+        "evidence": [],
+        "id": "exact ID membership",
+        "reason": "Missing expected ID",
+        "status": "UNKNOWN",
+        "verification": "NOT_EXECUTED"
+      }
+    ],
+    "compiler": "gcc",
+    "compiler_identity": {
+      "configuration": {},
+      "path": null,
+      "sha256": null
+    },
+    "destination_image": "candidate",
+    "evidence": [],
+    "expected_artifact": "build/probe-63cb0b386efc8ed19d6dbe24.bin",
+    "id": "ET-c740e59248ce77a87969b91c",
+    "image": "candidate",
+    "kind": "runtime",
+    "language": "cpp",
+    "legacy_id": "gcc:cpp-behavior:execution",
+    "name": "cpp-behavior",
+    "observed_target_abi": null,
+    "probe_configuration": {},
+    "reason": "Missing, duplicate, failed or unverified stage: compilation; Missing, duplicate, failed or unverified stage: linking; Missing, duplicate, failed or unverified stage: artifact; Missing, duplicate, failed or unverified stage: deployment; Missing, duplicate, failed or unverified stage: execution; Missing, duplicate, failed or unverified stage: native_reference; Missing, duplicate, failed or unverified stage: behavior; Missing expected ID",
+    "reference_image": "baseline",
+    "required_stages": [
+      "compilation",
+      "linking",
+      "artifact",
+      "deployment",
+      "execution",
+      "native_reference",
+      "behavior"
+    ],
+    "sdk_identity": {
+      "label": null,
+      "path": null
+    },
+    "source_identity": {
+      "path": "/work/skill/assets/probes/behavior.cpp",
+      "sha256": "bc77873c11fba5c5b5e03439b83ee52c966af6c46705a7ad9ce981acf63f33ba"
+    },
+    "status": "UNKNOWN",
+    "target_abi": null,
+    "verification": "NOT_EXECUTED"
+  },
+  {
+    "actual_artifact_sha256": null,
+    "actual_stage_results": {
+      "compilation": "UNKNOWN",
+      "exact ID membership": "UNKNOWN",
+      "reference": "UNKNOWN",
+      "target_abi": "UNKNOWN"
+    },
+    "build_provenance": null,
+    "checks": [
+      {
+        "evidence": [],
+        "id": "target_abi",
+        "reason": "Missing, duplicate, failed or unverified stage: target_abi",
+        "status": "UNKNOWN",
+        "verification": "NOT_EXECUTED"
+      },
+      {
+        "evidence": [],
+        "id": "compilation",
+        "reason": "Missing, duplicate, failed or unverified stage: compilation",
+        "status": "UNKNOWN",
+        "verification": "NOT_EXECUTED"
+      },
+      {
+        "evidence": [],
+        "id": "reference",
+        "reason": "Missing, duplicate, failed or unverified stage: reference",
+        "status": "UNKNOWN",
+        "verification": "NOT_EXECUTED"
+      },
+      {
+        "evidence": [],
+        "id": "exact ID membership",
+        "reason": "Missing expected ID",
+        "status": "UNKNOWN",
+        "verification": "NOT_EXECUTED"
+      }
+    ],
+    "compiler": "clang",
+    "compiler_identity": {
+      "configuration": {},
+      "path": null,
+      "sha256": null
+    },
+    "destination_image": "baseline",
+    "evidence": [],
+    "expected_artifact": null,
+    "id": "ET-1c6313f60fb0d287382bf4d2",
+    "image": "baseline",
+    "kind": "header",
+    "language": "c",
+    "legacy_id": "clang:c:header:/usr/include/synthetic.h",
+    "name": "header:/usr/include/synthetic.h",
+    "observed_target_abi": null,
+    "probe_configuration": {},
+    "reason": "Missing, duplicate, failed or unverified stage: target_abi; Missing, duplicate, failed or unverified stage: compilation; Missing, duplicate, failed or unverified stage: reference; Missing expected ID",
+    "reference_image": "baseline",
+    "required_stages": [
+      "target_abi",
+      "compilation",
+      "reference"
+    ],
+    "sdk_identity": {
+      "label": "baseline",
+      "path": null
+    },
+    "source_identity": {
+      "path": "header:/usr/include/synthetic.h",
+      "sha256": null
+    },
+    "status": "UNKNOWN",
+    "target_abi": null,
+    "verification": "NOT_EXECUTED"
+  },
+  {
+    "actual_artifact_sha256": null,
+    "actual_stage_results": {
+      "compilation": "UNKNOWN",
+      "exact ID membership": "UNKNOWN",
+      "reference": "UNKNOWN",
+      "target_abi": "UNKNOWN"
+    },
+    "build_provenance": null,
+    "checks": [
+      {
+        "evidence": [],
+        "id": "target_abi",
+        "reason": "Missing, duplicate, failed or unverified stage: target_abi",
+        "status": "UNKNOWN",
+        "verification": "NOT_EXECUTED"
+      },
+      {
+        "evidence": [],
+        "id": "compilation",
+        "reason": "Missing, duplicate, failed or unverified stage: compilation",
+        "status": "UNKNOWN",
+        "verification": "NOT_EXECUTED"
+      },
+      {
+        "evidence": [],
+        "id": "reference",
+        "reason": "Missing, duplicate, failed or unverified stage: reference",
+        "status": "UNKNOWN",
+        "verification": "NOT_EXECUTED"
+      },
+      {
+        "evidence": [],
+        "id": "exact ID membership",
+        "reason": "Missing expected ID",
+        "status": "UNKNOWN",
+        "verification": "NOT_EXECUTED"
+      }
+    ],
+    "compiler": "clang",
+    "compiler_identity": {
+      "configuration": {},
+      "path": null,
+      "sha256": null
+    },
+    "destination_image": "candidate",
+    "evidence": [],
+    "expected_artifact": null,
+    "id": "ET-d3342d17baf6b7d625c09f78",
+    "image": "candidate",
+    "kind": "header",
+    "language": "c",
+    "legacy_id": "clang:c:header:/usr/include/synthetic.h",
+    "name": "header:/usr/include/synthetic.h",
+    "observed_target_abi": null,
+    "probe_configuration": {},
+    "reason": "Missing, duplicate, failed or unverified stage: target_abi; Missing, duplicate, failed or unverified stage: compilation; Missing, duplicate, failed or unverified stage: reference; Missing expected ID",
+    "reference_image": "baseline",
+    "required_stages": [
+      "target_abi",
+      "compilation",
+      "reference"
+    ],
+    "sdk_identity": {
+      "label": "candidate",
+      "path": null
+    },
+    "source_identity": {
+      "path": "header:/usr/include/synthetic.h",
+      "sha256": null
+    },
+    "status": "UNKNOWN",
+    "target_abi": null,
+    "verification": "NOT_EXECUTED"
+  },
+  {
+    "actual_artifact_sha256": null,
+    "actual_stage_results": {
+      "compilation": "UNKNOWN",
+      "exact ID membership": "UNKNOWN",
+      "linking": "UNKNOWN",
+      "target_abi": "UNKNOWN"
+    },
+    "build_provenance": null,
+    "checks": [
+      {
+        "evidence": [],
+        "id": "target_abi",
+        "reason": "Missing, duplicate, failed or unverified stage: target_abi",
+        "status": "UNKNOWN",
+        "verification": "NOT_EXECUTED"
+      },
+      {
+        "evidence": [],
+        "id": "compilation",
+        "reason": "Missing, duplicate, failed or unverified stage: compilation",
+        "status": "UNKNOWN",
+        "verification": "NOT_EXECUTED"
+      },
+      {
+        "evidence": [],
+        "id": "linking",
+        "reason": "Missing, duplicate, failed or unverified stage: linking",
+        "status": "UNKNOWN",
+        "verification": "NOT_EXECUTED"
+      },
+      {
+        "evidence": [],
+        "id": "exact ID membership",
+        "reason": "Missing expected ID",
+        "status": "UNKNOWN",
+        "verification": "NOT_EXECUTED"
+      }
+    ],
+    "compiler": "clang",
+    "compiler_identity": {
+      "configuration": {},
+      "path": null,
+      "sha256": null
+    },
+    "destination_image": null,
+    "evidence": [],
+    "expected_artifact": "build/probe-e7644cd9bd86f2fc201cce1b.bin",
+    "id": "ET-2d400020f1ed20d68c5f4c8e",
+    "image": null,
+    "kind": "build",
+    "language": "c",
+    "legacy_id": "clang:c:c-behavior",
+    "name": "c-behavior",
+    "observed_target_abi": null,
+    "probe_configuration": {},
+    "reason": "Missing, duplicate, failed or unverified stage: target_abi; Missing, duplicate, failed or unverified stage: compilation; Missing, duplicate, failed or unverified stage: linking; Missing expected ID",
+    "reference_image": "baseline",
+    "required_stages": [
+      "target_abi",
+      "compilation",
+      "linking"
+    ],
+    "sdk_identity": {
+      "label": null,
+      "path": null
+    },
+    "source_identity": {
+      "path": "/work/skill/assets/probes/behavior.c",
+      "sha256": "6975eb51727ecbf584beb673c0ad45a8241224e491e9096298c589e5f6f29b09"
+    },
+    "status": "UNKNOWN",
+    "target_abi": null,
+    "verification": "NOT_EXECUTED"
+  },
+  {
+    "actual_artifact_sha256": null,
+    "actual_stage_results": {
+      "artifact": "UNKNOWN",
+      "behavior": "UNKNOWN",
+      "compilation": "UNKNOWN",
+      "deployment": "UNKNOWN",
+      "exact ID membership": "UNKNOWN",
+      "execution": "UNKNOWN",
+      "linking": "UNKNOWN",
+      "native_reference": "UNKNOWN"
+    },
+    "build_provenance": null,
+    "checks": [
+      {
+        "evidence": [],
+        "id": "compilation",
+        "reason": "Missing, duplicate, failed or unverified stage: compilation",
+        "status": "UNKNOWN",
+        "verification": "NOT_EXECUTED"
+      },
+      {
+        "evidence": [],
+        "id": "linking",
+        "reason": "Missing, duplicate, failed or unverified stage: linking",
+        "status": "UNKNOWN",
+        "verification": "NOT_EXECUTED"
+      },
+      {
+        "evidence": [],
+        "id": "artifact",
+        "reason": "Missing, duplicate, failed or unverified stage: artifact",
+        "status": "UNKNOWN",
+        "verification": "NOT_EXECUTED"
+      },
+      {
+        "evidence": [],
+        "id": "deployment",
+        "reason": "Missing, duplicate, failed or unverified stage: deployment",
+        "status": "UNKNOWN",
+        "verification": "NOT_EXECUTED"
+      },
+      {
+        "evidence": [],
+        "id": "execution",
+        "reason": "Missing, duplicate, failed or unverified stage: execution",
+        "status": "UNKNOWN",
+        "verification": "NOT_EXECUTED"
+      },
+      {
+        "evidence": [],
+        "id": "native_reference",
+        "reason": "Missing, duplicate, failed or unverified stage: native_reference",
+        "status": "UNKNOWN",
+        "verification": "NOT_EXECUTED"
+      },
+      {
+        "evidence": [],
+        "id": "behavior",
+        "reason": "Missing, duplicate, failed or unverified stage: behavior",
+        "status": "UNKNOWN",
+        "verification": "NOT_EXECUTED"
+      },
+      {
+        "evidence": [],
+        "id": "exact ID membership",
+        "reason": "Missing expected ID",
+        "status": "UNKNOWN",
+        "verification": "NOT_EXECUTED"
+      }
+    ],
+    "compiler": "clang",
+    "compiler_identity": {
+      "configuration": {},
+      "path": null,
+      "sha256": null
+    },
+    "destination_image": "baseline",
+    "evidence": [],
+    "expected_artifact": "build/probe-e7644cd9bd86f2fc201cce1b.bin",
+    "id": "ET-1fa2dff623c8d87e70f0b2ef",
+    "image": "baseline",
+    "kind": "runtime",
+    "language": "c",
+    "legacy_id": "clang:c-behavior:execution",
+    "name": "c-behavior",
+    "observed_target_abi": null,
+    "probe_configuration": {},
+    "reason": "Missing, duplicate, failed or unverified stage: compilation; Missing, duplicate, failed or unverified stage: linking; Missing, duplicate, failed or unverified stage: artifact; Missing, duplicate, failed or unverified stage: deployment; Missing, duplicate, failed or unverified stage: execution; Missing, duplicate, failed or unverified stage: native_reference; Missing, duplicate, failed or unverified stage: behavior; Missing expected ID",
+    "reference_image": "baseline",
+    "required_stages": [
+      "compilation",
+      "linking",
+      "artifact",
+      "deployment",
+      "execution",
+      "native_reference",
+      "behavior"
+    ],
+    "sdk_identity": {
+      "label": null,
+      "path": null
+    },
+    "source_identity": {
+      "path": "/work/skill/assets/probes/behavior.c",
+      "sha256": "6975eb51727ecbf584beb673c0ad45a8241224e491e9096298c589e5f6f29b09"
+    },
+    "status": "UNKNOWN",
+    "target_abi": null,
+    "verification": "NOT_EXECUTED"
+  },
+  {
+    "actual_artifact_sha256": null,
+    "actual_stage_results": {
+      "artifact": "UNKNOWN",
+      "behavior": "UNKNOWN",
+      "compilation": "UNKNOWN",
+      "deployment": "UNKNOWN",
+      "exact ID membership": "UNKNOWN",
+      "execution": "UNKNOWN",
+      "linking": "UNKNOWN",
+      "native_reference": "UNKNOWN"
+    },
+    "build_provenance": null,
+    "checks": [
+      {
+        "evidence": [],
+        "id": "compilation",
+        "reason": "Missing, duplicate, failed or unverified stage: compilation",
+        "status": "UNKNOWN",
+        "verification": "NOT_EXECUTED"
+      },
+      {
+        "evidence": [],
+        "id": "linking",
+        "reason": "Missing, duplicate, failed or unverified stage: linking",
+        "status": "UNKNOWN",
+        "verification": "NOT_EXECUTED"
+      },
+      {
+        "evidence": [],
+        "id": "artifact",
+        "reason": "Missing, duplicate, failed or unverified stage: artifact",
+        "status": "UNKNOWN",
+        "verification": "NOT_EXECUTED"
+      },
+      {
+        "evidence": [],
+        "id": "deployment",
+        "reason": "Missing, duplicate, failed or unverified stage: deployment",
+        "status": "UNKNOWN",
+        "verification": "NOT_EXECUTED"
+      },
+      {
+        "evidence": [],
+        "id": "execution",
+        "reason": "Missing, duplicate, failed or unverified stage: execution",
+        "status": "UNKNOWN",
+        "verification": "NOT_EXECUTED"
+      },
+      {
+        "evidence": [],
+        "id": "native_reference",
+        "reason": "Missing, duplicate, failed or unverified stage: native_reference",
+        "status": "UNKNOWN",
+        "verification": "NOT_EXECUTED"
+      },
+      {
+        "evidence": [],
+        "id": "behavior",
+        "reason": "Missing, duplicate, failed or unverified stage: behavior",
+        "status": "UNKNOWN",
+        "verification": "NOT_EXECUTED"
+      },
+      {
+        "evidence": [],
+        "id": "exact ID membership",
+        "reason": "Missing expected ID",
+        "status": "UNKNOWN",
+        "verification": "NOT_EXECUTED"
+      }
+    ],
+    "compiler": "clang",
+    "compiler_identity": {
+      "configuration": {},
+      "path": null,
+      "sha256": null
+    },
+    "destination_image": "candidate",
+    "evidence": [],
+    "expected_artifact": "build/probe-e7644cd9bd86f2fc201cce1b.bin",
+    "id": "ET-628d86676e2b1804c731d01d",
+    "image": "candidate",
+    "kind": "runtime",
+    "language": "c",
+    "legacy_id": "clang:c-behavior:execution",
+    "name": "c-behavior",
+    "observed_target_abi": null,
+    "probe_configuration": {},
+    "reason": "Missing, duplicate, failed or unverified stage: compilation; Missing, duplicate, failed or unverified stage: linking; Missing, duplicate, failed or unverified stage: artifact; Missing, duplicate, failed or unverified stage: deployment; Missing, duplicate, failed or unverified stage: execution; Missing, duplicate, failed or unverified stage: native_reference; Missing, duplicate, failed or unverified stage: behavior; Missing expected ID",
+    "reference_image": "baseline",
+    "required_stages": [
+      "compilation",
+      "linking",
+      "artifact",
+      "deployment",
+      "execution",
+      "native_reference",
+      "behavior"
+    ],
+    "sdk_identity": {
+      "label": null,
+      "path": null
+    },
+    "source_identity": {
+      "path": "/work/skill/assets/probes/behavior.c",
+      "sha256": "6975eb51727ecbf584beb673c0ad45a8241224e491e9096298c589e5f6f29b09"
+    },
+    "status": "UNKNOWN",
+    "target_abi": null,
+    "verification": "NOT_EXECUTED"
+  },
+  {
+    "actual_artifact_sha256": null,
+    "actual_stage_results": {
+      "compilation": "UNKNOWN",
+      "exact ID membership": "UNKNOWN",
+      "reference": "UNKNOWN",
+      "target_abi": "UNKNOWN"
+    },
+    "build_provenance": null,
+    "checks": [
+      {
+        "evidence": [],
+        "id": "target_abi",
+        "reason": "Missing, duplicate, failed or unverified stage: target_abi",
+        "status": "UNKNOWN",
+        "verification": "NOT_EXECUTED"
+      },
+      {
+        "evidence": [],
+        "id": "compilation",
+        "reason": "Missing, duplicate, failed or unverified stage: compilation",
+        "status": "UNKNOWN",
+        "verification": "NOT_EXECUTED"
+      },
+      {
+        "evidence": [],
+        "id": "reference",
+        "reason": "Missing, duplicate, failed or unverified stage: reference",
+        "status": "UNKNOWN",
+        "verification": "NOT_EXECUTED"
+      },
+      {
+        "evidence": [],
+        "id": "exact ID membership",
+        "reason": "Missing expected ID",
+        "status": "UNKNOWN",
+        "verification": "NOT_EXECUTED"
+      }
+    ],
+    "compiler": "clang",
+    "compiler_identity": {
+      "configuration": {},
+      "path": null,
+      "sha256": null
+    },
+    "destination_image": "baseline",
+    "evidence": [],
+    "expected_artifact": null,
+    "id": "ET-3e46d0d4b4c5e302173b0039",
+    "image": "baseline",
+    "kind": "header",
+    "language": "cpp",
+    "legacy_id": "clang:cpp:header:/usr/include/synthetic.h",
+    "name": "header:/usr/include/synthetic.h",
+    "observed_target_abi": null,
+    "probe_configuration": {},
+    "reason": "Missing, duplicate, failed or unverified stage: target_abi; Missing, duplicate, failed or unverified stage: compilation; Missing, duplicate, failed or unverified stage: reference; Missing expected ID",
+    "reference_image": "baseline",
+    "required_stages": [
+      "target_abi",
+      "compilation",
+      "reference"
+    ],
+    "sdk_identity": {
+      "label": "baseline",
+      "path": null
+    },
+    "source_identity": {
+      "path": "header:/usr/include/synthetic.h",
+      "sha256": null
+    },
+    "status": "UNKNOWN",
+    "target_abi": null,
+    "verification": "NOT_EXECUTED"
+  },
+  {
+    "actual_artifact_sha256": null,
+    "actual_stage_results": {
+      "compilation": "UNKNOWN",
+      "exact ID membership": "UNKNOWN",
+      "reference": "UNKNOWN",
+      "target_abi": "UNKNOWN"
+    },
+    "build_provenance": null,
+    "checks": [
+      {
+        "evidence": [],
+        "id": "target_abi",
+        "reason": "Missing, duplicate, failed or unverified stage: target_abi",
+        "status": "UNKNOWN",
+        "verification": "NOT_EXECUTED"
+      },
+      {
+        "evidence": [],
+        "id": "compilation",
+        "reason": "Missing, duplicate, failed or unverified stage: compilation",
+        "status": "UNKNOWN",
+        "verification": "NOT_EXECUTED"
+      },
+      {
+        "evidence": [],
+        "id": "reference",
+        "reason": "Missing, duplicate, failed or unverified stage: reference",
+        "status": "UNKNOWN",
+        "verification": "NOT_EXECUTED"
+      },
+      {
+        "evidence": [],
+        "id": "exact ID membership",
+        "reason": "Missing expected ID",
+        "status": "UNKNOWN",
+        "verification": "NOT_EXECUTED"
+      }
+    ],
+    "compiler": "clang",
+    "compiler_identity": {
+      "configuration": {},
+      "path": null,
+      "sha256": null
+    },
+    "destination_image": "candidate",
+    "evidence": [],
+    "expected_artifact": null,
+    "id": "ET-d276854ded9351fd216dfbfe",
+    "image": "candidate",
+    "kind": "header",
+    "language": "cpp",
+    "legacy_id": "clang:cpp:header:/usr/include/synthetic.h",
+    "name": "header:/usr/include/synthetic.h",
+    "observed_target_abi": null,
+    "probe_configuration": {},
+    "reason": "Missing, duplicate, failed or unverified stage: target_abi; Missing, duplicate, failed or unverified stage: compilation; Missing, duplicate, failed or unverified stage: reference; Missing expected ID",
+    "reference_image": "baseline",
+    "required_stages": [
+      "target_abi",
+      "compilation",
+      "reference"
+    ],
+    "sdk_identity": {
+      "label": "candidate",
+      "path": null
+    },
+    "source_identity": {
+      "path": "header:/usr/include/synthetic.h",
+      "sha256": null
+    },
+    "status": "UNKNOWN",
+    "target_abi": null,
+    "verification": "NOT_EXECUTED"
+  },
+  {
+    "actual_artifact_sha256": null,
+    "actual_stage_results": {
+      "compilation": "UNKNOWN",
+      "exact ID membership": "UNKNOWN",
+      "linking": "UNKNOWN",
+      "target_abi": "UNKNOWN"
+    },
+    "build_provenance": null,
+    "checks": [
+      {
+        "evidence": [],
+        "id": "target_abi",
+        "reason": "Missing, duplicate, failed or unverified stage: target_abi",
+        "status": "UNKNOWN",
+        "verification": "NOT_EXECUTED"
+      },
+      {
+        "evidence": [],
+        "id": "compilation",
+        "reason": "Missing, duplicate, failed or unverified stage: compilation",
+        "status": "UNKNOWN",
+        "verification": "NOT_EXECUTED"
+      },
+      {
+        "evidence": [],
+        "id": "linking",
+        "reason": "Missing, duplicate, failed or unverified stage: linking",
+        "status": "UNKNOWN",
+        "verification": "NOT_EXECUTED"
+      },
+      {
+        "evidence": [],
+        "id": "exact ID membership",
+        "reason": "Missing expected ID",
+        "status": "UNKNOWN",
+        "verification": "NOT_EXECUTED"
+      }
+    ],
+    "compiler": "clang",
+    "compiler_identity": {
+      "configuration": {},
+      "path": null,
+      "sha256": null
+    },
+    "destination_image": null,
+    "evidence": [],
+    "expected_artifact": "build/probe-9e837a381d60b468044140f1.bin",
+    "id": "ET-e1a64102f323de51f82a3f25",
+    "image": null,
+    "kind": "build",
+    "language": "cpp",
+    "legacy_id": "clang:cpp:cpp-behavior",
+    "name": "cpp-behavior",
+    "observed_target_abi": null,
+    "probe_configuration": {},
+    "reason": "Missing, duplicate, failed or unverified stage: target_abi; Missing, duplicate, failed or unverified stage: compilation; Missing, duplicate, failed or unverified stage: linking; Missing expected ID",
+    "reference_image": "baseline",
+    "required_stages": [
+      "target_abi",
+      "compilation",
+      "linking"
+    ],
+    "sdk_identity": {
+      "label": null,
+      "path": null
+    },
+    "source_identity": {
+      "path": "/work/skill/assets/probes/behavior.cpp",
+      "sha256": "bc77873c11fba5c5b5e03439b83ee52c966af6c46705a7ad9ce981acf63f33ba"
+    },
+    "status": "UNKNOWN",
+    "target_abi": null,
+    "verification": "NOT_EXECUTED"
+  },
+  {
+    "actual_artifact_sha256": null,
+    "actual_stage_results": {
+      "artifact": "UNKNOWN",
+      "behavior": "UNKNOWN",
+      "compilation": "UNKNOWN",
+      "deployment": "UNKNOWN",
+      "exact ID membership": "UNKNOWN",
+      "execution": "UNKNOWN",
+      "linking": "UNKNOWN",
+      "native_reference": "UNKNOWN"
+    },
+    "build_provenance": null,
+    "checks": [
+      {
+        "evidence": [],
+        "id": "compilation",
+        "reason": "Missing, duplicate, failed or unverified stage: compilation",
+        "status": "UNKNOWN",
+        "verification": "NOT_EXECUTED"
+      },
+      {
+        "evidence": [],
+        "id": "linking",
+        "reason": "Missing, duplicate, failed or unverified stage: linking",
+        "status": "UNKNOWN",
+        "verification": "NOT_EXECUTED"
+      },
+      {
+        "evidence": [],
+        "id": "artifact",
+        "reason": "Missing, duplicate, failed or unverified stage: artifact",
+        "status": "UNKNOWN",
+        "verification": "NOT_EXECUTED"
+      },
+      {
+        "evidence": [],
+        "id": "deployment",
+        "reason": "Missing, duplicate, failed or unverified stage: deployment",
+        "status": "UNKNOWN",
+        "verification": "NOT_EXECUTED"
+      },
+      {
+        "evidence": [],
+        "id": "execution",
+        "reason": "Missing, duplicate, failed or unverified stage: execution",
+        "status": "UNKNOWN",
+        "verification": "NOT_EXECUTED"
+      },
+      {
+        "evidence": [],
+        "id": "native_reference",
+        "reason": "Missing, duplicate, failed or unverified stage: native_reference",
+        "status": "UNKNOWN",
+        "verification": "NOT_EXECUTED"
+      },
+      {
+        "evidence": [],
+        "id": "behavior",
+        "reason": "Missing, duplicate, failed or unverified stage: behavior",
+        "status": "UNKNOWN",
+        "verification": "NOT_EXECUTED"
+      },
+      {
+        "evidence": [],
+        "id": "exact ID membership",
+        "reason": "Missing expected ID",
+        "status": "UNKNOWN",
+        "verification": "NOT_EXECUTED"
+      }
+    ],
+    "compiler": "clang",
+    "compiler_identity": {
+      "configuration": {},
+      "path": null,
+      "sha256": null
+    },
+    "destination_image": "baseline",
+    "evidence": [],
+    "expected_artifact": "build/probe-9e837a381d60b468044140f1.bin",
+    "id": "ET-3aa3cdc2893c53cf4f1afcf8",
+    "image": "baseline",
+    "kind": "runtime",
+    "language": "cpp",
+    "legacy_id": "clang:cpp-behavior:execution",
+    "name": "cpp-behavior",
+    "observed_target_abi": null,
+    "probe_configuration": {},
+    "reason": "Missing, duplicate, failed or unverified stage: compilation; Missing, duplicate, failed or unverified stage: linking; Missing, duplicate, failed or unverified stage: artifact; Missing, duplicate, failed or unverified stage: deployment; Missing, duplicate, failed or unverified stage: execution; Missing, duplicate, failed or unverified stage: native_reference; Missing, duplicate, failed or unverified stage: behavior; Missing expected ID",
+    "reference_image": "baseline",
+    "required_stages": [
+      "compilation",
+      "linking",
+      "artifact",
+      "deployment",
+      "execution",
+      "native_reference",
+      "behavior"
+    ],
+    "sdk_identity": {
+      "label": null,
+      "path": null
+    },
+    "source_identity": {
+      "path": "/work/skill/assets/probes/behavior.cpp",
+      "sha256": "bc77873c11fba5c5b5e03439b83ee52c966af6c46705a7ad9ce981acf63f33ba"
+    },
+    "status": "UNKNOWN",
+    "target_abi": null,
+    "verification": "NOT_EXECUTED"
+  },
+  {
+    "actual_artifact_sha256": null,
+    "actual_stage_results": {
+      "artifact": "UNKNOWN",
+      "behavior": "UNKNOWN",
+      "compilation": "UNKNOWN",
+      "deployment": "UNKNOWN",
+      "exact ID membership": "UNKNOWN",
+      "execution": "UNKNOWN",
+      "linking": "UNKNOWN",
+      "native_reference": "UNKNOWN"
+    },
+    "build_provenance": null,
+    "checks": [
+      {
+        "evidence": [],
+        "id": "compilation",
+        "reason": "Missing, duplicate, failed or unverified stage: compilation",
+        "status": "UNKNOWN",
+        "verification": "NOT_EXECUTED"
+      },
+      {
+        "evidence": [],
+        "id": "linking",
+        "reason": "Missing, duplicate, failed or unverified stage: linking",
+        "status": "UNKNOWN",
+        "verification": "NOT_EXECUTED"
+      },
+      {
+        "evidence": [],
+        "id": "artifact",
+        "reason": "Missing, duplicate, failed or unverified stage: artifact",
+        "status": "UNKNOWN",
+        "verification": "NOT_EXECUTED"
+      },
+      {
+        "evidence": [],
+        "id": "deployment",
+        "reason": "Missing, duplicate, failed or unverified stage: deployment",
+        "status": "UNKNOWN",
+        "verification": "NOT_EXECUTED"
+      },
+      {
+        "evidence": [],
+        "id": "execution",
+        "reason": "Missing, duplicate, failed or unverified stage: execution",
+        "status": "UNKNOWN",
+        "verification": "NOT_EXECUTED"
+      },
+      {
+        "evidence": [],
+        "id": "native_reference",
+        "reason": "Missing, duplicate, failed or unverified stage: native_reference",
+        "status": "UNKNOWN",
+        "verification": "NOT_EXECUTED"
+      },
+      {
+        "evidence": [],
+        "id": "behavior",
+        "reason": "Missing, duplicate, failed or unverified stage: behavior",
+        "status": "UNKNOWN",
+        "verification": "NOT_EXECUTED"
+      },
+      {
+        "evidence": [],
+        "id": "exact ID membership",
+        "reason": "Missing expected ID",
+        "status": "UNKNOWN",
+        "verification": "NOT_EXECUTED"
+      }
+    ],
+    "compiler": "clang",
+    "compiler_identity": {
+      "configuration": {},
+      "path": null,
+      "sha256": null
+    },
+    "destination_image": "candidate",
+    "evidence": [],
+    "expected_artifact": "build/probe-9e837a381d60b468044140f1.bin",
+    "id": "ET-99f7babafb07eac10e163abf",
+    "image": "candidate",
+    "kind": "runtime",
+    "language": "cpp",
+    "legacy_id": "clang:cpp-behavior:execution",
+    "name": "cpp-behavior",
+    "observed_target_abi": null,
+    "probe_configuration": {},
+    "reason": "Missing, duplicate, failed or unverified stage: compilation; Missing, duplicate, failed or unverified stage: linking; Missing, duplicate, failed or unverified stage: artifact; Missing, duplicate, failed or unverified stage: deployment; Missing, duplicate, failed or unverified stage: execution; Missing, duplicate, failed or unverified stage: native_reference; Missing, duplicate, failed or unverified stage: behavior; Missing expected ID",
+    "reference_image": "baseline",
+    "required_stages": [
+      "compilation",
+      "linking",
+      "artifact",
+      "deployment",
+      "execution",
+      "native_reference",
+      "behavior"
+    ],
+    "sdk_identity": {
+      "label": null,
+      "path": null
+    },
+    "source_identity": {
+      "path": "/work/skill/assets/probes/behavior.cpp",
+      "sha256": "bc77873c11fba5c5b5e03439b83ee52c966af6c46705a7ad9ce981acf63f33ba"
+    },
+    "status": "UNKNOWN",
+    "target_abi": null,
+    "verification": "NOT_EXECUTED"
+  }
+]

@@ -2,6 +2,8 @@
 
 Current release family: 1.7.0. See VERSION in the Skill for the exact candidate identifier.
 
+The active candidate acceptance is recorded under docs/pm/work-packages/WP-13b/. The results below are historical installation checks retained for traceability; they do not assert new candidate test counts.
+
 **Local release candidate accepted for a scoped offline pilot and the synthetic headquarters demo. Full company production rollout remains NOT READY.** The [production readiness decision](docs/production-readiness/PRODUCTION_READINESS.md) records separate functional, security, portability, company Agent, demo and distribution gates.
 
 ## Evidence
@@ -22,7 +24,7 @@ Current release family: 1.7.0. See VERSION in the Skill for the exact candidate 
 
 Five skips are the explicit libabigail integration, explicit Clang integration, host GCC/Clang matrix, Clang ARM ISA/VFP and Clang PCS. These require the opt-in or host tools described in the tests. The sixth skip is real EROFS extraction. The true ARMv7 RPM test is a separate SDK-based end-to-end check. The 15 historical host-admin tests are repository-only.
 
-Rebuild the candidate with `python3 tools/package_skill.py --tree v1.7.0 --output ./release-assets`. Validate the archive and embedded file inventory with [SHA256SUMS](SHA256SUMS) and [PACKAGE_FILES.txt](PACKAGE_FILES.txt).
+Build the current candidate from a pinned main commit with `docs/pm/hq-package/build_hq_package.sh`. The archive's own internal SHA256SUMS and pinned-script byte comparison are authoritative; obsolete root-level checksum and inventory files have been retired.
 
 ## Scope requiring follow-up
 

@@ -27,8 +27,8 @@ This addendum **supersedes** every WP-3 instruction about `CLINESR_VD-1_PROMPT.m
 
 1. ClineSR is the Native Server AI. It may download from GitHub but must **never** push, commit or upload anything to GitHub. No prompt may ask it to.
 2. ClineSR receives prompts only by the owner's copy-and-paste. Any script or file it needs must be committed to `main` by Codex; ClineSR then downloads it from GitHub.
-3. ClineSR's workspace is `/home/liushanshan/Toolchain/Tools/Image-Compatibilty-Skill`, an existing clone of this repository. It must not create any file outside that workspace. Its scratch area is `<workspace>/.local-work/`.
-4. `/home/linhao/Downloads` exists only on Codex's PC.
+3. ClineSR's workspace is `<codex-workdir>/Toolchain/Tools/Image-Compatibilty-Skill`, an existing clone of this repository. It must not create any file outside that workspace. Its scratch area is `<workspace>/.local-work/`.
+4. `<codex-workdir>/Downloads` exists only on Codex's PC.
 5. The owner relays ClineSR results to the PM.
 6. ClineSR's clone currently holds two unpushed local documentation commits made by mistake. Nobody should push or replay them. ClineSR uses `git fetch` plus `git show`/`git archive` only, never `pull` or `merge`.
 
@@ -68,14 +68,14 @@ Run `bash -n docs/pm/clinesr/vd1_measure.sh`. If `rpm` and `rpm2cpio` are availa
 FOR CLINESR ONLY — VD-1 revision 4.2 (measurement only, not acceptance)
 
 Rules: Do not commit, push, pull, merge or upload anything. Do not change the RPM folders.
-Create files only inside /home/liushanshan/Toolchain/Tools/Image-Compatibilty-Skill
+Create files only inside <codex-workdir>/Toolchain/Tools/Image-Compatibilty-Skill
 (the script uses .local-work/ there). Run one step at a time. Wait for each step to finish,
 then check its last line. If any line starts with "STOP:" or the expected last line is
 missing, stop and give me the step number and the last 30 lines.
 Do not print or report package names.
 
 Step 1 (download the kit; read-only Git):
-cd /home/liushanshan/Toolchain/Tools/Image-Compatibilty-Skill
+cd <codex-workdir>/Toolchain/Tools/Image-Compatibilty-Skill
 git fetch origin main
 mkdir -p .local-work
 git cat-file -e origin/main:docs/pm/clinesr/vd1_measure.sh || echo "STOP: kit not published on GitHub yet"

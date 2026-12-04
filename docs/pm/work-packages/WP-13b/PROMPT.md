@@ -89,8 +89,8 @@ E1. F-22: the native server is shared by several users. Add a random per-start a
 
 F. Documentation and repository hygiene [low, except F1]
 F1. PUB-2: personal paths are committed while the repository is temporarily public. 22 text files contain
-    /home/linhao/... (synthetic example reports and manifests, tests/review/*.txt, reports/preflight/*, PM work
-    package prompts, DECISIONS/HANDOVER and other docs), 4 files contain /home/liushanshan/..., and the debug paths
+    <codex-workdir>/... (synthetic example reports and manifests, tests/review/*.txt, reports/preflight/*, PM work
+    package prompts, DECISIONS/HANDOVER and other docs), 4 files contain <codex-workdir>/..., and the debug paths
     inside the example .so files contain them too. Fix in normal commits:
     - regenerate the synthetic examples with a neutral build and output path (for example /work), and rebuild the
       example .so files with -fdebug-prefix-map (or without debug paths);

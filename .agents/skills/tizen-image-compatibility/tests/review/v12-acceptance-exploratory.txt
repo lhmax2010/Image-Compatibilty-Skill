@@ -121,10 +121,10 @@ test_real_hard_softfp_and_soft_pcs (test_v12.TargetAbiTests.test_real_hard_softf
 FAIL: test_cross_format_exact_records_and_corruption_detection (test_acceptance.AcceptanceTests.test_cross_format_exact_records_and_corruption_detection)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/home/linhao/lss/Image-compatibility-skill/.agents/skills/tizen-image-compatibility/tests/test_acceptance.py", line 127, in test_cross_format_exact_records_and_corruption_detection
+  File "<codex-workdir>/lss/Image-compatibility-skill/.agents/skills/tizen-image-compatibility/tests/test_acceptance.py", line 127, in test_cross_format_exact_records_and_corruption_detection
     checks=verify_reports(self.output,[f['id'] for f in fs],12)
            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/linhao/lss/Image-compatibility-skill/.agents/skills/tizen-image-compatibility/tests/review/benchmark_v12.py", line 92, in verify_reports
+  File "<codex-workdir>/lss/Image-compatibility-skill/.agents/skills/tizen-image-compatibility/tests/review/benchmark_v12.py", line 92, in verify_reports
     assert Counter(p['id'] for p in csv_rows) == Counter(rows_by_id)
            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 AssertionError
@@ -133,7 +133,7 @@ AssertionError
 FAIL: test_real_missing_public_library_package_and_direction (test_acceptance.AcceptanceTests.test_real_missing_public_library_package_and_direction)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/home/linhao/lss/Image-compatibility-skill/.agents/skills/tizen-image-compatibility/tests/test_acceptance.py", line 80, in test_real_missing_public_library_package_and_direction
+  File "<codex-workdir>/lss/Image-compatibility-skill/.agents/skills/tizen-image-compatibility/tests/test_acceptance.py", line 80, in test_real_missing_public_library_package_and_direction
     self.assertEqual(result['package_results'][0]['abi']['status'],'INCOMPATIBLE')
 AssertionError: 'UNKNOWN' != 'INCOMPATIBLE'
 - UNKNOWN

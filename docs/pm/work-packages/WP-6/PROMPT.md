@@ -5,7 +5,7 @@
 
 You are the implementation engineer for the Tizen Image Compatibility Skill. Claude is the technical PM and independently reviews your commits, tests and evidence. Communicate in English. Do not invent product requirements. If something here is ambiguous, or a demonstrably smaller and safer solution exists, implement the safe interpretation and disclose the deviation.
 
-**Input** (in `$DOWNLOADS` = `/home/linhao/Downloads`): this file → put it at `docs/pm/work-packages/WP-6/PROMPT.md`.
+**Input** (in `$DOWNLOADS` = `<codex-workdir>/Downloads`): this file → put it at `docs/pm/work-packages/WP-6/PROMPT.md`.
 
 Starting commit: `d7a5436840f88e4ac35420d2393b67e36cc25a3b` (rc4), plus any later documentation commits on `main`. Target: report by **Dec 2**.
 
