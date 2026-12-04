@@ -216,6 +216,28 @@ assert compat_workflow.main(['batch','--plan',str(base/'json-plan/plan.json'),'-
             self.assertEqual(summary['checks']['runtime']['status'],'NOT_REQUESTED')
             self.assertEqual(summary['checks']['loader_resolution']['status'],'NOT_REQUESTED')
 
+        # A real failed RPM query is requested work, even if no count was recovered.
+        from compat.report import build_results
+        a,b=self.blank(),self.blank()
+        for manifest in (a,b):
+            manifest['filesystem_path_inventory_complete']=True
+            manifest['package_inventory']={'status':'UNKNOWN','installed_count':None}
+            manifest['collector_execution']={'rpm':{'status':'FAILED','reason_code':'RPM_QUERY_FAILED'}}
+        cfg=copy.deepcopy(self.config);cfg['analysis']['modes']=['packages']
+        result=build_results(a,b,[],[],[],cfg);result['scope']='RUNTIME_ROOTFS'
+        checks=run_summary.completion_checks(a,b,result,cfg)
+        self.assertEqual(checks['installed_package_inventory']['status'],'PARTIAL')
+        cfg['analysis']['modes']=['api','headers','linking']
+        for manifest in (a,b):
+            manifest['header_inventory_complete']=False
+            manifest['loader_environment']={'model':'unknown'}
+        cfg['cross_compilation'].update(enabled=False,compilers={'GCC':{'c':'cc'}})
+        result=build_results(a,b,[],[],[],cfg);result['scope']='RUNTIME_ROOTFS'
+        checks=run_summary.completion_checks(a,b,result,cfg)
+        self.assertEqual(checks['lexical_headers']['status'],'PARTIAL')
+        self.assertEqual(checks['loader_resolution']['status'],'PARTIAL')
+        self.assertEqual(checks['sdk_headers']['status'],'NOT_REQUESTED')
+
     def test_a2_agent_instructions_and_f2_current_docs(self):
         instructions=(SKILL/'SKILL.md').read_text()
         self.assertIn('never read index.html',instructions)

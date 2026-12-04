@@ -55,22 +55,24 @@ def completion_checks(a,b,result,config):
     add('export_inventory','abi' in modes and bool(objects),
         all(o.get('export_inventory_complete') is True for o in objects),
         'Applicable dynamic-export inventories must be complete.')
-    add('lexical_headers','api' in modes and any(m.get('public_headers') for m in manifests),
+    add('lexical_headers','api' in modes and any(m.get('public_headers') or m.get('header_inventory_complete') is False for m in manifests),
         all(m.get('header_inventory_complete') is True for m in manifests),
         'Requested lexical declarations need a complete header inventory.')
     inventories=[m.get('package_inventory',{}) for m in manifests]
     package_requested='packages' in modes and (bool(result.get('repository')) or
-                        any(m.get('installed_count') is not None for m in inventories))
+                        any(m.get('installed_count') is not None for m in inventories) or
+                        any(r.get('applicable') is not False and r.get('reason_code')!='RPM_DATABASE_NOT_FOUND'
+                            for side in result['execution']['collectors'].values() for name,r in side.items() if name=='rpm'))
     add('installed_package_inventory',package_requested,
         all(m.get('status')=='COMPLETE' for m in inventories) if not result.get('repository') else
         all(result['repository'][side].get('metadata_complete')==result['repository'][side].get('rpm_total')
             for side in ('baseline','candidate')),
         'Installed inventory is requested when a package database is observed; absent databases remain UNKNOWN observations.')
-    gates=(('loader_resolution','linking',bool(config['loader']['environments'])),
+    gates=(('loader_resolution','linking',bool(config['loader']['environments'] or any(m.get('loader_environment') for m in manifests))),
            ('dwarf_layout','abi',bool(config['debuginfo']['roots'])),
-           ('sdk_headers','headers',bool(config['cross_compilation']['semantic_headers'] or
+           ('sdk_headers','headers',bool(config['cross_compilation']['enabled'] and (config['cross_compilation']['semantic_headers'] or
               config['cross_compilation']['compilers'] or config['cross_compilation']['sysroots'] or
-              config['cross_compilation']['probes'])),
+              config['cross_compilation']['probes']))),
            ('runtime','runtime',config['runtime']['enabled']),
            ('performance','performance',config['performance']['enabled']))
     for name,dimension,requested in gates:
