@@ -10,7 +10,7 @@ import stat
 from unittest.mock import patch
 
 from test_framework import Environment
-from compat.artifacts import ArtifactIntegrityError, record_report_artifact
+from compat.artifacts import ArtifactIntegrityError, record_report_artifact, load_integrity
 from compat.core import read_manifest, write_json
 from tizen_compat import main
 import compat_workflow
@@ -105,9 +105,9 @@ class ArtifactTests(Environment):
         self.assertIn(code,(0,1))
         # This rootfs replay checkpoints and subsequently publishes its final manifest.
         self.assertEqual(len(calls),3)
-        for relative, record in receipt['artifact_integrity'].items():
+        for relative, record in load_integrity(output,receipt['artifact_integrity']).items():
             self.assert_record(output/relative, record)
-        self.assertIn('baseline-manifest.json.gz',receipt['artifact_integrity'])
+        self.assertIn('baseline-manifest.json.gz',load_integrity(output,receipt['artifact_integrity']))
 
     def test_persistent_flip_stops_after_second_publication(self):
         self.fixture()
@@ -129,7 +129,7 @@ class ArtifactTests(Environment):
         self.assertIn('ARTIFACT_INTEGRITY_FAILED: baseline_manifest',log)
         self.assertFalse(receipt['manifests_reusable'])
         self.assertEqual(receipt['errors'][0]['artifact_kind'],'baseline_manifest')
-        self.assertIs(receipt['artifact_integrity'][target.name]['crc_ok'],False)
+        self.assertIs(load_integrity(output,receipt['artifact_integrity'])[target.name]['crc_ok'],False)
 
     def test_reuse_rejects_crc_valid_replacement_and_bad_gzip_families(self):
         self.fixture()

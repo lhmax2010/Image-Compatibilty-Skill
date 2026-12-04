@@ -2,7 +2,7 @@
 
 Internal Developer Release for Linux. Compare the public interfaces required by applications built for a baseline Tizen image against a candidate image. The default Python CLI runs offline and records findings, coverage and reviewable evidence. The same directory works as an Agent Skill in Cline.
 
-Current `main` development candidate is v1.7.0-rc1. The PM-accepted HQ package is v1.6.1.
+Current `main` development candidate is v1.7.0-rc2. The PM-accepted HQ package is v1.6.1.
 
 ## Test scope and owner review
 
@@ -86,3 +86,7 @@ Read the plan table and JSON under the work directory. They give exact archive b
 Batch is serial. Downloads use content-addressed storage, checksum verification and interruption-safe Range/If-Range continuation. Run the same batch with `--resume` to reuse verified archives and stages. `--max-download-bytes N` selects complete profile pairs within the budget and also limits archive bytes read, including retries. A zero budget permits cache-only processing. Missing archives and individual failures remain in the receipts while other pairs continue. Requests, validators and errors are recorded locally. Snapshot URL, ID and published checksum appear in each report's provenance.
 
 Configuration uses the `snapshot` section, including `allowed_hosts`, request and download timeouts, retries, backoff and metadata/profile limits. Cleartext loopback access is available only through the explicit fixture setting. Existing local archives, direct HTTPS archive inputs and source files retain their existing commands. Boot profiles retain their existing coverage limits.
+
+Batch status: exit 3 means an empty plan, blocked/failed pair, or incomplete requested work/report; otherwise exit 1 means an INCOMPATIBLE observation, and exit 0 means no such observation. Unpaired snapshot profiles count as incomplete. Use --profiles to select only pairable profiles when appropriate. STATIC_REPORT completion does not require unconfigured Runtime, loader or SDK work; these checks are listed as NOT_REQUESTED, while broad compatibility coverage can remain partial. Explicit strict and minimum-coverage requirements still apply.
+
+The HQ archive's internal SHA256SUMS is authoritative; obsolete root-level package inventories are retired. Personal-path publication checks are run locally with `python3 tools/check_publication.py`. Historical Git content is retained and must be protected by repository access controls.

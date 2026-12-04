@@ -271,13 +271,13 @@ class ImpactTests(unittest.TestCase):
         try:
             base=f'http://127.0.0.1:{server.server_port}'
             for path in ('/impact','/impact.js','/api/impact/groups?limit=1','/api/overview','/evidence?ref=evidence/review.txt'):
-                with urlopen(base+path,timeout=5) as response:
+                with urlopen(base+path+('&' if '?' in path else '?')+'token='+b.access_token,timeout=5) as response:
                     self.assertEqual(response.status,200)
                     self.assertTrue(response.read())
             for path,code in [('/evidence?ref=../results.json',403),('/impact-index.sqlite',404),
                               ('/api/impact/groups?after='+('q'*4100),400)]:
                 with self.assertRaises(HTTPError) as error:
-                    urlopen(base+path,timeout=5)
+                    urlopen(base+path+('&' if '?' in path else '?')+'token='+b.access_token,timeout=5)
                 self.assertEqual(error.exception.code,code)
         finally:
             server.shutdown()

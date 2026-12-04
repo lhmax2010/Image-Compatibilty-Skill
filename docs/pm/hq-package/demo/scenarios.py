@@ -90,10 +90,10 @@ def demo(out):
                                    output='workflow',objective='STATIC_REPORT',mode='static')))
     plan = json.loads(run([*WORKFLOW,'plan','--config',job]))
     require(plan['status']=='READY_TO_ATTEMPT','ready workflow input')
-    run([*WORKFLOW,'run','--config',job],(3,))
+    run([*WORKFLOW,'run','--config',job],(1,))
     summary = json.loads(run([*WORKFLOW,'summary','--output',out/'workflow']))
-    require(summary['objective_completion']=='PARTIAL' and summary['report_status']=='COMPLETE','partial static coverage')
-    check(3,'Workflow writes a complete report with partial coverage',exit_code=3,coverage='PARTIAL')
+    require(summary['objective_completion']=='COMPLETE' and summary['report_status']=='COMPLETE','complete requested static work with partial broad coverage')
+    check(3,'Workflow writes a complete report with partial coverage',exit_code=1,coverage='PARTIAL')
 
     roots = sources(out/'review')
     cpp = out/'fixture.cpp'

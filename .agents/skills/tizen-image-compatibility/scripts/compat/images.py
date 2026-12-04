@@ -32,7 +32,7 @@ class Image:
                 self.root, self.metadata, self.format, self.extraction_manifest = prepared
         elif not self.source.is_file():
             raise InputError('Image input must be a directory or regular file')
-        elif is_tar_container(self.source):
+        elif is_tar_container(self.source,tools.config):
             self.format = 'tar'
             self.root = workspace / label
             self.root.mkdir()
@@ -53,6 +53,7 @@ class Image:
                 binary = tools.path('unsquashfs')
                 if not binary:
                     raise InputError('SquashFS requires unsquashfs. Extract to a separate rootfs directory and retry.')
+                self._squash_preflight(binary,tools)
                 self.root = workspace / label
                 result = tools.run([binary, '-no-progress', '-no-xattrs', '-d', str(self.root), str(self.source)],
                                    timeout=tools.config['analysis']['extract_timeout_seconds'])
@@ -60,6 +61,7 @@ class Image:
                     raise ToolTimeout(binary)
                 if result['returncode']:
                     raise InfrastructureError(f'SquashFS extraction failed: {result["stderr"]}')
+                self._check_extracted_limits(tools)
             elif prepare_input and identify(prefix) in ('gpt', 'xz', 'vdfs', 'erofs'):
                 self._prepare(workspace, tools, label)
             elif prefix.startswith(b'\xed\xab\xee\xdb') or self.source.suffix.lower() == '.rpm':
@@ -75,6 +77,32 @@ class Image:
                 p.is_file() and not p.is_symlink() for p in self.root.rglob('*.[rR][pP][mM]')):
             self.format = 'rpm-collection'
         tools.aliases[str(self.root)] = f'<{label}-rootfs>'
+
+    def _squash_preflight(self,binary,tools):
+        import re
+        result=tools.run([binary,'-lls',str(self.source)],timeout=tools.config['analysis']['extract_timeout_seconds'])
+        if result.get('reason_code')=='TOOL_TIMEOUT':raise ToolTimeout(binary)
+        if result['returncode'] or result.get('stdout_truncated'):
+            raise InputError('SQUASHFS_INVENTORY_INCOMPLETE')
+        count=total=0
+        for line in result['stdout'].splitlines():
+            if not line.strip():continue
+            match=re.fullmatch(r'([bcdlps-][rwxstST-]{9})\s+\S+\s+(\d+(?:,\s*\d+)?)\s+\d{4}-\d\d-\d\d\s+\d\d:\d\d\s+.+',line)
+            if not match:raise InputError('SQUASHFS_INVENTORY_INCOMPLETE')
+            count+=1
+            if match[1].startswith('-'):total+=int(match[2])
+            if total>tools.config['analysis']['max_extract_bytes'] or count>tools.config['analysis']['max_extract_files']:
+                raise InputError('EXTRACT_LIMIT_EXCEEDED')
+        if not count:raise InputError('SQUASHFS_INVENTORY_INCOMPLETE')
+
+    def _check_extracted_limits(self,tools):
+        total=count=0
+        for directory,dirs,files in os.walk(self.root,followlinks=False):
+            for name in dirs+files:
+                info=(Path(directory)/name).lstat();count+=1
+                if stat.S_ISREG(info.st_mode):total+=info.st_size
+                if total>tools.config['analysis']['max_extract_bytes'] or count>tools.config['analysis']['max_extract_files']:
+                    raise InputError('EXTRACT_LIMIT_EXCEEDED')
 
     def evidence_scope(self, declared=None):
         """Describe which source facts the current representation can retain."""
@@ -209,6 +237,9 @@ class Image:
     def walk(self) -> Iterator[tuple[str, Path, dict[str, Any]]]:
         seen = set()
         excluded = {'proc', 'sys', 'run'}
+        self.exclusions = {'reason_code':'VIRTUAL_FILESYSTEM_EXCLUDED',
+            'paths':['/'+p for p in sorted(excluded) if (self.root/p).exists() or (self.root/p).is_symlink()]}
+        self.exclusions['count']=len(self.exclusions['paths'])
         for directory, dirs, files in os.walk(self.root, followlinks=False, onerror=self.errors.append):
             dirs[:] = sorted(d for d in dirs if not (Path(directory) == self.root and d in excluded))
             for name in sorted(dirs + files):

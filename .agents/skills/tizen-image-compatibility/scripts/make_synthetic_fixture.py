@@ -20,7 +20,8 @@ def create(destination: Path) -> None:
         root = destination / label
         for directory in ('usr/lib', 'usr/include', 'usr/bin', 'etc', 'usr/lib/systemd/system', 'usr/share/dbus-1/interfaces'):
             (root / directory).mkdir(parents=True, exist_ok=True)
-        subprocess.run([compiler, '-shared', '-fPIC', '-g', '-nostdlib', str(FIXTURES / (label + '.c')),
+        subprocess.run([compiler, '-shared', '-fPIC', '-g', '-fdebug-prefix-map='+str(FIXTURES)+'=/work/fixtures',
+            '-fdebug-prefix-map='+str(Path.cwd())+'=/work', '-nostdlib', str(FIXTURES / (label + '.c')),
             '-Wl,-soname,libsynthetic.so.1', '-Wl,--version-script=' + str(FIXTURES / 'exports.map'),
             '-o', str(root / 'usr/lib/libsynthetic.so.1')], check=True, timeout=60)
         (root / 'usr/lib/libsynthetic.so').symlink_to('libsynthetic.so.1')

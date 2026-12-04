@@ -38,6 +38,7 @@ DEFAULTS: dict[str, Any] = {
                  'workers': 4, 'timeout_seconds': 60, 'max_text_bytes': 4194304,
                  'extract_timeout_seconds': 3600, 'rpmdb_timeout_seconds': 900, 'abi_timeout_seconds': 1800,
                  'max_readelf_bytes': 512 * 1024**2,
+                 'max_tar_long_header_bytes':65536, 'max_tar_pax_header_bytes':1048576,
                  'max_extract_bytes': 107374182400, 'max_extract_files': 2000000, 'input_scope': {}, 'source_snapshots': {}},
     'snapshot': {'allowed_hosts':['download.tizen.org'], 'allow_http_loopback':False, 'max_profiles':256,
                  'timeout_seconds':30, 'download_timeout_seconds':3600, 'retries':2, 'backoff_seconds':1, 'max_metadata_bytes':8*1024**2},
@@ -196,6 +197,8 @@ def validate_config(c: dict[str, Any]) -> None:
     require(all(type(c['report'][key]) is bool for key in ('compress_manifests', 'include_satisfied_requirements', 'inline_finding_text')),
             'Report compression and satisfied requirement settings must be boolean')
     require(c['report']['requirement_rows'] in ('changes', 'all'), 'report.requirement_rows must be changes or all')
+    for key in ('max_tar_long_header_bytes','max_tar_pax_header_bytes'):
+        require(type(c['analysis'][key]) is int and 0<c['analysis'][key]<=16*1024**2, 'Invalid TAR header limit')
     require(c['report']['symbol_differences'] in ('changes', 'all'),
             'report.symbol_differences must be changes or all')
     require(all(k in DIMENSIONS and v in SEVERITIES for k, v in c['severity_overrides'].items()),

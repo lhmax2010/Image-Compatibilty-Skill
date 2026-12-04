@@ -8,6 +8,7 @@ import re
 import socket
 import subprocess
 import tempfile
+from urllib.parse import unquote, urlsplit
 
 SKILL = 'tizen-image-compatibility'
 SOURCE = '.agents/skills/' + SKILL
@@ -17,7 +18,8 @@ IP = re.compile(r'(?<!\d)(?:\d{1,3}\.){3}\d{1,3}(?!\d)')
 IPV6 = re.compile(r'(?<!\w)(?:[0-9a-f]{0,4}:){2,}[0-9a-f:.]*(?![\w:])', re.I)
 HOME = re.compile(r'/(?:home|Users)/[^/\s]+|[A-Za-z]:[\\/]Users[\\/]', re.I)
 WORK_PACKAGE = re.compile(r'WP-(\d+[a-z]?)', re.I)
-VERSIONS = {'1':'1.5.2','2':'1.5.2','3':'1.5.2','3b':'1.5.2','4':'1.5.3','6':'1.5.3'}
+VERSIONS = {'1':'1.5.2','2':'1.5.2','3':'1.5.2','3b':'1.5.2','4':'1.5.3','6':'1.5.3','7':'1.5.3','8':'1.5.3','9':'1.6.0','10':'1.6.0','11':'1.6.0',
+            '12':'1.6.0','13':'1.6.1','13b':'1.7.0','14':'1.7.0'}
 
 
 def git(*args):
@@ -75,19 +77,62 @@ def files(root):
             yield path
 
 
+def slug(text):
+    text=re.sub(r'<[^>]+>','',text).strip().lower()
+    return re.sub(r'[^\w -]','',text).replace(' ','-')
+
+
+def anchors(text):
+    found=[];seen={}
+    for match in re.finditer(r'^#{1,6}\s+(.+?)\s*#*$',text,re.M):
+        key=slug(match[1]);n=seen.get(key,0);seen[key]=n+1
+        found.append(key+('-'+str(n) if n else ''))
+    found.extend(re.findall(r'<a\s+(?:id|name)=["\']([^"\']+)',text))
+    return found
+
+
+LINK=re.compile(r'(!?\[[^\]\n]*\]\()([^\s)]+)(\))')
+
+
 def neutralize_markdown(root):
     def version(match):
-        key = match[1].lower()
-        if key not in VERSIONS:
-            raise ValueError('Missing release mapping for '+match[0])
+        key=match[1].lower()
+        if key not in VERSIONS:raise ValueError('Missing release mapping for '+match[0])
         return 'v'+VERSIONS[key]
+    docs={p:p.read_text() for p in files(root) if p.suffix.lower()=='.md'}
+    revised={p:WORK_PACKAGE.sub(version,t) for p,t in docs.items()}
+    maps={}
+    for path in docs:
+        old,new=anchors(docs[path]),anchors(revised[path])
+        maps[path.resolve()]={key:newkey for key,newkey in zip(old,new)}
+        maps[path.resolve()].update({WORK_PACKAGE.sub(version,key):value for key,value in zip(old,new)})
+    for path,text in revised.items():
+        def rewrite(match):
+            url=urlsplit(match[2])
+            if url.scheme or url.netloc or not url.fragment:return match[0]
+            target=(path.parent/unquote(url.path)).resolve() if url.path else path.resolve()
+            fragment=maps.get(target,{}).get(url.fragment,url.fragment)
+            if target in revised or target in maps:
+                valid=set(anchors(revised.get(target,'')))
+                if fragment not in valid and fragment.replace('.','') in valid:fragment=fragment.replace('.','')
+            return match[1]+url.path+'#'+fragment+match[3]
+        path.write_text(LINK.sub(rewrite,text))
 
+
+def verify_anchors(root):
+    errors=[]
     for path in files(root):
-        if path.suffix.lower() == '.md':
-            original = path.read_bytes()
-            revised = WORK_PACKAGE.sub(version, original.decode()).encode()
-            if revised != original:
-                path.write_bytes(revised)
+        if path.suffix.lower()!='.md':continue
+        for match in LINK.finditer(path.read_text()):
+            url=urlsplit(match[2])
+            if url.scheme or url.netloc or not url.fragment:continue
+            target=(path.parent/unquote(url.path)).resolve() if url.path else path.resolve()
+            if target.suffix.lower()!='.md':continue
+            if not target.is_relative_to(root.resolve()) or not target.is_file() or unquote(url.fragment) not in anchors(target.read_text()):
+                errors.append(str(path.relative_to(root))+': '+match[2])
+    if errors:raise ValueError('Unresolved Markdown anchor: '+', '.join(errors))
+    print('PASS internal Markdown anchors',flush=True)
+
 
 
 def verify_scripts(commit, root):
@@ -219,6 +264,7 @@ def main():
         (root/'README.md').write_text(template.replace('@VERSION@',version))
         sandbox(work,['bash',name+'/demo/run_demo.sh','/tmp/example-run','/work/'+name+'/'+SKILL+'/examples'])
         neutralize_markdown(root)
+        verify_anchors(root)
         (root/'SHA256SUMS').write_text(checks(root))
         candidate = work/completed.name
         archive(root,candidate)

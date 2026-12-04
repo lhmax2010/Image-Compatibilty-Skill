@@ -1,6 +1,6 @@
 # Offline workflow controller
 
-Set `SKILL` to the directory containing `SKILL.md`. Run `python3 "$SKILL/scripts/compat_workflow.py doctor` to inspect available tools without launching them. Copy [workflow.json](../examples/workflow.json) and edit its paths. Run `plan --config job.json`, then `run --config job.json`. Read `summary --output reports/job`; `status` returns only its scope and status fields.
+Set `SKILL` to the directory containing `SKILL.md`. Run `python3 "$SKILL/scripts/compat_workflow.py" doctor` to inspect available tools without launching them. Copy [workflow.json](../examples/workflow.json) and edit its paths. Run `plan --config job.json`, then `run --config job.json`. Read `summary --output reports/job`; `status` returns only its scope and status fields.
 
 | Field | Meaning |
 | --- | --- |
@@ -129,7 +129,7 @@ enables that glibc behavior. See [the comparison rules](correctness.md#wp-4-expo
   `.json` manifests remain readable. After a downstream failure, the
   `failed_stage` and `manifests_reusable` receipt fields identify the failed
   stage and indicate whether checkpointed manifests can be reused.
-- The run summary's `artifact_integrity` ledger maps gzip artifact paths to
+- The external `artifact-integrity.json.gz` ledger maps gzip artifact paths to
   compressed-file SHA-256, compressed and decoded byte counts, CRC status and
   artifact kind. The writer syncs the staged file and the publication directory
   and streams a read-back check. It retries one failed publication from the
@@ -204,3 +204,13 @@ symbol and kind. A symbol decision overrides its group. Review selection
 uses the enabled symbol-specific GNU unique or weak C++ rule first,
 then the executable rule. Each setting supports `review` and `incompatible`.
 [Policy evidence and rationale](correctness.md#wp-6-export-policies)
+
+## Requested checks and batch completion
+
+STATIC_REPORT completes the configured static work, separately from compatibility confidence. Runtime without enablement, loader resolution without a loader profile, SDK compilation without SDK configuration, DWARF layout without configured debuginfo roots and disabled performance are NOT_REQUESTED. Absent installed-package databases remain UNKNOWN observations rather than a claim of zero packages; PACKAGE_INVENTORY explicitly requires them. Incomplete applicable collectors and export inventories still block completion. Explicit strict and minimum-coverage gates remain enforced. The two top answers retain NOT_EXECUTED when their own inputs are absent.
+
+Batch exits 3 for an empty plan, any blocked/failed pair or incomplete requested work/report. Otherwise it exits 1 when any pair has INCOMPATIBLE findings, or 0. Snapshot NO_ARCHIVE and ONLY_IN_* count as incomplete; selecting only pairable profiles with --profiles permits 0 or 1. A failed pair retains its stage, exception type and traceback log; other pairs continue.
+
+Each side of --sources must be a JSON array of strings. Filesystem roots are refused before traversal. Snapshot exports keep source provenance in a separate metadata map. JSON operation needs no PyYAML; YAML configuration requires the optional module. The agent summary holds integrity counts and a verified reference to artifact-integrity.json.gz; older inline ledgers remain readable. Never read full HTML or results JSON into an agent context.
+
+The local enhanced browser binds loopback on a random free port unless --port is supplied. Its printed first URL includes a fresh access token; subsequent requests require the resulting HttpOnly, SameSite=Strict cookie. Treat that URL as private. The original Host check remains active.

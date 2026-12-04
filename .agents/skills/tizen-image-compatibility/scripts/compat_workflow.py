@@ -21,7 +21,7 @@ import tizen_compat
 PATHS = ('baseline', 'candidate', 'baseline_manifest', 'candidate_manifest', 'output', 'engine_config',
          'cache', 'baseline_rpm_fallback', 'candidate_rpm_fallback', 'index_output')
 KEYS = set(PATHS) | {'objective', 'rpm_mode', 'mode', 'same_build_confirmed'}
-TOOLS = ('readelf', 'rpm', 'rpm2cpio', 'fsck.erofs', 'mkfs.erofs', 'bwrap', 'tar', 'unsquashfs')
+TOOLS = ('readelf', 'rpm', 'rpm2cpio', 'fsck.erofs', 'mkfs.erofs', 'bwrap', 'tar', 'unsquashfs', 'debugfs', 'e2fsck')
 MAX_JSON = 256 * 1024
 MAX_SUMMARY_JSON = 128 * 1024 * 1024
 
@@ -149,11 +149,13 @@ def plan(data, tools):
     checks = ['readelf'] if data['objective']=='EXPORT_SYMBOLS' else []
     if rpm:
         checks += ['rpm']+(['rpm2cpio'] if data['rpm_mode']=='payload' else [])
+    if any(kind=='EXT' for kind in inputs.values()):checks += ['bwrap','debugfs','e2fsck']
     output = data['output']
     parent = next(p for p in (output,*output.parents) if p.is_dir())
     return {'schema':'tizen-compat-plan/1','status':'BLOCKED' if missing else 'READY_TO_ATTEMPT',
             'requested_objective':data['objective'],'mode':data['mode'],'rpm_mode':data['rpm_mode'],
             'inputs':inputs,'missing_inputs':missing,'tools':tools,'missing_expected_tools':[t for t in checks if not tools[t]],
+            'tool_failures':[dict(tool=t,reason_code='TOOL_UNAVAILABLE') for t in checks if not tools.get(t)],
             'output':str(output),'available_output_bytes':shutil.disk_usage(parent).free,
             'offline':True,'target_execution':False,
             'optional_stages':{'enhanced_index':'REQUESTED' if data.get('index_output') else 'NOT_REQUESTED'}}
@@ -238,14 +240,16 @@ def main(argv=None):
                 return 0
             result = snapshot_batch(value,output,config,args.engine_config,args.max_download_bytes)
             print(json.dumps({key:result[key] for key in ('state','downloads','failed','download_bytes')}))
-            return 3 if result['failed'] or (result['release_batch'] and result['release_batch']['blocked_pairs']) else 0
+            from compat.release_batch import exit_code
+            return exit_code(result)
         if args.command=='batch':
             if not args.plan or not args.output:
                 parser.error('batch requires --plan and --output, or explicit snapshot inputs')
             from compat.release_batch import batch
             result = batch(read_json(args.plan,MAX_SUMMARY_JSON),args.output,args.engine_config)
             print(json.dumps(result['totals']))
-            return 3 if result['blocked_pairs'] else 0
+            from compat.release_batch import exit_code
+            return exit_code(result)
         if args.command=='plan' and not args.config:
             from compat.release_plan import create
             if not args.output or bool(args.sources)==bool(args.baseline or args.candidate):

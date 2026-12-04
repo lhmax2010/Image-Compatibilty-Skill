@@ -65,7 +65,7 @@ class Stages:
 def verify_archive(entry, out):
     if remote(entry['source']):
         with (out/'archive').open('xb') as dest:
-            sha,size = fingerprint(entry['source'],dest)
+            sha,size = fingerprint(entry['source'],dest,expected_bytes=entry['bytes'])
     else:
         sha,size = fingerprint(entry['source'])
     if sha!=entry['sha256'] or size!=entry['bytes']:
@@ -80,6 +80,8 @@ def select(entry, archive, out):
     selected = {p['name']:p for p in entry['partitions'] if p['extractable']}
     if not selected or set(selected)-MOUNTS.keys():
         raise InputError('No supported mapped partition selection')
+    from .tar_limits import precheck
+    precheck(archive)
     with tarfile.open(archive,'r|*') as tar:
         for member in tar:
             name = str(PurePosixPath(member.name))
@@ -97,22 +99,26 @@ def select(entry, archive, out):
         raise InputError('Partition or archive identity mismatch')
 
 
-def ext_tree(image, target, log):
+def ext_tree(image, target, log, config=None):
+    from .release_plan import PlanTools
+    tools = {name:PlanTools(config or DEFAULTS).path(name) for name in ('bwrap','e2fsck','debugfs')}
+    if missing := [name for name,path in tools.items() if not path]:
+        raise InputError('TOOL_UNAVAILABLE: '+', '.join(missing))
     if target.is_symlink() or target.exists() and (not target.is_dir() or any(target.iterdir())):
         raise InputError('Partition mountpoint must be an empty directory')
     target.mkdir(mode=0o700,exist_ok=True)
     # The extractor sees only host tools, the one image and one writable subtree.
-    cmd = [shutil.which('bwrap'),'--unshare-all','--die-with-parent','--cap-drop','ALL',
+    cmd = [tools['bwrap'],'--unshare-all','--die-with-parent','--cap-drop','ALL',
            '--ro-bind','/usr','/usr','--symlink','usr/lib','/lib','--symlink','usr/lib64','/lib64',
            '--dev-bind','/dev/null','/dev/null','--proc','/proc','--dir','/etc','--symlink','/proc/mounts','/etc/mtab',
            '--ro-bind',str(image),'/input','--bind',str(target),'/out','--chdir','/out','--']
     with log.open('wb') as stream:
-        subprocess.run(cmd+[shutil.which('e2fsck'),'-fn','/input'],stdout=stream,stderr=subprocess.STDOUT,
+        subprocess.run(cmd+[tools['e2fsck'],'-fn','/input'],stdout=stream,stderr=subprocess.STDOUT,
                        timeout=300,check=True)
     with log.open('ab') as stream:
         stream.write(b'\nEXTRACT\n')
         stream.flush()
-        subprocess.run(cmd+[shutil.which('debugfs'),'-R','rdump / /out','/input'],stdout=stream,
+        subprocess.run(cmd+[tools['debugfs'],'-R','rdump / /out','/input'],stdout=stream,
                        stderr=subprocess.STDOUT,timeout=600,check=True)
     extracting = False
     with log.open('rb') as stream:
@@ -164,7 +170,7 @@ def filesystem(entry, archive, parts, out, config):
             kind = next(p['format'] for p in entry['partitions'] if p['name']==name)
             target = root/mount
             if kind=='ext':
-                ext_tree(parts/name,target,out/(name+'.log'))
+                ext_tree(parts/name,target,out/(name+'.log'),config)
             else:
                 if target.is_symlink() or target.exists() and any(target.iterdir()):
                     raise InputError('Adapter mountpoint must be an empty directory')
@@ -193,6 +199,8 @@ def prepare_side(stages,entry,config=None):
         if any(p['extractable'] and p['format']==kind for p in entry['partitions']):
             adapter = config['preparation'][kind+'_adapter'].get('command',[])
             commands.extend([adapter[0]] if adapter else ['fsck.erofs','bwrap','tar'])
-    extractors = {tool:hash_file(Path(shutil.which(tool))) if shutil.which(tool) else None for tool in commands}
+    from .release_plan import PlanTools
+    resolved = {tool:PlanTools(config).path(tool) for tool in commands}
+    extractors = {tool:hash_file(Path(path)) if path else None for tool,path in resolved.items()}
     tree,h3 = stages.run('filesystem',[h2,h1,config['preparation'],extractors,hash_file(Path(__file__))],entry['expanded_bytes'],lambda out:filesystem(entry,archive,parts,out,config))
     return tree/'root',h3

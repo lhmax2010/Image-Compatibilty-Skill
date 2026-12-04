@@ -236,10 +236,10 @@ class EnhancementTests(unittest.TestCase):
         worker = threading.Thread(target=server.serve_forever, daemon=True); worker.start()
         base = 'http://127.0.0.1:' + str(server.server_port)
         try:
-            with urlopen(base + '/api/packages?limit=1') as response:
+            with urlopen(base + '/api/packages?limit=1&token='+self.browser.access_token) as response:
                 self.assertEqual(len(json.loads(response.read())['rows']), 1)
             for path, expected in (('/evidence?ref=../results.json', 403), ('/report-index.sqlite', 404), ('/../../etc/passwd', 404)):
-                with self.assertRaises(HTTPError) as caught: urlopen(base + path)
+                with self.assertRaises(HTTPError) as caught: urlopen(base+path+('&' if '?' in path else '?')+'token='+self.browser.access_token)
                 self.assertEqual(caught.exception.code, expected)
             with self.assertRaises(HTTPError) as caught: urlopen(Request(base + '/api/packages', data=b'x'))
             self.assertEqual(caught.exception.code, 501)

@@ -339,6 +339,7 @@ def collect(image: Image, name: str, label: str, mode: str, tools: Tools,
     m['loader_environment'] = tools.config['loader']['environments'].get(label, {})
     m['loader_configuration'] = [x for x in m['configurations'] if x['path'] == '/etc/ld.so.conf' or x['path'].startswith('/etc/ld.so.conf.d/')]
     scope_complete = all(input_scope[key] != 'NOT_RESTORED' for key in ('paths', 'file_contents'))
+    m['filesystem_exclusions'] = getattr(image,'exclusions',{'count':0,'paths':[],'reason_code':'VIRTUAL_FILESYSTEM_EXCLUDED'})
     m['filesystem_path_inventory_complete'] = (image.format != 'rpm-collection' and not image.errors
                                                and input_scope['paths'] != 'NOT_RESTORED')
     m['collection_complete'] = (m['filesystem_path_inventory_complete'] and scope_complete

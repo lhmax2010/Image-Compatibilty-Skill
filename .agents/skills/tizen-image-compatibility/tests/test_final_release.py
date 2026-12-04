@@ -302,11 +302,11 @@ class FinalReleaseTests(unittest.TestCase):
         thread = threading.Thread(target=server.serve_forever,daemon=True); thread.start()
         url = 'http://127.0.0.1:' + str(server.server_port)
         try:
-            with urlopen(url+'/history',timeout=3) as response:
+            with urlopen(url+'/history?token='+browser.access_token,timeout=3) as response:
                 self.assertIn(b'Historical regression',response.read())
-            with urlopen(url+'/api/history/entries?change=INTRODUCED',timeout=3) as response:
+            with urlopen(url+'/api/history/entries?change=INTRODUCED&token='+browser.access_token,timeout=3) as response:
                 self.assertEqual(len(json.load(response)['items']),1)
-            with self.assertRaises(HTTPError) as error: urlopen(url+'/history.sqlite',timeout=3)
+            with self.assertRaises(HTTPError) as error: urlopen(url+'/history.sqlite?token='+browser.access_token,timeout=3)
             self.assertEqual(error.exception.code,404)
         finally:
             server.shutdown(); thread.join(); server.server_close()

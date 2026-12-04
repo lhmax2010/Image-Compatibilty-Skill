@@ -23,8 +23,8 @@ All entries below were recorded on 2026-11-26.
 
 1. ClineSR is the Native Server AI. It may download from GitHub but must **never** push, commit or upload anything to GitHub. No prompt may ask it to.
 2. ClineSR receives prompts only by the owner's copy-and-paste. Any script or file it needs must be committed to `main` by Codex; ClineSR then downloads it from GitHub.
-3. ClineSR's workspace is `/home/liushanshan/Toolchain/Tools/Image-Compatibilty-Skill`, an existing clone of this repository. It must not create any file outside that workspace. Its scratch area is `<workspace>/.local-work/`.
-4. `/home/linhao/Downloads` exists only on Codex's PC.
+3. ClineSR's workspace is `<codex-workdir>/Toolchain/Tools/Image-Compatibilty-Skill`, an existing clone of this repository. It must not create any file outside that workspace. Its scratch area is `<workspace>/.local-work/`.
+4. `<codex-workdir>/Downloads` exists only on Codex's PC.
 5. The owner relays ClineSR results to the PM.
 6. ClineSR's clone currently holds two unpushed local documentation commits made by mistake. Nobody should push or replay them. ClineSR uses `git fetch` plus `git show`/`git archive` only, never `pull` or `merge`.
 
@@ -553,3 +553,9 @@ The specified public snapshot roots produced five exact paired profiles and one 
 The three system comparisons matched the accepted 1.6.1 GNU-demangler validation in incompatible reasons, review groups, symbols, tiers, export coverage and candidate requirement counts. The two boot comparisons retained BOOT_PACKAGE and NOT_EXECUTED user-space self-consistency. The snapshot batch exits 3 for the expected missing archive while retaining all five completed comparisons. Source regression: 471 run, 458 PASS, 13 optional-tool/fixture SKIP, zero failures or errors. Count-only evidence is committed under work-packages/WP-14; images and complete reports stay local.
 
 VERSION is 1.7.0-rc1. No HQ archive is built for this candidate. The vendor trusted EROFS/VDFS extractor work previously numbered WP-14 is explicitly renumbered WP-15 and remains outside this delivery.
+
+## PM acceptance of WP-14 and revised WP-13b
+
+PM accepted 1.7.0-rc1 at 22c3a97: 471 source tests with no failures, metadata-only planning, interrupted transfer/resume, cache reuse and the 1.6.1 comparison. Exit 3 for NO_ARCHIVE is accepted. The revised hardening package supersedes the earlier numbering and targets 1.7.0-rc2 on main. No final 1.7.0 version commit is authorized yet.
+
+D-EXTERNAL-HARDENING. Reproduce each review item before changing its production implementation. Keep compatibility findings and broad coverage distinct from requested-work completion. Retain legacy inline integrity ledgers, while new summaries reference a verified external ledger. Isolate pair exceptions and preserve final indexes, strictly bound remote bodies and archive metadata/listings, authenticate the loopback browser and remove current-tree personal paths without rewriting history. JSON operation already imports no YAML dependency; retain its negative dependency test without an unnecessary production change.

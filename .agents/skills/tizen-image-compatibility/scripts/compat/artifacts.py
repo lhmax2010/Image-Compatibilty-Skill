@@ -17,9 +17,44 @@ EVIDENCE_NAME = re.compile(r'[a-f0-9]{64}\.txt(?:\.gz)?\Z')
 FIXED_ARTIFACTS = ('baseline-manifest.json.gz', 'candidate-manifest.json.gz', 'coverage-details.json.gz')
 PLAIN_REPORT_ARTIFACTS = frozenset(('resource-summary.csv','resource-objects.csv','resource-packages.csv',
                                    'resource-partitions.csv','compiler-runtime.csv'))
+INTEGRITY_FILE = 'artifact-integrity.json.gz'
+
+
+def publish_integrity(root, records):
+    """Keep the agent handoff small; the full ledger remains independently verifiable."""
+    payload = json.dumps({'schema':'tizen-artifact-integrity/1','records':records},
+                         sort_keys=True,separators=(',',':')).encode()
+    record = write_gzip(root/INTEGRITY_FILE, lambda stream: stream.write(payload))
+    verified = sum(r.get('crc_ok') is True or ('bytes' in r and bool(r.get('sha256')))
+                   for r in records.values())
+    failed = len(records)-verified
+    return dict(file=INTEGRITY_FILE,sha256=record['sha256'],files=len(records),verified=verified,
+                failed=failed,total_bytes=sum(r.get('compressed_bytes',r.get('bytes',0)) or 0
+                                             for r in records.values()),status='FAILED' if failed else 'VERIFIED')
+
+
+def load_integrity(root, recorded):
+    if not isinstance(recorded,dict):
+        raise ArtifactIntegrityError('run_summary','invalid artifact ledger')
+    if 'file' not in recorded:
+        return recorded  # Legacy inline ledger.
+    if recorded['file'] != INTEGRITY_FILE or (root/INTEGRITY_FILE).is_symlink():
+        raise ArtifactIntegrityError('artifact_integrity','invalid ledger path')
+    info = verify_gzip(root/INTEGRITY_FILE)
+    if info['sha256'] != recorded.get('sha256'):
+        raise ArtifactIntegrityError('artifact_integrity','ledger SHA-256 mismatch')
+    try:
+        with gzip.open(root/INTEGRITY_FILE,'rt',encoding='utf-8') as stream:
+            data=json.load(stream)
+        if data.get('schema')!='tizen-artifact-integrity/1' or not isinstance(data.get('records'),dict):
+            raise ValueError('invalid ledger')
+        return data['records']
+    except (OSError,ValueError) as exc:
+        raise ArtifactIntegrityError('artifact_integrity',type(exc).__name__) from exc
 
 
 def artifact_kind(path):
+    if path.name==INTEGRITY_FILE:return 'artifact_integrity'
     if path.name in PLAIN_REPORT_ARTIFACTS:
         return path.stem.replace('-','_')
     if path.name in FIXED_ARTIFACTS[:2]:
@@ -188,8 +223,7 @@ def reuse_integrity(manifests):
             recorded = json.loads(receipt.read_bytes()).get('artifact_integrity', {}) if receipt.is_file() else {}
         except (OSError, ValueError, AttributeError) as exc:
             raise ArtifactIntegrityError('run_summary', type(exc).__name__) from exc
-        if not isinstance(recorded, dict):
-            raise ArtifactIntegrityError('run_summary', 'invalid artifact ledger')
+        recorded = load_integrity(root, recorded)
 
         def recognized(name):
             return name in FIXED_ARTIFACTS or name in PLAIN_REPORT_ARTIFACTS or (name.startswith('evidence/') and name.endswith('.gz')

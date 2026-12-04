@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.7.0-rc2
+
+Harden requested-work completion, external integrity ledgers, batch failure isolation and exit codes, remote transfer bounds, archive extraction limits and browser access. Refresh publication hygiene, user-facing guides and reproducible package anchor checks. Compatibility grading remains unchanged.
+
 ## 1.7.0-rc1
 
 - Add opt-in snapshot-directory inventory, exact profile pairing, verified resumable downloads and existing batch handoff with source provenance.

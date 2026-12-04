@@ -89,6 +89,8 @@ def build_results(a: dict[str, Any], b: dict[str, Any], findings: list[dict[str,
     execution = collector_execution(a, b, config)
     execution_gate = 'FAIL' if execution['status'] == 'FAILED' and execution['fail_on_collector_failure'] else 'PASS'
     gate['execution_status'] = execution_gate
+    coverage['filesystem']['inventory_exclusions'] = {side:m.get('filesystem_exclusions',{})
+        for side,m in zip(('baseline','candidate'),(a,b))}
     resources, resource_detail = resource_report(a,b,config,repository,test_scope)
     gate['resource_status'] = resources['gate']
     if execution_gate == 'FAIL' or (config['resource']['ci_gate'] and resources['gate'] == 'FAIL'):
@@ -385,6 +387,14 @@ def generate(output: Path, a: dict[str, Any], b: dict[str, Any], results: dict[s
         if handoff:
             from .run_summary import completion_text
             lines[:0] = [completion_text(handoff),'']
+        if handoff.get('checks'):
+            lines += ['', '## Requested work']
+            lines += ['- '+name.replace('_',' ')+': '+row['status']+' — '+row['reason']
+                      for name,row in handoff['checks'].items()]
+        if handoff.get('filesystem_exclusions'):
+            lines += ['', 'Virtual filesystem exclusions: '+', '.join(
+                side+' '+str(row.get('count',0))+' (VIRTUAL_FILESYSTEM_EXCLUDED)'
+                for side,row in handoff['filesystem_exclusions'].items())]
         (output / 'summary.md').write_text('\n'.join(lines) + '\n')
     if report['html']:
         finding_preview = 100 if compact and results.get('repository') else 1000
@@ -498,4 +508,7 @@ def generate(output: Path, a: dict[str, Any], b: dict[str, Any], results: dict[s
             from .run_summary import completion_text
             content = '<p>'+html_text(completion_text(handoff))+'</p>'+content
         template = (Path(__file__).resolve().parents[2] / 'assets' / 'report_template.html').read_text()
+        if handoff.get('checks'):
+            content += '<h2>Requested work</h2><ul>'+''.join('<li>'+html_text(name.replace('_',' ')+': '+row['status']+' — '+row['reason'])+'</li>'
+                for name,row in handoff['checks'].items())+'</ul>'
         (output / 'index.html').write_text(template.replace('{{CONTENT}}', content))

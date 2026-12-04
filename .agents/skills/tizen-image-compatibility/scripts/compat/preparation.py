@@ -28,7 +28,10 @@ def file_format(path):
         return identify(source.read(PROBE_BYTES))
 
 
-def is_tar_container(path):
+def is_tar_container(path, config=None):
+    from .tar_limits import precheck
+    if not precheck(path,config):
+        return False
     try:
         with tarfile.open(path) as archive:
             return archive.next() is not None
@@ -292,7 +295,7 @@ def prepare(source, output, tools, *, inspect_only=False, staged=None, replaceme
                 if kind == 'squashfs':
                     kind = None  # Standalone SquashFS remains on the existing path.
                 payload = (source, kind) if kind in FLASH_FORMATS else None
-                if staged is not None or (source.is_file() and is_tar_container(source)):
+                if staged is not None or (source.is_file() and is_tar_container(source,tools.config)):
                     legacy = staged or Image(source, work, tools, 'tar', prepare_input=False)
                     with source.open('rb') as stream:
                         outer = stream.read(6)

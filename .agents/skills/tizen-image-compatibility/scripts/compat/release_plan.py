@@ -1,5 +1,6 @@
 """Inspect release archives without extracting members or executing their contents."""
 import hashlib
+from http.client import HTTPException
 import json
 import re
 import shutil
@@ -38,17 +39,20 @@ def source_stream(source):
     return Path(source).open('rb')
 
 
-def fingerprint(source, dest=None):
+def fingerprint(source, dest=None, expected_bytes=None):
     checksum = hashlib.sha256()
     size = 0
     with source_stream(source) as stream:
-        while chunk := stream.read(1024**2):
+        limit = expected_bytes if expected_bytes is not None else LIMIT
+        while chunk := stream.read(min(1024**2,limit-size+1)):
             size += len(chunk)
-            if size > LIMIT:
-                raise InputError('Archive exceeds byte limit')
+            if size > limit:
+                raise InputError('DOWNLOAD_SIZE_MISMATCH' if expected_bytes is not None else 'Archive exceeds byte limit')
             checksum.update(chunk)
             if dest is not None:
                 dest.write(chunk)
+    if expected_bytes is not None and size != expected_bytes:
+        raise InputError('DOWNLOAD_SIZE_MISMATCH')
     return checksum.hexdigest(), size
 
 
@@ -58,6 +62,8 @@ def entries(items, base):
         spec = {'source':item} if isinstance(item,str) else item
         source = str(spec['source'])
         path = Path(urlsplit(source).path) if remote(source) else (base/source).resolve()
+        if not remote(source) and path == Path(path.anchor):
+            raise InputError('Filesystem root is not an admitted release source')
         if not remote(source) and path.is_dir():
             found = entries([str(p) for p in sorted(path.rglob('*.tar*')) if p.is_file()
                              and not p.is_symlink() and p.name.endswith(('.tar.gz','.tar','.tar.xz'))],base)
@@ -105,6 +111,9 @@ def inspect(entry, tools, config):
     root_tree = False
     total = 0
     names = set()
+    from .tar_limits import precheck_stream
+    with source_stream(source) as raw:
+        precheck_stream(raw,config)
     with source_stream(source) as stream, tarfile.open(fileobj=stream,mode='r|*') as tar:
         for member in tar:
             path = PurePosixPath(member.name)
@@ -125,6 +134,10 @@ def inspect(entry, tools, config):
                 continue
             part = {'name':path.name,'bytes':member.size,'format':fmt or 'unrecognized','mount':MOUNTS.get(path.name)}
             part['extractable'] = fmt=='ext' and part['mount'] is not None and all(tools[t] for t in ('debugfs','e2fsck','bwrap'))
+            if fmt=='ext' and part['mount'] is not None:
+                missing = [t for t in ('debugfs','e2fsck','bwrap') if not tools[t]]
+                if missing:
+                    part.update(reason='TOOL_UNAVAILABLE: '+', '.join(missing),reason_code='TOOL_UNAVAILABLE',missing_tools=missing)
             if fmt in ('erofs','vdfs'):
                 command = config['preparation'][fmt+'_adapter'].get('command',[])
                 adapter = bool(command and Path(command[0]).is_absolute() and shutil.which(command[0]))
@@ -152,17 +165,42 @@ def inspect(entry, tools, config):
     compression = 'gzip' if magic.startswith(b'\x1f\x8b') else 'xz' if magic.startswith(b'\xfd7zXZ') else None
     entry.update(layers=([compression] if compression else [])+['tar'],partitions=parts,root_tree=root_tree,expanded_bytes=total)
     if raise_reason:
+        if any(p.get('reason_code')=='TOOL_UNAVAILABLE' for p in parts):
+            raise InputError('; '.join(p['reason'] for p in parts if p.get('reason_code')=='TOOL_UNAVAILABLE'))
         raise InputError(raise_reason)
 
 
 def create(sources, output, base, work=None, engine_config=None):
+    if not isinstance(sources,dict) or any(not isinstance(sources.get(s),list) or
+            any(not isinstance(v,str) or not v.strip() for v in sources[s]) for s in SIDES):
+        raise InputError('Each source side must be a JSON array of non-empty strings')
+    # Validate both sides before walking either one.
+    for side in SIDES:
+        for source in sources[side]:
+            if not remote(source):
+                path=(base/source).resolve()
+                if path == Path(path.anchor):
+                    raise InputError('Filesystem root is not an admitted release source')
     if output.exists() and any(output.iterdir()):
         raise InputError('Use an empty plan output directory')
     work = (work or output).resolve()
     free = shutil.disk_usage(next(p for p in (work,*work.parents) if p.is_dir())).free
     config = load_config(engine_config)
     tools = {t:PlanTools(config).path(t) for t in ('debugfs','e2fsck','bwrap','readelf','rpm','fsck.erofs','tar')}
-    sides = {side:entries(sources[side],base) for side in SIDES}
+    metadata = sources.get('snapshot_metadata',{})
+    if not isinstance(metadata,dict) or any(not isinstance(metadata.get(side,{}),dict) for side in SIDES):
+        raise InputError('Invalid snapshot source metadata')
+    sides={}
+    for side in SIDES:
+        descriptors=[]
+        for source in sources[side]:
+            item=metadata.get(side,{}).get(source)
+            if item is not None:
+                if not isinstance(item,dict) or item.get('source')!=source or set(item)-{'source','profile','sha256','snapshot'}:
+                    raise InputError('Invalid snapshot source descriptor')
+                descriptors.append(item)
+            else:descriptors.append(source)
+        sides[side]=entries(descriptors,base)
     pairs = []
     for profile in sorted(set.union(*(set(v) for v in sides.values()))):
         row = {'profile':profile,'inputs':{},'reasons':[]}
@@ -176,17 +214,22 @@ def create(sources, output, base, work=None, engine_config=None):
             row['inputs'][side] = entry
             try:
                 inspect(entry,tools,config)
-            except (ValueError,RuntimeError,OSError,EOFError,tarfile.TarError) as exc:
+            except Exception as exc:
                 blocked = True
-                row['reasons'].append(side+' '+str(exc))
+                row['reasons'].append(side+' '+type(exc).__name__+': '+str(exc))
+                row.setdefault('failures',[]).append(dict(side=side,exception_type=type(exc).__name__,
+                    reason_code='TOOL_UNAVAILABLE' if 'TOOL_UNAVAILABLE' in str(exc) else 'INPUT_INSPECTION_FAILED'))
             else:
                 if any(not p['extractable'] for p in entry['partitions']):
                     row['reasons'].append(side+' has excluded partitions')
         expanded = sum(e.get('expanded_bytes',0) for e in row['inputs'].values())
         row.update(temporary_bytes=expanded*2,report_bytes=max(RESERVE,expanded),free_bytes=free)
-        if row['temporary_bytes']+row['report_bytes']+RESERVE>free or not tools['readelf']:
+        if row['temporary_bytes']+row['report_bytes']+RESERVE>free:
             blocked = True
-            row['reasons'].append('Insufficient work space or missing readelf')
+            row['reasons'].append('Insufficient work space')
+        if not tools['readelf']:
+            blocked = True
+            row['reasons'].append('TOOL_UNAVAILABLE: readelf')
         row['status'] = 'BLOCKED' if blocked else 'PARTIAL' if row['reasons'] else 'READY'
         pairs.append(row)
     if not pairs:

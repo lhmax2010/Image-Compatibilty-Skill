@@ -96,3 +96,19 @@ class DeliveryTests(unittest.TestCase):
             (scripts/'unexpected.py').touch()
             with self.assertRaisesRegex(ValueError,'unexpected.py'):
                 builder.verify_scripts(commit,root)
+
+    def test_f4_neutralized_anchors_resolve(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root=Path(temp)
+            (root/'README.md').write_text('[Policies](policies.md#wp-4-export-policies)\n')
+            (root/'policies.md').write_text('## WP-4 export policies\n')
+            builder.neutralize_markdown(root)
+            self.assertIn('#v153-export-policies',(root/'README.md').read_text())
+            builder.verify_anchors(root)
+            (root/'README.md').write_text('[Invalid](policies.md#missing)')
+            with self.assertRaisesRegex(ValueError,'anchor'):
+                builder.verify_anchors(root)
+
+    def test_f1_tracked_publication_guard(self):
+        import subprocess
+        subprocess.run(['python3','tools/check_publication.py'],check=True)

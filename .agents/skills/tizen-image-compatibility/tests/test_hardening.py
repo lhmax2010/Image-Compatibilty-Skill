@@ -1,0 +1,246 @@
+"""Synthetic external-review reproductions; no target execution or network services."""
+from contextlib import redirect_stdout, redirect_stderr
+import copy
+import gzip
+import http.client
+import io
+import json
+from pathlib import Path
+import subprocess
+import sys
+import tarfile
+import threading
+import unittest
+from unittest.mock import patch
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.request import urlopen, Request
+from urllib.error import HTTPError
+
+from test_framework import Environment, SKILL
+from compat import artifacts, release_batch, release_plan, release_stages, run_summary
+from compat.core import DEFAULTS, InputError, load_config
+from compat.images import Image
+from compat.collect import collect
+from compat.report_browser import ReportBrowser
+
+
+class Hardening(Environment):
+    def test_a1_summary_budget_and_ledger_reuse(self):
+        ledger = {f'evidence/{n:064x}.txt.gz':dict(kind='evidence',sha256='a'*64,
+                  compressed_bytes=123,uncompressed_bytes=456,crc_ok=True) for n in range(12000)}
+        summary = {'artifact_integrity':ledger}
+        run_summary.save(self.output,summary)
+        self.assertLessEqual((self.output/'run-summary.json').stat().st_size,65536)
+        receipt=json.loads((self.output/'run-summary.json').read_text())['artifact_integrity']
+        self.assertEqual(receipt['files'],12000)
+        self.assertEqual(receipt['verified'],12000)
+        self.assertEqual(receipt['failed'],0)
+        self.assertEqual(artifacts.load_integrity(self.output,receipt),ledger)
+        (self.output/receipt['file']).write_bytes(b'changed')
+        with self.assertRaises(artifacts.ArtifactIntegrityError):artifacts.load_integrity(self.output,receipt)
+
+    def test_b1_tools_and_pair_exception_isolation(self):
+        image=self.base/'image';image.touch()
+        with patch('compat.release_stages.shutil.which',return_value=None):
+            with self.assertRaisesRegex(InputError,'TOOL_UNAVAILABLE'):
+                release_stages.ext_tree(image,self.base/'root',self.base/'log')
+        pair=dict(profile='fixture',status='READY',inputs={'baseline':{'source':str(image)},'candidate':{'source':str(image)}},report_bytes=0)
+        with patch('compat.release_batch.prepare_side',side_effect=TypeError('synthetic fault')):
+            row=release_batch.run_pair(pair,self.base/'pair',None,'engine')
+        self.assertEqual(row['status'],'FAILED')
+        self.assertEqual(row['exception_type'],'TypeError')
+        self.assertIn('Traceback',(self.base/'pair'/row['failure_log']).read_text())
+        plan={'schema':'tizen-release-plan/1','pairs':[pair,pair|{'profile':'second'}]}
+        with patch('compat.release_batch.run_pair',side_effect=TypeError('synthetic')):
+            result=release_batch.batch(plan,self.base/'batch')
+        self.assertEqual(len(result['blocked_pairs']),2)
+        self.assertTrue((self.base/'batch/batch-index.html').is_file())
+
+    def test_b2_batch_exit_truth_table(self):
+        from compat.release_batch import exit_code
+        for rows,expected in (([],3),([{'status':'FAILED'}],3),
+            ([{'report_generated':True,'required_checks_completed':False,'incompatible':9}],3),
+            ([{'report_generated':True,'required_checks_completed':True,'report_status':'COMPLETE','incompatible':1}],1),
+            ([{'report_generated':True,'required_checks_completed':True,'report_status':'COMPLETE','incompatible':0}],0)):
+            self.assertEqual(exit_code({'pairs':rows,'blocked_pairs':[]}),expected)
+
+    def test_b3_remote_chunked_cut_is_per_input_failure(self):
+        entry={'source':'https://127.0.0.1/fixture.tar.gz'}
+        with patch('compat.release_plan.source_stream',side_effect=http.client.IncompleteRead(b'x',2)):
+            result=release_plan.create({'baseline':[entry['source']],'candidate':[entry['source']]},self.base/'plan',self.base)
+        self.assertEqual(result['pairs'][0]['status'],'BLOCKED')
+        self.assertIn('IncompleteRead',str(result['pairs'][0]))
+
+    def test_b4_remote_size_bound(self):
+        destination=io.BytesIO()
+        with patch('compat.release_plan.source_stream',return_value=io.BytesIO(b'x'*100)):
+            with self.assertRaisesRegex(InputError,'DOWNLOAD_SIZE_MISMATCH'):
+                release_plan.fingerprint('https://127.0.0.1/fixture',destination,expected_bytes=9)
+        self.assertLessEqual(len(destination.getvalue()),9)
+
+    def test_b5_sources_validate_before_walk(self):
+        for value in ('/',{},42,[42],['/']):
+            with self.subTest(value=value),patch('pathlib.Path.rglob',side_effect=AssertionError('walk before validation')):
+                with self.assertRaises(InputError):
+                    release_plan.create({'baseline':value,'candidate':[]},self.base/'plan',self.base)
+
+    def test_b6_json_without_yaml(self):
+        code="""import builtins
+original=builtins.__import__
+def guarded(name,*args,**kw):
+ if name=='yaml':raise ImportError('blocked synthetic dependency')
+ return original(name,*args,**kw)
+builtins.__import__=guarded
+import compat_workflow
+from compat.core import load_config
+assert load_config(None)['report']['json']
+"""
+        env=__import__('os').environ.copy();env['PYTHONPATH']=str(SKILL/'scripts')
+        result=subprocess.run([sys.executable,'-c',code],env=env,capture_output=True,text=True)
+        self.assertEqual(result.returncode,0,result.stderr)
+
+    def test_c2_virtual_exclusions_visible(self):
+        root=self.base/'root';root.mkdir()
+        for name in ('proc','sys','run','etc'):(root/name).mkdir()
+        (root/'etc/config').write_text('value')
+        image=Image(root,self.workspace,self.tools,'baseline')
+        manifest=collect(image,'fixture','baseline','static',self.tools,self.workspace)
+        excluded=manifest['filesystem_exclusions']
+        self.assertEqual(excluded['count'],3)
+        self.assertEqual(excluded['reason_code'],'VIRTUAL_FILESYSTEM_EXCLUDED')
+        self.assertNotIn('/proc',[r['path'] for r in manifest['filesystem']])
+
+    def test_d1_squashfs_listing_limit_prevents_extraction(self):
+        image=self.base/'image';image.write_bytes(b'hsqs'+b'\0'*128)
+        self.config['analysis']['max_extract_bytes']=1024**2
+        listing='-rw-r--r-- root/root 2097152 2026-01-01 00:00 squashfs-root/payload\n'
+        with patch.object(self.tools,'path',return_value='/usr/bin/unsquashfs'),patch.object(self.tools,'run',return_value={'returncode':0,'stdout':listing,'stderr':''}) as run:
+            with self.assertRaisesRegex(InputError,'EXTRACT_LIMIT_EXCEEDED'):
+                Image(image,self.workspace,self.tools,'fixture')
+        self.assertEqual(run.call_count,1)
+        self.assertIn('-lls',run.call_args.args[0])
+        self.assertFalse((self.workspace/'fixture').exists())
+
+    def test_d2_large_tar_metadata_before_parser(self):
+        for kind,size in ((tarfile.GNUTYPE_LONGNAME,65537),(tarfile.GNUTYPE_LONGLINK,65537),
+                          (tarfile.XHDTYPE,1048577),(tarfile.XGLTYPE,1048577)):
+            with self.subTest(kind=kind):
+                path=self.base/'crafted.tar'
+                info=tarfile.TarInfo('metadata');info.type=kind;info.size=size
+                path.write_bytes(info.tobuf()+b'\0'*size+b'\0'*1024)
+                with self.assertRaisesRegex(InputError,'TAR_HEADER_LIMIT_EXCEEDED'):
+                    Image(path,self.workspace,self.tools,'fixture')
+
+    def test_e1_browser_token_cookie_and_host(self):
+        browser=ReportBrowser.__new__(ReportBrowser)
+        browser.output=self.output;browser.impact=browser.history=None
+        (self.output/'index.html').write_text('safe')
+        server=ThreadingHTTPServer(('127.0.0.1',0),browser.handler())
+        thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
+        self.addCleanup(server.server_close);self.addCleanup(server.shutdown)
+        url=f'http://127.0.0.1:{server.server_port}/'
+        with self.assertRaises(HTTPError) as denied:urlopen(url)
+        self.assertEqual(denied.exception.code,403)
+        with urlopen(url+'?token='+browser.access_token) as reply:
+            cookie=reply.headers['Set-Cookie'].split(';')[0]
+            self.assertIn('HttpOnly',reply.headers['Set-Cookie'])
+            self.assertEqual(reply.read(),b'safe')
+        with urlopen(Request(url,headers={'Cookie':cookie})) as reply:self.assertEqual(reply.status,200)
+        with self.assertRaises(HTTPError):urlopen(Request(url,headers={'Host':'untrusted','Cookie':cookie}))
+
+
+    def test_c1_default_static_and_explicit_semantics(self):
+        inputs=self.base/'inputs'
+        subprocess.run([sys.executable,str(SKILL/'scripts/make_synthetic_fixture.py'),str(inputs)],check=True,capture_output=True)
+        for semantic,expected in ((False,1),(True,3)):
+            cfg=self.base/('semantic.json' if semantic else 'default.json')
+            config={'cross_compilation':{'semantic_headers':semantic}}
+            engine=self.base/('engine-'+str(semantic)+'.json');engine.write_text(json.dumps(config))
+            out=self.base/('static-'+str(semantic))
+            cfg.write_text(json.dumps(dict(baseline=str(inputs/'baseline'),candidate=str(inputs/'candidate'),
+                              output=str(out),objective='STATIC_REPORT',engine_config=str(engine))))
+            process=subprocess.run([sys.executable,str(SKILL/'scripts/compat_workflow.py'),'run','--config',str(cfg)],capture_output=True,text=True)
+            self.assertEqual(process.returncode,expected,process.stderr+process.stdout)
+            summary=json.loads((out/'run-summary.json').read_text())
+            self.assertEqual(summary['objective_completion'],'PARTIAL' if semantic else 'COMPLETE')
+            self.assertEqual(summary['checks']['runtime']['status'],'NOT_REQUESTED')
+            self.assertEqual(summary['checks']['loader_resolution']['status'],'NOT_REQUESTED')
+
+    def test_a2_agent_instructions_and_f2_current_docs(self):
+        instructions=(SKILL/'SKILL.md').read_text()
+        self.assertIn('never read index.html',instructions)
+        version=(SKILL/'VERSION').read_text().strip().split('-')[0]
+        guide=(SKILL/'references/USER_GUIDE.md').read_text()
+        self.assertIn('Current release family: '+version,guide)
+        repo=SKILL.parents[2]
+        for name in ('QUICK_START.md','USER_GUIDE.md','RELEASE_NOTES.md','RELEASE_ACCEPTANCE.md'):
+            if (repo/name).is_file():self.assertIn('Current release family: '+version,(repo/name).read_text())
+
+    def test_f3_workflow_doctor_quote(self):
+        text=(SKILL/'references/workflow.md').read_text()
+        self.assertIn('"$SKILL/scripts/compat_workflow.py" doctor',text)
+
+    def test_b3_actual_chunked_truncation_retries(self):
+        from compat.snapshot import Client, download, SnapshotError
+        import hashlib
+        calls=[]
+        class Handler(BaseHTTPRequestHandler):
+            def log_message(self,*args):pass
+            def do_GET(self):
+                calls.append(1)
+                self.send_response(200)
+                self.send_header('Content-Length','100')
+                self.send_header('Transfer-Encoding','chunked')
+                self.end_headers()
+                self.wfile.write(b'64\r\nx');self.wfile.flush();self.close_connection=True
+        server=ThreadingHTTPServer(('127.0.0.1',0),Handler)
+        threading.Thread(target=server.serve_forever,daemon=True).start()
+        self.addCleanup(server.server_close);self.addCleanup(server.shutdown)
+        self.config['snapshot'].update(allowed_hosts=['127.0.0.1'],allow_http_loopback=True,retries=0,backoff_seconds=0)
+        entry=dict(status='AVAILABLE',sha256=hashlib.sha256(b'x'*100).hexdigest(),bytes=100,
+                   archive_url=f'http://127.0.0.1:{server.server_port}/fixture')
+        with self.assertRaises(SnapshotError):download(Client(self.config,self.base/'requests'),entry,self.base/'cache')
+        self.assertEqual(len(calls),2)
+
+    def test_b1_snapshot_unexpected_exception_isolation(self):
+        from compat.snapshot import batch
+        rows=[dict(profile=str(n),status='PAIRED',inputs={'baseline':{'sha256':str(n)*64,'bytes':1}}) for n in (1,2)]
+        snapshot=dict(pairs=rows,cache=str(self.base/'cache'),work=str(self.base))
+        (self.base/'cache').mkdir()
+        with patch('compat.snapshot.cached',return_value=None),patch('compat.snapshot.download',side_effect=TypeError('fault')):
+            result=batch(snapshot,self.base/'batch',self.config)
+        self.assertEqual(len(result['failed']),2)
+        self.assertTrue(all(r['exception_type']=='TypeError' for r in result['failed']))
+        self.assertTrue((self.base/'batch/reports/batch-summary.json').is_file())
+
+    def test_d1_actual_squashfs_and_post_limit(self):
+        import shutil
+        if not shutil.which('mksquashfs') or not shutil.which('unsquashfs'):
+            self.skipTest('Optional SquashFS fixture needs mksquashfs and unsquashfs')
+        root=self.base/'squash';root.mkdir()
+        (root/'payload').write_bytes(b'0'*(2*1024**2))
+        image=self.base/'image.squashfs'
+        subprocess.run(['mksquashfs',str(root),str(image),'-noappend','-processors','1'],check=True,capture_output=True)
+        self.config['analysis']['max_extract_bytes']=1024**2
+        with self.assertRaisesRegex(InputError,'EXTRACT_LIMIT_EXCEEDED'):
+            Image(image,self.workspace,self.tools,'too-large')
+        self.assertFalse((self.workspace/'too-large').exists())
+        self.config['analysis']['max_extract_bytes']=4*1024**2
+        good=Image(image,self.workspace,self.tools,'admitted')
+        self.assertEqual((good.root/'payload').stat().st_size,2*1024**2)
+        self.config['analysis']['max_extract_files']=0
+        with self.assertRaisesRegex(InputError,'EXTRACT_LIMIT_EXCEEDED'):good._check_extracted_limits(self.tools)
+
+    def test_b5_snapshot_metadata_keeps_multiple_cached_profiles(self):
+        sources={'baseline':[],'candidate':[],'snapshot_metadata':{'baseline':{},'candidate':{}}}
+        for side in ('baseline','candidate'):
+            for profile in ('alpha','beta'):
+                parent=self.base/(side+profile);parent.mkdir()
+                path=parent/'archive.tar.gz'
+                with tarfile.open(path,'w:gz') as out:
+                    info=tarfile.TarInfo('etc/config');info.size=1;out.addfile(info,io.BytesIO(b'x'))
+                source=str(path);sources[side].append(source)
+                sources['snapshot_metadata'][side][source]=dict(source=source,profile=profile,
+                    snapshot={'snapshot_id':side},sha256=__import__('hashlib').sha256(path.read_bytes()).hexdigest())
+        plan=release_plan.create(sources,self.base/'plan',self.base)
+        self.assertEqual([p['profile'] for p in plan['pairs']],['alpha','beta'])

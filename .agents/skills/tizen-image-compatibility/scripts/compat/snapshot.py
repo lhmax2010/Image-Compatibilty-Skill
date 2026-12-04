@@ -2,6 +2,8 @@
 from contextlib import contextmanager
 import fcntl
 import hashlib
+from http.client import HTTPException
+import traceback
 from html.parser import HTMLParser
 import json
 from pathlib import Path
@@ -220,7 +222,11 @@ def discover(client,url,profiles=None):
             entries[key] = dict(profile=key,status='NAME_REJECTED',reason='Unsafe profile directory link')
             continue
         if profiles is None or profile in profiles:
-            entries[profile] = inspect_profile(client,base,snapshot_id,profile)
+            try:
+                entries[profile] = inspect_profile(client,base,snapshot_id,profile)
+            except Exception as exc:
+                entries[profile] = dict(profile=profile,status='HTTP_ERROR',reason=type(exc).__name__)
+
     if profiles:
         for profile in profiles:
             if profile not in entries:
@@ -253,12 +259,15 @@ def source(entry, cache):
 
 def sources_for(rows,cache,paired_only=False):
     result = {side:[] for side in SIDES}
+    result['snapshot_metadata'] = {side:{} for side in SIDES}
     for row in rows:
         if paired_only and row['status']!='PAIRED':
             continue
         for side,entry in row['inputs'].items():
             if entry.get('status')=='AVAILABLE':
-                result[side].append(source(entry,cache))
+                spec = source(entry,cache)
+                result[side].append(spec['source'])
+                result['snapshot_metadata'][side][spec['source']] = spec
     return result
 
 
@@ -272,9 +281,13 @@ def plan(baseline,candidate,output,work,config,profiles=None,export_sources=None
     cache.mkdir(exist_ok=True)
     client = Client(config,output/'requests.jsonl')
     selected = {filename(p) for p in profiles.split(',')} if profiles else None
-    sides = {'baseline':discover(client,baseline,selected)}
-    if candidate:
-        sides['candidate'] = discover(client,candidate,selected)
+    sides = {}
+    for side,url in (('baseline',baseline),('candidate',candidate)):
+        if not url:continue
+        try:
+            sides[side]=discover(client,url,selected)
+        except (OSError,HTTPException) as exc:
+            sides[side]={'snapshot-input':dict(profile='snapshot-input',status='HTTP_ERROR',reason=type(exc).__name__)}
     rows = []
     unique = {}
     for profile in sorted(set().union(*(set(v) for v in sides.values()))):
@@ -358,7 +371,7 @@ def download(client,entry,cache):
                         offset=0
                     length = reply.headers.get('Content-Length','')
                     if not length.isdecimal() or int(length)!=entry['bytes']-offset:
-                        raise SnapshotError('HTTP_ERROR','Archive response length changed after planning')
+                        raise SnapshotError('DOWNLOAD_SIZE_MISMATCH','Archive response length changed after planning')
                     save(receipt,dict(sha256=entry['sha256'],url=entry['archive_url'],
                                      etag=reply.headers.get('ETag'),last_modified=reply.headers.get('Last-Modified')))
                     total=offset
@@ -378,10 +391,13 @@ def download(client,entry,cache):
                                 raise SnapshotError('DOWNLOAD_BUDGET','Download byte limit exceeded')
                             total += len(block)
                             if total>entry['bytes']:
-                                raise SnapshotError('HTTP_ERROR','Archive body exceeds advertised size')
+                                raise SnapshotError('DOWNLOAD_SIZE_MISMATCH','Archive body exceeds advertised size')
                             dest.write(block)
                     if total!=entry['bytes']:
                         raise SnapshotError('INTERRUPTED_TRANSFER','Archive transfer ended early')
+                    if reply.read(1):
+                        row['bytes']+=1;client.downloaded+=1
+                        raise SnapshotError('DOWNLOAD_SIZE_MISMATCH','Archive body exceeds planned size')
                 if hash_file(partial)!=entry['sha256']:
                     partial.unlink()
                     receipt.unlink(missing_ok=True)
@@ -392,7 +408,7 @@ def download(client,entry,cache):
                 partial.replace(target)
                 receipt.unlink(missing_ok=True)
                 return target,'DOWNLOADED'
-            except (OSError,ValueError,RuntimeError) as exc:
+            except (OSError,ValueError,RuntimeError,HTTPException) as exc:
                 if getattr(exc,'code',None) in ('CHECKSUM_MISMATCH','DOWNLOAD_BUDGET'):
                     raise
                 if attempt>=client.config['retries']+1:
@@ -415,19 +431,29 @@ def batch(snapshot_plan, output, config, engine_config=None, max_download_bytes=
         client = Client(config,output/'requests.jsonl')
         client.budget = max_download_bytes
         selected,failures,events,need,seen = [],[],[],0,set()
+        def failed(row,exc,stage):
+            log=stage+'-failure-'+hashlib.sha256(row['profile'].encode()).hexdigest()[:24]+'.log'
+            with (output/log).open('a') as stream:
+                traceback.print_exception(type(exc),exc,exc.__traceback__,file=stream)
+            failures.append(dict(profile=row['profile'],status='FAILED',failure_stage=stage,
+                exception_type=type(exc).__name__,failure_log=log,reason=getattr(exc,'code','HTTP_ERROR')))
         for row in snapshot_plan['pairs']:
             if row['status']!='PAIRED':
                 failures.append(dict(profile=row['profile'],reason=row['status']))
                 continue
-            pending = {e['sha256']:e['bytes'] for e in row['inputs'].values()
-                       if e['sha256'] not in seen and not cached(cache,e)}
-            cost = sum(pending.values())
-            if max_download_bytes is not None and need+cost>max_download_bytes:
-                failures.append(dict(profile=row['profile'],reason='DOWNLOAD_BUDGET'))
-                continue
-            need += cost
-            seen.update(e['sha256'] for e in row['inputs'].values())
-            selected.append(row)
+            try:
+                pending = {e['sha256']:e['bytes'] for e in row['inputs'].values()
+                           if e['sha256'] not in seen and not cached(cache,e)}
+                cost = sum(pending.values())
+                if max_download_bytes is not None and need+cost>max_download_bytes:
+                    failures.append(dict(profile=row['profile'],reason='DOWNLOAD_BUDGET'))
+                    continue
+                need += cost
+                seen.update(e['sha256'] for e in row['inputs'].values())
+                selected.append(row)
+            except Exception as exc:failed(row,exc,'cache')
+        # Initialize failure-safe indexes before transfer or preparation can fail.
+        empty_report = release_batch({'schema':'tizen-release-plan/1','pairs':[]},output/'reports',engine_config)
         if need>shutil.disk_usage(cache).free:
             save(output/'snapshot-batch.json',dict(state='FAILED',reason='INSUFFICIENT_DOWNLOAD_SPACE',download_bytes=need,snapshot_plan=snapshot_plan))
             raise InputError('Insufficient download space for selected snapshot pairs')
@@ -439,8 +465,7 @@ def batch(snapshot_plan, output, config, engine_config=None, max_download_bytes=
                         path,action = download(client,entry,cache)
                         events.append(dict(profile=row['profile'],side=side,action=action,sha256=entry['sha256'],bytes=entry['bytes']))
                     ready.append(row)
-                except (ValueError,OSError,RuntimeError) as exc:
-                    failures.append(dict(profile=row['profile'],reason=getattr(exc,'code','HTTP_ERROR')))
+                except Exception as exc:failed(row,exc,'download')
                 save(output/'snapshot-batch.json',dict(state='DOWNLOADING',snapshot_plan=snapshot_plan,downloads=events,failed=failures,requests=client.requests))
             sources = sources_for(ready,cache,paired_only=True)
             save(output/'sources.json',sources)
@@ -449,12 +474,18 @@ def batch(snapshot_plan, output, config, engine_config=None, max_download_bytes=
                 # Re-inspection is cheap relative to collection and verifies the current sources.
                 local = output/('local-plan-'+str(time.time_ns()))
             plan_value = create(sources,local,output,Path(snapshot_plan['work']),engine_config) if ready else None
-            result = release_batch(plan_value,output/'reports',engine_config) if plan_value else None
+            result = release_batch(plan_value or {'schema':'tizen-release-plan/1','pairs':[]},output/'reports',engine_config)
             state = dict(state='COMPLETE',snapshot_plan=snapshot_plan,downloads=events,failed=failures,requests=client.requests,
                          download_bytes=client.downloaded,release_batch=result)
             save(output/'snapshot-batch.json',state)
             return state
-        except BaseException:
+        except (KeyboardInterrupt,SystemExit):
             save(output/'snapshot-batch.json',dict(state='INTERRUPTED',snapshot_plan=snapshot_plan,downloads=events,failed=failures,
                                                   requests=client.requests,download_bytes=client.downloaded))
             raise
+        except Exception as exc:
+            failed({'profile':'batch'},exc,'handoff')
+            state=dict(state='FAILED',snapshot_plan=snapshot_plan,downloads=events,failed=failures,
+                       requests=client.requests,download_bytes=client.downloaded,release_batch=empty_report)
+            save(output/'snapshot-batch.json',state)
+            return state

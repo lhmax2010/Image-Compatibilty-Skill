@@ -1,6 +1,8 @@
 """Loopback-only, bounded, read-only report queries and evidence access."""
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
+from http.cookies import SimpleCookie
+import secrets
 import mimetypes
 from pathlib import Path
 import sqlite3
@@ -151,13 +153,29 @@ class ReportBrowser:
 
     def handler(self):
         browser = self
+        browser.access_token = secrets.token_urlsafe(32)
+        cookie_name = 'compat_access_'+browser.access_token[:12]
         class Handler(BaseHTTPRequestHandler):
+            def log_message(self,*args):
+                pass
+
             def do_GET(self):
                 host = self.headers.get('Host', '').split(':')[0]
                 if host not in ('127.0.0.1', 'localhost'):
                     self.send_error(403, 'Loopback host required')
                     return
                 parsed = urlsplit(self.path)
+                token = parse_qs(parsed.query).get('token',[''])[0]
+                cookie = SimpleCookie()
+                try:
+                    cookie.load(self.headers.get('Cookie',''))
+                except Exception:
+                    self.send_error(403);return
+                value = cookie[cookie_name].value if cookie_name in cookie else ''
+                authorized = secrets.compare_digest(token,browser.access_token) or secrets.compare_digest(value,browser.access_token)
+                if not authorized:
+                    self.send_error(403,'Report access token required');return
+                self.set_access_cookie = secrets.compare_digest(token,browser.access_token)
                 route = unquote(parsed.path)
                 try:
                     if route.startswith('/api/'):
@@ -212,6 +230,9 @@ class ReportBrowser:
                 self.send_header('Content-Type', content_type)
                 if size is not None:
                     self.send_header('Content-Length', str(size))
+                if getattr(self,'set_access_cookie',False):
+                    self.send_header('Set-Cookie',cookie_name+'='+browser.access_token+'; HttpOnly; SameSite=Strict; Path=/')
+                self.send_header('Referrer-Policy','no-referrer')
                 self.send_header('X-Content-Type-Options', 'nosniff')
                 self.send_header('Cache-Control', 'no-store')
                 self.send_header('Content-Security-Policy', "default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'")
@@ -219,7 +240,7 @@ class ReportBrowser:
         return Handler
 
 
-def serve(output, port=8765, impact=None, history=None):
+def serve(output, port=0, impact=None, history=None):
     if (Path(output)/'repository-index.sqlite').is_file():
         from .repository_browser import RepositoryBrowser
         if impact is not None or history is not None:
@@ -228,11 +249,11 @@ def serve(output, port=8765, impact=None, history=None):
     else:
         browser = ReportBrowser(output, impact, history)
     server = ThreadingHTTPServer(('127.0.0.1', port), browser.handler())
-    print('Read-only report: http://127.0.0.1:' + str(server.server_port) + '/', flush=True)
+    print('Read-only report: http://127.0.0.1:' + str(server.server_port) + '/?token='+browser.access_token, flush=True)
     if impact is not None:
-        print('Impact analysis: http://127.0.0.1:' + str(server.server_port) + '/impact', flush=True)
+        print('Impact analysis: http://127.0.0.1:' + str(server.server_port) + '/impact?token='+browser.access_token, flush=True)
     if history is not None:
-        print('Historical regression: http://127.0.0.1:' + str(server.server_port) + '/history', flush=True)
+        print('Historical regression: http://127.0.0.1:' + str(server.server_port) + '/history?token='+browser.access_token, flush=True)
     try:
         server.serve_forever()
     finally:

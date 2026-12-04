@@ -12,6 +12,10 @@ SCHEMA = 'tizen-compat-summary/1'
 
 
 def save(output, summary):
+    ledger = summary.get('artifact_integrity')
+    if isinstance(ledger,dict) and 'file' not in ledger:
+        from .artifacts import publish_integrity
+        summary['artifact_integrity'] = publish_integrity(output,ledger)
     with atomic_output(output/'run-summary.json', 'w', encoding='utf-8') as stream:
         json.dump(summary, stream, ensure_ascii=False, indent=2)
         stream.write('\n')
@@ -29,6 +33,52 @@ def rootfs_counts(manifest):
             'exports': sum(sum(1 for _ in dynamic_exports(obj)) for obj in objects),
             'path_inventory_complete': manifest.get('filesystem_path_inventory_complete') is True,
             'export_coverage_percent': round(100*completed/len(applicable), 2) if applicable else None}
+
+
+def completion_checks(a,b,result,config):
+    """Completion of requested work, independent of compatibility and broad coverage."""
+    checks={}
+    def add(name,requested,ready,reason):
+        checks[name]={'status':('COMPLETE' if ready else 'PARTIAL') if requested else 'NOT_REQUESTED',
+                      'reason':reason}
+    modes=set(config['analysis']['modes'])
+    manifests=(a,b)
+    add('path_inventory',not result.get('repository'),
+        all(m.get('filesystem_path_inventory_complete') is True for m in manifests),
+        'Complete observable input paths; virtual filesystem exclusions are recorded separately.')
+    receipts=[r for side in result['execution']['collectors'].values() for name,r in side.items()
+              if name!='rpm' and r.get('applicable') is not False]
+    add('collectors',bool(receipts),all(r.get('status')=='COMPLETE' for r in receipts),
+        'Every applicable requested non-package collector needs a successful execution receipt.')
+    objects=[o for m in manifests for o in m['elf_objects'] if o.get('elf_runtime_role')!='DEBUG_ONLY'
+             and o.get('export_inventory_status')!='NOT_APPLICABLE']
+    add('export_inventory','abi' in modes and bool(objects),
+        all(o.get('export_inventory_complete') is True for o in objects),
+        'Applicable dynamic-export inventories must be complete.')
+    add('lexical_headers','api' in modes and any(m.get('public_headers') for m in manifests),
+        all(m.get('header_inventory_complete') is True for m in manifests),
+        'Requested lexical declarations need a complete header inventory.')
+    inventories=[m.get('package_inventory',{}) for m in manifests]
+    package_requested='packages' in modes and (bool(result.get('repository')) or
+                        any(m.get('installed_count') is not None for m in inventories))
+    add('installed_package_inventory',package_requested,
+        all(m.get('status')=='COMPLETE' for m in inventories) if not result.get('repository') else
+        all(result['repository'][side].get('metadata_complete')==result['repository'][side].get('rpm_total')
+            for side in ('baseline','candidate')),
+        'Installed inventory is requested when a package database is observed; absent databases remain UNKNOWN observations.')
+    gates=(('loader_resolution','linking',bool(config['loader']['environments'])),
+           ('dwarf_layout','abi',bool(config['debuginfo']['roots'])),
+           ('sdk_headers','headers',bool(config['cross_compilation']['semantic_headers'] or
+              config['cross_compilation']['compilers'] or config['cross_compilation']['sysroots'] or
+              config['cross_compilation']['probes'])),
+           ('runtime','runtime',config['runtime']['enabled']),
+           ('performance','performance',config['performance']['enabled']))
+    for name,dimension,requested in gates:
+        coverage=result.get('coverage',{}).get(dimension,{})
+        ready=bool(coverage.get('applicable')) and not any(coverage.get(k,0) for k in ('unknown','unexecuted','partially_verified'))
+        add(name,dimension in modes and requested,ready,
+            'Requires an explicitly configured matching environment or provider; unrequested checks retain UNKNOWN compatibility observations.')
+    return checks
 
 
 def make_summary(a, b, result, config, objective=None, reused=False):
@@ -91,9 +141,14 @@ def make_summary(a, b, result, config, objective=None, reused=False):
         if not ready:
             completion = 'PARTIAL' if observed else 'NOT_EXECUTED'
             errors.append({'reason': 'The objective requires complete package inventories on both sides.'})
-    elif execution != 'COMPLETE' or coverage != 'COMPLETE':
-        completion = 'NOT_EXECUTED' if execution == 'NOT_EXECUTED' else 'PARTIAL'
-        errors.append({'reason': 'One or more applicable static checks lack complete evidence.'})
+    else:
+        requested = completion_checks(a,b,result,config)
+        if any(check['status']=='PARTIAL' for check in requested.values()):
+            completion = 'PARTIAL'
+            errors.append({'reason':'Requested static work lacks complete evidence.'})
+        if result['quality_gate'].get('coverage_status')=='FAIL' or result['quality_gate'].get('strict_status')=='FAIL':
+            completion = 'PARTIAL'
+
     if repo and repo.get('symbol_differences') is not None:
         stats['symbol_differences'] = repo['symbol_differences']
         if repo.get('requirements') is not None:
@@ -162,8 +217,13 @@ def make_summary(a, b, result, config, objective=None, reused=False):
                           'Review the recorded collection gaps, then repeat with complete inputs and tools.')}
     summary.update({key: result[key] for key in ('comparison_validity', 'confounders', 'build_profile','kernel_modules','provenance')
                     if key in result})
+    summary['checks'] = completion_checks(a,b,result,config) if objective=='STATIC_REPORT' else {}
+    summary['not_requested_checks'] = sorted(name for name,c in summary['checks'].items() if c['status']=='NOT_REQUESTED')
+    summary['filesystem_exclusions'] = {side:m.get('filesystem_exclusions',{}) for side,m in zip(('baseline','candidate'),(a,b))}
     summary['required_checks_not_executed'] = sorted(name for name,counts in result.get('coverage',{}).items()
             if not counts.get('excluded') and counts.get('unexecuted',0))
+    if objective=='STATIC_REPORT':
+        summary['required_checks_not_executed'] = sorted(name for name,c in summary['checks'].items() if c['status']=='PARTIAL')
     from .image_verdicts import candidate_verdict, prebuilt_verdict
     summary['verdicts'] = {'prebuilt_binary_risk':prebuilt_verdict(result,stats,config),
                            'candidate_self_consistency':candidate_verdict(b,config,
