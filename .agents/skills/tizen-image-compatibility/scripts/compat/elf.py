@@ -299,6 +299,41 @@ def import_only_duplicates(obj, names):
                     if normalized_symbol_name(s['name']) in names))
 
 
+
+def mark_static_exports(obj, text):
+    """Require complete segment/section evidence before excluding static exports."""
+    if (not obj.get('complete') or obj.get('readelf_exit_code') != 0
+            or not obj.get('type','').startswith('EXEC') or obj.get('interpreter') or obj.get('needed')
+            or elf_runtime_role(text, obj['size']) not in ('RUNTIME', 'RUNTIME_WITH_DEBUG')
+            or any(row[0] in ('DYNAMIC','INTERP') for row in PROGRAM_ROWS.findall(text))
+            or any(row[2] in ('DYNAMIC','DYNSYM') or row[1] in ('.dynamic','.dynsym')
+                   for row in SECTION_ROWS.findall(text))
+            or 'Dynamic section at offset' in text or "Symbol table '.dynsym'" in text):
+        return False
+    obj.update(export_inventory_complete=False, export_inventory_status='NOT_APPLICABLE',
+               export_inventory_role='STATIC_EXECUTABLE', export_inventory_reason_code='STATIC_EXECUTABLE',
+               export_inventory_reason='Static executable has no dynamic export interface.')
+    obj['export_inventory_diagnostics'] = [code for code in obj.get('export_inventory_diagnostics',[])
+                                           if code != 'DYNSYM_ROWS_INCONSISTENT']
+    return True
+
+
+def static_exports_from_evidence(manifest, source):
+    """Reclassify older manifests only when their original readelf evidence proves it."""
+    from .report_io import evidence_path, open_payload
+    for obj in manifest['elf_objects']:
+        if (obj.get('export_inventory_reason_code') != 'DYNSYM_ROWS_INCONSISTENT'
+                or not obj.get('type','').startswith('EXEC')):
+            continue
+        for ref in obj.get('export_inventory_evidence',[])[::2]:
+            path = evidence_path(source,ref)
+            if path.is_file():
+                with open_payload(path) as stream:
+                    text = stream.read().decode('utf-8')
+                if mark_static_exports(obj,text):
+                    break
+
+
 def diagnostic_classes(stderr):
     classes = set()
     for line in stderr.splitlines():
@@ -485,6 +520,8 @@ def collect_elf(path: Path, virtual: str, tools: Tools, mode: str, *, bounded=Fa
         if obj['elf_runtime_role'] == 'DEBUG_ONLY':
             obj.update(export_inventory_complete=False, export_inventory_status='NOT_APPLICABLE',
                        export_inventory_reason='Split debug ELF has no applicable runtime exports.')
+        if not result['stderr'].strip() and not result.get('stderr_truncated'):
+            mark_static_exports(obj, result['stdout'])
         obj['resolution_metadata_complete'] = bool(obj['export_inventory_complete']
             and all(obj.get(k) for k in ('class', 'endianness', 'type'))
             and 'Dynamic section at offset' in result['stdout'])

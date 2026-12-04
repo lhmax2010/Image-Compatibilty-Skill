@@ -165,6 +165,8 @@ def main(argv: list[str] | None = None) -> int:
                 a, b = read_manifest(args.baseline_manifest), read_manifest(args.candidate_manifest)
                 for label, manifest_path, manifest in zip(('baseline', 'candidate'),
                                                            (args.baseline_manifest, args.candidate_manifest), (a, b)):
+                    from compat.elf import static_exports_from_evidence
+                    static_exports_from_evidence(manifest, manifest_path.parent)
                     original = manifest_path.parent / 'evidence'
                     if original.is_dir() and not original.is_symlink():
                         for item in original.iterdir():

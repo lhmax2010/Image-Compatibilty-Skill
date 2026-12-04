@@ -96,7 +96,8 @@ def assess_object(dim, path, obj, peer, fs, root_findings, linking_details):
     units = []
     if dim == 'abi':
         layout = [f for f in fs if f['interface'] == 'DWARF type/layout ABI']
-        if obj.get('elf_runtime_role') == 'DEBUG_ONLY':
+        if (obj.get('elf_runtime_role') == 'DEBUG_ONLY'
+                or obj.get('export_inventory_role') == 'STATIC_EXECUTABLE'):
             units.append(obligation(path + ':exports', [check('export inventory', 'NOT_APPLICABLE')]))
             units.append(obligation(path + ':type-layout', [finding_check('DWARF type/layout ABI', layout)], layout))
             return units

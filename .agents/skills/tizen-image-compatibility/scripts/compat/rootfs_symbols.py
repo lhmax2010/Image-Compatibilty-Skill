@@ -28,13 +28,14 @@ def export_rootfs_symbols(output, a, b, result, config):
                 obj = catalog.get(pair[side+'_object'])
                 if obj:
                     row.update({side+'_'+key:obj.get(key) for key in ('soname','needed','export_inventory_status','evidence')})
+                    row[side+'_role'] = obj.get('export_inventory_role', obj.get('elf_runtime_role','UNKNOWN'))
                     row.update({side+'_'+role.lower()+'s':len(symbols(obj,role)) for role in ('EXPORT','IMPORT')})
                     row.update({side+'_'+key:value for key,value in symbol_counts([obj]).items()})
             yield row
 
     csv_rows(output/'elf-symbol-summary.csv',('package_id','component','baseline_object','candidate_object')+
              tuple(side+'_'+key for side in ('baseline','candidate') for key in
-                   ('soname','needed','export_inventory_status','evidence','exports','imports','export_unique_symbol_names',
+                   ('role','soname','needed','export_inventory_status','evidence','exports','imports','export_unique_symbol_names',
                     'export_lookup_identities','import_unique_symbol_names','import_lookup_identities')),library_rows())
     detail = {'elf_pairs':pairs}
     view = {'repository':detail,'findings':result['findings']}
