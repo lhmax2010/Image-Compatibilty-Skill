@@ -285,6 +285,16 @@ def main(argv=None):
         print(json.dumps(value,ensure_ascii=False,indent=2))
         return 2 if value.get('status')=='BLOCKED' else 0
     except (OSError,ValueError,KeyError,RuntimeError) as exc:
+        if (args.command=='batch' and args.baseline_snapshot and isinstance(exc,InputError)
+                and str(exc)=='Snapshot directory inventory contains no profiles'):
+            from compat.release_batch import batch
+            destination=args.output or args.work/'snapshot-batch'
+            try:
+                batch({'schema':'tizen-release-plan/1','pairs':[]},destination,args.engine_config)
+            except Exception as receipt_error:
+                print(json.dumps(blocked_summary(None,'FAILED',receipt_error),ensure_ascii=False),file=sys.stderr)
+            print(json.dumps(blocked_summary(None,'FAILED',exc),ensure_ascii=False),file=sys.stderr)
+            return 3
         print(json.dumps(blocked_summary(None,'FAILED',exc),ensure_ascii=False),file=sys.stderr)
         return 2
 

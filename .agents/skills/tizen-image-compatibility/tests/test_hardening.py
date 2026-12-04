@@ -88,6 +88,16 @@ class Hardening(Environment):
             with patch('compat.release_batch.batch',return_value=result),redirect_stdout(io.StringIO()):
                 self.assertEqual(compat_workflow.main(['batch','--plan',str(source),'--output',str(self.base/'out')]),expected)
 
+        import compat_workflow
+        output=self.base/'empty-snapshot'
+        with patch('compat.snapshot.plan',side_effect=InputError('Snapshot directory inventory contains no profiles')),redirect_stdout(io.StringIO()),redirect_stderr(io.StringIO()):
+            code=compat_workflow.main(['batch','--baseline-snapshot','https://127.0.0.1/baseline',
+                '--candidate-snapshot','https://127.0.0.1/candidate','--work',str(self.base/'work'),
+                '--output',str(output)])
+        self.assertEqual(code,3)
+        self.assertTrue((output/'batch-summary.json').is_file())
+        self.assertTrue((output/'batch-index.html').is_file())
+
     def test_b3_remote_chunked_cut_is_per_input_failure(self):
         entry={'source':'https://127.0.0.1/fixture.tar.gz'}
         with patch('compat.release_plan.source_stream',side_effect=http.client.IncompleteRead(b'x',2)):
