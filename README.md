@@ -2,7 +2,7 @@
 
 Internal Developer Release for Linux. Compare the public interfaces required by applications built for a baseline Tizen image against a candidate image. The default Python CLI runs offline and records findings, coverage and reviewable evidence. The same directory works as an Agent Skill in Cline.
 
-Current `main` release is v1.6.1, accepted by PM.
+Current `main` development candidate is v1.7.0-rc1. The PM-accepted HQ package is v1.6.1.
 
 ## Test scope and owner review
 
@@ -62,3 +62,27 @@ Use local directories or single RPMs. Install or provide trusted host `rpm`, `rp
 ## Reading the results
 
 When failed is zero and unknown is positive, the readable candidate answer begins **No failures found** and states how many requirements could not be determined. Read **failed**, **satisfied** and **unknown** together. The machine status remains **UNKNOWN** until the unresolved requirements can be evaluated. Coverage remains partial.
+
+
+## Snapshot directory input
+
+From the current checkout, explicitly supply snapshot URLs to enable network discovery. Plan reads profile names, checksums and optional manifest metadata, and sends HEAD for archive sizes. Downloads begin in batch. The default allowed host is download.tizen.org, HTTP URLs become HTTPS, and TLS verification stays enabled. Standard environment proxies are supported without credentials or cookies.
+
+```bash
+controller=.agents/skills/tizen-image-compatibility/scripts/compat_workflow.py
+old=https://download.tizen.org/snapshots/TIZEN/Tizen/Tizen-Unified-Dev/tizen-unified-dev_20261127.020800/
+new=https://download.tizen.org/snapshots/TIZEN/Tizen/Tizen-Unified-Toolchain/tizen-unified-toolchain_20261127.023012/
+
+# One snapshot inventory.
+python3 "$controller" plan --baseline-snapshot "$old" --work snapshot-inventory
+
+# Pair two snapshots, inspect the plan, then download and analyze.
+python3 "$controller" plan --baseline-snapshot "$old" --candidate-snapshot "$new" --work snapshot-work
+python3 "$controller" batch --baseline-snapshot "$old" --candidate-snapshot "$new" --work snapshot-work --resume
+```
+
+Read the plan table and JSON under the work directory. They give exact archive bytes, cache bytes, remaining downloads, disk space and explicit unpaired reasons. `--profiles tizen-headless-armv7l,tizen-headless-aarch64` selects a subset. `--export-sources sources.json` exports ordinary source descriptors, with verified local paths for cached archives and explicit URLs for archives pending download.
+
+Batch is serial. Downloads use content-addressed storage, checksum verification and interruption-safe Range/If-Range continuation. Run the same batch with `--resume` to reuse verified archives and stages. `--max-download-bytes N` selects complete profile pairs within the budget and also limits archive bytes read, including retries. A zero budget permits cache-only processing. Missing archives and individual failures remain in the receipts while other pairs continue. Requests, validators and errors are recorded locally. Snapshot URL, ID and published checksum appear in each report's provenance.
+
+Configuration uses the `snapshot` section, including `allowed_hosts`, request and download timeouts, retries, backoff and metadata/profile limits. Cleartext loopback access is available only through the explicit fixture setting. Existing local archives, direct HTTPS archive inputs and source files retain their existing commands. Boot profiles retain their existing coverage limits.

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.7.0-rc1
+
+- Add opt-in snapshot-directory inventory, exact profile pairing, verified resumable downloads and existing batch handoff with source provenance.
+
 ## 1.6.1
 
 - Observe constrained-template encoding replacements, identify static executable export scope, and clarify partial candidate self-consistency answers.
