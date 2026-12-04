@@ -73,7 +73,7 @@ def verify_archive(entry, out):
     save(out/'identity.json',{'sha256':sha,'bytes':size})
 
 
-def select(entry, archive, out):
+def select(entry, archive, out, config=None):
     if entry['root_tree']:
         save(out/'root-tar.json',{'sha256':entry['sha256']})
         return
@@ -81,7 +81,7 @@ def select(entry, archive, out):
     if not selected or set(selected)-MOUNTS.keys():
         raise InputError('No supported mapped partition selection')
     from .tar_limits import precheck
-    precheck(archive)
+    precheck(archive,config)
     with tarfile.open(archive,'r|*') as tar:
         for member in tar:
             name = str(PurePosixPath(member.name))
@@ -198,7 +198,7 @@ def prepare_side(stages,entry,config=None):
     stored,h1 = stages.run('archive',entry,0 if local else entry['bytes'],lambda out:verify_archive(entry,out))
     archive = Path(entry['source']) if local else stored/'archive'
     parts,h2 = stages.run('partitions',[h1,entry['partitions']],entry['expanded_bytes'],
-                          lambda out:select(entry,archive,out))
+                          lambda out:select(entry,archive,out,config))
     commands = ['bwrap','debugfs','e2fsck'] if any(p['format']=='ext' for p in entry['partitions']) else []
     for kind in ('erofs','vdfs'):
         if any(p['extractable'] and p['format']==kind for p in entry['partitions']):

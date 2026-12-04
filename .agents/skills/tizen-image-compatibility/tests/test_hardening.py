@@ -168,6 +168,14 @@ assert compat_workflow.main(['batch','--plan',str(base/'json-plan/plan.json'),'-
                 with self.assertRaisesRegex(InputError,'TAR_HEADER_LIMIT_EXCEEDED'):
                     Image(path,self.workspace,self.tools,'fixture')
 
+        # The same configured limit applies in the release/snapshot partition stage.
+        info=tarfile.TarInfo('metadata');info.type=tarfile.GNUTYPE_LONGNAME;info.size=512
+        path=self.base/'configured.tar';path.write_bytes(info.tobuf()+b'x'*512+b'\0'*1024)
+        config=copy.deepcopy(self.config);config['analysis']['max_tar_long_header_bytes']=256
+        entry=dict(root_tree=False,partitions=[dict(name='rootfs.img',extractable=True,bytes=1,format='ext')])
+        with self.assertRaisesRegex(InputError,'TAR_HEADER_LIMIT_EXCEEDED'):
+            release_stages.select(entry,path,self.base,config)
+
     def test_e1_browser_token_cookie_and_host(self):
         browser=ReportBrowser.__new__(ReportBrowser)
         browser.output=self.output;browser.impact=browser.history=None
