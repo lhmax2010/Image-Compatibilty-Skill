@@ -83,6 +83,14 @@ class StaticTests(Environment):
         obj=self.collect_text(STATIC)
         self.assertEqual(obj['export_inventory_status'],'NOT_APPLICABLE')
         self.assertEqual(obj['export_inventory_reason_code'],'STATIC_EXECUTABLE')
+        from compat.rootfs_symbols import export_rootfs_symbols
+        import csv
+        report = dict(package_results=[], findings=[], symbol_differences_mode='all')
+        export_rootfs_symbols(self.base, {'elf_objects':[obj]}, {'elf_objects':[obj]}, report, self.tools.config)
+        with (self.base/'elf-symbol-summary.csv').open() as stream:
+            detail = next(csv.DictReader(stream))
+        self.assertEqual(detail['baseline_role'],'STATIC_EXECUTABLE')
+        self.assertEqual(detail['candidate_role'],'STATIC_EXECUTABLE')
         self.assertNotIn('DYNSYM_ROWS_INCONSISTENT',obj['export_inventory_diagnostics'])
         old=self.collect_text(STATIC)
         old.update(export_inventory_status='UNKNOWN',export_inventory_reason_code='DYNSYM_ROWS_INCONSISTENT')

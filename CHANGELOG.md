@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.6.1
+
+- Observe constrained-template encoding replacements, identify static executable export scope, and clarify partial candidate self-consistency answers.
+
 ## 1.6.0
 
 - Publish the PM-authorized HQ package following rc9 verification.
