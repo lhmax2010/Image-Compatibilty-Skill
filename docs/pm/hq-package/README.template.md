@@ -15,6 +15,10 @@ Compare a baseline build with a candidate on Linux. The offline workflow examine
 
 Use Linux, Python 3.10 or later, and GNU readelf. RPM payload analysis additionally needs RPM query and extraction tools. The demo needs GCC, G++ and binutils. YAML configuration needs PyYAML. Optional tools include filesystem extractors, c++filt for review priority, and abidiff for DWARF evidence. The offline comparison runs unprivileged.
 
+### Optional demangler
+
+Recommend `llvm-cxxfilt` for current constrained-template encodings. Discovery prefers `llvm-cxxfilt`, then numbered variants in descending version order, then `c++filt`. Set `tools.demangler` to an explicit executable path to override discovery; the existing `tools.c++filt` override is also honored. Returned names that remain encoded are counted, with a coverage note explaining that MANGLING_CHANGED may be incomplete. The selected path and version appear in provenance and the review-priority note.
+
 ## 3. Quick start
 
 ```bash

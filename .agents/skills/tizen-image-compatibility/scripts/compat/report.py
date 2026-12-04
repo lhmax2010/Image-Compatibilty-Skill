@@ -190,6 +190,8 @@ def generate(output: Path, a: dict[str, Any], b: dict[str, Any], results: dict[s
     from .review_priority import prioritize
     priority = prioritize(results['findings'],a,b,results.get('repository',{}).get('elf_pairs',[]),tools,output)
     results.setdefault('review',{}).update(priority)
+    if 'provenance' in results:
+        results['provenance']['demangler'] = priority['demangler']
     review_groups = weak_review.export(output, results['findings'], tools, write_csv=report['csv'], predecoded=True)
     review_classes = Counter(row['cxx_class'] for rows in review_groups.values() for row in rows)
     review_libraries = sorted(review_groups, key=lambda key: (review_groups[key][0].get('priority_tier',3),-len(review_groups[key]),key))
@@ -362,6 +364,8 @@ def generate(output: Path, a: dict[str, Any], b: dict[str, Any], results: dict[s
                       markdown_text(scope_counts['by_original_reason'])]
             if results.get('test_binaries')!='exclude':
                 lines += [''] + [f"- `{markdown_text(row['path'])}` · {row['findings']}" for row in scope_objects]
+        if results.get('review', {}).get('priority_note'):
+            lines += ['', 'Review priority: '+markdown_text(results['review']['priority_note']), '']
         if results.get('review', {}).get('pending'):
             lines += ['', '## '+weak_review.TITLE, '', *weak_review.RATIONALES, '',
                       'Counts by C++ class', '', '| C++ class | Count |', '| --- | ---: |',
@@ -444,6 +448,8 @@ def generate(output: Path, a: dict[str, Any], b: dict[str, Any], results: dict[s
                                  ['Path','Findings','Original reasons'])
                 if len(scope_objects)>200:
                     content += '<p>First 200 objects shown. Full records are in the machine-readable report.</p>'
+        if results.get('review', {}).get('priority_note'):
+            content += '<p>Review priority: '+html_text(results['review']['priority_note'])+'</p>'
         if results.get('review', {}).get('pending'):
             content += '<h2>'+html_text(weak_review.TITLE)+'</h2>'+''.join('<p>'+html_text(text)+'</p>' for text in weak_review.RATIONALES)
             content += '<p>Counts by C++ class</p>' + table(sorted(review_classes.items()), ['C++ class', 'Count'])

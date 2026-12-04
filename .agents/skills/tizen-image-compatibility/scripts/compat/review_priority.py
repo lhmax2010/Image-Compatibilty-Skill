@@ -1,15 +1,47 @@
 """Order existing review groups without changing owner decisions or finding IDs."""
 from collections import Counter, defaultdict
 import tempfile
+import os
+from pathlib import Path
+import re
 
 from .elf import dynamic_exports
 
 
+
+def select_demangler(tools):
+    if tools is None:
+        return None
+    for key in ('demangler', 'c++filt'):
+        if key in tools.config['tools']:
+            return tools.path(key)
+    if binary := tools.path('llvm-cxxfilt'):
+        return binary
+    versions = set()
+    for directory in os.get_exec_path():
+        try:
+            versions.update(p.name for p in Path(directory or '.').glob('llvm-cxxfilt-*')
+                            if re.fullmatch(r'llvm-cxxfilt-[0-9]+',p.name))
+        except OSError:
+            continue
+    for name in sorted(versions,key=lambda n:int(n.rsplit('-',1)[1]),reverse=True):
+        if binary := tools.path(name):
+            return binary
+    return tools.path('c++filt')
+
+
 def demangle(names, tools, directory):
     names = sorted(n for n in names if n.startswith('_Z') and '\n' not in n and '\r' not in n)
-    binary = tools.path('c++filt') if tools else None
+    binary = select_demangler(tools)
+    info = dict(path=binary, version=[], status='NOT_EXECUTED', names=len(names), undemangled_names=0)
+    if tools is not None:
+        tools.review_demangler = info
     if not binary:
-        return {}, 'c++filt unavailable; all review groups are tier 3.'
+        return {}, 'Demangler unavailable; all review groups are tier 3.'
+    version = tools.run([binary,'--version'],max_capture_bytes=8192)
+    info['version'] = version['stdout'].strip().splitlines()[:6]
+    info['version_status'] = ('UNKNOWN' if version['returncode'] or version.get('stdout_truncated')
+                              or version.get('stderr_truncated') else 'COMPLETE')
     decoded = {}
     for start in range(0,len(names),2048):
         batch = names[start:start+2048]
@@ -18,10 +50,17 @@ def demangle(names, tools, directory):
             stream.seek(0)
             result = tools.run([binary],stdin=stream,max_capture_bytes=8*1024**2,full_output=True)
         lines = result['stdout'].splitlines()
-        if result['returncode'] or result.get('stdout_truncated') or len(lines)!=len(batch):
+        if (result['returncode'] or result.get('error') or result.get('stdout_truncated')
+                or result.get('stderr_truncated') or len(lines)!=len(batch) or any(not line.strip() for line in lines)):
+            info['status'] = 'FAILED'
             return {}, 'Demangling incomplete; all review groups are tier 3.'
         decoded.update((n,v) for n,v in zip(batch,lines) if n!=v)
-    return decoded,None
+        info['undemangled_names'] += sum(n==v for n,v in zip(batch,lines))
+    info['status'] = 'PARTIAL' if info['undemangled_names'] else 'COMPLETE'
+    note = (f"{info['undemangled_names']} names could not be demangled by {binary}; "
+            "MANGLING_CHANGED may be incomplete. Install llvm-cxxfilt for full coverage."
+            if info['undemangled_names'] else None)
+    return decoded,note
 
 
 
@@ -82,6 +121,11 @@ def prioritize(findings,a,b,pairs,tools,output):
             originals[f['id']] = original.partition('@')[0]
             names.add(originals[f['id']])
     decoded,note = demangle(names,tools,output)
+    info = getattr(tools,'review_demangler',{}) if tools is not None else {}
+    if info.get('status') in ('COMPLETE','PARTIAL'):
+        candidate_names = set().union(*candidates.values()) if candidates else set()
+        info['undemangled_candidate_names'] = len(candidate_names - decoded.keys())
+        info['undemangled_removed_names'] = len({n for n in originals.values() if n.startswith('_Z') and '\n' not in n and '\r' not in n} - decoded.keys())
     by_label = {}
     by_template = {}
     for component, symbols in candidates.items():
@@ -112,9 +156,12 @@ def prioritize(findings,a,b,pairs,tools,output):
     tiers = Counter()
     for group in groups.values():
         tier = 3
-        if not note and group[0]['package'] in public:
+        if decoded and all(r.get('demangled') for r in group) and group[0]['package'] in public:
             tier = 2 if all(r.get('symbol_tag')=='MANGLING_CHANGED' for r in group) else 1
         for r in group:
             r['priority_tier'] = tier
         tiers[tier] += 1
-    return {'tier_counts':dict(tiers),'coverage_note':note}
+    identity = ('Demangler: ' + str(info['path']) + ' — ' + ' / '.join(info['version'])
+                if info.get('path') else 'Demangler unavailable')
+    return {'tier_counts':dict(tiers),'coverage_note':note,'demangler':info,
+            'priority_note': identity + ('. '+note if note else '')}

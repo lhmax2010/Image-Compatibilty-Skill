@@ -23,6 +23,13 @@ across kinds. A symbol decision overrides its group. The `policy` settings
 `executable_export_removal` accept `review` or `incompatible`.
 [Scope, CSVs and review settings](.agents/skills/tizen-image-compatibility/references/workflow.md#wp-6-test-scope-and-owner-review)
 
+## Requirements
+
+Python 3.10+ on Linux and GNU readelf are required.
+### Optional demangler
+
+Recommend `llvm-cxxfilt` for current constrained-template encodings. Discovery prefers `llvm-cxxfilt`, then numbered variants in descending version order, then `c++filt`. Set `tools.demangler` to an explicit executable path to override discovery; the existing `tools.c++filt` override is also honored. Returned names that remain encoded are counted, with a coverage note explaining that MANGLING_CHANGED may be incomplete. The selected path and version appear in provenance and the review-priority note.
+
 ## Start here
 
 1. Get the approved internal v1.5.2 archive and checksum. Extract the complete `tizen-image-compatibility` directory.
