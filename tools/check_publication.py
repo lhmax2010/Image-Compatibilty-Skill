@@ -4,7 +4,7 @@ import re
 import os
 import subprocess
 
-PERSONAL=re.compile(rb'/(?:home|Users)/([A-Za-z0-9_.-]+)/')
+PERSONAL=re.compile(rb'/(?:home|Users)/([^/\r\n]+)/')
 SYNTHETIC={b'sample',b'fixture',b'test'}
 
 

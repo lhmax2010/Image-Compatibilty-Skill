@@ -112,6 +112,10 @@ class DeliveryTests(unittest.TestCase):
     def test_f1_tracked_publication_guard(self):
         import subprocess
         subprocess.run(['python3','tools/check_publication.py'],check=True)
+        import runpy
+        rule=runpy.run_path('tools/check_publication.py')['PERSONAL']
+        for account in ('fixture+domain','unicode-fixture-用户','First Last'):
+            self.assertIsNotNone(rule.search(('/'+'home/'+account+'/file').encode()))
 
     def test_f5_issue_status_and_optional_skip_register(self):
         text=Path('docs/pm/ISSUE_REGISTER.md').read_text()
