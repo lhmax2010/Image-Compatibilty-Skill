@@ -1,8 +1,9 @@
 """Independent compatibility outcome and explicit required-check completeness (1.2)."""
-from collections import defaultdict
+from collections import Counter,defaultdict
 import os
 from .core import DIMENSIONS, SEVERITIES
 from .elf import copy_relocation_check, dynamic_exports, symbol_identity,classified_malformed
+from .observation import valid_reason_code
 
 SECTIONS = {'elf': 'elf_objects', 'abi': 'elf_objects', 'linking': 'elf_objects', 'api': 'public_headers',
             'headers': 'public_headers', 'compiler_runtime': 'runtime_libraries', 'kernel': 'kernel',
@@ -33,6 +34,8 @@ def merge_check(left, right, reason):
     ids = sorted(set(left.get('finding_ids', [])) | set(right.get('finding_ids', [])))
     if ids:
         merged['finding_ids'] = ids
+    reasons=Counter(left.get('reason_counts',{}));reasons.update(right.get('reason_counts',{}))
+    if reasons:merged['reason_counts']=dict(reasons)
     return merged
 
 
@@ -88,14 +91,34 @@ def finding_check(name, findings):
     result = check(name, combined(f['status'] for f in fs), [e for f in fs for e in f.get('evidence', [])],
                    'Missing/unsupported check' if not fs else '', bool(fs))
     # A confirmed failure alongside unknown evidence is still partially verified.
-    if any(f['status'] == 'UNKNOWN' for f in fs): result['verification'] = 'PARTIAL'
+    if any(f['status'] == 'UNKNOWN' for f in fs):
+        result['verification'] = 'PARTIAL'
+        result['reason_counts']=dict(Counter(coverage_reason(f) for f in fs if f['status']=='UNKNOWN'))
     return result
 
 
-def gap_reasons(dimension, info):
+def coverage_reason(item):
+    reason=item.get('reason_code')
+    if reason=='EXPORT_INVENTORY_INCOMPLETE' and not item.get('export_inventory_guarded'):
+        return 'EXPORT_COLLECTION_INCOMPLETE'
+    return reason if valid_reason_code(reason) else 'OBSERVATION_REASON_UNAVAILABLE'
+
+
+def missing_check_reason(dimension,name):
+    if name=='inventory':return dimension.upper()+'_INVENTORY_UNAVAILABLE'
+    if name=='behavior/semantic verification':return 'BEHAVIOR_NOT_VERIFIED'
+    if dimension=='abi':
+        if name=='DWARF type/layout ABI':return 'DWARF_EVIDENCE_MISSING'
+        if name in ('collection','export inventory'):return 'EXPORT_COLLECTION_INCOMPLETE'
+        return 'ABI_CONTRACT_NOT_VERIFIED'
+    if dimension=='api':
+        return 'PUBLIC_HEADER_NOT_OBSERVED' if name=='header availability' else 'HEADER_SEMANTICS_NOT_VERIFIED'
+    if dimension=='elf':return 'ELF_METADATA_UNVERIFIED'
+    return 'LOADER_EVIDENCE_MISSING' if dimension=='linking' else dimension.upper()+'_EVIDENCE_MISSING'
+
+
+def gap_reasons(dimension, info, unknown_reasons=None):
     """Count incomplete required evidence, never image-controlled check names."""
-    from collections import Counter
-    from .observation import valid_reason_code
     counts=Counter()
     if info['excluded']:return {}
     for unit in info['units']:
@@ -104,13 +127,16 @@ def gap_reasons(dimension, info):
         for item in unit['required_checks']:
             if item['verification'] in ('COMPLETE','NOT_APPLICABLE'):continue
             gaps+=1;reason=item.get('reason','');name=item['id']
-            code=(reason if valid_reason_code(reason) else
-                'DWARF_EVIDENCE_MISSING' if dimension=='abi' and name=='DWARF type/layout ABI' else
-                'EXPORT_INVENTORY_INCOMPLETE' if dimension=='abi' else
-                'LOADER_EVIDENCE_MISSING' if dimension=='linking' else
-                dimension.upper()+'_EVIDENCE_MISSING')
-            counts[code]+=1
-        if not gaps:counts['UNKNOWN_CONTRACT_OBSERVATION']+=1
+            observed=item.get('reason_counts',{})
+            if observed:counts.update(observed)
+            if valid_reason_code(reason):
+                counts['EXPORT_COLLECTION_INCOMPLETE' if reason=='EXPORT_INVENTORY_INCOMPLETE' else reason]+=1
+            elif not observed:counts[missing_check_reason(dimension,name)]+=1
+        if not gaps:
+            observed=Counter(unknown_reasons[ident] for ident in unit.get('finding_ids',[]) if ident in (unknown_reasons or {}))
+            counts.update(observed or {'OBSERVATION_REASON_UNAVAILABLE':1})
+    if not counts and (info.get('partially_verified') or info.get('unexecuted')):
+        counts['COVERAGE_DETAIL_UNAVAILABLE']=info.get('partially_verified',0)+info.get('unexecuted',0)
     return dict(counts)
 
 

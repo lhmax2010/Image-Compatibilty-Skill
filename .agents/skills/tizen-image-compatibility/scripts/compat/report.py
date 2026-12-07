@@ -7,7 +7,7 @@ import csv
 import tempfile
 from pathlib import Path
 from typing import Any
-from .coverage import coverage_report,gap_reasons
+from .coverage import coverage_report,gap_reasons,coverage_reason
 from .elf import INFORMATIONAL_INVENTORY,export_inventory_incomplete
 from .resources import resource_report, write_resource_csvs
 from .artifacts import record_report_artifact
@@ -91,7 +91,9 @@ def build_results(a: dict[str, Any], b: dict[str, Any], findings: list[dict[str,
     scope_counts, scope_objects = test_scope.summary(findings)
     coverage, gate = coverage_report(*views, findings, tests, matrix, config, linking_details=linking_details,
                                      test_scope=test_scope)
-    for dimension,info in coverage.items():info['partial_reasons']=gap_reasons(dimension,info)
+    unknown_reasons={f['id']:coverage_reason(f) for f in findings if f['status']=='UNKNOWN' and f.get('scope')!='TEST'}
+    for dimension,info in coverage.items():info['partial_reasons']=gap_reasons(dimension,info,unknown_reasons)
+    del unknown_reasons
     units = [unit for dimension in coverage.values() for unit in dimension['units']]
     duplicate_checks = sum(check.get('occurrences', 1) > 1 for unit in units for check in unit['required_checks'])
     unit_failures = Counter(unit['failure_class'] for unit in units if 'failure_class' in unit)

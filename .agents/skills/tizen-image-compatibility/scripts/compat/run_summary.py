@@ -324,7 +324,7 @@ def make_summary(a, b, result, config, objective=None, reused=False):
         requested[name]={'status':'PARTIAL'}
     summary['execution']={'status':execution,'partial_reasons':partial_reasons(requested,a,b,result)}
     reasons={dim:{'status':'PARTIAL' if info['partially_verified'] else 'NOT_EXECUTED',
-                  'by_reason':info['partial_reasons'],'count_unit':'incomplete_required_checks_or_unknown_units'}
+                  'by_reason':info['partial_reasons'],'count_unit':'unknown_observations_in_required_checks_or_missing_checks'}
              for dim,info in result['coverage'].items() if info.get('partial_reasons')}
     if coverage!='COMPLETE' and not reasons:
         reasons['aggregate']={'status':coverage,'by_reason':{'COVERAGE_EVIDENCE_MISSING':1},'count_unit':'aggregate_status'}
