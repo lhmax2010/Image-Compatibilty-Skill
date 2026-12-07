@@ -1,0 +1,55 @@
+{
+  "schema": "pre-rc4-reporting-fixes/1",
+  "baseline_commit": "b29c481bd553e62fa86311b5ee1ca4bc6310843d",
+  "tested_commit": "6dfcd6c6aec6a01169fc6d5d34702ca1babbc65c",
+  "scope_commit": "7a416b2f86d401f76822b06aae4093034dd8c82d",
+  "r17_commit": "8a98d580dc9536a09f146ff0289b656f41667cdc",
+  "r18_commit": "940350ab4093af5dcc3e1e5b17d2188977f55f5b",
+  "version_unchanged": "1.8.0-rc3",
+  "full_suite": {
+    "run": 606,
+    "pass": 593,
+    "skip": 13,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 53.055
+  },
+  "directed_tests": 11,
+  "demos": 9,
+  "markdown_clean_reports": 10,
+  "demo_summaries_independently_checked": 10,
+  "source_files_unchanged": 624,
+  "archives_unchanged": 11,
+  "package_built": false,
+  "kit_changed": false,
+  "target_binaries_executed": 0,
+  "r16_status": "AWAITING_PM_EVIDENCE",
+  "native_rc3_context": "PM_SUPPLIED_NOT_A_LOCAL_NATIVE_RERUN",
+  "checks": {
+    "compileall": true,
+    "publication": true,
+    "whitespace": true,
+    "rootfs_database_query": "REAL_HOST_QUERY_PRIVATE_FIXTURE",
+    "native_vendor_extraction": "NOT_RUN",
+    "incompatible_finding_rules": "UNCHANGED",
+    "finding_identity_status_reason": "UNCHANGED"
+  },
+  "log_sha256": {
+    "source-final.log": "ab9e905e838432354d40c4a40391410d6433b130eadfd2be02e6e4cb4df1ad27",
+    "demos.log": "9dffa25abf17a32e40c47b0d082a2f352a621014c48ea1144d97613c95874998",
+    "final-controls.log": "033f3c47f50837f503b1161521720b70fd34988981855831d6fac520641eb7dc",
+    "source-minimal.log": "d6dd49d9d573513c6835225f77c02014b2a5c263de1bfcfdb1c4c86860fb2cc5"
+  },
+  "unchanged_distribution": {
+    "package_sha256": "ad6056084bee90f86376d4b6ba60eda70bc4335115b4250f83c8e2fe83e672ee",
+    "kit_sha256": "a3b93a21de49e8c6a8a488542b34486dd3c38aecc38125eeae68ced8db821f3c"
+  },
+  "minimal_path_suite": {
+    "run": 606,
+    "pass": 587,
+    "skip": 19,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 49.748
+  }
+}
