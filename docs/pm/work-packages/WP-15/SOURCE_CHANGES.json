@@ -1,0 +1,321 @@
+{
+  "baseline_commit": "26ff5f2fd428c7392e34b3e41b0c489dfe20797b",
+  "build_commit": "051efa3d441d5b6dae5aa87818d543357616f370",
+  "changed_files": [
+    {
+      "path": ".agents/skills/tizen-image-compatibility/SKILL.md",
+      "bytes": 6892,
+      "sha256": "c82346e2c0ee6efe4aeec2aeedc7bb4c2005c7e2c881fc3621c29cdaa41564d6"
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/VERSION",
+      "bytes": 10,
+      "sha256": "fc872db26e204e56352ba51d745c9d1fbc7ff167df0b84b0983a08bcdf5b7754"
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/config.yaml",
+      "bytes": 4732,
+      "sha256": "0eddc2ea66b0a2b20e4ec6f27bbf07c89bb9b6c3fbfe26ffeaea6afd6c7e13ef"
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/references/QUICK_START.md",
+      "bytes": 3673,
+      "sha256": "1e0396cbe5128ceb6359a96b8cdba63da7cfc307b8773d22702a45a0bc04b86a"
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/references/USER_GUIDE.md",
+      "bytes": 15696,
+      "sha256": "63233982fbd3ff72dc727d4a04922cb432d516d159e5a2be77123903762e33b7"
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/references/correctness.md",
+      "bytes": 29950,
+      "sha256": "7e2079757e726a7678259937135ba1ef03a036161a26e3f22a5b5672cfccca14"
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/references/execution.md",
+      "bytes": 14168,
+      "sha256": "d2a095027b8ab1939441c47854cc8da331ac4a682362c5380c77f11ffe86b79c"
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/references/image_preparation.md",
+      "bytes": 10919,
+      "sha256": "0c0b5e7379b9421507dac45fb3c4519b12c028eaa7b0e6d3cd1a5eabe9b92016"
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/references/workflow.md",
+      "bytes": 19995,
+      "sha256": "b6d255dbb27792caa4d16e03b9eaa3b0da07c3f0e5e18c81ce2bce37850ec248"
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/scripts/compat/agent_view.py",
+      "bytes": 946,
+      "sha256": "ebbb163b57d1345a498f57143f694055b81b11a43fd98d05071fc9dc55eabc31"
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/scripts/compat/assembly.py",
+      "bytes": 19090,
+      "sha256": "d0e73b6d6ff424bfce32b9b1ba231b4a4c969f5b1ec16d1b70d8ce4279775614"
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/scripts/compat/collect.py",
+      "bytes": 25884,
+      "sha256": "fc20c6cbef49724cca7eb532aebae919fd41822247a45f1dd5712e96969135a2"
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/scripts/compat/compare.py",
+      "bytes": 28008,
+      "sha256": "2d3cae4638ed14145b6499c1f816021ff63b98b6d322fd27c69b3948c627a6a1"
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/scripts/compat/core.py",
+      "bytes": 54964,
+      "sha256": "134e6f41212ed47249e454c30316682beabd0ffbab23100fcff61e0a6f866e6b"
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/scripts/compat/coverage.py",
+      "bytes": 17861,
+      "sha256": "95961cf104af4649dd74ed9635150ccf4a6fbe502bfe78be3d4a43a14c3f3e89"
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/scripts/compat/elf.py",
+      "bytes": 48214,
+      "sha256": "c2fc989e24be27c0e03ba1bdd1f86732441bf9cb434323e590c3aade3aabddb2"
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/scripts/compat/image_verdicts.py",
+      "bytes": 7081,
+      "sha256": "fc7b2f3f8ebf2bd14e26596ab562cb4dd8fe64313d8e27cc45273f6d4ad65780"
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/scripts/compat/images.py",
+      "bytes": 18146,
+      "sha256": "dfa22bc48ef9662b85e9faa3ccd85c53ac74e69f8a41c5a1978d9551ad8fefca"
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/scripts/compat/preparation.py",
+      "bytes": 26186,
+      "sha256": "9126b62e7211d53fb812668d683f9bd5db8da9acbc2e2439c4fd86fabd68a3a1"
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/scripts/compat/release_batch.py",
+      "bytes": 9698,
+      "sha256": "f0767bbc52360af0c636d877a6f5abd1510c9bff008fbd0c55d54f4921e675ca"
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/scripts/compat/report.py",
+      "bytes": 43307,
+      "sha256": "b6b033b125c8851e21beefd068140183fb67705a85bcbfac9b97d63f4c20e847"
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/scripts/compat/report_symbols.py",
+      "bytes": 18577,
+      "sha256": "5ab72c9f697ebfd8fee16f6a68191f7d3aab527e1ed9b66500b5b9a8dd836509"
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/scripts/compat/report_text.py",
+      "bytes": 2338,
+      "sha256": "d065362c1934dfdd3ec13851b2ef72197a793c24be3ae32f7098951e8affa5a8"
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/scripts/compat/repository.py",
+      "bytes": 30534,
+      "sha256": "14df9486a0f33e743ff054029fba0358cf455918b5d13c9268e5c3c76c5d95b3"
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/scripts/compat/review_priority.py",
+      "bytes": 9724,
+      "sha256": "569362dcb9680185bf9183730d40ec06e482f87f34706c5ae078f8344e164563"
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/scripts/compat/rpm_payload.py",
+      "bytes": 18310,
+      "sha256": "5063a8420d966029991f7ea337e1341604a2676641bc97077f4a86231e0fb453"
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/scripts/compat/run_summary.py",
+      "bytes": 25537,
+      "sha256": "ca0960b52fd2fb9cef124f3ac4f41bd45e750429cba2bd7e0183f406c4896670"
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/scripts/compat/runtime_authorization.py",
+      "bytes": 2057,
+      "sha256": "f4612ed5ab970ba95f5b31f95af3c3ac69ba369ffc77d7e71bbc9073472febb8"
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/scripts/compat/snapshot.py",
+      "bytes": 25610,
+      "sha256": "2bf82ad69f70ada902fa99e838d5de549e798ff135e4b653dd71be7a24305eda"
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/scripts/compat/testing.py",
+      "bytes": 29770,
+      "sha256": "6ca95c3d01f5e51598ad11ec43a140c97e35e2595aa625f314cdb707bee175b1"
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/scripts/compat/trusted_extractor.py",
+      "bytes": 19474,
+      "sha256": "7679a8ade8d13b4cde53fb450fe47e337c4523e85a6f6486b6678b4afb825b4e"
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/scripts/compat/weak_review.py",
+      "bytes": 11909,
+      "sha256": "b3b818fc357e953c8336e520894462065e42146e7caf336bf1af1df03762e1d7"
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/scripts/compat/workflow_receipts.py",
+      "bytes": 7251,
+      "sha256": "bd0bd354fdc66bf5ded948d215915e58e60455829c739515d140e15d160a1690"
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/scripts/compat_workflow.py",
+      "bytes": 17456,
+      "sha256": "ee4cf367b80e7cc13373c5089ad35e2c3c349639ec22d3d7b17a7e5534ce7c28"
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/scripts/prepare_image.py",
+      "bytes": 3869,
+      "sha256": "09e2776f2d72498aee13974e590f6a2122fb9d12bd3e9af843c380a136117fc8"
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/scripts/tizen_compat.py",
+      "bytes": 24970,
+      "sha256": "1d4ffb0690eae26285180390cffb5ef704ef27cb7ced5e6af1385b64102b286f"
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/scripts/vd_validate.py",
+      "bytes": 20558,
+      "sha256": "952adbe39c54d52b520757254f486e50bc7b79074a8b8ab37788942a04fbeb21"
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/scripts/wp15_vd_validate.sh",
+      "bytes": 625,
+      "sha256": "4c2197b1f54ade1d0ecd29a1b27ebf7164fd12e028facf4d0ca755202a929dba"
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/tests/test_correctness.py",
+      "bytes": 30468,
+      "sha256": "9e52fce6abba05eb9c81ec7dc3295d061cba086f93a3df3c2a317b813f9f858e"
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/tests/test_execution.py",
+      "bytes": 8021,
+      "sha256": "81e23ca2042150e57a843199b3502e7ed31737b42d1aa2e4e0b53de8df473d87"
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/tests/test_final_release.py",
+      "bytes": 19219,
+      "sha256": "50dc6b8935dd3c930ba315b9c122bd251bd8784d6553ca92705a88065d138e3a"
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/tests/test_framework.py",
+      "bytes": 22776,
+      "sha256": "d0534753c9ffaca45c66197912df8c25e4cdbf478dca7b80feec7f56026dac35"
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/tests/test_hardening.py",
+      "bytes": 21835,
+      "sha256": "e632b64711bfc8dfb55eaaf0ab4940fad1ee57ec8704cee753c3ee772accddfb"
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/tests/test_native_validation.py",
+      "bytes": 9095,
+      "sha256": "3e19f8b566c34adff75659f4b02d19c732290dcf011c589c06958eab0adb9e09"
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/tests/test_release_review.py",
+      "bytes": 13263,
+      "sha256": "484bc52ceea94f82683b77df4e1f6e3fc7c387a23a1cd1f47f26659ea9ebf24e"
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/tests/test_trusted_preparation.py",
+      "bytes": 19859,
+      "sha256": "cf36ae3081dc73b1017e13252be04c9a0f1e9485f18414ddb9ee0c209a95d703"
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/tests/test_wp10.py",
+      "bytes": 8204,
+      "sha256": "11fc0903dbeb062b8f1d4582873a2f62394b29769dbc078c9a8420e6cb9b00db"
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/tests/test_wp15.py",
+      "bytes": 17519,
+      "sha256": "c15dadd2dbb6a361a95c7c86029e3af1b079d32ee726fa2ec5c27af1ab89eb57"
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/tests/test_wp15_inventory.py",
+      "bytes": 12607,
+      "sha256": "c2be347b902368affd2a3b42abbc440cdd9d4747be2f42081e4064f23fbc3134"
+    },
+    {
+      "path": "CHANGELOG.md",
+      "bytes": 8787,
+      "sha256": "70bc93e6e39718ce7c9e105964935f577886ec4c1058e85bdceb7f1e9e99477f"
+    },
+    {
+      "path": "QUICK_START.md",
+      "bytes": 4380,
+      "sha256": "40a1d6d0a24c2134a179c81bb0e7b739264af72e56f28c62bf046b127f6ecf82"
+    },
+    {
+      "path": "README.md",
+      "bytes": 10136,
+      "sha256": "f7cd4876daec8cd21ad69cdfd74c55517081d2bbae7d843f968746f1e7ff16b3"
+    },
+    {
+      "path": "RELEASE_ACCEPTANCE.md",
+      "bytes": 3754,
+      "sha256": "5be50a9500e9f9e6687101b501938aba26002487d30cdfe986836f5e34dd91fd"
+    },
+    {
+      "path": "RELEASE_NOTES.md",
+      "bytes": 4042,
+      "sha256": "5a04cd15d0370f8efc9aec3d7e00cf63ce2d63974ad51633c1ec999235b30355"
+    },
+    {
+      "path": "USER_GUIDE.md",
+      "bytes": 1393,
+      "sha256": "448a75d825ade55ce0ef3cde4dd5956d235c032c16e67cea1d8ed4662277baef"
+    },
+    {
+      "path": "docs/pm/DECISIONS.md",
+      "bytes": 55395,
+      "sha256": "9b151319244f60118b2437cb0362020797cde29ca68579c00458ba8758d2d459"
+    },
+    {
+      "path": "docs/pm/ISSUE_REGISTER.md",
+      "bytes": 27811,
+      "sha256": "950f0a3a0592c42476a053b448d975788045c84df65e74c5edf67def15a8bf7c"
+    },
+    {
+      "path": "docs/pm/clinesr/wp15_vd_validate.sh",
+      "bytes": 625,
+      "sha256": "4c2197b1f54ade1d0ecd29a1b27ebf7164fd12e028facf4d0ca755202a929dba"
+    },
+    {
+      "path": "docs/pm/hq-package/README.template.md",
+      "bytes": 9778,
+      "sha256": "badcdc405a419757dc1ad4b8621db71f6ab284bee748c3e66b4eced8c4baa60c"
+    },
+    {
+      "path": "docs/pm/hq-package/build_hq_package.py",
+      "bytes": 13311,
+      "sha256": "17c33fb190ee61aee5f195500258fb4ec819357fc12d8a183c4d657f0ccca9e6"
+    },
+    {
+      "path": "docs/pm/work-packages/WP-15/ADDENDUM_G.md",
+      "bytes": 4917,
+      "sha256": "b3e223038b980e48f791e3ac43da491154b181b00ebbbee1e3562aac07194149"
+    },
+    {
+      "path": "docs/pm/work-packages/WP-15/DESIGN.md",
+      "bytes": 6155,
+      "sha256": "cfc2bb8af94dd14fef84f05f1feddc53d969cca455bc4d87831fe3d1daad64e0"
+    },
+    {
+      "path": "docs/pm/work-packages/WP-15/PROMPT.md",
+      "bytes": 9184,
+      "sha256": "47867809d93e3cd9ea5d127c37903c4147edd404acb1360e88a20d0177f8915e"
+    }
+  ]
+}

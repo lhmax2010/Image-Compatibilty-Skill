@@ -24,7 +24,7 @@ Retain the selected-tool order and override. Retry only unchanged encoded names 
 
 ## Durable workflow handoff
 
-Add a shared atomic finalization receipt used by run and both local/snapshot batch paths, including failures/interruption. Store exit.code/meaning, end state and monotonic wall time; status reads the receipt once complete. Do not replace the ownership lock with an unverified completion signal. Keep the existing 0/1/3 policy. Add incompatible-by-reason/importer and review-kind counts, plus requested partial-check reason-code counts. Empty Header targets are NOT_APPLICABLE only with complete scoped path evidence. Server-specific Header reasons remain pending PM evidence.
+Add a shared atomic finalization receipt used by run and both local/snapshot batch paths, including failures/interruption. Store exit.code/meaning, end state and monotonic wall time; status reads the receipt once complete. Do not replace the ownership lock with an unverified completion signal. Keep the existing 0/1/3 policy. Add incompatible-by-reason/importer and review-kind counts, plus requested partial-check reason-code counts. Empty Header targets are NOT_APPLICABLE only with complete scoped path evidence. The supplied server follow-up makes image Header completion explicitly requested and keeps found headers informational. The later structural diagnosis is recorded separately in ADDENDUM_G.md.
 
 Long-run guidance uses an output-local log with a pre-existing safe log-only directory; the workflow must distinguish that from an occupied report. Keep all receipt writes atomic and preserve gzip integrity ledgers. A detached terminal must not be needed to recover the exit code.
 

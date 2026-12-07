@@ -18,7 +18,7 @@ G7 changes the default for image/RUNTIME_ROOTFS lexical Header checks to NOT_REQ
 
 G8 requires reconciliation or distinct labels for all removed-export observations with importers (203) and the confirmed prebuilt-risk subset (202). Do not force counters to match different populations.
 
-G9 reports unique-content export gaps: baseline 13, candidate 3; row-consistency 5/1, version-record consistency 4/1, readelf diagnostic 1/1, and an unspecified incomplete-object count. Parser changes are prohibited until the anonymized structural server evidence arrives. No new structural evidence has been supplied yet.
+G9 reports unique-content export gaps: baseline 13, candidate 3; row-consistency 5/1, version-record consistency 4/1, readelf diagnostic 1/1, and an unspecified incomplete-object count. Parser changes are prohibited until the anonymized structural server evidence arrives. At that earlier point no structural evidence had been supplied; addendum 3 below supersedes this hold.
 
 G10 adds requirement counts by_kind and by_reason, including ALSO_UNSATISFIED_IN_BASELINE, to both the system-only and combined system/product/data kit summaries, so the contribution of the additional partition is measurable. No native component names are published.
 

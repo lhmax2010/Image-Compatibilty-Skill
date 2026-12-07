@@ -1,0 +1,212 @@
+{
+  "schema": "count-only-cached-validation/1",
+  "comparisons": [
+    {
+      "profile": "tizen-headed-armv7l",
+      "reference_version": "1.7.0",
+      "candidate_parser_commit": "3cc8fc164912f30c44437950f9cd90d79f4bef3d",
+      "reference_package_sha256": "8fcabdbab18a069ac348a5c537fb97775837ee47fc5678a0f19ae0f4379be61e",
+      "comparison": "MANIFEST_REUSE_TO_MANIFEST_REUSE",
+      "checks": {
+        "finding_identity_sha256": true,
+        "findings_by_status": true,
+        "incompatible_by_reason": true,
+        "review_groups": true,
+        "review_symbols": true,
+        "tiers": true,
+        "verdicts": true
+      },
+      "incompatible": 495,
+      "review_groups": 494,
+      "review_symbols": 36002,
+      "tiers": {
+        "weak-export-review.csv": {
+          "1": 4,
+          "3": 490
+        },
+        "weak-export-review-details.csv": {
+          "3": 35748,
+          "1": 254
+        }
+      },
+      "mangling_changed_before": {
+        "exact": 14411,
+        "template_args": 15
+      },
+      "mangling_changed_after": {
+        "exact": 14763,
+        "template_args": 72
+      },
+      "undemangled_before": {
+        "names": 223060,
+        "undemangled_names": 1329,
+        "undemangled_candidate_names": 1248,
+        "undemangled_removed_names": 81,
+        "primary_undemangled_names": null
+      },
+      "undemangled_after": {
+        "names": 223060,
+        "undemangled_names": 0,
+        "undemangled_candidate_names": 0,
+        "undemangled_removed_names": 0,
+        "primary_undemangled_names": 1329
+      },
+      "finding_identity_sha256": "2c591e87f68b40876ee1a5e4451d85c6797858059f77bda7b40e65c9b4dfdd2d",
+      "incompatible_by_reason": {
+        "EXPORT_REMOVED": 495
+      },
+      "reference_seconds": 84.74,
+      "candidate_seconds": 111.07,
+      "source_hashes": {
+        "findings.csv": "49b423243536790e8fdb5e3394f66c13771a09a65520db3499c4683889a0f222",
+        "results.json": "e37b7e860b42cd2968ac4ee0e1bf2fadcb083a5b402c5d2c02533c82741564a1",
+        "baseline-manifest.json.gz": "8338fa103366a90e4148924c0d780f2dad910a7f560560550d004e0469993299",
+        "run-summary.json": "a1934cf8dceb326a46d3814b512c5086335787ffe7532f1d9256c4d9b2189676",
+        "candidate-manifest.json.gz": "c1c2c7cce5d7d75e9029364e2cb477b647bd5cd52c3c98131138d5231b38100a"
+      },
+      "source_unchanged": true,
+      "archive_download_bytes": 0,
+      "network": "UNSHARED",
+      "copied_files_verified": 11674,
+      "scratch_limit_bytes": 3221225472
+    },
+    {
+      "profile": "tizen-headless-aarch64",
+      "reference_version": "1.7.0",
+      "candidate_parser_commit": "3cc8fc164912f30c44437950f9cd90d79f4bef3d",
+      "reference_package_sha256": "8fcabdbab18a069ac348a5c537fb97775837ee47fc5678a0f19ae0f4379be61e",
+      "comparison": "MANIFEST_REUSE_TO_MANIFEST_REUSE",
+      "checks": {
+        "finding_identity_sha256": true,
+        "findings_by_status": true,
+        "incompatible_by_reason": true,
+        "review_groups": true,
+        "review_symbols": true,
+        "tiers": true,
+        "verdicts": true
+      },
+      "incompatible": 240,
+      "review_groups": 263,
+      "review_symbols": 9198,
+      "tiers": {
+        "weak-export-review.csv": {
+          "1": 2,
+          "3": 261
+        },
+        "weak-export-review-details.csv": {
+          "3": 9031,
+          "1": 167
+        }
+      },
+      "mangling_changed_before": {
+        "exact": 4843,
+        "template_args": 10
+      },
+      "mangling_changed_after": {
+        "exact": 4855,
+        "template_args": 10
+      },
+      "undemangled_before": {
+        "names": 104647,
+        "undemangled_names": 322,
+        "undemangled_candidate_names": 318,
+        "undemangled_removed_names": 4,
+        "primary_undemangled_names": null
+      },
+      "undemangled_after": {
+        "names": 104647,
+        "undemangled_names": 0,
+        "undemangled_candidate_names": 0,
+        "undemangled_removed_names": 0,
+        "primary_undemangled_names": 322
+      },
+      "finding_identity_sha256": "dd277311a799c19f09db10500924c87d3fe5c8e83aac6cd7a6c277b92f69469d",
+      "incompatible_by_reason": {
+        "EXPORT_REMOVED": 240
+      },
+      "reference_seconds": 44.99,
+      "candidate_seconds": 39.42,
+      "source_hashes": {
+        "findings.csv": "291b7c54e049fb00beb86ba9642c99bef423076fb21689311578d4f027fd3cdc",
+        "results.json": "e54da83b2ba9422f87e2301b12259576a27de58a79102a5c141540a0224d9b5f",
+        "baseline-manifest.json.gz": "4364869cd25339a5d935f2a8873af23da81fcc69588f7557f7f82f69a8751564",
+        "run-summary.json": "4dcefd7008d3a689ec6576c669b34d3dde5842b3b78fcd1f6c2a8e731afadff0",
+        "candidate-manifest.json.gz": "a6a1a5c7c0a5bc1fe1ec5adbd37708dea25c6f4672db05365082f750a6431612"
+      },
+      "source_unchanged": true,
+      "archive_download_bytes": 0,
+      "network": "UNSHARED",
+      "copied_files_verified": 4776,
+      "scratch_limit_bytes": 3221225472
+    },
+    {
+      "profile": "tizen-headless-armv7l",
+      "reference_version": "1.7.0",
+      "candidate_parser_commit": "3cc8fc164912f30c44437950f9cd90d79f4bef3d",
+      "reference_package_sha256": "8fcabdbab18a069ac348a5c537fb97775837ee47fc5678a0f19ae0f4379be61e",
+      "comparison": "MANIFEST_REUSE_TO_MANIFEST_REUSE",
+      "checks": {
+        "finding_identity_sha256": true,
+        "findings_by_status": true,
+        "incompatible_by_reason": true,
+        "review_groups": true,
+        "review_symbols": true,
+        "tiers": true,
+        "verdicts": true
+      },
+      "incompatible": 231,
+      "review_groups": 273,
+      "review_symbols": 9400,
+      "tiers": {
+        "weak-export-review.csv": {
+          "1": 2,
+          "3": 271
+        },
+        "weak-export-review-details.csv": {
+          "3": 9233,
+          "1": 167
+        }
+      },
+      "mangling_changed_before": {
+        "exact": 4848,
+        "template_args": 10
+      },
+      "mangling_changed_after": {
+        "exact": 4860,
+        "template_args": 10
+      },
+      "undemangled_before": {
+        "names": 105307,
+        "undemangled_names": 323,
+        "undemangled_candidate_names": 319,
+        "undemangled_removed_names": 4,
+        "primary_undemangled_names": null
+      },
+      "undemangled_after": {
+        "names": 105307,
+        "undemangled_names": 0,
+        "undemangled_candidate_names": 0,
+        "undemangled_removed_names": 0,
+        "primary_undemangled_names": 323
+      },
+      "finding_identity_sha256": "fa34caa16cba016dcb4ecbb47fd8f9192812a8b4b1bbe2bf8ad44e15c722d7ca",
+      "incompatible_by_reason": {
+        "EXPORT_REMOVED": 231
+      },
+      "reference_seconds": 48.53,
+      "candidate_seconds": 42.75,
+      "source_hashes": {
+        "findings.csv": "dd855fa23fcd7c030ee8f8ad494a8faf64775e9eea21ba0749809fd8434f3b7a",
+        "results.json": "55a2b56c2d560faf78168db61992852e26bd9308c29d5b72df352dff1d00f2ef",
+        "baseline-manifest.json.gz": "fd8e2908bf836991cdcaf5a9bfa9b63dd515827bac07f451a8ac2b63a19eabc2",
+        "run-summary.json": "0ca842476b78a20915fa94613a584c282913c12846bf8488a093d74e4c61e8b8",
+        "candidate-manifest.json.gz": "c437dd49a67d63a85457667f5c24cffb75ba07064db3d7a85cad141d26fd0bd0"
+      },
+      "source_unchanged": true,
+      "archive_download_bytes": 0,
+      "network": "UNSHARED",
+      "copied_files_verified": 8555,
+      "scratch_limit_bytes": 3221225472
+    }
+  ]
+}
