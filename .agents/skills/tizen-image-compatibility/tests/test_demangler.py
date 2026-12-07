@@ -17,6 +17,12 @@ NEW = '_ZN4demo3BoxC1IiTnNSt9enable_ifIXsr3std7is_sameIT_iEE5valueEiE4typeELi0EE
 
 
 class DemanglerTests(Environment):
+    def setUp(self):
+        super().setUp()
+        # Primary-only fixtures must not acquire a decoder from the host PATH.
+        # Per-name fallback itself has separate explicit two-tool fixtures.
+        self.config['tools']['demangler_fallback']=False
+
     def fake(self, name, llvm, decode_old=True):
         path = self.base/name
         labels = {OLD:'demo::Box::Box<int, 0>(int&&)'} if decode_old else {}
@@ -71,6 +77,13 @@ class DemanglerTests(Environment):
         decoded,note=demangle({OLD,NEW,'_Zunknown'},tools,self.base)
         self.assertEqual(tools.review_demangler['undemangled_names'],1)
         self.assertIn('1 names could not be demangled',note)
+
+    def test_primary_only_fixture_does_not_scan_ambient_fallbacks(self):
+        binary=self.fake('gnu',False)
+        with patch('compat.review_priority.os.get_exec_path',side_effect=AssertionError('Ambient tool discovery')):
+            _,info,_=self.run_priority(binary)
+        self.assertEqual(info['demangler']['undemangled_names'],1)
+        self.assertIsNone(info['demangler']['fallback']['path'])
 
     def test_selection_order_numbered_variants_and_override(self):
         config=copy.deepcopy(self.tools.config)

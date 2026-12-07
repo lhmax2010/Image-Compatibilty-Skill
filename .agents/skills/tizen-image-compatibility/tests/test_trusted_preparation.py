@@ -15,6 +15,12 @@ from compat.flash import PreparationError
 class TrustedExtractorTests(Environment):
     def setUp(self):
         super().setUp()
+        # These are argv/state unit tests: capture_bounded is mocked wherever
+        # extraction is requested. Real confinement lives in NativeKitTests.
+        fake_bwrap=self.base/'argv-only-bwrap'
+        fake_bwrap.write_text('#!/usr/bin/python3\nraise SystemExit("Argv-only fixture must not execute")\n')
+        fake_bwrap.chmod(0o755)
+        self.config['tools']['bwrap']=str(fake_bwrap)
         self.bootstrap=self.base/'bootstrap'
         for name in ('bin','tmp','proc','dev'):(self.bootstrap/name).mkdir(parents=True,exist_ok=True)
         self.program=self.bootstrap/'bin/extract-fixture'
@@ -229,6 +235,14 @@ class TrustedExtractorTests(Environment):
                   '--','/bin/extract-fixture','--extract','/tmp/rootfs','/tmp/in.img']
         self.assertEqual(argv,expected)
         self.assertEqual(argv.count('--bind'),1)
+
+    def test_missing_bubblewrap_is_refused_before_execution(self):
+        from compat.trusted_extractor import extract
+        self.config['tools']['bwrap']=False
+        with patch('compat.core.Tools.capture_bounded') as capture:
+            with self.assertRaisesRegex(PreparationError,'TOOL_UNAVAILABLE'):
+                extract(self.source,'erofs',self.work,self.tools)
+            capture.assert_not_called()
 
     def test_writable_vdfs_copy_preserves_original_and_is_removed_on_success(self):
         from compat.trusted_extractor import extract

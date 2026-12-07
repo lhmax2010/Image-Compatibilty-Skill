@@ -194,7 +194,37 @@ def checks(root):
                    for p in files(root) if p!=root/'SHA256SUMS')
 
 
-def sandbox(work, cmd):
+SANDBOX_PATH='/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin'
+
+
+def restricted_tools_path(work, search_path=SANDBOX_PATH):
+    """Keep ordinary host tools while excluding optional discovery by basename."""
+    dest=work/'acceptance-bin'
+    dest.mkdir()
+    for directory in search_path.split(os.pathsep):
+        if not directory:continue
+        try:entries=sorted(Path(directory).iterdir())
+        except (FileNotFoundError,NotADirectoryError,PermissionError):continue
+        for entry in entries:
+            if entry.name=='bwrap' or entry.name.startswith('llvm-cxxfilt'):continue
+            target=dest/entry.name
+            if target.is_symlink() or target.exists():continue
+            if entry.is_file() and os.access(entry,os.X_OK):target.symlink_to(entry.absolute())
+    return dest
+
+
+MISSING_TOOLS_SUITE='''import os,shutil,sys,unittest
+from pathlib import Path
+assert shutil.which('bwrap') is None, 'bubblewrap leaked into restricted PATH'
+assert shutil.which('llvm-cxxfilt') is None, 'LLVM demangler leaked into restricted PATH'
+assert not any(p.name.startswith('llvm-cxxfilt') for d in os.get_exec_path() for p in Path(d).iterdir()), 'versioned LLVM demangler leaked'
+suite=unittest.defaultTestLoader.discover(sys.argv[1])
+result=unittest.TextTestRunner(verbosity=2).run(suite)
+raise SystemExit(0 if result.wasSuccessful() else 1)
+'''
+
+
+def sandbox(work, cmd, *, without_optional_tools=False):
     # All writable host storage is in work. The temporary namespace has no network.
     args = ['bwrap','--unshare-all','--die-with-parent','--ro-bind','/usr','/usr',
             '--ro-bind','/etc','/etc','--ro-bind','/sys','/sys','--proc','/proc','--dev','/dev']
@@ -211,7 +241,8 @@ def sandbox(work, cmd):
     args += ['--ro-bind','/usr/share','/run/readonly-share','--bind',str(share),'/usr/share']
     args += ['--bind',str(work),'/work','--size',str(4*1024**3),'--tmpfs','/tmp',
              '--dir','/var/tmp','--chdir','/work','--clearenv']
-    for k,v in {'PATH':'/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin','HOME':'/work/home',
+    path='/work/'+restricted_tools_path(work).name if without_optional_tools else SANDBOX_PATH
+    for k,v in {'PATH':path,'HOME':'/work/home',
                 'TMPDIR':'/tmp','LC_ALL':'C.UTF-8','PYTHONDONTWRITEBYTECODE':'1','PYTHONHASHSEED':'0'}.items():
         args += ['--setenv',k,v]
     subprocess.run(args+['--',*cmd],check=True)
@@ -277,6 +308,8 @@ def main():
             raise ValueError('Unexpected installed file inventory')
         verify_scripts(commit, installed)
         sandbox(work,['python3','-m','unittest','discover','-s','unpacked/'+name+'/'+SKILL+'/tests','-v'])
+        print('Acceptance: full unpacked suite without bubblewrap or LLVM demangler on PATH',flush=True)
+        sandbox(work,['python3','-c',MISSING_TOOLS_SUITE,'unpacked/'+name+'/'+SKILL+'/tests'],without_optional_tools=True)
         sandbox(work,['bash','unpacked/'+name+'/demo/run_demo.sh','/tmp/acceptance-run'])
         if checks(installed) != (root/'SHA256SUMS').read_text() or (installed/'SHA256SUMS').read_bytes() != (root/'SHA256SUMS').read_bytes():
             raise ValueError('Package changed during acceptance')

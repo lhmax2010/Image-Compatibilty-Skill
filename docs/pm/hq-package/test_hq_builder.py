@@ -1,6 +1,9 @@
 """Release checks for the installed script bytes and disclosure policy."""
 from pathlib import Path
+import os
 import shutil
+import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -8,6 +11,36 @@ import build_hq_package as builder
 
 
 class DeliveryTests(unittest.TestCase):
+    def test_restricted_path_excludes_optional_tools_and_keeps_precedence(self):
+        with tempfile.TemporaryDirectory() as temp:
+            work=Path(temp);first=work/'first';second=work/'second'
+            first.mkdir();second.mkdir()
+            for directory,names in ((first,('python3','bwrap','llvm-cxxfilt','llvm-cxxfilt-22')),
+                                    (second,('python3','readelf','llvm-cxxfilt-9'))):
+                for name in names:(directory/name).symlink_to(sys.executable)
+            result=builder.restricted_tools_path(work,os.pathsep.join(map(str,(first,second,work/'absent'))))
+            self.assertEqual({p.name for p in result.iterdir()},{'python3','readelf'})
+            self.assertEqual(os.readlink(result/'python3'),str(first/'python3'))
+
+    def test_missing_tools_suite_runs_discovery_and_propagates_failure(self):
+        with tempfile.TemporaryDirectory() as temp:
+            work=Path(temp);tools=work/'tools';tools.mkdir();tests=work/'tests';tests.mkdir()
+            case=tests/'test_fixture.py'
+            case.write_text('import unittest\nclass Fixture(unittest.TestCase):\n def test_fixture(self): self.assertTrue(True)\n')
+            argv=[sys.executable,'-c',builder.MISSING_TOOLS_SUITE,str(tests)]
+            env=os.environ|{'PATH':str(tools),'PYTHONDONTWRITEBYTECODE':'1'}
+            result=subprocess.run(argv,env=env,capture_output=True,text=True,timeout=30)
+            self.assertEqual(result.returncode,0,result.stderr)
+            self.assertIn('Ran 1 test',result.stderr)
+            case.write_text(case.read_text().replace('assertTrue(True)','assertTrue(False)'))
+            result=subprocess.run(argv,env=env,capture_output=True,text=True,timeout=30)
+            self.assertNotEqual(result.returncode,0)
+            self.assertIn('FAILED (failures=1)',result.stderr)
+            (tools/'bwrap').symlink_to(sys.executable)
+            result=subprocess.run(argv,env=env,capture_output=True,text=True,timeout=30)
+            self.assertNotEqual(result.returncode,0)
+            self.assertIn('bubblewrap leaked',result.stderr)
+
     def test_rejected_inputs(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
