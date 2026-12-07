@@ -92,3 +92,11 @@ class ReferenceAttributionTests(Environment):
         with patch.object(ref,'inventories',side_effect=inventory):result=ref.attribute(old,new,self.base)
         self.assertEqual(result['component_attribution'],'PARTIAL')
         self.assertIn('REFERENCE_INPUT_CHANGED',result['reason_counts'])
+
+    def test_same_id_cannot_silently_change_its_component(self):
+        from compat.validation_reference import attribute
+        old=self.report('old',[['same','INCOMPATIBLE','EXPORT_REMOVED','/old','','']])
+        new=self.report('new',[['same','INCOMPATIBLE','EXPORT_REMOVED','/new','','']])
+        result=attribute(old,new,self.base)
+        self.assertEqual(result['component_attribution'],'PARTIAL')
+        self.assertIn('FINDING_ID_COMPONENT_MISMATCH',result['reason_counts'])

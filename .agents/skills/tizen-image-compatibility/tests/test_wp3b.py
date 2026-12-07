@@ -87,7 +87,8 @@ Machine: Advanced Micro Devices X86-64
         self.assertEqual(result['removed_exports']['findings'],4)
         self.assertEqual(result['finding_integrity']['missing_reason_codes'],0)
         b['elf_objects'][0]['export_inventory_complete'] = False
-        incomplete = [f for f in compare_elf(a,b) if f.get('reason_code')=='EXPORT_NOT_OBSERVED']
+        incomplete = [f for f in compare_elf(a,b) if f.get('reason_code')=='EXPORT_INVENTORY_INCOMPLETE'
+                      and f.get('scope_original_reason')=='EXPORT_REMOVED']
         self.assertEqual(len(incomplete),4)
         self.assertTrue(all(f['status']=='UNKNOWN' and f.get('removal_context') for f in incomplete))
 

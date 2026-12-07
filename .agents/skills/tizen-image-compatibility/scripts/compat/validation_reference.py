@@ -93,6 +93,8 @@ def attribute(reference,current,work):
                 db.execute('PRAGMA cache_size=-8192')
                 db.execute('PRAGMA temp_store=MEMORY')  # No ORDER/GROUP sort or SQLite temp-file path is needed.
                 findings(db,roots[0],'reference',hashes);findings(db,roots[1],'current',hashes)
+                if db.execute('SELECT 1 FROM reference a JOIN current b ON a.id=b.id WHERE a.component!=b.component LIMIT 1').fetchone():
+                    raise AttributionError('FINDING_ID_COMPONENT_MISMATCH')
                 transitions={};components=set()
                 for direction,left,right in zip(directions,('reference','current'),('current','reference')):
                     groups={};total=Counter();states=Counter()
