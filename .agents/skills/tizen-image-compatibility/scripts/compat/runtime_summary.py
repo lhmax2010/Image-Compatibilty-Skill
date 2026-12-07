@@ -1,6 +1,6 @@
 """Render a sidecar report without rewriting static findings or runtime receipts."""
 from collections import Counter
-import csv
+from .report_io import csv_reader
 import html
 import json
 from pathlib import Path
@@ -17,13 +17,12 @@ def read(path):
 
 def static_summary(spec):
     root = Path(spec['directory'])
-    csv.field_size_limit(64*1024**2)
     with (root/'findings.csv').open(newline='') as f:
-        counts = Counter((row['dimension'], row['status']) for row in csv.DictReader(f))
+        counts = Counter((row['dimension'], row['status']) for row in csv_reader(f))
     package_assessments = Counter()
     with (root/'packages.csv').open(newline='') as f:
         packages = Counter()
-        for row in csv.DictReader(f):
+        for row in csv_reader(f):
             packages[row['scope']] += 1
             for dimension in ('abi', 'api', 'linking', 'overall'):
                 if row.get(dimension):

@@ -280,6 +280,8 @@ def make_summary(a, b, result, config, objective=None, reused=False):
         'collected_headers':len(m.get('public_headers',[])),
         'request_status':summary['checks'].get('lexical_headers',{}).get('status','NOT_REQUESTED')}
         for side,m in (('baseline',a),('candidate',b))}
+    summary['layout_provenance']={side:m.get('image',{}).get('layout_provenance',{'status':'NOT_RECORDED'})
+        for side,m in (('baseline',a),('candidate',b))}
     summary['not_requested_checks'] = sorted(name for name,c in summary['checks'].items() if c['status']=='NOT_REQUESTED')
     summary['filesystem_exclusions'] = {side:m.get('filesystem_exclusions',{}) for side,m in zip(('baseline','candidate'),(a,b))}
     summary['required_checks_not_executed'] = sorted(name for name,counts in result.get('coverage',{}).items()

@@ -102,6 +102,8 @@ def collect(image: Image, name: str, label: str, mode: str, tools: Tools,
         'ipc_documents': {}}
     if getattr(image, 'extraction_manifest', None):
         m['image']['extraction_manifest'] = label + '-extraction-manifest.json'
+        prepared=json.loads(image.extraction_manifest.read_text())
+        if prepared.get('layout_provenance'):m['image']['layout_provenance']=prepared['layout_provenance']
     active = set(tools.config['analysis']['modes'])
     collectors = expected_collectors(tools.config)
     input_scope = image.evidence_scope(tools.config['analysis'].get('input_scope', {}).get(label))

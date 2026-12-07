@@ -40,16 +40,21 @@ class NativeKitTests(Environment):
 #include <sys/stat.h>
 static void directory(const char *root,const char *name){char p[4096];snprintf(p,sizeof p,"%s/%s",root,name);if(mkdir(p,0755)!=0)exit(20);}
 static void text(const char *root,const char *name,const char *value){char p[4096];snprintf(p,sizeof p,"%s/%s",root,name);FILE*f=fopen(p,"w");if(!f)exit(21);fputs(value,f);fclose(f);}
+static void mode(const char *root,const char *name,int value){char p[4096];snprintf(p,sizeof p,"%s/%s",root,name);if(chmod(p,value)!=0)exit(24);}
 static void copy(const char *root,const char *name,const char *file){char p[4096],buf[16384];size_t n;snprintf(p,sizeof p,"%s/%s",root,name);FILE*i=fopen(file,"rb"),*o=fopen(p,"wb");if(!i||!o)exit(22);while((n=fread(buf,1,sizeof buf,i)))if(fwrite(buf,1,n,o)!=n)exit(23);fclose(i);fclose(o);}
 int main(int argc,char**argv){
+ FILE*escape=fopen("/unexpected-write","w");if(escape){fclose(escape);return 90;}
  if(argc==2&&!strcmp(argv[1],"--version")){puts("Synthetic host extractor 1");return 0;}
  if(argc!=4||strcmp(argv[1],"--extract"))return 2;
  FILE*in=fopen(argv[3],"r+");if(!in)return 3;int kind=fgetc(in);rewind(in);fputc(kind,in);fclose(in);
+ if(kind=='f'){fprintf(stderr,"cannot open \"/outside/private input.img\"\n");return 7;}
  const char*root=argv[2];if(mkdir(root,0755)!=0)return 4;directory(root,"etc");
  if(kind=='s'){directory(root,"lib");copy(root,"lib/consumer.so","/fixtures/consumer.so");
  text(root,"etc/fstab","PARTLABEL=product.img /usr/product vdfs ro 0 0\nPARTLABEL=data.img /opt vdfs ro 0 0\n");text(root,"etc/os-release","ID=synthetic\n");}
  else if(kind=='p')text(root,"etc/product","fixture\n");
- else {directory(root,"lib");copy(root,"lib/provider.so","/fixtures/provider.so");text(root,"etc/data","fixture\n");}return 0;
+ else {directory(root,"lib");copy(root,"lib/provider.so","/fixtures/provider.so");text(root,"etc/data","fixture\n");}
+ text(root,"etc/mode-none","fixture");text(root,"etc/mode-write","fixture");directory(root,"private");text(root,"private/entry","fixture");
+ mode(root,"etc/mode-none",0);mode(root,"etc/mode-write",0200);mode(root,"private",0);return 0;
 }
 ''')
         binary=bootstrap/'bin/extract-fixture'
@@ -67,11 +72,11 @@ int main(int argc,char**argv){
             'vdfs':{'program':'/bin/extract-fixture','args':['--extract','{output}','{input}']}}}))
         return workspace,bootstrap,images,config
 
-    def invoke(self,workspace,bootstrap,images,config,work):
+    def invoke(self,workspace,bootstrap,images,config,work,extra=()):
         return subprocess.run(['bash',str(SKILL/'scripts/wp15_vd_validate.sh'),'--tool',str(SKILL),
             '--workspace',str(workspace),'--work',str(work),'--gcc-bootstrap',str(bootstrap),
             '--llvm-bootstrap',str(bootstrap),'--gcc-images',str(images),'--llvm-images',str(images),
-            '--system-partition','system.img','--preparation-config',str(config)],
+            '--system-partition','system.img','--preparation-config',str(config),*extra],
             capture_output=True,text=True,timeout=180,env=os.environ|{'PYTHONDONTWRITEBYTECODE':'1'})
 
     def test_real_host_extractor_kit_two_scopes_and_hash_checked_resume(self):
@@ -122,3 +127,58 @@ int main(int argc,char**argv){
         outside_logs=self.base/'outside-logs';outside_logs.mkdir();(occupied/'logs').symlink_to(outside_logs)
         result=self.invoke(workspace,bootstrap,images,config,occupied)
         self.assertEqual(result.returncode,3);self.assertEqual(list(outside_logs.iterdir()),[])
+
+    def test_two_partition_bootstrap_without_tmp_and_unavailable_reference(self):
+        workspace,bootstrap,images,config=self.fixture();work=workspace/'.local-work/two-partitions'
+        for name in ('tmp','proc','dev'):(bootstrap/name).rmdir()
+        (images/'product.img').unlink()
+        (images/'system.img').rename(images/'pltf_t.img')
+        (images/'data.img').rename(images/'do_not_use.img')
+        layout=self.base/'layout.json';layout.write_text(json.dumps({'do_not_use.img':'/opt','prd_t.img':'/usr/product'}))
+        reference=self.base/'broken-reference';reference.mkdir();(reference/'run-summary.json').write_text('{')
+        result=self.invoke(workspace,bootstrap,images,config,work,['--system-partition','pltf_t.img',
+            '--partition-layout',str(layout),'--reference-system-report',str(reference)])
+        self.assertTrue((work/'validation-summary.json').is_file(),result.stdout+result.stderr+'\n'.join(
+            p.read_text()[-4000:] for p in (work/'logs').glob('validation-error-*.log')))
+        summary=json.loads((work/'validation-summary.json').read_text())
+        self.assertEqual(summary['reference_status'],'UNAVAILABLE')
+        self.assertIn('"extraction_status": "NOT_PROVIDED"',result.stdout)
+        self.assertTrue(all(not (bootstrap/name).exists() for name in ('tmp','proc','dev')))
+        for side in ('baseline','candidate'):
+            record=json.loads((work/(side+'-assembled/extraction-manifest.json')).read_text())
+            self.assertEqual(record['status'],'READY');self.assertTrue(record['coverage']['complete'])
+            self.assertEqual(record['coverage']['optional_partitions_not_provided'],['prd_t.img'])
+            mounts=record['layout_provenance']['mounts'];opt=next(m for m in mounts if m['mount_point']=='/opt')
+            self.assertEqual(opt['source'],'OPERATOR_DECLARED');self.assertFalse(opt['image_proven'])
+            self.assertEqual(opt['layout_file_sha256'],hash_file(layout))
+            from compat.preparation import METADATA
+            metadata=json.loads((work/(side+'-assembled')/METADATA).read_text())
+            self.assertEqual(metadata['/etc/mode-none']['mode'],'0o0')
+            self.assertEqual(metadata['/etc/mode-write']['mode'],'0o200')
+        for scope in ('SYSTEM_ONLY','SYSTEM_PRODUCT_DATA'):
+            self.assertEqual(summary['comparisons'][scope]['report_status'],'COMPLETE')
+            report=work/('report-system' if scope=='SYSTEM_ONLY' else 'report-assembled')/'run-summary.json'
+            value=json.loads(report.read_text())
+            self.assertIn('not proven from the image',value['layout_provenance']['baseline']['notice'])
+        receipt=json.loads((work/'validation-receipt.json').read_text())
+        self.assertEqual(receipt['exit_code'],result.returncode)
+        self.assertEqual(receipt['stage_reached'],'FINALIZE');self.assertEqual(receipt['reference_status'],'UNAVAILABLE')
+        self.assertIn('validation_receipt receipts/',result.stdout)
+
+    def test_extractor_failure_log_has_sanitized_stderr_stage_and_receipt(self):
+        workspace,bootstrap,images,config=self.fixture();work=workspace/'.local-work/failing-extractor'
+        path=images/'data.img';data=bytearray(path.read_bytes());data[0]=ord('f');path.write_bytes(data)
+        result=self.invoke(workspace,bootstrap,images,config,work)
+        self.assertEqual(result.returncode,3)
+        rows=[json.loads(line) for line in result.stdout.splitlines() if line.startswith('{')]
+        failures=[row for row in rows if row.get('extraction_status')=='FAILED']
+        self.assertTrue(failures,result.stdout+result.stderr)
+        for row in failures:
+            self.assertEqual(row['stage'],'EXTRACTION')
+            diagnostic=row['extractor_diagnostics'][-1]
+            self.assertEqual(diagnostic['stage'],'EXTRACTION')
+            self.assertIn('cannot open',diagnostic['stderr_preview']);self.assertIn('<redacted-path>',diagnostic['stderr_preview'])
+            self.assertNotIn('/outside',diagnostic['stderr_preview']);self.assertLessEqual(len(diagnostic['stderr_preview']),300)
+        self.assertNotIn(str(self.base),result.stdout+result.stderr)
+        receipt=json.loads((work/'validation-receipt.json').read_text())
+        self.assertEqual(receipt['exit_code'],3);self.assertEqual(receipt['reason_code'],'ROOTFS_INCOMPLETE')

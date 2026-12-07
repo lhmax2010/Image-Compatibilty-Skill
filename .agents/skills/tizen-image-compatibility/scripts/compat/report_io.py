@@ -16,6 +16,15 @@ import time
 from .artifacts import gzip_errors
 
 
+CSV_FIELD_LIMIT = 256 * 1024 * 1024
+
+
+def csv_reader(stream, *, dictionaries=True, **kwargs):
+    """One bounded field policy for every tool-written CSV reader."""
+    csv.field_size_limit(CSV_FIELD_LIMIT)
+    return (csv.DictReader if dictionaries else csv.reader)(stream, **kwargs)
+
+
 def evidence_path(source, ref):
     """Resolve legacy and gzip evidence inside the same report evidence root."""
     source = Path(source).resolve()

@@ -26,7 +26,7 @@ class TrustedExtractorTests(Environment):
         self.program=self.bootstrap/'bin/extract-fixture'
         shutil.copyfile(Path(sys.executable).resolve(),self.program);self.program.chmod(0o755)
         self.config['preparation']['trusted_extractor']={'enabled':True,'root':str(self.bootstrap),
-            'formats':{kind:{'program':'/bin/extract-fixture','args':['--extract','{output}','{input}']}
+            'formats':{kind:{'program':'/bin/extract-fixture','args':['--extract','{output}','{input}'],'version_args':['--version']}
                        for kind in ('erofs','vdfs','squashfs')}}
         self.source=self.base/'image.bin';self.source.write_bytes(b'image fixture data')
         self.work=self.base/'extract';self.work.mkdir()
@@ -38,6 +38,10 @@ class TrustedExtractorTests(Environment):
         unit=root/'usr/lib/systemd/system';unit.mkdir(parents=True)
         (unit/'opt.mount').write_text('[Mount]\nWhat=/dev/disk/by-partlabel/data.img\nWhere=/opt\n')
         self.assertEqual(discovered_layout(root,{'product.img','data.img'}),{'product.img':'/usr/product','data.img':'/opt'})
+        _,sources=discovered_layout(root,{'product.img','data.img'},with_sources=True)
+        self.assertEqual(sources['product.img']['source'],'IMAGE_FSTAB')
+        self.assertEqual(sources['data.img']['source'],'IMAGE_MOUNT_UNIT')
+        self.assertTrue(all(len(item['layout_file_sha256'])==64 and item['image_proven'] for item in sources.values()))
         validate_layout({'partition_layout':{'a.img':'/','b.img':'/opt'}})
         with self.assertRaisesRegex(PreparationError,'PARTITION_LAYOUT_INVALID'):
             validate_layout({'partition_layout':{'a.img':'/opt/../etc'}})
@@ -81,10 +85,49 @@ class TrustedExtractorTests(Environment):
         (images/'data.img').write_bytes(b'changed')
         with self.assertRaisesRegex(PreparationError,'PREPARATION_RESUME_MISMATCH'):resume(images,out,self.tools)
 
+    def test_unreadable_modes_survive_extraction_inventory_merge_and_collection(self):
+        from compat.assembly import prepare_assembled
+        from compat.images import Image
+        from compat.collect import collect
+        images=self.make_images();out=self.base/'unreadable'
+        def capture(*args,**kwargs):
+            result=self.assembled_capture(*args,**kwargs)
+            if '--version' not in args[0] and Path(args[6]).parent.name=='2':
+                root=Path(args[6])/'rootfs';(root/'private').mkdir();(root/'private/entry').write_text('fixture')
+                (root/'etc/none').write_text('fixture');(root/'etc/write-only').write_text('fixture')
+                (root/'etc/none').chmod(0);(root/'etc/write-only').chmod(0o200);(root/'private').chmod(0)
+            return result
+        with patch('compat.core.Tools.capture_bounded',side_effect=capture):record=prepare_assembled(images,out,self.tools)
+        self.assertEqual(record['status'],'READY');self.assertFalse(record['entry_failure_counts'])
+        from compat.preparation import METADATA
+        metadata=json.loads((out/METADATA).read_text())
+        self.assertEqual({name:metadata[name]['mode'] for name in ('/etc/none','/etc/write-only','/private')},
+            {'/etc/none':'0o0','/etc/write-only':'0o200','/private':'0o0'})
+        for name in ('etc/none','etc/write-only','private/entry'):self.assertEqual((out/'rootfs'/name).read_text(),'fixture')
+        self.config['analysis']['modes']=['filesystem']
+        image=Image(out,self.workspace,self.tools,'prepared')
+        manifest=collect(image,'fixture','baseline','quick',self.tools,self.workspace)
+        rows={row['path']:row for row in manifest['filesystem']}
+        self.assertEqual(rows['/etc/none']['mode'],'0o0');self.assertEqual(rows['/etc/write-only']['mode'],'0o200')
+
+    def test_copy_entry_failure_is_counted_without_aborting_other_partitions(self):
+        from compat.assembly import prepare_assembled
+        from compat.preparation import prepared_input
+        images=self.make_images();original=shutil.copy2
+        def copy(source,*args,**kwargs):
+            if '/partitions/2/' in str(source) and Path(source).name=='config':raise PermissionError('Synthetic copy failure')
+            return original(source,*args,**kwargs)
+        with patch('compat.core.Tools.capture_bounded',side_effect=self.assembled_capture),patch('compat.assembly.shutil.copy2',side_effect=copy):
+            record=prepare_assembled(images,self.base/'copy-failure',self.tools)
+        self.assertEqual(record['status'],'PARTIAL');self.assertEqual(record['entry_failure_counts']['ASSEMBLY_ENTRY_COPY_FAILED'],1)
+        self.assertTrue((self.base/'copy-failure/rootfs/opt/etc/config').is_file())
+        with self.assertRaisesRegex(PreparationError,'ROOTFS_INCOMPLETE'):prepared_input(self.base/'copy-failure',self.config)
+
     def test_partial_partition_preserves_other_results_and_blocks_analysis(self):
         from compat.assembly import prepare_assembled
         from compat.preparation import prepared_input
         images=self.make_images();out=self.base/'partial'
+        self.config['preparation']['optional_partitions']=['data.img']  # Provided failures still block.
         def fail(*args,**kw):
             if '--version' not in args[0] and Path(args[6]).parent.name=='0':return 2,'','VERIFIED'
             return self.assembled_capture(*args,**kw)
@@ -103,6 +146,22 @@ class TrustedExtractorTests(Environment):
         item=next(i for i in record['partitions'] if i['name']=='data.img')
         self.assertEqual(item['assembly_status'],'UNMAPPED')
         self.assertEqual(item['status'],'EXTRACTED')
+
+    def test_absent_optional_partition_is_not_provided_not_incomplete(self):
+        from compat.assembly import prepare_assembled
+        images=self.make_images()
+        self.config['preparation'].update(optional_partitions=['optional.img'],
+            partition_layout={'data.img':'/opt','optional.img':'/vendor'})
+        with patch('compat.core.Tools.capture_bounded',side_effect=self.assembled_capture):
+            record=prepare_assembled(images,self.base/'optional',self.tools)
+        self.assertEqual(record['status'],'READY')
+        self.assertTrue(record['coverage']['complete'])
+        item=next(p for p in record['partitions'] if p['name']=='optional.img')
+        self.assertEqual(item['status'],'NOT_PROVIDED')
+        self.assertEqual(item['assembly_status'],'NOT_PROVIDED')
+        self.config['preparation']['optional_partitions']=[]
+        with self.assertRaisesRegex(PreparationError,'PARTITION_LAYOUT_INVALID'):
+            prepare_assembled(images,self.base/'required',self.tools)
 
     def test_mount_symlink_and_ambiguous_layout_are_refused(self):
         from compat.assembly import merge,validate_layout
@@ -225,16 +284,59 @@ class TrustedExtractorTests(Environment):
 
     def test_exact_sandbox_argv_has_only_one_writable_bind(self):
         from compat.trusted_extractor import sandbox
-        argv=sandbox(self.bootstrap,'/bin/extract-fixture',['--extract','/tmp/rootfs','/tmp/in.img'],
+        argv=sandbox(self.bootstrap,'/bin/extract-fixture',['--extract','/run/compat/work/rootfs','/run/compat/work/in.img'],
                      self.work,self.tools,self.source)
-        expected=[self.tools.path('bwrap'),'--unshare-all','--die-with-parent','--cap-drop','ALL',
-                  '--ro-bind',str(self.bootstrap),'/', '--proc','/proc','--dev','/dev',
-                  '--bind',str(self.work),'/tmp','--ro-bind',str(self.source),'/tmp/in.img',
-                  '--chdir','/tmp','--clearenv','--setenv','PATH','/usr/bin:/bin:/usr/sbin:/sbin',
-                  '--setenv','HOME','/tmp','--setenv','TMPDIR','/tmp','--setenv','LC_ALL','C',
-                  '--','/bin/extract-fixture','--extract','/tmp/rootfs','/tmp/in.img']
+        expected=[self.tools.path('bwrap'),'--unshare-all','--die-with-parent','--cap-drop','ALL','--tmpfs','/',
+                  '--ro-bind',str(self.bootstrap/'bin'),'/bin', '--proc','/proc','--dev','/dev',
+                  '--dir','/run/compat','--bind',str(self.work),'/run/compat/work',
+                  '--symlink','/run/compat/work','/tmp','--remount-ro','/',
+                  '--ro-bind',str(self.source),'/run/compat/work/in.img',
+                  '--chdir','/run/compat/work','--clearenv','--setenv','PATH','/usr/bin:/bin:/usr/sbin:/sbin',
+                  '--setenv','HOME','/run/compat/work','--setenv','TMPDIR','/run/compat/work','--setenv','LC_ALL','C',
+                  '--','/bin/extract-fixture','--extract','/run/compat/work/rootfs','/run/compat/work/in.img']
         self.assertEqual(argv,expected)
         self.assertEqual(argv.count('--bind'),1)
+
+    def test_top_level_symlinks_are_recreated_not_followed_on_host(self):
+        from compat.trusted_extractor import sandbox
+        (self.bootstrap/'usr').mkdir();(self.bootstrap/'bin').rename(self.bootstrap/'usr/bin')
+        (self.bootstrap/'bin').symlink_to('usr/bin')
+        argv=sandbox(self.bootstrap,'/bin/extract-fixture',[],self.work,self.tools)
+        index=argv.index('--symlink')
+        self.assertEqual(argv[index:index+3],['--symlink','usr/bin','/bin'])
+        self.assertNotIn(str(self.bootstrap/'bin'),argv)
+
+    def test_stderr_preview_is_bounded_and_redacts_outside_paths(self):
+        from compat.trusted_extractor import stderr_preview
+        text='error "/outside/private input.img" '+str(self.work/'output')+'\nnext /run/compat/work/in.img\n'+('z'*500)+'\x1b'
+        value=stderr_preview(text,self.work)
+        self.assertLessEqual(len(value),300);self.assertNotIn('/outside',value);self.assertNotIn(str(self.base),value)
+        self.assertIn('<work>/output',value);self.assertIn('<work>/in.img',value);self.assertNotIn('\x1b',value)
+
+    def test_failure_diagnostics_keep_each_phase_and_cleanup_boundary(self):
+        from compat.trusted_extractor import extract
+        for stage in ('VERSION_PROBE','LISTING','EXTRACTION','CLEANUP'):
+            with self.subTest(stage=stage):
+                self.work=self.base/('failure-'+stage);self.work.mkdir()
+                spec=self.config['preparation']['trusted_extractor']['formats']['erofs'];spec.pop('listing',None)
+                if stage=='LISTING':spec['listing']={'program':'/bin/extract-fixture','args':['--list','{input}']}
+                def fail(argv,env,out,err,*args,**kw):
+                    current='VERSION_PROBE' if '--version' in argv else 'LISTING' if '--list' in argv else 'EXTRACTION'
+                    if current==stage or stage=='CLEANUP' and current=='EXTRACTION':
+                        err.write(b'cannot read /outside/private.img\nsecond diagnostic\n')
+                        return (0,'','NOT_VERIFIED') if stage=='CLEANUP' else (-1,'timeout','VERIFIED')
+                    return self.capture(argv,env,out,err,*args,**kw)
+                audit={}
+                with patch('compat.core.Tools.capture_bounded',side_effect=fail):
+                    if stage=='VERSION_PROBE':
+                        extract(self.source,'erofs',self.work,self.tools,record=audit)
+                        self.assertEqual(audit['extractor']['version_status'],'VERSION_UNPARSED')
+                    else:
+                        with self.assertRaises(PreparationError):extract(self.source,'erofs',self.work,self.tools,record=audit)
+                diagnostic=next(d for d in audit['extractor']['diagnostics'] if d['stage']==stage)
+                self.assertEqual(diagnostic['stage'],stage)
+                self.assertIn('second diagnostic',diagnostic['stderr_preview'])
+                self.assertNotIn('/outside',diagnostic['stderr_preview'])
 
     def test_missing_bubblewrap_is_refused_before_execution(self):
         from compat.trusted_extractor import extract
@@ -242,6 +344,13 @@ class TrustedExtractorTests(Environment):
         with patch('compat.core.Tools.capture_bounded') as capture:
             with self.assertRaisesRegex(PreparationError,'TOOL_UNAVAILABLE'):
                 extract(self.source,'erofs',self.work,self.tools)
+            capture.assert_not_called()
+
+    def test_root_overlap_has_distinct_code_without_execution(self):
+        from compat.trusted_extractor import extract
+        with patch('compat.core.Tools.capture_bounded') as capture:
+            with self.assertRaisesRegex(PreparationError,'EXTRACTOR_ROOT_OVERLAP'):
+                extract(self.source,'erofs',self.bootstrap/'work',self.tools)
             capture.assert_not_called()
 
     def test_writable_vdfs_copy_preserves_original_and_is_removed_on_success(self):
@@ -260,6 +369,33 @@ class TrustedExtractorTests(Environment):
         self.assertTrue(result['extractor']['writable_copy']['deleted'])
         self.assertEqual(result['files'],2)
         self.assertEqual(result['evidence_scope']['uid_gid_mode'],'NOT_RESTORED')
+
+    def test_vdfs_usage_version_is_informational_and_default_argv_omits_unverified_g(self):
+        from vd_validate import defaults
+        from compat.trusted_extractor import extract,GUEST_WORK
+        shutil.copyfile(self.program,self.bootstrap/'bin/unpack.vdfs4');(self.bootstrap/'bin/unpack.vdfs4').chmod(0o755)
+        spec=defaults(self.bootstrap)['vdfs'];self.config['preparation']['trusted_extractor']['formats']['vdfs']=spec
+        self.assertEqual(spec['args'],['-o','{output}','{input}']);self.assertEqual(spec['version_args'],[])
+        def run(argv,env,out,err,*args,**kwargs):
+            command=argv[argv.index('--')+1:]
+            if len(command)==1:
+                out.write(b'vdfs tool version : 1.70-260519\n');err.write(b'Unrecognized option\nNo device or image name given\n')
+                return 2,'','VERIFIED'
+            self.assertEqual(command,['/bin/unpack.vdfs4','-o',GUEST_WORK+'/rootfs',GUEST_WORK+'/in.img'])
+            return self.capture(argv,env,out,err,*args,**kwargs)
+        audit={}
+        with patch('compat.core.Tools.capture_bounded',side_effect=run):result=extract(self.source,'vdfs',self.work,self.tools,record=audit)
+        self.assertTrue(result['complete']);self.assertEqual(audit['extractor']['version_status'],'VERSION_UNPARSED')
+        self.assertEqual(audit['extractor']['parsed_version_line'],'vdfs tool version : 1.70-260519')
+        self.assertFalse(spec['preserves_mode'])
+
+    def test_explicitly_disabled_version_probe_never_dispatches(self):
+        from compat.trusted_extractor import extract
+        self.config['preparation']['trusted_extractor']['formats']['erofs']['version_args']=None
+        audit={}
+        with patch('compat.core.Tools.capture_bounded',side_effect=self.capture) as capture:
+            extract(self.source,'erofs',self.work,self.tools,record=audit)
+        self.assertEqual(capture.call_count,1);self.assertEqual(audit['extractor']['version_status'],'VERSION_UNPARSED')
 
     def test_listing_limit_blocks_before_extraction(self):
         from compat.trusted_extractor import extract

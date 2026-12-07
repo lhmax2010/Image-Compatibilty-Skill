@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Offline wrapper; all outputs are confined by the shipped validator.
+# Native rc2 wrapper: use the matching engine for bounded CSVs, private access and durable receipts.
+# All outputs are confined by the shipped validator.
 set -euo pipefail
 tool=''
 args=("$@")

@@ -3,6 +3,7 @@ import fcntl
 import io
 import json
 import os
+import posixpath
 from pathlib import Path, PurePosixPath
 import platform
 import re
@@ -11,6 +12,7 @@ import stat
 import struct
 import sys
 import tempfile
+import unicodedata
 
 from .core import Tools, canonical, digest, hash_file
 from .flash import PreparationError
@@ -19,6 +21,7 @@ MACHINES={'x86_64':62,'amd64':62,'i386':3,'i486':3,'i586':3,'i686':3,
           'aarch64':183,'arm64':183,'armv7l':40,'armv6l':40,'riscv64':243,
           'ppc64':21,'ppc64le':21,'s390x':22,'loongarch64':258}
 RESERVE=64*1024**2
+GUEST_WORK='/run/compat/work'
 
 
 def validate(spec):
@@ -61,7 +64,7 @@ def command_spec(spec,extract=False):
     if extract and (joined.count('{input}')!=1 or joined.count('{output}')!=1):
         raise PreparationError('TRUSTED_EXTRACTOR_CONFIG','Extraction needs exactly one input and output placeholder')
     version=spec.get('version_args',['--version'])
-    if not isinstance(version,list) or not all(isinstance(a,str) and not any(c in a for c in ('\0','{','}')) for a in version):
+    if version is not None and (not isinstance(version,list) or not all(isinstance(a,str) and not any(c in a for c in ('\0','{','}')) for a in version)):
         raise PreparationError('TRUSTED_EXTRACTOR_CONFIG','Invalid version argument array')
 
 
@@ -93,20 +96,69 @@ def admit_program(root,program):
 def sandbox(root,program,args,work,tools,source=None):
     binary=tools.path('bwrap')
     if not binary:raise PreparationError('TOOL_UNAVAILABLE','Trusted extraction requires bubblewrap')
-    argv=[binary,'--unshare-all','--die-with-parent','--cap-drop','ALL','--ro-bind',str(root),'/',
-          '--proc','/proc','--dev','/dev','--bind',str(work),'/tmp']
-    if source is not None:argv+=['--ro-bind',str(source),'/tmp/in.img']
-    return argv+['--chdir','/tmp','--clearenv','--setenv','PATH','/usr/bin:/bin:/usr/sbin:/sbin',
-                 '--setenv','HOME','/tmp','--setenv','TMPDIR','/tmp','--setenv','LC_ALL','C','--',program,*args]
+    # A read-only bind of / cannot create a mount point absent from the source.
+    # Project the bootstrap entries into a fresh namespace root, then remount
+    # that root read-only. The bootstrap itself is never changed.
+    argv=[binary,'--unshare-all','--die-with-parent','--cap-drop','ALL','--tmpfs','/']
+    for child in sorted(Path(root).iterdir()):
+        if child.name in ('tmp','proc','dev','run'):continue
+        if child.is_symlink():argv+=['--symlink',os.readlink(child),'/'+child.name]
+        elif child.is_file() or child.is_dir():argv+=['--ro-bind',str(child),'/'+child.name]
+        else:raise PreparationError('EXTRACTOR_ROOT_ENTRY_UNSAFE','Bootstrap root contains an unsupported entry')
+    argv+=['--proc','/proc','--dev','/dev','--dir','/run/compat','--bind',str(work),GUEST_WORK,
+           '--symlink',GUEST_WORK,'/tmp','--remount-ro','/']
+    if source is not None:argv+=['--ro-bind',str(source),GUEST_WORK+'/in.img']
+    return argv+['--chdir',GUEST_WORK,'--clearenv','--setenv','PATH','/usr/bin:/bin:/usr/sbin:/sbin',
+                 '--setenv','HOME',GUEST_WORK,'--setenv','TMPDIR',GUEST_WORK,'--setenv','LC_ALL','C','--',program,*args]
 
 
-def inventory(root,byte_limit,file_limit,*,metadata=False):
-    total=count=0;rows={};links={};original_modes={};privileged=[]
-    if not root.exists():return {'files':0,'bytes':0,'metadata':{}}
+def readable_copy(root,byte_limit,file_limit):
+    """Normalize only private owned nodes; snapshot modes before access changes."""
+    if not root.exists() and not root.is_symlink():return {},[]
+    if root.is_symlink() or not root.is_dir():raise PreparationError('EXTRACTOR_OUTPUT_UNSAFE','Invalid private extracted root')
+    modes={};errors=[];files=[];links={};total=count=0;pending=[root]
+    def visit(directory):
+        nonlocal total,count
+        try:
+            info=directory.lstat();mode=stat.S_IMODE(info.st_mode)
+            if directory!=root:modes['/'+directory.relative_to(root).as_posix()]=mode
+            wanted=(mode|0o500)&~0o6000
+            if wanted!=mode:os.chmod(directory,wanted,follow_symlinks=False)
+            entries=sorted(directory.iterdir())
+        except OSError:
+            errors.append({'path':'/'+directory.relative_to(root).as_posix(),'reason_code':'EXTRACTOR_ENTRY_UNREADABLE','operation':'directory_access'});return
+        for path in entries:
+            count+=1
+            try:info=path.lstat()
+            except OSError:
+                errors.append({'path':'/'+path.relative_to(root).as_posix(),'reason_code':'EXTRACTOR_ENTRY_UNREADABLE','operation':'stat'});continue
+            virtual='/'+path.relative_to(root).as_posix();modes[virtual]=stat.S_IMODE(info.st_mode)
+            if stat.S_ISREG(info.st_mode):
+                total+=info.st_size;files.append((path,info));links.setdefault((info.st_dev,info.st_ino),[0,info.st_nlink])[0]+=1
+            elif stat.S_ISDIR(info.st_mode):pending.append(path)
+            elif not stat.S_ISLNK(info.st_mode):raise PreparationError('EXTRACTOR_SPECIAL_FILE','Physical special files are not admitted')
+            if total>byte_limit or count>file_limit:raise PreparationError('EXTRACT_LIMIT_EXCEEDED','Extracted content exceeds access-pass limits')
+    while pending:visit(pending.pop())
+    if any(n!=expected for n,expected in links.values()):raise PreparationError('EXTRACTOR_HARDLINK_ESCAPE','Output hardlinks are not confined')
+    for path,info in files:
+        try:
+            wanted=(stat.S_IMODE(info.st_mode)|0o400)&~0o6000
+            if wanted!=stat.S_IMODE(info.st_mode):os.chmod(path,wanted,follow_symlinks=False)
+        except OSError:errors.append({'path':'/'+path.relative_to(root).as_posix(),'reason_code':'EXTRACTOR_ENTRY_UNREADABLE','operation':'file_access'})
+    return modes,errors
+
+
+def inventory(root,byte_limit,file_limit,*,metadata=False,original_modes=None):
+    total=count=0;rows={};links={};inode_modes={};privileged=[];errors=[]
+    if not root.exists():return {'files':0,'bytes':0,'metadata':{},'entry_errors':[]}
     if root.is_symlink() or not root.is_dir():raise PreparationError('EXTRACTOR_OUTPUT_UNSAFE','Invalid extracted root')
-    for directory,dirs,files in os.walk(root,followlinks=False):
+    def walk_error(exc):errors.append({'path':'/'+Path(exc.filename).relative_to(root).as_posix(),'reason_code':'EXTRACTOR_ENTRY_UNREADABLE','operation':'inventory'})
+    for directory,dirs,files in os.walk(root,followlinks=False,onerror=walk_error):
         for name in sorted(dirs+files):
-            path=Path(directory)/name;info=path.lstat();count+=1
+            path=Path(directory)/name;count+=1
+            try:info=path.lstat()
+            except OSError:
+                errors.append({'path':'/'+path.relative_to(root).as_posix(),'reason_code':'EXTRACTOR_ENTRY_UNREADABLE','operation':'stat'});continue
             if stat.S_ISREG(info.st_mode):
                 total+=info.st_size;links.setdefault((info.st_dev,info.st_ino),[0,info.st_nlink])[0]+=1
                 kind='file'
@@ -116,7 +168,7 @@ def inventory(root,byte_limit,file_limit,*,metadata=False):
             if total>byte_limit or count>file_limit:raise PreparationError('EXTRACT_LIMIT_EXCEEDED','Extracted content exceeds byte or entry limit')
             if metadata:
                 virtual='/'+path.relative_to(root).as_posix()
-                original=original_modes.setdefault((info.st_dev,info.st_ino),stat.S_IMODE(info.st_mode))
+                original=(original_modes or {}).get(virtual,inode_modes.setdefault((info.st_dev,info.st_ino),stat.S_IMODE(info.st_mode)))
                 rows[virtual]={'path':virtual,'type':kind,'mode':oct(original),
                                'uid':None,'gid':None,'target':os.readlink(path) if kind=='symlink' else None,
                                'metadata_available':{'mode':True,'uid':False,'gid':False}}
@@ -124,7 +176,24 @@ def inventory(root,byte_limit,file_limit,*,metadata=False):
     if metadata and any(n!=expected for n,expected in links.values()):
         raise PreparationError('EXTRACTOR_HARDLINK_ESCAPE','Output hardlinks are not confined to the extracted tree')
     for path,mode in privileged:os.chmod(path,mode,follow_symlinks=False)
-    return {'files':count,'bytes':total,'metadata':rows}
+    return {'files':count,'bytes':total,'metadata':rows,'entry_errors':errors}
+
+
+def stderr_preview(text,work):
+    """Inert first lines; permit only paths resolving inside private work."""
+    text=' '.join(text.splitlines()[:3])[:8192]
+    text=''.join(c for c in text if unicodedata.category(c) not in ('Cc','Cf'))
+    def redact(match):
+        raw=match.group(2) if match.group(1) else match.group(3)
+        normalized=posixpath.normpath(raw)
+        for prefix in (str(work),GUEST_WORK) if work is not None else ():
+            if normalized==prefix or normalized.startswith(prefix+'/'):
+                relative=normalized[len(prefix):]
+                try:
+                    if (Path(work)/relative.lstrip('/')).resolve().is_relative_to(Path(work).resolve()):return '<work>'+relative
+                except (OSError,ValueError):pass
+        return '<redacted-path>'
+    return re.sub(r'''(["'])(/[^"'\r\n]*)\1|(?<![\w])(/[^\s"'<>`]+)''',redact,text)[:300]
 
 
 def invoke(root,program,args,work,tools,source=None,guard=None):
@@ -140,6 +209,19 @@ def invoke(root,program,args,work,tools,source=None,guard=None):
             values[key]=data.decode('utf-8','replace')
             values[key+'_evidence']=tools.store_evidence(io.BytesIO(data),digest(data))
     return values|{'returncode':code,'error':error,'cleanup':cleanup,'argv':argv}
+
+
+def observe(info,result,stage,work):
+    info['stage']=stage
+    code=('TOOL_TIMEOUT' if result['error']=='timeout' else 'EXTRACTOR_PROCESS_FAILED' if
+          result['returncode'] or result['error'] else 'COMPLETED')
+    entry={'stage':stage,'exit_code':result['returncode'],'reason_code':code,
+           'stderr_preview':stderr_preview(result['stderr'],work)}
+    if code!='COMPLETED' and not entry['stderr_preview']:entry['stderr_preview']='No stderr was captured.'
+    info.setdefault('diagnostics',[]).append(entry)
+    if result['cleanup']!='VERIFIED':
+        info['stage']='CLEANUP'
+        info['diagnostics'].append(entry|{'stage':'CLEANUP','operation_stage':stage,'reason_code':'EXTRACTOR_CLEANUP_UNVERIFIED'})
 
 
 def working_copy(source,destination):
@@ -225,35 +307,41 @@ def extract(source,kind,work,tools,*,record=None):
     spec=config.get('formats',{}).get(kind)
     if spec is None:raise PreparationError(kind.upper()+'_EXTRACTOR_UNAVAILABLE','No trusted format program was configured')
     root=Path(config['root']).resolve()
-    if (not root.is_dir() or root==work or work.is_relative_to(root) or root.is_relative_to(work)
+    if not root.is_dir():raise PreparationError('EXTRACTOR_ROOT_UNAVAILABLE','Bootstrap root is unavailable')
+    if (root==work or work.is_relative_to(root) or root.is_relative_to(work)
             or source.is_relative_to(root) or root.is_relative_to(source)):
-        raise PreparationError('EXTRACTOR_ROOT_UNSAFE','Bootstrap, image and work storage must be independent')
-    if not (root/'tmp').is_dir() or (root/'tmp').is_symlink():
-        raise PreparationError('EXTRACTOR_ROOT_UNSAFE','Bootstrap must supply a real temporary-directory mount point')
+        raise PreparationError('EXTRACTOR_ROOT_OVERLAP','Bootstrap, image and work storage overlap')
     info=admit_program(root,spec['program'])
     if record is not None:record['extractor']=info
     work.mkdir(parents=True,exist_ok=True,mode=0o700)
     if any(work.iterdir()):raise PreparationError('EXTRACTOR_OUTPUT_EXISTS','Extraction needs an empty private work directory')
     work.chmod(0o700)
     source_sha=hash_file(source)
-    version=invoke(root,spec['program'],spec.get('version_args',['--version']),work,tools)
-    info.update(version=(version['stdout'] or version['stderr']).strip()[:4096],
-                version_status='COMPLETE' if version['returncode']==0 and not version['error'] else 'UNAVAILABLE',
-                version_evidence=[version['stdout_evidence'],version['stderr_evidence']],implementation='trusted-bootstrap')
-    if version['error'] or version['cleanup']!='VERIFIED':
+    version_args=spec.get('version_args',[] if kind=='vdfs' else ['--version'])
+    info.update(version='',version_status='VERSION_UNPARSED',version_evidence=[],implementation='trusted-bootstrap')
+    if version_args is not None:
+        version=invoke(root,spec['program'],version_args,work,tools)
+        observe(info,version,'VERSION_PROBE',work)
+        text=(version['stdout']+'\n'+version['stderr']).strip()
+        match=re.search(r'^.*?\bversion\s*[:=]?\s*([0-9][0-9A-Za-z.+_-]*).*$',text,re.I|re.M)
+        line=match[0] if match else next((line for line in text.splitlines() if re.search(r'\b\d+\.\d+(?:\.\d+)?\b',line)),None)
+        info.update(version=(line or text)[:4096],parsed_version_line=line[:4096] if line else None,
+            version_status='COMPLETE' if line and version['returncode']==0 and not version['error'] else 'VERSION_UNPARSED',
+            version_evidence=[version['stdout_evidence'],version['stderr_evidence']])
         if version['error']=='interrupted':raise KeyboardInterrupt
-        raise PreparationError('TOOL_TIMEOUT' if version['error']=='timeout' else 'TRUSTED_EXTRACTOR_VERSION_FAILED',
-                               'Version capture failed or did not clean up')
+        if version['cleanup']!='VERIFIED':
+            raise PreparationError('TRUSTED_EXTRACTOR_VERSION_FAILED','Optional probe cleanup is unverified; refusing another process')
     writable=kind=='vdfs'
     if writable:info['writable_copy']=working_copy(source,work/'in.img')
     else:(work/'in.img').touch(exist_ok=False)
-    virtual={'input':'/tmp/in.img','output':'/tmp/rootfs'}
+    virtual={'input':GUEST_WORK+'/in.img','output':GUEST_WORK+'/rootfs'}
     def args(values):return [value.replace('{input}',virtual['input']).replace('{output}',virtual['output']) for value in values]
     ro=None if writable else source
     info['listing']={'status':'UNAVAILABLE','reason_code':'EXTRACTOR_LISTING_UNAVAILABLE'}
     if listing:=spec.get('listing'):
         admitted=admit_program(root,listing['program'])
         result=invoke(root,listing['program'],args(listing['args']),work,tools,ro)
+        observe(info,result,'LISTING',work)
         info['listing']={'program':admitted,'evidence':[result['stdout_evidence'],result['stderr_evidence']]}
         if result['error'] or result['cleanup']!='VERIFIED':
             if result['error']=='interrupted':raise KeyboardInterrupt
@@ -279,6 +367,7 @@ def extract(source,kind,work,tools,*,record=None):
             return True
         except PreparationError as exc:stopped.append(exc.code);return False
     result=invoke(root,spec['program'],args(spec['args']),work,tools,ro,guard)
+    observe(info,result,'EXTRACTION',work)
     info.update(exit_code=result['returncode'],cleanup=result['cleanup'],
                 evidence=[result['stdout_evidence'],result['stderr_evidence']])
     if stopped:raise PreparationError(stopped[0],'Live extraction guard stopped the extractor')
@@ -286,7 +375,9 @@ def extract(source,kind,work,tools,*,record=None):
     if result['error']=='interrupted':raise KeyboardInterrupt
     if result['returncode'] or result['error'] or result['cleanup']!='VERIFIED':
         raise PreparationError('TRUSTED_EXTRACTION_FAILED','Extractor or namespace cleanup failed; see evidence')
-    tree=inventory(work/'rootfs',tools.config['analysis']['max_extract_bytes'],tools.config['analysis']['max_extract_files'],metadata=True)
+    modes,access_errors=readable_copy(work/'rootfs',tools.config['analysis']['max_extract_bytes'],tools.config['analysis']['max_extract_files'])
+    tree=inventory(work/'rootfs',tools.config['analysis']['max_extract_bytes'],tools.config['analysis']['max_extract_files'],metadata=True,original_modes=modes)
+    tree['entry_errors']=access_errors+tree['entry_errors'];tree['complete']=not tree['entry_errors']
     if not tree['files']:raise PreparationError('ROOTFS_EMPTY','Trusted extractor returned no files')
     if hash_file(source)!=source_sha or admit_program(root,spec['program'])['sha256']!=info['sha256']:
         raise PreparationError('INPUT_CHANGED','Read-only input or trusted program changed')

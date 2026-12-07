@@ -72,6 +72,11 @@ class Image:
                     raise ToolTimeout(binary)
                 if result['returncode']:
                     raise InfrastructureError(f'SquashFS extraction failed: {result["stderr"]}')
+                from .trusted_extractor import readable_copy,inventory
+                modes,errors=readable_copy(self.root,tools.config['analysis']['max_extract_bytes'],tools.config['analysis']['max_extract_files'])
+                tree=inventory(self.root,tools.config['analysis']['max_extract_bytes'],tools.config['analysis']['max_extract_files'],metadata=True,original_modes=modes)
+                self.metadata=tree['metadata']
+                self.errors.extend(PermissionError(e['reason_code']) for e in errors+tree['entry_errors'])
                 self._check_extracted_limits(tools)
             elif prepare_input and identify(prefix) in ('gpt', 'xz', 'vdfs', 'erofs'):
                 self._prepare(workspace, tools, label,assemble=(identify(prefix)=='gpt' and bool(

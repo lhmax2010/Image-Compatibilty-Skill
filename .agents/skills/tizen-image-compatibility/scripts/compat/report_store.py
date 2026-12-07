@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from collections import Counter, defaultdict
-import csv
+from .report_io import csv_reader
 from functools import lru_cache
 import json
 from pathlib import Path
@@ -102,7 +102,7 @@ class Store:
         csv_path = self.source / 'findings.csv'
         if csv_path.is_file():
             with csv_path.open(newline='') as stream:
-                self.finding_columns = tuple(next(csv.reader(stream), ()))
+                self.finding_columns = tuple(next(csv_reader(stream,dictionaries=False), ()))
             allowed = (FINDING_COLUMNS, FINDING_DETAIL_COLUMNS, FINDING_DETAIL_COLUMNS+('text_ref',))
             if self.finding_columns not in (*allowed, *(header+FINDING_SCOPE_COLUMNS for header in allowed[1:])):
                 raise ValueError('Unsupported original finding CSV columns')

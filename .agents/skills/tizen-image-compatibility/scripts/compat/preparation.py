@@ -231,7 +231,8 @@ def _unpack_payload(path, kind, work, tools, record, inspect_only):
         result=extract(path,kind,work/'trusted',tools,record=record)
         record['trusted_metadata']=result['metadata']
         record['trusted_evidence_scope']=result['evidence_scope']
-        _set_coverage(record,'runtime-rootfs',all(len(layer['partitions'])==1 for layer in record['layers'] if layer['format']=='gpt'))
+        record['entry_errors']=result.get('entry_errors',[])
+        _set_coverage(record,'runtime-rootfs',not record['entry_errors'] and all(len(layer['partitions'])==1 for layer in record['layers'] if layer['format']=='gpt'))
         return result['root']
     if kind == 'vdfs':
         with path.open('rb') as stream:
@@ -353,7 +354,7 @@ def prepare(source, output, tools, *, inspect_only=False, staged=None, replaceme
                         raise PreparationError('RPM_REPLACEMENT_INVALID', 'Expected a collection of raw RPM archives')
                 if scope == 'runtime-rootfs' and ('extractor' in record or replacement) and not looks_like_root(legacy.root):
                     record['coverage']['complete'] = False
-                if scope == 'runtime-rootfs' and not has_regular_file(legacy.root):
+                if scope == 'runtime-rootfs' and not has_regular_file(legacy.root) and not record.get('entry_errors'):
                     raise PreparationError('ROOTFS_EMPTY', 'Extracted rootfs has no regular files')
                 if scope == 'sdk' and not any((include := legacy.resolve('/' + x)) and include.is_dir()
                                               for x in tools.config['cross_compilation']['include_dirs']):
@@ -369,7 +370,10 @@ def prepare(source, output, tools, *, inspect_only=False, staged=None, replaceme
                 else:
                     # A pre-extracted input is copied; never move or edit its files.
                     identity(legacy.root, tools.config)  # Reject physical devices before copying.
-                    shutil.copytree(legacy.root, root, symlinks=True)
+                    from .assembly import _copy_tree
+                    errors=_copy_tree(legacy.root,root)
+                    record.setdefault('entry_errors',[]).extend(errors)
+                    if errors:record['coverage']['complete']=False
                     if scope != 'package-inventory':
                         legacy.metadata = {name: meta for name, _, meta in legacy.walk()}
                         legacy.format = 'tar'  # A copied tree cannot independently re-establish original security metadata.
@@ -379,7 +383,9 @@ def prepare(source, output, tools, *, inspect_only=False, staged=None, replaceme
                     record['coverage']['evidence_scope']=record.pop('trusted_evidence_scope')
                 if record.get('extractor', {}).get('implementation') == 'fsck.erofs':
                     record['coverage']['evidence_scope']['uid_gid_mode'] = 'NOT_RESTORED'
-                record['output'] = {'root': ROOTS[scope], 'identity': identity(root, tools.config),
+                from collections import Counter
+                record['entry_failure_counts']=dict(Counter(e['reason_code'] for e in record.get('entry_errors',[])))
+                record['output'] = {'root': ROOTS[scope], 'identity': None if record.get('entry_errors') else identity(root, tools.config),
                                     'metadata_sha256': hash_file(output / METADATA), 'image_format': legacy.format}
                 if replacement and identity(replacement[0], tools.config) != record['replacement']['identity']:
                     raise PreparationError('INPUT_CHANGED', 'Replacement changed during preparation')

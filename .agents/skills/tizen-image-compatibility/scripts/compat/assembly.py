@@ -5,6 +5,7 @@ from pathlib import Path, PurePosixPath
 import re
 import shutil
 import stat
+from collections import Counter
 
 from .core import canonical, digest, hash_file, write_json
 from .flash import PreparationError, copy_partition, decompress_xz, gpt_partitions
@@ -22,6 +23,9 @@ def mount_path(value):
 
 
 def validate_layout(config):
+    layout_sha=config.get('partition_layout_sha256')
+    if layout_sha not in (None,'') and (not isinstance(layout_sha,str) or not re.fullmatch('[a-f0-9]{64}',layout_sha)):
+        raise PreparationError('PARTITION_LAYOUT_INVALID','Invalid layout file digest')
     layout=config.get('partition_layout',{})
     if not isinstance(layout,dict):raise PreparationError('PARTITION_LAYOUT_INVALID','Layout must be a map')
     for name,mount in layout.items():
@@ -33,6 +37,10 @@ def validate_layout(config):
     system=config.get('system_partition','')
     if not isinstance(system,str) or '/' in system or system in ('.','..'):
         raise PreparationError('PARTITION_LAYOUT_INVALID','Invalid system partition selector')
+    optional=config.get('optional_partitions',[])
+    if (not isinstance(optional,list) or len(optional)>128 or len(set(str(x) for x in optional))!=len(optional)
+            or any(not isinstance(x,str) or not x or x in ('.','..',system) or '/' in x or '\\' in x for x in optional)):
+        raise PreparationError('PARTITION_LAYOUT_INVALID','Optional partitions must be distinct non-system file names')
 
 
 def has_partition_input(source):
@@ -72,10 +80,10 @@ def _system_file(root,virtual,limit=1024*1024):
     return path.read_text(errors='replace')
 
 
-def discovered_layout(root,names):
+def discovered_layout(root,names,*,with_sources=False):
     """Resolve only exact partition identities; opaque block-device names stay unknown."""
-    mappings={};ambiguous=set()
-    def add(device,mount):
+    mappings={};ambiguous=set();sources={}
+    def add(device,mount,source,virtual):
         if device.startswith('PARTLABEL='):key=device[len('PARTLABEL='):]
         elif device.startswith('/dev/disk/by-partlabel/'):key=device.rsplit('/',1)[1]
         elif device in names:key=device
@@ -83,14 +91,17 @@ def discovered_layout(root,names):
         if key not in names:return
         mount=mount_path(mount)
         if key in mappings and mappings[key]!=mount:ambiguous.add(key)
-        else:mappings[key]=mount
+        else:
+            mappings[key]=mount
+            sources.setdefault(key,{'source':source,'image_config_path':'/'+str(virtual),
+                'layout_file_sha256':hash_file(root/virtual),'image_proven':True})
     fstab=_system_file(root,'etc/fstab')
     for line in (fstab or '').splitlines():
         fields=line.split('#',1)[0].split()
         if len(fields)>=3 and fields[2] not in ('swap','proc','sysfs','tmpfs'):
             # Octal escapes are decoded without shell interpretation.
             fields=[re.sub(r'\\([0-7]{3})',lambda m:chr(int(m[1],8)),x) for x in fields]
-            add(fields[0],fields[1])
+            add(fields[0],fields[1],'IMAGE_FSTAB','etc/fstab')
     for directory in ('etc/systemd/system','usr/lib/systemd/system','lib/systemd/system'):
         parent=root/directory
         if not parent.is_dir() or any(p.is_symlink() for p in [parent,*parent.parents] if p.is_relative_to(root)):continue
@@ -103,10 +114,17 @@ def discovered_layout(root,names):
                 if line.startswith('[') and line.endswith(']'):section=line
                 elif section=='[Mount]' and '=' in line and not line.startswith(('#',';')):
                     key,text=line.split('=',1);item[key.strip()]=text.strip()
-            if item.get('What') and item.get('Where'):add(item['What'],item['Where'])
+            if item.get('What') and item.get('Where'):add(item['What'],item['Where'],'IMAGE_MOUNT_UNIT',path.relative_to(root))
     for key in ambiguous:mappings.pop(key,None)
     counts={mount:list(mappings.values()).count(mount) for mount in mappings.values()}
-    return {key:mount for key,mount in mappings.items() if counts[mount]==1}
+    mappings={key:mount for key,mount in mappings.items() if counts[mount]==1}
+    return (mappings,{key:sources[key] for key in mappings}) if with_sources else mappings
+
+
+def layout_summary(mounts):
+    return {'mounts':mounts,'source_counts':dict(Counter(m['source'] for m in mounts)),
+        'operator_declared_mounts':sum(m['source']=='OPERATOR_DECLARED' for m in mounts),
+        'notice':'OPERATOR_DECLARED mounts were not proven from the image.'}
 
 
 def partitions(source,output,tools,record):
@@ -147,8 +165,28 @@ def partitions(source,output,tools,record):
 
 
 def _copy_tree(source,destination):
-    # inventory() has excluded devices/hardlink escapes; copytree never follows links.
-    shutil.copytree(source,destination,symlinks=True)
+    # Copy nodes independently. Metadata carries original modes; assembly
+    # directories stay owner-writable while constructing private overmounts.
+    errors=[];pending=[(source,destination)]
+    while pending:
+        old,new=pending.pop()
+        try:
+            if new.is_symlink():raise PreparationError('ASSEMBLY_PATH_UNSAFE','Copy destination is a symlink')
+            new.mkdir(mode=0o700,exist_ok=True)
+            entries=sorted(old.iterdir())
+        except OSError:
+            errors.append({'path':'/'+old.relative_to(source).as_posix(),'reason_code':'ASSEMBLY_ENTRY_COPY_FAILED'});continue
+        for child in entries:
+            target=new/child.name
+            try:
+                mode=child.lstat().st_mode
+                if stat.S_ISDIR(mode):pending.append((child,target))
+                elif stat.S_ISLNK(mode):target.symlink_to(os.readlink(child))
+                elif stat.S_ISREG(mode):shutil.copy2(child,target,follow_symlinks=False)
+                else:raise PreparationError('EXTRACTOR_SPECIAL_FILE','Unsupported copy entry')
+            except OSError:
+                errors.append({'path':'/'+child.relative_to(source).as_posix(),'reason_code':'ASSEMBLY_ENTRY_COPY_FAILED'})
+    return errors
 
 
 def merge(root,tree,mount,metadata):
@@ -156,7 +194,7 @@ def merge(root,tree,mount,metadata):
     mount_path(mount)
     if mount=='/':
         if root.exists():raise PreparationError('ASSEMBLY_ROOT_CONFLICT','Root already assembled')
-        _copy_tree(tree['root'],root);metadata.update(tree['metadata']);return 0
+        tree['merge_errors']=_copy_tree(tree['root'],root);metadata.update(tree['metadata']);return 0
     relative=PurePosixPath(mount.lstrip('/'));destination=root
     for component in relative.parts:
         destination=destination/component
@@ -165,7 +203,7 @@ def merge(root,tree,mount,metadata):
     hidden=sum(1 for key in metadata if key==mount or key.startswith(mount+'/'))
     if destination.exists():shutil.rmtree(destination)  # Only our derived copy, never partition/input trees.
     destination.parent.mkdir(parents=True,exist_ok=True)
-    _copy_tree(tree['root'],destination)
+    tree['merge_errors']=_copy_tree(tree['root'],destination)
     for key in list(metadata):
         if key==mount or key.startswith(mount+'/'):metadata.pop(key)
     for key,value in tree['metadata'].items():
@@ -196,11 +234,13 @@ def prepare_assembled(source,output,tools,*,inspect_only=False):
         pin=plan_identity(source,tools);record['source'].update(pin['source']);record['resume_identity']=pin
         inputs=partitions(source,output,tools,record);names={name for name,*_ in inputs}
         prep=tools.config['preparation'];explicit=prep.get('partition_layout',{})
-        if set(explicit)-names:raise PreparationError('PARTITION_LAYOUT_INVALID','Layout names an absent partition')
+        optional=set(prep.get('optional_partitions',[]))
+        if set(explicit)-names-optional:raise PreparationError('PARTITION_LAYOUT_INVALID','Layout names an absent required partition')
         roots=[name for name,mount in explicit.items() if mount=='/']
         system=prep.get('system_partition') or (roots[0] if len(roots)==1 else '')
         if system not in names:raise PreparationError('SYSTEM_PARTITION_UNRESOLVED','Select the system partition explicitly')
         if roots and roots!=[system]:raise PreparationError('PARTITION_LAYOUT_INVALID','System and root selectors disagree')
+        if system in optional:raise PreparationError('PARTITION_LAYOUT_INVALID','System partition cannot be optional')
         trees={}
         for name,path,kind,extra in inputs:
             item={'name':name,'format':kind,'status':'NOT_EXECUTED','mount_point':None,'input_sha256':hash_file(path),**extra}
@@ -220,23 +260,31 @@ def prepare_assembled(source,output,tools,*,inspect_only=False):
                 if kind not in ('erofs','vdfs','squashfs'):
                     raise PreparationError('FLASH_FILESYSTEM_UNSUPPORTED','No admitted format for the recognized partition payload')
                 tree=extract(path,kind,part_work/'extraction',tools,record=item)
-                item.update(status='EXTRACTED',files=tree['files'],bytes=tree['bytes'],evidence_scope=tree['evidence_scope'])
+                item.update(status='EXTRACTED' if tree.get('complete',True) else 'PARTIAL',files=tree['files'],bytes=tree['bytes'],
+                    evidence_scope=tree['evidence_scope'],entry_errors=tree.get('entry_errors',[]))
+                if not tree.get('complete',True):item['reason_code']='EXTRACTOR_ENTRY_UNREADABLE'
                 write_json(part_work/'metadata.json',tree['metadata']);trees[name]=tree
-                item['output_identity']=identity(tree['root'],tools.config)
+                if tree.get('complete',True):item['output_identity']=identity(tree['root'],tools.config)
                 item['metadata_sha256']=hash_file(part_work/'metadata.json')
                 if (sum(t['files'] for t in trees.values())>tools.config['analysis']['max_extract_files'] or
                         sum(t['bytes'] for t in trees.values())>tools.config['analysis']['max_extract_bytes']):
                     trees.pop(name)
                     raise PreparationError('EXTRACT_LIMIT_EXCEEDED','Partition outputs exceed aggregate extraction limits')
             except (OSError,ValueError) as exc:
-                item.update(status='FAILED',reason_code=getattr(exc,'code','EXTRACTION_FAILED'))
+                item.update(status='FAILED',reason_code=getattr(exc,'code','EXTRACTION_FAILED'),
+                            failure_stage=item.get('extractor',{}).get('stage','ADMISSION'))
         if inspect_only:record['status']='INSPECTED';return record
-        layout=discovered_layout(trees[system]['root'],names) if system in trees else {}
-        layout[system]='/';layout.update(explicit)
+        layout,sources=discovered_layout(trees[system]['root'],names,with_sources=True) if system in trees else ({},{})
+        for name in {system,*explicit}:
+            sources[name]={'source':'OPERATOR_DECLARED','layout_file_sha256':prep.get('partition_layout_sha256') if name in explicit else None,
+                'mapping_sha256':digest(canonical(explicit).encode()),'image_proven':False}
+        layout[system]='/';layout.update({name:mount for name,mount in explicit.items() if name in names})
         if len(set(layout.values()))!=len(layout):raise PreparationError('PARTITION_LAYOUT_INVALID','Mount destinations conflict')
+        record['layout_provenance']=layout_summary([{'partition':name,'mount_point':mount,**sources[name]} for name,mount in sorted(layout.items())])
         root=output/'rootfs';metadata={};incomplete=[];included=[]
         for item in sorted(record['partitions'],key=lambda i:(len(PurePosixPath(layout.get(i['name'],'/')).parts),i['name'])):
             name=item['name'];mount=layout.get(name);item['mount_point']=mount
+            if name in sources:item['layout_source']=sources[name]['source'];item['layout_file_sha256']=sources[name]['layout_file_sha256']
             # These roles are excluded without explicit operator consent, even if auto-discovered.
             excluded=name in ('systemrw.img','factory_peq.img') and name not in explicit
             if excluded:
@@ -246,8 +294,13 @@ def prepare_assembled(source,output,tools,*,inspect_only=False):
             elif name not in trees:
                 item['assembly_status']='FAILED';reason=item.get('reason_code','EXTRACTION_FAILED');incomplete.append(name)
             elif root.exists() or mount=='/':
-                item['hidden_under_mount_entries']=merge(root,trees[name],mount,metadata)
-                item['assembly_status']='INCLUDED';included.append(name)
+                try:item['hidden_under_mount_entries']=merge(root,trees[name],mount,metadata)
+                except OSError:trees[name]['merge_errors']=[{'path':mount,'reason_code':'ASSEMBLY_ENTRY_COPY_FAILED'}]
+                item['entry_errors']=item.get('entry_errors',[])+trees[name].get('merge_errors',[])
+                if item['entry_errors']:
+                    item['assembly_status']='PARTIAL';item['reason_code']='ASSEMBLY_ENTRY_FAILURE';incomplete.append(name)
+                    record['coverage']['excluded_partitions'].append({'name':name,'reason_code':'ASSEMBLY_ENTRY_FAILURE'})
+                else:item['assembly_status']='INCLUDED';included.append(name)
                 inventory(root,tools.config['analysis']['max_extract_bytes'],tools.config['analysis']['max_extract_files'])
                 continue
             else:
@@ -260,6 +313,12 @@ def prepare_assembled(source,output,tools,*,inspect_only=False):
             scope['uid_gid_mode']='ARCHIVE_METADATA'
         record['coverage'].update(complete=complete,evidence_scope=scope,included_partitions=included,
                                   scope_note='Only the explicitly mapped partition set; excluded inputs are not product-wide proof')
+        record['entry_failure_counts']=dict(Counter(e['reason_code'] for item in record['partitions'] for e in item.get('entry_errors',[])))
+        absent=sorted(optional-names)
+        record['coverage']['optional_partitions_not_provided']=absent
+        record['partitions'].extend({'name':name,'format':'UNKNOWN','status':'NOT_PROVIDED',
+            'assembly_status':'NOT_PROVIDED','mount_point':explicit.get(name),'reason_code':'OPTIONAL_PARTITION_NOT_PROVIDED'}
+            for name in absent)
         write_json(output/METADATA,metadata)
         if root.is_dir():record['output']={'root':'rootfs','image_format':'tar','identity':identity(root,tools.config),'metadata_sha256':hash_file(output/METADATA)}
         record['status']='READY' if complete else 'PARTIAL'

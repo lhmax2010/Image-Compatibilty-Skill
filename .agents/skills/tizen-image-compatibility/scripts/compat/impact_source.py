@@ -1,5 +1,5 @@
 """Immutable inputs and bounded reads shared by the impact builder and browser."""
-import csv
+from .report_io import csv_reader
 import json
 from pathlib import Path
 import re
@@ -73,7 +73,7 @@ def virtual_path(value):
 
 def index_rows(path, fields, count, check):
     with path.open(newline='', encoding='utf-8') as stream:
-        rows = csv.reader(stream)
+        rows = csv_reader(stream,dictionaries=False)
         if tuple(next(rows, ())) != fields:
             raise ValueError(f'Unexpected v1.3 CSV schema: {path.name}')
         for n, row in enumerate(rows, 1):
@@ -86,27 +86,24 @@ def index_rows(path, fields, count, check):
 
 def group_rows(path, count, check):
     needed = {'group_id', 'group_key', 'raw_finding_count'}
-    previous_limit = csv.field_size_limit(MAX_TEXT)
-    try:
-        with path.open(newline='', encoding='utf-8') as stream:
-            rows = csv.DictReader(stream)
-            if rows.fieldnames == ['no_records'] and next(rows, None) is None:
-                return
-            if not needed <= set(rows.fieldnames or ()):
-                raise ValueError('Invalid v1.3 Linking group export schema')
-            for n, row in enumerate(rows, 1):
-                if n > count or None in row:
-                    raise ValueError('Invalid v1.3 Linking group export row')
-                key = json.loads(row['group_key'])
-                ident = row['group_id']
-                count_for_group = int(row['raw_finding_count'])
-                if 'LG-' + digest(key)[:32] != ident or not 1 <= count_for_group <= count:
-                    raise ValueError('Linking group key or size does not match its export')
-                if n % 4096 == 0:
-                    check()
-                yield ident, key.get('resolution') or 'NOT_RECORDED', key['status'], key['interface'], key.get('provider_path'), count_for_group
-    finally:
-        csv.field_size_limit(previous_limit)
+    with path.open(newline='', encoding='utf-8') as stream:
+        rows = csv_reader(stream)
+        if rows.fieldnames == ['no_records'] and next(rows, None) is None:
+            return
+        if not needed <= set(rows.fieldnames or ()):
+            raise ValueError('Invalid v1.3 Linking group export schema')
+        for n, row in enumerate(rows, 1):
+            if n > count or None in row:
+                raise ValueError('Invalid v1.3 Linking group export row')
+            if len(row['group_key'])>MAX_TEXT:raise ValueError('Linking group key exceeds input budget')
+            key = json.loads(row['group_key'])
+            ident = row['group_id']
+            count_for_group = int(row['raw_finding_count'])
+            if 'LG-' + digest(key)[:32] != ident or not 1 <= count_for_group <= count:
+                raise ValueError('Linking group key or size does not match its export')
+            if n % 4096 == 0:
+                check()
+            yield ident, key.get('resolution') or 'NOT_RECORDED', key['status'], key['interface'], key.get('provider_path'), count_for_group
 
 
 class Source:

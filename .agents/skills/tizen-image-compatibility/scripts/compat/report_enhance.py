@@ -1,5 +1,5 @@
 """Build and independently reconcile a report projection without running analysis."""
-import csv
+from .report_io import csv_reader
 from collections import Counter
 import html
 import json
@@ -78,11 +78,10 @@ def validate(store, row_counts):
         checks[name] = bool(condition)
         if not condition:
             raise ValueError('Reconciliation failed: ' + name)
-    csv.field_size_limit(64 * 1024 * 1024)
     n = 0
     with (store.source / 'findings.csv').open(newline='') as stream:
         indexed = iter(db.execute('SELECT id,status,csv_hash,payload,payload_hash FROM findings ORDER BY n'))
-        for row in csv.DictReader(stream):
+        for row in csv_reader(stream):
             stored = next(indexed, None)
             if stored is None or stored['id'] != row['id']:
                 raise ValueError('Original JSON/CSV disagreement at finding row ' + str(n + 1))
@@ -114,7 +113,7 @@ def validate(store, row_counts):
                 type(installed) is int and installed == rows.get('runtime', 0))
     with (store.source / 'packages.csv').open(newline='') as stream:
         seen = set()
-        for row in csv.DictReader(stream):
+        for row in csv_reader(stream):
             package = db.execute('SELECT * FROM packages WHERE side=? AND id=?', ('baseline', row['id'])).fetchone()
             if package is None or row['id'] in seen:
                 raise ValueError('Original package CSV identity mismatch')
@@ -164,7 +163,7 @@ def validate(store, row_counts):
     for filename, expected in row_counts.items():
         count = 0
         with (store.output / filename).open(newline='') as stream:
-            for row in csv.DictReader(stream):
+            for row in csv_reader(stream):
                 if None in row:
                     raise ValueError('Malformed generated CSV: ' + filename)
                 count += 1

@@ -65,7 +65,9 @@ preparation:
         args: ["--extract={output}", "{input}"]
       vdfs:
         program: /usr/bin/unpack.vdfs
-        args: [-o, "{output}", -g, "{input}"]
+        args: [-o, "{output}", "{input}"]
+        version_args: []
+        preserves_mode: false
 ```
 
 ```bash
@@ -73,15 +75,29 @@ python3 "$SKILL/scripts/prepare_image.py" ./inputs/partitions \
   --assemble --config ./trusted-config.yaml --output ./work/prepared
 ```
 
-GPT ranges require both valid tables and checked boundaries. XZ has memory/output limits. Each extractor must be an executable host ELF confined to the trusted bootstrap; foreign-machine, escaping-link and privileged programs are refused before version probing. Bubblewrap exposes the bootstrap read-only, unshares namespaces and network, drops capabilities and permits a single private writable work bind. A fresh proc and minimal private devices include the null device. VDFS works on a space-checked reflink/copy, removed on success. The original stays read-only. Pre-listing when supported, live/final entry and byte limits, output capture limits and deadlines apply independently. Unknown EROFS flags are retained for the admitted trusted tool to handle; the builtin route keeps its existing checks.
+GPT ranges require both valid tables and checked boundaries. XZ has memory/output limits. Each extractor must be an executable host ELF confined to the trusted bootstrap; foreign-machine, escaping-link and privileged programs are refused before version probing. Bubblewrap builds a tmpfs namespace root, binds each bootstrap top-level entry read-only and recreates its symlinks. It creates proc, private devices and `/run/compat/work` itself, so the bootstrap needs no tmp/proc/dev changes. The namespace root is remounted read-only; one private writable work bind supplies input/output placeholders and TMPDIR. Namespaces/network are unshared and capabilities dropped. VDFS works on a space-checked reflink/copy, removed on success. The original stays read-only. Pre-listing when supported, live/final entry and byte limits, output capture limits and deadlines apply independently. Unknown EROFS flags are retained for the admitted trusted tool to handle; the builtin route keeps its existing checks.
 
 The selected system partition supplies fstab/mount-unit mappings when exact partition identities can be proved. The layout map overrides these mappings. Opaque block-device numbers are not guessed. Unknown mounts are UNMAPPED and excluded. Overlay and calibration partitions require explicit layout consent. Any failed/unmapped required partition makes preparation PARTIAL, retains other extracted partitions and prevents absence-based compatibility analysis. Inspect every partition's status, format, counts, mount and reason in extraction-manifest.json. READY describes the recorded mapped set, not an assertion about all product partitions or a ramdisk.
+
+If the image contains no `/opt` mapping, create a separate operator-reviewed layout file and pass `--partition-layout layout.json` to the native kit:
+
+```json
+{"do_not_use.img": "/opt"}
+```
+
+Layout provenance records IMAGE_FSTAB, IMAGE_MOUNT_UNIT or OPERATOR_DECLARED, together with the source file SHA256. Operator declarations are **not proven from the image**; the assembly and compact run summary state that limitation. An inline map without a source file keeps that file digest unavailable and records the map digest. The kit treats an absent `prd_t.img` as optional NOT_PROVIDED; `--optional-partition NAME` selects a different optional set. An optional input that is provided but fails extraction still blocks complete assembly.
+
+After extraction the tool records modes and makes only its private copy owner-readable/traversable. Original mode values remain in metadata used by collection and package-field checks. It adds no group/other permission or ownership. Each copy/access failure is counted, keeps other entries and partitions, and makes the affected scope incomplete. Source directories, archives and bootstraps are not chmodded.
+
+VDFS defaults to `-o DIR image_name`, with no unverified `-g` assumption. Check the matching vendor usage before explicitly configuring extra switches or claiming mode/ownership preservation. UID/GID remain unknown without independent metadata. An empty `version_args` probes without arguments; null disables the probe. A usage/nonzero response is informational VERSION_UNPARSED, with a recognized version line retained. Interrupted execution or unverified probe-process cleanup still stops safely. Failed phases print a sanitized first-stderr preview of at most 300 characters; raw evidence remains private.
 
 Physical extraction ownership is not original ownership. Mode is retained only where the configured trusted tool preserves it. Original UID/GID can be carried through an optional input-bound metadata receipt (see [preparation contract](image_preparation.md#trusted-bootstrap-metadata)). Missing fields stay unavailable. Xattrs, ACL, Smack, capabilities, hardlinks and special-file fidelity remain separate UNKNOWN/NOT_RESTORED evidence; readable ELF bytes cannot complete them.
 
 For native server acceptance use `scripts/wp15_vd_validate.sh --workspace ./workspace --work ./workspace/.local-work/validation --gcc-bootstrap /path/to/gcc-bootstrap --llvm-bootstrap /path/to/llvm-bootstrap --gcc-images /path/to/gcc-images --llvm-images /path/to/llvm-images --tool /path/to/tizen-image-compatibility`. The explicit workspace must exist. Supply `--partition-layout layout.json` if mounts are opaque, and `--system-partition` for a different observed identity. `--preparation-config` accepts reviewed format templates and extraction limits. The script is offline, never executes image programs, prints counts for both system-only and assembled comparisons, and verifies source/bootstrap/config/output hashes before extraction reuse. Private raw logs stay below the work directory. It refuses incomplete required assembly; it does not repair mounts or install tools.
 
-The kit prints path and unique-content export coverage, malformed-file counts and requested collector/export statuses. To compare the system-only incompatible reason counts against an independently selected earlier report, add `--reference-system-report /path/to/earlier-system-report` in a fresh work directory. It reads compact aggregates or streams the older findings CSV and pins the observed reference hashes. These are count deltas against an operator-selected reference, not proof that every input or affected component is identical. Native review must still confirm that new findings arise only from the newly readable objects. Missing reference input is NOT_REQUESTED, never a fabricated zero delta.
+The kit prints path and unique-content export coverage, malformed-file counts and requested collector/export statuses. To compare the system-only incompatible reason counts against an independently selected earlier report, add `--reference-system-report /path/to/earlier-system-report` in a fresh work directory. It reads compact aggregates or streams the older findings CSV using the shared finite 256 MiB field limit and pins the observed reference hashes. These are count deltas against an operator-selected reference, not proof that every input or affected component is identical. Native review must still confirm that new findings arise only from the newly readable objects. Omitted reference input is NOT_REQUESTED; an unreadable one is UNAVAILABLE with a reason and does not block extraction/comparison. Neither produces a fabricated zero delta.
+
+Every safely admitted attempt writes `validation-receipt.json` and a retained `receipts/ATTEMPT.json`, including early input/configuration failures and interrupts. The printed receipt path is relative to `--work`. Read its exit code, last stage, reason and wall time; do not infer success from terminal output. Illegal/unowned work paths, lock conflicts and unwritable storage are refused without bypassing the work boundary. Use a fresh rc2 work directory rather than adopting an unowned pre-rc2 failure directory or bypassing changed-implementation resume checks.
 
 Manifest reuse recomputes findings from collected inputs. It retains recorded executable tests and skips checks that need the original files, such as a new DWARF layout comparison. Reuse can therefore have a different coverage record from a direct scan.
 

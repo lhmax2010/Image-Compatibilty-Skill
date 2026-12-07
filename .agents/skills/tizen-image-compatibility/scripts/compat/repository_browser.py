@@ -1,5 +1,5 @@
 """Optional bounded index for the repository CSVs, independent of installed-RPM reports."""
-import csv
+from .report_io import csv_reader
 import json
 from pathlib import Path
 import sqlite3
@@ -37,7 +37,7 @@ def build(source, output):
             for key,name in TABLES.items():
                 rows[key] = 0
                 with (source/name).open(newline='') as stream:
-                    for index,row in enumerate(csv.DictReader(stream),1):
+                    for index,row in enumerate(csv_reader(stream),1):
                         payload = canonical(row)
                         if None in row or any(value is None for value in row.values()) or len(payload)>2*1024**2:
                             raise ValueError('Malformed or oversized repository CSV row: '+name)

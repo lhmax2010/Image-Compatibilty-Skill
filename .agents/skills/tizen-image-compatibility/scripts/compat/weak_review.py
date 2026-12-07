@@ -1,6 +1,7 @@
 """Owner decisions for complete export observations with no known importer."""
 from collections import Counter, defaultdict
 import csv
+from .report_io import csv_reader
 import io
 import tempfile
 
@@ -72,7 +73,7 @@ class Review:
         payload = path.read_bytes()
         self.digests.append(digest(payload))
         try:
-            reader = csv.DictReader(io.StringIO(payload.decode('utf-8-sig'), newline=''))
+            reader = csv_reader(io.StringIO(payload.decode('utf-8-sig'), newline=''))
             if not {'review_id', *DECISION_COLUMNS} <= set(reader.fieldnames or ()):
                 raise InputError('Review CSV requires review_id, review_decision, reviewer and review_note')
             for row in reader:
