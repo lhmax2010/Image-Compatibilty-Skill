@@ -1,8 +1,8 @@
-# v1.7.0 release acceptance
+# v1.8.0-rc1 candidate and historical release acceptance
 
 Current release family: 1.8.0. See VERSION in the Skill for the exact release identifier.
 
-The active release acceptance is recorded under docs/pm/work-packages/WP-13b/PM_ACCEPTANCE.md. The results below are historical installation checks retained for traceability; they do not assert new release test counts.
+Current candidate evidence is recorded under [the development acceptance](docs/pm/work-packages/WP-15/ACCEPTANCE.md); native acceptance remains pending. Accepted 1.7.0 fallback evidence is in docs/pm/work-packages/WP-13b/PM_ACCEPTANCE.md. The results below are historical installation checks retained for traceability; they do not assert new release test counts.
 
 **Local release candidate accepted for a scoped offline pilot and the synthetic headquarters demo. Full company production rollout remains NOT READY.** The [production readiness decision](docs/production-readiness/PRODUCTION_READINESS.md) records separate functional, security, portability, company Agent, demo and distribution gates.
 

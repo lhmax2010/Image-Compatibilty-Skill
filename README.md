@@ -2,7 +2,7 @@
 
 Internal Developer Release for Linux. Compare the public interfaces required by applications built for a baseline Tizen image against a candidate image. The default Python CLI runs offline and records findings, coverage and reviewable evidence. The same directory works as an Agent Skill in Cline.
 
-Current `main` development candidate is v1.8.0-rc1; final 1.8.0 awaits PM authorization. Accepted v1.7.0 remains the fallback. The [HQ archive and checksum](docs/pm/hq-package/v1.7.0/) are the current distribution. Archive SHA-256: `8fcabdbab18a069ac348a5c537fb97775837ee47fc5678a0f19ae0f4379be61e`.
+Current `main` development candidate is v1.8.0-rc1; final 1.8.0 awaits PM authorization. The [candidate archive and checksum](docs/pm/hq-package/v1.8.0-rc1/) are available for native validation; SHA-256 `d620d0a7ae52ea74e6640397b504ce4709ba99d510b554e82224fa1da0a957a3`. Accepted v1.7.0 remains the fallback. The [HQ archive and checksum](docs/pm/hq-package/v1.7.0/) are the current distribution. Archive SHA-256: `8fcabdbab18a069ac348a5c537fb97775837ee47fc5678a0f19ae0f4379be61e`.
 
 ## Test scope and owner review
 
