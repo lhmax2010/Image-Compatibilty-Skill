@@ -68,6 +68,10 @@ preparation:
         args: [-o, "{output}", "{input}"]
         version_args: []
         preserves_mode: false
+        listing:
+          program: /usr/bin/info.vdfs
+          args: ["{input}"]
+          parser: vdfs-info
 ```
 
 ```bash
@@ -89,7 +93,11 @@ Layout provenance records IMAGE_FSTAB, IMAGE_MOUNT_UNIT or OPERATOR_DECLARED, to
 
 After extraction the tool records modes and makes only its private copy owner-readable/traversable. Original mode values remain in metadata used by collection and package-field checks. It adds no group/other permission or ownership. Each copy/access failure is counted, keeps other entries and partitions, and makes the affected scope incomplete. Source directories, archives and bootstraps are not chmodded.
 
-VDFS defaults to `-o DIR image_name`. The PM confirmed that unpack.vdfs4 1.70 defines `-g` / `--keep-going` as continuing after unpack errors and printing an error summary on exit. It does not preserve ownership. Keep this switch OFF: an unpack error must fail that partition. VDFS UID/GID remain unavailable; do not infer ownership from the extracted host files. An empty `version_args` probes without arguments; null disables the probe. A usage/nonzero response is informational VERSION_UNPARSED, with a recognized version line retained. Interrupted execution or unverified probe-process cleanup still stops safely. Failed phases print a sanitized first-stderr preview of at most 300 characters; raw evidence remains private.
+VDFS defaults to `-o DIR image_name`. The PM confirmed that unpack.vdfs4 1.70 defines `-g` / `--keep-going` as continuing after unpack errors and printing an error summary on exit. It does not preserve ownership. Keep this switch OFF. VDFS UID/GID remain unavailable; do not infer ownership from the extracted host files. An empty `version_args` probes without arguments; null disables the probe. A usage/nonzero response is informational VERSION_UNPARSED, with a recognized version line retained. Interrupted execution or unverified probe-process cleanup still stops safely. Failed phases print a sanitized first-stderr preview of at most 300 characters; raw evidence remains private.
+
+One narrowly classified exception is metadata loss: every `[VDFS-ERROR]` line must exactly report `cannot set xattr security.<name> for file <path> (err:1)`, with no other error class. Whether the extractor exits zero or nonzero, a successful configured listing must match the extracted **regular-file path count and logical file bytes** before this exception is accepted. Directories and symlinks contribute neither; hardlinked regular paths each contribute their logical size. The `vdfs-info` parser reads regular-file counters (`Regular files` / `Total regular file bytes`, or its legacy `Files` / `File bytes` forms); missing, conflicting or unrecognized counters cannot attest to a match. Confirm the configured tool's counter semantics before using it. Clean zero-exit extraction retains its existing behavior without a listing; whenever a complete VDFS listing is provided, a mismatch fails extraction.
+
+Accepted partitions are `EXTRACTED_WITH_METADATA_LOSS`, with counted `metadata_loss.security_xattrs_unset` and label names. Extraction manifests, collected input scope and run summaries explicitly mark security xattrs and Smack labels NOT_RESTORED. This permits file-content analysis, not permission/Smack/security compatibility proof. Unreadable entries, another error class, a listing mismatch, timeout, output cap, live guard stop or unverified cleanup still fail. Writable input copies are removed only after accepted extraction; failures retain current evidence behavior. The original image is never changed.
 
 Physical extraction ownership is not original ownership. Mode is retained only where the configured trusted tool preserves it. Original UID/GID can be carried through an optional input-bound metadata receipt (see [preparation contract](image_preparation.md#trusted-bootstrap-metadata)). Missing fields stay unavailable. Xattrs, ACL, Smack, capabilities, hardlinks and special-file fidelity remain separate UNKNOWN/NOT_RESTORED evidence; readable ELF bytes cannot complete them.
 

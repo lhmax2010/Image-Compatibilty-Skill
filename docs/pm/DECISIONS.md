@@ -677,3 +677,13 @@ PM checked package a34228f35b17aca4d7f0bd3d8da3671aee02fa6d1ab9c1d89be1974cf8211
 The supplied unpack.vdfs4 1.70 usage resolves the earlier uncertainty: -g / --keep-going continues on unpack error and provides an error summary on exit. It is unrelated to ownership. Keep it OFF so an unpack error fails that partition; VDFS UID/GID stay unavailable. This supersedes the earlier conditional speculation about a possible ownership-preserving -g option; no such option will be added on that premise. The USER_GUIDE VD section records the confirmed meaning.
 
 The PM also reports that -c file lists entries with type. Evaluate it only as a post-1.8.0 listing pre-check with separate bounded parsing/completeness tests, recorded in ISSUE_REGISTER.md. This update changes documentation only: no code, VERSION, kit or candidate archive changes, no package rebuild or new validation run. Wait for the native rc2 results before further work.
+
+## R15 bounded metadata-loss admission
+
+The PM's native rc2 evidence identifies nonzero VDFS extraction caused by security-xattr EPERM diagnostics, with successful listing and an informational nonzero version probe. Implement a narrowly classified EXTRACTED_WITH_METADATA_LOSS outcome only when every marked error has the exact approved grammar and an independent listing matches regular-file count and bytes. OTHER errors, listing mismatch, timeout, output limit, resource stop and cleanup uncertainty remain failures. Keep -g OFF; ownership remains unavailable. Accepted writable copies may be removed; failed copies retain current behavior.
+
+Preserve metadata-loss counters through assembly, scoped views, resume, collected manifests, validator and run summary. Mark security xattrs, Smack and capabilities NOT_RESTORED; configuration declarations cannot restore known-lost metadata. File-content completeness does not establish security or Runtime compatibility. Synthetic host-only evidence and implementation are recorded in work-packages/WP-15/R15_REMEDIATION.md. Native vendor revalidation remains separate.
+
+R15 local regression: 572 tests, 559 PASS, 13 optional SKIP, no failures/errors. All thirteen added controls pass, including actual host-only bubblewrap I/O. The final run takes 51.72 seconds with peak RSS 159,316 KiB and preserves all 611 copied source files. Existing trusted-preparation controls, compileall, publication and whitespace checks also pass.
+
+The combined rc3 request also names R12 export-inventory guard, R13 reason completeness and R14 per-object reference attribution. Their detailed instructions were not present locally; clarification was requested rather than guessing their scope. VERSION, kit and accepted archives remain unchanged until combined candidate delivery can be verified.

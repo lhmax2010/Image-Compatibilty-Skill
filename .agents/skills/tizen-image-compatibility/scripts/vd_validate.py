@@ -296,13 +296,15 @@ def execute(args):
                 'reason_code':part.get('reason_code'),
                 'message':partition_message(part),'stage':part.get('extractor',{}).get('stage',part.get('failure_stage')),
                 'extractor_diagnostics':part.get('extractor',{}).get('diagnostics',[]),
+                'metadata_loss':part.get('metadata_loss'),
+                'metadata_availability':{k:part.get('evidence_scope',{}).get(k,'UNKNOWN') for k in ('uid_gid_mode','xattrs','smack')},
                 'entry_failure_counts':dict(Counter(e['reason_code'] for e in part.get('entry_errors',[]))),
                 'layout_source':part.get('layout_source'),
                 'layout_file_sha256':part.get('layout_file_sha256')}),flush=True)
         # A separate system-only prepared view reuses extracted bytes, not another extraction.
         system=next(p for p in record['partitions'] if p['mount_point']=='/')
         dest=work/(side+'-system')
-        if not dest.exists() and system['status']=='EXTRACTED':
+        if not dest.exists() and system['status'] in ('EXTRACTED','EXTRACTED_WITH_METADATA_LOSS'):
             import shutil
             from compat.assembly import _copy_tree
             source=out/system['work']/'extraction/rootfs';dest.mkdir()
@@ -315,6 +317,7 @@ def execute(args):
                 'output':{'root':'rootfs','image_format':'tar','identity':identity(dest/'rootfs',config),
                     'metadata_sha256':hash_file(dest/METADATA)}}
             from compat.assembly import layout_summary
+            if system.get('metadata_loss'):scoped['metadata_loss']=system['metadata_loss']
             scoped['layout_provenance']=layout_summary([m for m in record.get('layout_provenance',{}).get('mounts',[]) if m['mount_point']=='/'])
             write_json(dest/MANIFEST,scoped)
         if (dest/MANIFEST).is_file() and json.loads((dest/MANIFEST).read_text()).get('status')=='READY':prepared_input(dest,config)
@@ -352,6 +355,7 @@ def execute(args):
             'malformed_elf_files':{s:stats.get(s,{}).get('malformed_elf_files',0) for s in records},
             'requested_checks':{k:value.get('checks',{}).get(k,{}).get('status') for k in ('export_inventory','collectors','lexical_headers')},
             'layout_provenance':{s:{k:v for k,v in value.get('layout_provenance',{}).get(s,{}).items() if k!='mounts'} for s in records},
+            'extraction_metadata':value.get('extraction_metadata',{}),
             'execution':value.get('execution',{}),'reference_status':reference['reference_status'],
             'reference_reason_code':reference['reason_code'],'exit_code':code,'summary_sha256':hash_file(summary)}
         public['wall_seconds']=value.get('wall_seconds')

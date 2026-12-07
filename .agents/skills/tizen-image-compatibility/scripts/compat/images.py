@@ -134,13 +134,18 @@ class Image:
             fields['special_files'] = 'ARCHIVE_METADATA' if self.format == 'tar' else 'UNKNOWN'
         if self.format == 'rpm-collection':
             fields = dict.fromkeys(fields, 'NOT_APPLICABLE')
+        lost_security=False
         if self.extraction_manifest:
-            observed = json.loads(self.extraction_manifest.read_text()).get('coverage',{}).get('evidence_scope',{})
+            prepared=json.loads(self.extraction_manifest.read_text())
+            lost_security=prepared.get('metadata_loss',{}).get('security_xattrs_unset',0)>0
+            observed = prepared.get('coverage',{}).get('evidence_scope',{})
             for key in fields:
                 if observed.get(key) in ('UNKNOWN','NOT_RESTORED'):
                     fields[key] = observed[key]
         for key, value in (declared or {}).items():
             fields[key] = 'INCLUDED_DECLARED' if value else 'NOT_RESTORED'
+        if lost_security:
+            for key in ('xattrs','smack','file_capabilities'):fields[key]='NOT_RESTORED'
         return fields
 
     def _prepare(self, workspace, tools, label, *, staged=None, assemble=False):

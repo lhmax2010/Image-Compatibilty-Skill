@@ -260,8 +260,10 @@ def prepare_assembled(source,output,tools,*,inspect_only=False):
                 if kind not in ('erofs','vdfs','squashfs'):
                     raise PreparationError('FLASH_FILESYSTEM_UNSUPPORTED','No admitted format for the recognized partition payload')
                 tree=extract(path,kind,part_work/'extraction',tools,record=item)
-                item.update(status='EXTRACTED' if tree.get('complete',True) else 'PARTIAL',files=tree['files'],bytes=tree['bytes'],
+                item.update(status=tree.get('extraction_status','EXTRACTED') if tree.get('complete',True) else 'PARTIAL',files=tree['files'],bytes=tree['bytes'],
+                    regular_files=tree['regular_files'],
                     evidence_scope=tree['evidence_scope'],entry_errors=tree.get('entry_errors',[]))
+                if tree.get('metadata_loss'):item['metadata_loss']=tree['metadata_loss']
                 if not tree.get('complete',True):item['reason_code']='EXTRACTOR_ENTRY_UNREADABLE'
                 write_json(part_work/'metadata.json',tree['metadata']);trees[name]=tree
                 if tree.get('complete',True):item['output_identity']=identity(tree['root'],tools.config)
@@ -311,6 +313,14 @@ def prepare_assembled(source,output,tools,*,inspect_only=False):
             xattrs='UNKNOWN',acl='UNKNOWN',smack='UNKNOWN',file_capabilities='UNKNOWN',hardlinks='UNKNOWN',ramdisk='UNKNOWN',special_files='NOT_RESTORED')
         if metadata and all(all(row.get('metadata_available',{}).get(k,False) for k in ('uid','gid','mode')) for row in metadata.values()):
             scope['uid_gid_mode']='ARCHIVE_METADATA'
+        losses=[item['metadata_loss'] for item in record['partitions'] if item.get('metadata_loss') and item.get('assembly_status')=='INCLUDED']
+        if losses:
+            labels=Counter()
+            for loss in losses:
+                for label in loss['xattr_names']:labels[label['name']]+=label['count']
+            record['metadata_loss']={'security_xattrs_unset':sum(loss['security_xattrs_unset'] for loss in losses),
+                'xattr_names':[{'name':name,'count':count} for name,count in sorted(labels.items())]}
+            scope.update(xattrs='NOT_RESTORED',smack='NOT_RESTORED',file_capabilities='NOT_RESTORED')
         record['coverage'].update(complete=complete,evidence_scope=scope,included_partitions=included,
                                   scope_note='Only the explicitly mapped partition set; excluded inputs are not product-wide proof')
         record['entry_failure_counts']=dict(Counter(e['reason_code'] for item in record['partitions'] for e in item.get('entry_errors',[])))
@@ -343,7 +353,7 @@ def resume(source,output,tools):
         raise PreparationError('PREPARATION_RESUME_MISMATCH','Input or extractor identity changed')
     prepared_input(Path(output),tools.config)
     for item in record.get('partitions',[]):
-        if item.get('status')!='EXTRACTED':continue
+        if item.get('status') not in ('EXTRACTED','EXTRACTED_WITH_METADATA_LOSS'):continue
         relative=item.get('work','');part=PurePosixPath(relative)
         if part.is_absolute() or '..' in part.parts or not re.fullmatch(r'partitions/\d+',relative):
             raise PreparationError('PREPARED_OUTPUT_MISMATCH','Invalid partition work identity')

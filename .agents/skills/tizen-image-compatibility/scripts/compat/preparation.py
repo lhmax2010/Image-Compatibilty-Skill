@@ -229,6 +229,8 @@ def _unpack_payload(path, kind, work, tools, record, inspect_only):
         if inspect_only:return None
         from .trusted_extractor import extract
         result=extract(path,kind,work/'trusted',tools,record=record)
+        record['extraction_status']=result['extraction_status']
+        if result.get('metadata_loss'):record['metadata_loss']=result['metadata_loss']
         record['trusted_metadata']=result['metadata']
         record['trusted_evidence_scope']=result['evidence_scope']
         record['entry_errors']=result.get('entry_errors',[])

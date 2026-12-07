@@ -28,6 +28,45 @@ class ReferenceCounterTests(Environment):
 
 @unittest.skipUnless(all(shutil.which(x) for x in ('gcc','bwrap','readelf')), 'Host-only kit integration needs GCC, bubblewrap and readelf')
 class NativeKitTests(Environment):
+    def test_real_host_vdfs_metadata_loss_preserves_listing_and_scope(self):
+        # A reviewed host fixture performs actual sandbox I/O. No target ELF runs.
+        from compat.assembly import prepare_assembled,resume
+        bootstrap=self.base/'bootstrap';(bootstrap/'bin').mkdir(parents=True)
+        source=self.base/'loss.c';source.write_text(r'''
+#include <stdio.h>
+#include <string.h>
+#include <sys/stat.h>
+int main(int argc,char**argv){
+ if(argc==1){puts("vdfs tool version : 1.70-fixture");return 122;}
+ if(argc==3&&!strcmp(argv[1],"--list")){puts("Regular files: 1\nTotal regular file bytes: 8");return 0;}
+ if(argc!=4||strcmp(argv[1],"-o"))return 2;
+ char p[4096];if(mkdir(argv[2],0700))return 3;
+ snprintf(p,sizeof p,"%s/etc",argv[2]);if(mkdir(p,0700))return 4;
+ snprintf(p,sizeof p,"%s/etc/config",argv[2]);FILE*f=fopen(p,"w");if(!f)return 5;fputs("fixture\n",f);fclose(f);
+ fprintf(stderr,"[VDFS-ERROR]: cannot set xattr security.SMACK64 for file %s (err:1)\n",p);return 255;
+}
+''')
+        binary=bootstrap/'bin/extract-fixture'
+        compiled=subprocess.run(['gcc','-static',str(source),'-o',str(binary)],capture_output=True,timeout=60)
+        if compiled.returncode:self.skipTest('Host static C runtime unavailable for isolated synthetic extractor')
+        images=self.base/'images';images.mkdir();data=bytearray(8192);data[1024:1032]=b'VDFS0004';image=images/'system.img';image.write_bytes(data)
+        before=hash_file(image)
+        self.config['preparation'].update(system_partition='system.img',trusted_extractor={
+            'enabled':True,'root':str(bootstrap),'formats':{'vdfs':{
+                'program':'/bin/extract-fixture','args':['-o','{output}','{input}'],'preserves_mode':False,
+                'listing':{'program':'/bin/extract-fixture','args':['--list','{input}'],'parser':'vdfs-info'}}}})
+        output=self.base/'prepared';record=prepare_assembled(images,output,self.tools)
+        self.assertEqual(record['status'],'READY');part=record['partitions'][0]
+        self.assertEqual(part['status'],'EXTRACTED_WITH_METADATA_LOSS')
+        self.assertEqual(part['extractor']['exit_code'],255)
+        self.assertEqual(part['extractor']['version_status'],'VERSION_UNPARSED')
+        self.assertTrue(part['extractor']['listing']['inventory_match'])
+        self.assertTrue(part['extractor']['writable_copy']['deleted'])
+        self.assertEqual(record['coverage']['evidence_scope']['smack'],'NOT_RESTORED')
+        self.assertEqual(resume(images,output,self.tools)['metadata_loss']['security_xattrs_unset'],1)
+        self.assertEqual((output/'rootfs/etc/config').read_text(),'fixture\n');self.assertEqual(hash_file(image),before)
+        self.assertEqual(sorted(p.name for p in bootstrap.iterdir()),['bin'])
+
     def fixture(self):
         workspace=self.base/'server-workspace';workspace.mkdir()
         bootstrap=self.base/'bootstrap'

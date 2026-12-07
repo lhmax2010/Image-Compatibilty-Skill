@@ -282,6 +282,8 @@ def make_summary(a, b, result, config, objective=None, reused=False):
         for side,m in (('baseline',a),('candidate',b))}
     summary['layout_provenance']={side:m.get('image',{}).get('layout_provenance',{'status':'NOT_RECORDED'})
         for side,m in (('baseline',a),('candidate',b))}
+    summary['extraction_metadata']={side:{'metadata_loss':m.get('image',{}).get('extraction_metadata_loss'),
+        'input_evidence_scope':m.get('image',{}).get('input_evidence_scope',{})} for side,m in (('baseline',a),('candidate',b))}
     summary['not_requested_checks'] = sorted(name for name,c in summary['checks'].items() if c['status']=='NOT_REQUESTED')
     summary['filesystem_exclusions'] = {side:m.get('filesystem_exclusions',{}) for side,m in zip(('baseline','candidate'),(a,b))}
     summary['required_checks_not_executed'] = sorted(name for name,counts in result.get('coverage',{}).items()
