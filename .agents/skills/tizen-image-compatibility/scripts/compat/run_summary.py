@@ -330,7 +330,7 @@ def make_summary(a, b, result, config, objective=None, reused=False):
     summary['execution']['informational_collectors']={side:{name:{'status':r['status'],'reason_code':r['reason_code']}
         for name,r in slots.items() if r.get('informational')} for side,slots in result['execution']['collectors'].items()}
     reasons={dim:{'status':'PARTIAL' if info['partially_verified'] else 'NOT_EXECUTED',
-                  'by_reason':info['partial_reasons'],'count_unit':'unknown_observations_in_required_checks_or_missing_checks'}
+                  'by_reason':info['partial_reasons'],'count_unit':'unknown_observations_or_missing_required_checks'}
              for dim,info in result['coverage'].items() if info.get('partial_reasons')}
     if coverage!='COMPLETE' and not reasons:
         reasons['aggregate']={'status':coverage,'by_reason':{'COVERAGE_EVIDENCE_MISSING':1},'count_unit':'aggregate_status'}

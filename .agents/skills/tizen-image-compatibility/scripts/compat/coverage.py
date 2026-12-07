@@ -123,18 +123,20 @@ def gap_reasons(dimension, info, unknown_reasons=None):
     if info['excluded']:return {}
     for unit in info['units']:
         if unit['verification'] in ('COMPLETE','NOT_APPLICABLE'):continue
-        gaps=0
+        observed_checks=Counter();missing=Counter()
         for item in unit['required_checks']:
             if item['verification'] in ('COMPLETE','NOT_APPLICABLE'):continue
-            gaps+=1;reason=item.get('reason','');name=item['id']
+            reason=item.get('reason','');name=item['id']
             observed=item.get('reason_counts',{})
-            if observed:counts.update(observed)
+            if observed:observed_checks.update(observed)
             if valid_reason_code(reason):
-                counts['EXPORT_COLLECTION_INCOMPLETE' if reason=='EXPORT_INVENTORY_INCOMPLETE' else reason]+=1
-            elif not observed:counts[missing_check_reason(dimension,name)]+=1
-        if not gaps:
-            observed=Counter(unknown_reasons[ident] for ident in unit.get('finding_ids',[]) if ident in (unknown_reasons or {}))
-            counts.update(observed or {'OBSERVATION_REASON_UNAVAILABLE':1})
+                missing['EXPORT_COLLECTION_INCOMPLETE' if reason=='EXPORT_INVENTORY_INCOMPLETE' else reason]+=1
+            elif not observed:missing[missing_check_reason(dimension,name)]+=1
+        # Some observations (for example version-node loss) belong to the unit
+        # but have no symbol check. Retain them even beside an unexecuted check.
+        observed_unit=Counter(unknown_reasons[ident] for ident in unit.get('finding_ids',[]) if ident in (unknown_reasons or {}))
+        observed=observed_checks|observed_unit
+        counts.update(observed+missing or {'OBSERVATION_REASON_UNAVAILABLE':1})
     if not counts and (info.get('partially_verified') or info.get('unexecuted')):
         counts['COVERAGE_DETAIL_UNAVAILABLE']=info.get('partially_verified',0)+info.get('unexecuted',0)
     return dict(counts)
@@ -160,7 +162,9 @@ def assess_object(dim, path, obj, peer, fs, root_findings, linking_details):
             return units
         complete = bool(peer and obj.get('complete') and peer.get('complete')
                         and obj.get('export_inventory_complete') is True and peer.get('export_inventory_complete') is True)
-        checks = [check('collection', 'COMPATIBLE' if complete else 'UNKNOWN')]
+        cause=('' if complete else 'OBJECT_UNPAIRED' if peer is None else 'ELF_COLLECTION_INCOMPLETE'
+               if not obj.get('complete') or not peer.get('complete') else 'EXPORT_COLLECTION_INCOMPLETE')
+        checks = [check('collection', 'COMPATIBLE' if complete else 'UNKNOWN',reason=cause)]
         by_symbol = defaultdict(list)
         for f in surface: by_symbol[f['interface'].split(':', 1)[0]].append(f)
         versions = defaultdict(list)

@@ -79,6 +79,15 @@ class CoverageReasonTests(Environment):
         info=summarize([obligation('/fixture',[check('collected','COMPATIBLE')],[f])])
         self.assertEqual(gap_reasons('elf',info,{f['id']:f['reason_code']}),{'ELF_METADATA_UNVERIFIED':1})
 
+    def test_unknown_outside_checks_is_not_lost_beside_a_missing_check(self):
+        from compat.coverage import obligation,check,summarize,gap_reasons
+        f=finding('abi','/fixture','version node',None,None,'UNKNOWN',reason_code='EXPORT_INVENTORY_INCOMPLETE')
+        f['export_inventory_guarded']=True
+        info=summarize([obligation('/fixture',[check('collection')],[f])])
+        reasons=gap_reasons('abi',info,{f['id']:'EXPORT_INVENTORY_INCOMPLETE'})
+        self.assertEqual(reasons.get('EXPORT_INVENTORY_INCOMPLETE'),1)
+        self.assertEqual(reasons.get('EXPORT_COLLECTION_INCOMPLETE'),1)
+
     def test_missing_details_are_explicit_and_inapplicable_checks_have_no_gap(self):
         from compat.coverage import obligation,check,summarize,gap_reasons
         info=summarize([obligation('/fixture',[check('inventory')])]);info['units']=[]
