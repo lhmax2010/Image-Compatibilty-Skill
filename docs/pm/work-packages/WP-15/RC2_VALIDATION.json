@@ -1,0 +1,254 @@
+{
+  "schema": "native-rc2-acceptance/1",
+  "baseline_commit": "913489c99956ead0860834fa56eb63c7ae4d48a6",
+  "implementation_commit": "4475a15a97ff069944024b2f36909459b802d4f5",
+  "build_commit": "03aa9c9e352988b4c2cb0b08d787bf11c87e7d58",
+  "version": "1.8.0-rc2",
+  "package": {
+    "sha256": "a34228f35b17aca4d7f0bd3d8da3671aee02fa6d1ab9c1d89be1974cf8211904",
+    "bytes": 552750,
+    "files": 187,
+    "checksums": 186,
+    "scripts": 86,
+    "build_commit": "03aa9c9e352988b4c2cb0b08d787bf11c87e7d58"
+  },
+  "kit_sha256": "3c9ae4bcc2db7ad9cf4140b756ade44b21cb3e7e896db22c908ee35dbef01db2",
+  "counts": {
+    "source": [
+      {
+        "run": 559,
+        "pass": 546,
+        "skip": 13,
+        "failures": 0,
+        "errors": 0,
+        "seconds": 53.754
+      }
+    ],
+    "hq1": [
+      {
+        "run": 544,
+        "pass": 531,
+        "skip": 13,
+        "failures": 0,
+        "errors": 0,
+        "seconds": 53.709
+      },
+      {
+        "run": 544,
+        "pass": 526,
+        "skip": 18,
+        "failures": 0,
+        "errors": 0,
+        "seconds": 51.439
+      }
+    ],
+    "hq2": [
+      {
+        "run": 544,
+        "pass": 531,
+        "skip": 13,
+        "failures": 0,
+        "errors": 0,
+        "seconds": 52.742
+      },
+      {
+        "run": 544,
+        "pass": 526,
+        "skip": 18,
+        "failures": 0,
+        "errors": 0,
+        "seconds": 51.531
+      }
+    ],
+    "llvm": [
+      {
+        "run": 544,
+        "pass": 531,
+        "skip": 13,
+        "failures": 0,
+        "errors": 0,
+        "seconds": 55.826
+      }
+    ],
+    "directed": [
+      {
+        "run": 41,
+        "pass": 41,
+        "skip": 0,
+        "failures": 0,
+        "errors": 0,
+        "seconds": 8.909
+      }
+    ],
+    "builder": [
+      {
+        "run": 10,
+        "pass": 10,
+        "skip": 0,
+        "failures": 0,
+        "errors": 0,
+        "seconds": 11.503
+      }
+    ]
+  },
+  "double_build_byte_identical": true,
+  "older_archives_unchanged": 9,
+  "source_immutability": {
+    "files": 605,
+    "unchanged": true
+  },
+  "native_vendor_revalidation": "NOT_VERIFIED",
+  "vdfs_policy": "PM_ACCEPTED_NO_G_UID_GID_UNAVAILABLE",
+  "changes": [
+    {
+      "path": ".agents/skills/tizen-image-compatibility/SKILL.md",
+      "bytes": 6892,
+      "sha256": "da14a83d8bdcfe561fc480220034ccc0834d11cb0c057d427792c5addbf77e4c"
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/VERSION",
+      "bytes": 10,
+      "sha256": "e253a29c552a3e8007851f7cb83b3aec456d75ccb9aebd9844e4c53071eba10a"
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/references/QUICK_START.md",
+      "bytes": 3673,
+      "sha256": "1154a48c3536f420ed6e24aa5b5605c2ea9ce6e2657a8273f50e20d9c33d1921"
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/references/USER_GUIDE.md",
+      "bytes": 18412,
+      "sha256": "8d9a0c48425e03699ae68fb42725e5f18858bec6cd97669cf783a8e5da487ae4"
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/scripts/compat/assembly.py",
+      "bytes": 23791,
+      "sha256": "c387e3016035d8794922a4d01412c44ad6201807ef6c8cc4101cdd04610edc15"
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/scripts/compat/collect.py",
+      "bytes": 26058,
+      "sha256": "270ffceb67a616b043711c8718aeb726ca50a9fdeb892f21c0c5cc8904b3637f"
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/scripts/compat/core.py",
+      "bytes": 55040,
+      "sha256": "5d7c9518dcf31d7cf79a7d69d1ba569db558677ba90920c3ace6859094edaa8a"
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/scripts/compat/images.py",
+      "bytes": 18686,
+      "sha256": "1f6e59d00002050b3f447bf14094139e0f793efd0085ba072e513a30ad653444"
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/scripts/compat/impact_source.py",
+      "bytes": 8771,
+      "sha256": "7fb2d93182609c0efd339195a9120cac0898ebfd974bab3cfe906296b0dbe454"
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/scripts/compat/preparation.py",
+      "bytes": 26697,
+      "sha256": "b2750f3ebdafdab77b0b41a617d67b824d9e6a715d4e2e95d9a12e004e4d3217"
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/scripts/compat/report_enhance.py",
+      "bytes": 21055,
+      "sha256": "1f4c0bfd59c0ca8916f602ab68f861308e15a10a3c965af549beff533a67640d"
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/scripts/compat/report_io.py",
+      "bytes": 12825,
+      "sha256": "87daa8f8c123d0587c86e8953e0a7f817f95137ccd8440771c11a1e69d58df9c"
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/scripts/compat/report_store.py",
+      "bytes": 22471,
+      "sha256": "35d1817da49ce7639d511e77f091b1d91c32b8ee90300d09fe8d0288570e0593"
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/scripts/compat/repository_browser.py",
+      "bytes": 5013,
+      "sha256": "0849513b8c3fe280ff7636d2d94b98362864caded800882d42e9453e91cb2f07"
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/scripts/compat/run_summary.py",
+      "bytes": 25701,
+      "sha256": "e6cdcc6bd18ef7fb063ba565b5fa9cc49f13e9d318581bfc2a3524adac4ec4ef"
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/scripts/compat/runtime_summary.py",
+      "bytes": 8358,
+      "sha256": "ecf28450cc5ce160a02218dd52ab2fd7294d1b9a0e89cbb307843b7a81853802"
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/scripts/compat/trusted_extractor.py",
+      "bytes": 25515,
+      "sha256": "27bcc7ea384b0cb12b221dfa4d02ab56b79a10f272cf83f5f8cc31442caa19bc"
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/scripts/compat/weak_review.py",
+      "bytes": 11939,
+      "sha256": "4f5b7d9f08adeef0b05db80e5e63fae1d61d58896fcf9230ded5984832cf8364"
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/scripts/vd_validate.py",
+      "bytes": 28091,
+      "sha256": "22ec5d69400027fa0bf60c0a8a4a04abe7291b810185e0fa47d948df70b60dda"
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/scripts/wp15_vd_validate.sh",
+      "bytes": 709,
+      "sha256": "3c9ae4bcc2db7ad9cf4140b756ade44b21cb3e7e896db22c908ee35dbef01db2"
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/tests/test_native_validation.py",
+      "bytes": 14003,
+      "sha256": "cbaffec47963e4c8bf93e9ea1823a25ce97abe42651dfa6f1948ad1bc868bd61"
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/tests/test_rc2_validation.py",
+      "bytes": 9006,
+      "sha256": "9fc8cb4c6496ccd99a9c89644c5cfe51885fd8743666616b208e5f4fb2c24848"
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/tests/test_trusted_preparation.py",
+      "bytes": 30611,
+      "sha256": "9ff4ca895602e8c94f44337a84b717c1991916234eee3782c62d02f0176e2d6a"
+    },
+    {
+      "path": "CHANGELOG.md",
+      "bytes": 9335,
+      "sha256": "fd6ee3387c88aa3dc1de55bbc9f3a228e2f31af9a82f6916319b7ed871c4e97a"
+    },
+    {
+      "path": "README.md",
+      "bytes": 10299,
+      "sha256": "90e35e1506be32976fc533f6155151e429e08ebd2eb99ac32fc428ba6b643ad7"
+    },
+    {
+      "path": "RELEASE_ACCEPTANCE.md",
+      "bytes": 3927,
+      "sha256": "b76334acbbf8d637a37434e647c46f033b888d0c1c83d2400f22e62c1336d750"
+    },
+    {
+      "path": "RELEASE_NOTES.md",
+      "bytes": 4644,
+      "sha256": "0003ac591bec04c6e7715c4367db3869e105abd65530ce1834ddcd290b49a8b5"
+    },
+    {
+      "path": "docs/pm/DECISIONS.md",
+      "bytes": 62048,
+      "sha256": "369193b567b56217c7109cb550cee3de553ac4682ab5b80b86a2768368f77d76"
+    },
+    {
+      "path": "docs/pm/clinesr/wp15_vd_validate.sh",
+      "bytes": 709,
+      "sha256": "3c9ae4bcc2db7ad9cf4140b756ade44b21cb3e7e896db22c908ee35dbef01db2"
+    },
+    {
+      "path": "docs/pm/work-packages/WP-15/RC2_REMEDIATION.md",
+      "bytes": 5730,
+      "sha256": "4a8379d795ce34730093ff578713bfa512c0be3da01ce208ab30c081e3912de2"
+    }
+  ]
+}
