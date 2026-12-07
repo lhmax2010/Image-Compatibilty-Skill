@@ -188,6 +188,8 @@ package deltas for each image.
 
 ### Explicit post-1.8.0 scope
 
+- VDFS listing pre-check: evaluate unpack.vdfs4 1.70 `-c file` type listings as a bounded pre-extraction inventory. PM supplied the usage fact; parsing/completeness validation and tests are deferred. Keep `-g` / `--keep-going` OFF.
+
 - REPORT-PAGING: bounded ordinary HTML paging; current agent guidance uses compact JSON/Markdown.
 - F-16 remainder: independent cached JSON fact validation; private file permissions alone are insufficient.
 - PERF-LINK: optimize resolver costs after preserving complete per-requirement reconciliation.
