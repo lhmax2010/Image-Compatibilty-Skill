@@ -10,7 +10,7 @@ import time
 from xml.etree import ElementTree
 
 from .core import Tools, canonical, digest, hash_file, limitation
-from .elf import collect_elf, dynamic_exports
+from .elf import collect_elf, dynamic_exports, collection_observed,classified_malformed
 from .packages import parse_rpm_evidence
 from .packed_rows import pack_symbol_inventory
 from .report_io import evidence_path
@@ -284,7 +284,7 @@ def collect_repository(image, manifest, tools, workspace, mode, collectors):
                 manifest['elf_objects'].extend(objects)
                 errors.extend({'archive':relative,'stage':'elf','reason':obj.get('error','Incomplete ELF collection'),
                                'path':obj['package_path'],'evidence':obj.get('evidence',[])} for obj in objects
-                              if not obj.get('complete'))
+                              if not collection_observed(obj))
             elif stamp(path) != original:
                 raise ValueError('RPM source changed during metadata collection')
         except (OSError,ValueError,ElementTree.ParseError,KeyError,IndexError) as exc:
@@ -299,7 +299,7 @@ def collect_repository(image, manifest, tools, workspace, mode, collectors):
     meta_ok = sum(r['metadata_status']=='COMPLETE' for r in rows)
     extracted = sum(r['extraction_status']=='COMPLETE' for r in rows)
     objects = manifest['elf_objects']
-    elf_ready = sum(bool(x.get('complete')) for x in objects)
+    elf_ready = sum(collection_observed(x) for x in objects)
     complete_exports = sum(bool(x.get('export_inventory_complete')) for x in objects)
     applicable_exports = sum(o.get('export_inventory_status')!='NOT_APPLICABLE' for o in objects)
     meta_complete = bool(rows) and meta_ok == len(rows) and not any(e['stage']=='inventory' for e in errors)
@@ -311,7 +311,9 @@ def collect_repository(image, manifest, tools, workspace, mode, collectors):
         'counts':{'rpm_total':len(rows),'metadata_complete':meta_ok,'extracted':extracted,
                   'extraction_failed':sum(r['extraction_status']=='FAILED' for r in rows),
                   'payload_unscanned':len(rows)-extracted,'elf_observed':sum(r['elf_count'] for r in rows),
-                  'elf_collected':len(objects),'elf_complete':elf_ready,'export_inventories_complete':complete_exports,
+                  'elf_collected':len(objects),'elf_complete':sum(bool(o.get('complete')) for o in objects),
+                  'elf_collection_observed':elf_ready,'export_inventories_complete':complete_exports,
+                  'malformed_elf_files':sum(classified_malformed(o) for o in objects),
                   'exports':sum(len(list(dynamic_exports(o))) for o in objects),
                   'imports':sum(len(o.get('imports',[])) for o in objects),
                   'payload_coverage_percent':round(100*extracted/len(rows),2) if rows and payload else None,
@@ -334,6 +336,7 @@ def collect_repository(image, manifest, tools, workspace, mode, collectors):
             'readelf':{'status':('COMPLETE' if elf_ready==len(objects) else 'PARTIAL' if elf_ready else 'FAILED')
                         if objects else 'NOT_EXECUTED',
                        'applicable':bool(objects),'attempted':len(objects),'successful':elf_ready,
+                       'malformed_elf_files':sum(classified_malformed(o) for o in objects),
                        'errors':[{'path':o['path'],'reason':o.get('error'),'evidence':o.get('evidence',[])}
-                                 for o in objects if not o.get('complete')]}})
+                                 for o in objects if not collection_observed(o)]}})
     return manifest

@@ -4,7 +4,7 @@ from collections import Counter, defaultdict
 from .test_scope import TestScope
 from .compare import compare_elf, finalize
 from .core import canonical, digest, finding, write_json
-from .elf import duplicate_dynsym_names, dynamic_exports, symbol_identity, symbol_multimap
+from .elf import duplicate_dynsym_names, dynamic_exports, symbol_identity, symbol_multimap,collection_observed,same_binding
 from .profile import comparison_profile, runtime_object
 from .observation import Importers, incomplete_exports
 from .report_io import csv_rows
@@ -117,7 +117,7 @@ def package_objects(groups, representatives, dictionaries, pairable):
 def complete_payload(repo, objects):
     return (repo['inventory_complete'] and all(row['extraction_status']=='COMPLETE' for row in repo['archives'])
             and repo['counts']['elf_observed']==len(objects)
-            and all(obj.get('complete') and (obj.get('elf_runtime_role')=='DEBUG_ONLY'
+            and all(collection_observed(obj) and (obj.get('elf_runtime_role')=='DEBUG_ONLY'
                     or obj.get('export_inventory_status')=='NOT_APPLICABLE'
                     or obj.get('export_inventory_complete') is True) for obj in objects))
 
@@ -372,7 +372,7 @@ def symbol_rows(pair,o,p,findings):
                     changed.append('REQUIRED_PROVIDER_CHANGED')
             if x and y:
                 for attr in ('type','binding','visibility'):
-                    if x.get(attr)!=y.get(attr):
+                    if x.get(attr)!=y.get(attr) and not (attr=='binding' and same_binding(x.get(attr),y.get(attr))):
                         changed.append(attr.upper()+'_CHANGED')
                 if role=='EXPORT' and x.get('size')!=y.get('size'):
                     changed.append(size_difference(x,y))

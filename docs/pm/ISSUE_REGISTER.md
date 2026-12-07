@@ -196,7 +196,7 @@ package deltas for each image.
 - Loader profile: derive and validate the image's ld.so.conf search configuration without inferring runtime scope.
 - Optional-tool skips: matching ARM SDK, Clang, LLVM and standard EROFS integrations remain named skips when unavailable.
 
-AGT-2 remains Open pending the PM's independent ClineSR agent acceptance. The reported drill (640 seconds, compact summary 47,993 bytes, results unchanged) and follow-up G1–G10 are evidence, not that acceptance. Parser changes for the new structural gaps are pending anonymized server evidence; none are inferred from aggregate counts.
+AGT-2 remains Open pending the PM's independent ClineSR agent acceptance. The reported drill (640 seconds, compact summary 47,993 bytes, results unchanged) and follow-up G1–G10 are evidence, not that acceptance. The PM subsequently supplied structural G9 rules; readelf-shaped synthetic controls cover the four corrections. Actual native coverage and reason deltas remain server acceptance, not an inference from local fixtures.
 
 The current static hardening acceptance executes all required checks. The following 13 skips are optional SDK/target/tool integrations, not substitute PASS results. Runtime and matching SDK certification remain separately unverified.
 

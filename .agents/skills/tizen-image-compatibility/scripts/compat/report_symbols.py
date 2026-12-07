@@ -4,6 +4,7 @@ import json
 
 from .report_io import canonical, digest
 from .report_store import COUNTS, source_status, symbol_name, unpack
+from .elf import same_binding
 
 
 def size_difference(a, b):
@@ -143,7 +144,7 @@ def compare_symbols(store):
                     observed['version_changes'] += 1
                 for attr, kind in (('type', 'TYPE_CHANGED'), ('size', size_difference(av, bv)),
                                    ('visibility', 'VISIBILITY_CHANGED'), ('binding', 'BINDING_CHANGED')):
-                    if av.get(attr) != bv.get(attr):
+                    if av.get(attr) != bv.get(attr) and not (attr=='binding' and same_binding(av.get(attr),bv.get(attr))):
                         changes.append((kind, [old + ':' + attr]))
                 kinds = {kind for kind, _ in changes}
                 for kind, count in (('CODE_SIZE_CHANGED', 'code_size_changes'),

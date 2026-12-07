@@ -2,7 +2,9 @@
 
 ## 1.8.0-rc1
 
-Add opt-in confined host extractors, verified partition assembly and offline native validation. Bound agent presentation, require external legacy Runtime authorization, share per-name demangler fallback, and persist workflow exit receipts and requested-evidence reasons. Image Header completion is explicitly requested; importer populations are separately labeled. Vendor native assembly acceptance and new structural parser evidence remain pending. No final 1.8.0 release is authorized.
+Add opt-in confined host extractors, verified partition assembly and offline native validation. Bound agent presentation, require external legacy Runtime authorization, share per-name demangler fallback, and persist workflow exit receipts and requested-evidence reasons. Image Header completion is explicitly requested; importer populations are separately labeled. Vendor native assembly and structural-parser acceptance remain pending. No final 1.8.0 release is authorized.
+
+Apply the supplied native readelf diagnosis: multi-token numeric bindings, requirement-backed defined symbols independent of binding, clean optional attribute/notes retries, and proved malformed-object export applicability. Preserve real interface deletion checks and keep unknown binding/security/runtime evidence unverified. Native coverage targets still require server acceptance.
 
 ## 1.7.0
 

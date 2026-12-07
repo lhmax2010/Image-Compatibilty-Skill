@@ -2,7 +2,7 @@
 from collections import defaultdict
 import os
 from .core import DIMENSIONS, SEVERITIES
-from .elf import copy_relocation_check, dynamic_exports, symbol_identity
+from .elf import copy_relocation_check, dynamic_exports, symbol_identity,classified_malformed
 
 SECTIONS = {'elf': 'elf_objects', 'abi': 'elf_objects', 'linking': 'elf_objects', 'api': 'public_headers',
             'headers': 'public_headers', 'compiler_runtime': 'runtime_libraries', 'kernel': 'kernel',
@@ -96,10 +96,11 @@ def assess_object(dim, path, obj, peer, fs, root_findings, linking_details):
     units = []
     if dim == 'abi':
         layout = [f for f in fs if f['interface'] == 'DWARF type/layout ABI']
-        if (obj.get('elf_runtime_role') == 'DEBUG_ONLY'
+        if (obj.get('elf_runtime_role') == 'DEBUG_ONLY' or classified_malformed(obj)
                 or obj.get('export_inventory_role') == 'STATIC_EXECUTABLE'):
             units.append(obligation(path + ':exports', [check('export inventory', 'NOT_APPLICABLE')]))
-            units.append(obligation(path + ':type-layout', [finding_check('DWARF type/layout ABI', layout)], layout))
+            units.append(obligation(path + ':type-layout', [check('malformed ELF','NOT_APPLICABLE')] if
+                classified_malformed(obj) else [finding_check('DWARF type/layout ABI', layout)], layout))
             return units
         surface = [f for f in fs if f not in layout]
         identical = [f for f in surface if f.get('reason_code') == 'BYTE_IDENTICAL_OBJECT']
@@ -140,9 +141,10 @@ def assess_object(dim, path, obj, peer, fs, root_findings, linking_details):
         units.append(obligation(path + ':exports', checks, surface))
         units.append(obligation(path + ':type-layout', [finding_check('DWARF type/layout ABI', layout)], layout))
     elif dim == 'linking':
-        if obj.get('elf_runtime_role') == 'DEBUG_ONLY':
+        if obj.get('elf_runtime_role') == 'DEBUG_ONLY' or classified_malformed(obj):
             units.append(obligation(path, [check('runtime ELF role', 'NOT_APPLICABLE',
-                obj.get('evidence', []), 'File-backed runtime contents are absent in this split debug ELF')]))
+                obj.get('evidence', []), 'Proved malformed ELF geometry' if classified_malformed(obj)
+                else 'File-backed runtime contents are absent in this split debug ELF')]))
             return units
         applicable = [f for f in root_findings[path] if f.get('consumer_path', f['component']) == path]
         slots = defaultdict(list)
@@ -261,6 +263,8 @@ def coverage_report(a, b, findings, tests, matrix, config, *, linking_details=No
             units = [obligation('test binaries', [check('test scope','NOT_APPLICABLE')])]
         if not units: units = [obligation('inventory/assessment unavailable', [check('inventory', reason='Applicability unknown; no complete inventory/assessment')])]
         output[dim] = summarize(units)
+    output['abi']['malformed_elf_files']={side:sum(classified_malformed(o) for o in m['elf_objects'])
+        for side,m in (('baseline',a),('candidate',b))}
     failures = []
     for dim, minimum in config['ci']['minimum_coverage'].items():
         actual = output[dim]['coverage_percent']

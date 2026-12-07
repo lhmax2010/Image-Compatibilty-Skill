@@ -12,6 +12,20 @@ from test_framework import Environment,SKILL
 from compat.core import hash_file
 
 
+class ReferenceCounterTests(Environment):
+    def test_g9_reference_reads_aggregates_or_streams_legacy_csv_without_names(self):
+        from vd_validate import reference_counts
+        root=self.base/'reference';root.mkdir()
+        (root/'run-summary.json').write_text(json.dumps({'schema':'tizen-compat-summary/1'}))
+        (root/'findings.csv').write_text('status,reason_code,component\nINCOMPATIBLE,EXPORT_REMOVED,private_fixture\nUNKNOWN,EXPORT_NOT_OBSERVED,private_fixture\n')
+        counts,proof=reference_counts(root)
+        self.assertEqual(counts,{'EXPORT_REMOVED':1})
+        self.assertEqual(proof['findings_sha256'],hash_file(root/'findings.csv'))
+        self.assertNotIn('private_fixture',json.dumps((counts,proof)))
+        (root/'run-summary.json').write_text(json.dumps({'schema':'tizen-compat-summary/1','incompatible_by_reason':{'EXPORT_REMOVED':2}}))
+        self.assertEqual(reference_counts(root)[0],{'EXPORT_REMOVED':2})
+
+
 @unittest.skipUnless(all(shutil.which(x) for x in ('gcc','bwrap','readelf')), 'Host-only kit integration needs GCC, bubblewrap and readelf')
 class NativeKitTests(Environment):
     def fixture(self):
@@ -74,6 +88,10 @@ int main(int argc,char**argv){
             self.assertEqual(scope['report_status'],'COMPLETE')
             self.assertIn('by_kind',scope['requirements']);self.assertIn('by_reason',scope['requirements'])
             self.assertIn('ALSO_UNSATISFIED_IN_BASELINE',scope['requirements']['by_reason'])
+            self.assertEqual(scope['unique_content_export_coverage_percent'],{'baseline':100.0,'candidate':100.0})
+            self.assertEqual(scope['requested_checks']['export_inventory'],'COMPLETE')
+            self.assertEqual(scope['requested_checks']['collectors'],'COMPLETE')
+            self.assertEqual(scope['malformed_elf_files'],{'baseline':0,'candidate':0})
         self.assertEqual(comparisons['SYSTEM_ONLY']['elf_counts'],{'baseline':1,'candidate':1})
         self.assertEqual(comparisons['SYSTEM_PRODUCT_DATA']['elf_counts'],{'baseline':2,'candidate':2})
         def total(scope,key):return sum(c.get(key,0) for c in scope['requirements']['by_kind'].values())

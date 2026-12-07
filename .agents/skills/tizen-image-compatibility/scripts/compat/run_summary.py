@@ -5,7 +5,7 @@ import json
 
 from .artifacts import ArtifactIntegrityError
 from .core import atomic_output
-from .elf import dynamic_exports
+from .elf import dynamic_exports,classified_malformed
 
 
 OBJECTIVES = ('EXPORT_SYMBOLS', 'PACKAGE_INVENTORY', 'STATIC_REPORT')
@@ -32,6 +32,7 @@ def rootfs_counts(manifest):
     completed = sum(obj.get('export_inventory_complete') is True for obj in applicable)
     inventory = manifest.get('package_inventory', {})
     return {'installed_rpm_count': inventory.get('installed_count'), 'rpm_inventory_status': inventory.get('status'),
+            'malformed_elf_files':sum(classified_malformed(o) for o in objects),
             'elf_observed': len(objects), 'elf_collected': sum(obj.get('complete') is True for obj in objects),
             'export_objects_applicable': len(applicable), 'export_inventories_complete': completed,
             'exports': sum(sum(1 for _ in dynamic_exports(obj)) for obj in objects),

@@ -1,13 +1,14 @@
 """Report evidence at path, content and partition granularity."""
 from collections import Counter, defaultdict
 
-from .elf import content_digest
+from .elf import content_digest,classified_malformed
 
 
 def export_coverage(objects):
     paths = complete = unidentified = 0
-    groups = {}
+    groups = {};malformed=0
     for obj in objects:
+        malformed+=classified_malformed(obj)
         if obj.get('elf_runtime_role') == 'DEBUG_ONLY' or obj.get('export_inventory_status') == 'NOT_APPLICABLE':
             continue
         paths += 1
@@ -25,7 +26,7 @@ def export_coverage(objects):
     for count, reasons in groups.values():
         for reason in reasons:
             gaps[reason].append(count)
-    return {'paths':{'complete':complete,'applicable':paths},
+    return {'malformed_elf_files':malformed,'paths':{'complete':complete,'applicable':paths},
             'unique_content':{'complete':sum(not reasons for _,reasons in groups.values()),
                               'applicable':len(groups),'paths_without_digest':unidentified,
                               'top_gap_path_counts_by_reason':{r:sorted(v,reverse=True)[:10] for r,v in gaps.items()}}}

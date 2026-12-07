@@ -20,6 +20,7 @@ def options(argv):
     parser.add_argument('--partition-layout',type=Path,help='JSON map of partition file names to verified virtual mounts')
     parser.add_argument('--preparation-config',type=Path,help='Optional JSON preparation overrides for reviewed format argument templates')
     parser.add_argument('--system-partition',default='pltf_t.img',help='System partition identity, checked against observed GPT/input records')
+    parser.add_argument('--reference-system-report',type=Path,help='Optional independent earlier system-only report for count-only reason deltas')
     args=parser.parse_args(argv)
     workspace=args.workspace.resolve();work=args.work.absolute();resolved=work.resolve()
     local=workspace/'.local-work'
@@ -34,6 +35,10 @@ def options(argv):
     for path in (args.partition_layout,args.preparation_config):
         if path and (not path.is_file() or path.is_symlink() or path.stat().st_size>256*1024):
             raise ValueError('CONFIGURATION_UNAVAILABLE')
+    if args.reference_system_report:
+        ref=args.reference_system_report.resolve()
+        if not ref.is_dir() or work.is_relative_to(ref) or ref.is_relative_to(work):raise ValueError('REFERENCE_UNAVAILABLE')
+        args.reference_system_report=ref
     if args.tool!=Path(__file__).resolve().parent.parent:
         raise ValueError('TOOL_IDENTITY_MISMATCH')
     args.work=work;args.workspace=workspace
@@ -79,6 +84,32 @@ def defaults(root):
         found=[p for prefix in ('usr/bin','usr/sbin','bin','sbin') if (p:=root/prefix/'info.vdfs').is_file()]
         if found:paths['vdfs']['listing']={'program':'/'+found[0].relative_to(root).as_posix(),'args':['{input}'],'parser':'vdfs-info'}
     return paths
+
+
+def reference_counts(root):
+    """Read compact aggregates, or stream legacy CSV; never load results/manifests."""
+    import csv
+    import re
+    from collections import Counter
+    from compat.core import hash_file
+    summary=root/'run-summary.json'
+    if summary.is_symlink() or not summary.is_file() or summary.stat().st_size>128*1024**2:
+        raise ValueError('REFERENCE_UNREADABLE')
+    before=hash_file(summary);value=json.loads(summary.read_text())
+    if value.get('schema')!='tizen-compat-summary/1':raise ValueError('REFERENCE_INVALID')
+    counts=value.get('incompatible_by_reason');proof={'summary_sha256':before,'scope':'OPERATOR_SELECTED_REFERENCE'}
+    if not isinstance(counts,dict):
+        counts=Counter();csv_path=root/'findings.csv'
+        if csv_path.is_symlink() or not csv_path.is_file():raise ValueError('REFERENCE_UNREADABLE')
+        before_csv=hash_file(csv_path)
+        with csv_path.open(newline='') as stream:
+            for row in csv.DictReader(stream):
+                if row['status']=='INCOMPATIBLE':counts[row.get('reason_code') or 'UNSPECIFIED']+=1
+        if hash_file(csv_path)!=before_csv:raise ValueError('REFERENCE_CHANGED')
+        proof['findings_sha256']=before_csv
+    if (any(not re.fullmatch('[A-Z][A-Z0-9_]*',k) or type(v) is not int or v<0 for k,v in counts.items())
+            or hash_file(summary)!=before):raise ValueError('REFERENCE_INVALID')
+    return dict(counts),proof
 
 
 def execute(args):
@@ -135,6 +166,10 @@ def execute(args):
         plan={'schema':'tizen-native-validation/1','inputs':pins,'tool_scripts':identity(args.tool/'scripts',load_config(None)),
               'tool_version_sha256':hash_file(args.tool/'VERSION'),
               'engine_sha256':{s:digest(canonical(c).encode()) for s,c in engine_values.items()}}
+        reference=None
+        if args.reference_system_report:
+            reference=reference_counts(args.reference_system_report)
+            plan['reference_system_report']=reference[1]
         if state.exists():
             if state.is_symlink() or json.loads(state.read_text())!=plan:raise ValueError('RESUME_IDENTITY_MISMATCH')
         else:write_json(state,plan)
@@ -234,12 +269,26 @@ def execute(args):
                 'review_groups':value.get('review',{}).get('groups_required'),
                 'resources':{'runtime_totals':value.get('resource',{}).get('totals',{}).get('runtime',{}),
                              'package_totals':value.get('resource',{}).get('package_totals',{})},
-                'export_coverage':{s:stats.get(s,{}).get('export_coverage_percent',stats.get(s,{}).get('export_coverage')) for s in records},
+                'export_coverage':{s:stats.get(s,{}).get('export_coverage',{}) for s in records},
+                'malformed_elf_files':{s:stats.get(s,{}).get('malformed_elf_files',0) for s in records},
+                'requested_checks':{k:value.get('checks',{}).get(k,{}).get('status') for k in ('export_inventory','collectors','lexical_headers')},
                 'execution':value.get('execution',{}),'exit_code':code,'summary_sha256':hash_file(summary)}
             public['wall_seconds']=value.get('wall_seconds')
             metric=next((m for m in reversed(measurements) if isinstance(m,dict) and m.get('stage')=='compare-'+suffix),{})
             peak=metric.get('sampled_process_tree_peak_rss_bytes')
             public['sampled_process_tree_peak_rss_bytes']=peak if type(peak) is int else None
+            public['unique_content_export_coverage_percent']={}
+            for side in records:
+                measured=public['export_coverage'][side].get('unique_content',{})
+                public['unique_content_export_coverage_percent'][side]=(round(100*measured['complete']/measured['applicable'],2)
+                    if measured.get('applicable') else None)
+            if scope=='SYSTEM_ONLY':
+                if reference:
+                    before,proof=reference;after=public['incompatible_by_reason']
+                    public['incompatible_reason_delta']={'status':'OBSERVED_COUNTS',**proof,
+                        'by_reason':{code:after.get(code,0)-before.get(code,0) for code in sorted(before.keys()|after.keys())},
+                        'component_attribution':'NOT_VERIFIED'}
+                else:public['incompatible_reason_delta']={'status':'NOT_REQUESTED','reason_code':'REFERENCE_REPORT_NOT_SUPPLIED'}
             public['requirements']['by_reason'].setdefault('ALSO_UNSATISFIED_IN_BASELINE',0)
             results[scope]=public;print(json.dumps(public,sort_keys=True),flush=True)
         write_json(work/'validation-summary.json',{'schema':'tizen-native-validation-results/1','comparisons':results,'measurements':measurements})

@@ -10,7 +10,7 @@ from .linker import dependency_checks, loader_missing
 from .profile import INSTRUMENTATION_EXPORTS, instrumentation
 from .debuginfo import advanced_abi
 from .source import declaration_reachability, header_inventory_complete
-from .elf import byte_identical, normalized_symbol_name
+from .elf import byte_identical, normalized_symbol_name,same_binding
 from .symbol_rules import classify_symbol_change
 from .observation import Importers
 from .test_scope import TestScope
@@ -184,7 +184,7 @@ def compare_elf(a: dict[str, Any], b: dict[str, Any], *, importers=None, dynamic
                 keys = ('type', 'visibility', 'binding') + (('size',) if symbol['type'] in ('OBJECT', 'TLS') else ())
                 for key in keys:
                     before, after = symbol.get(key), next_symbol.get(key)
-                    if before != after:
+                    if before != after and not (key=='binding' and same_binding(before,after)):
                         status,severity,reason = classify_symbol_change(key,before,after,dynamic_weak=dynamic_weak)
                         impact = ('GNU unique binding changes process-wide identity and may affect RTLD_LOCAL and dlclose.'
                                   if reason=='GNU_UNIQUE_DROPPED' else '')

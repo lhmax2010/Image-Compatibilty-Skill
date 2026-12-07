@@ -10,8 +10,8 @@ from .profile import instrumentation
 
 HEADER_KEYS = {'Class': 'class', 'Data': 'endianness', 'OS/ABI': 'osabi',
                'ABI Version': 'abi_version', 'Type': 'type', 'Machine': 'machine', 'Flags': 'flags'}
-ELF_INVENTORY_REVISION = 13
-DYNAMIC_SYMBOL_ROW = re.compile(r'^[ \t]*(\d+):[ \t]+([0-9a-fA-F]+)[ \t]+(0[xX][0-9a-fA-F]+|\d+)[ \t]+(\S+)[ \t]+(\S+)'
+ELF_INVENTORY_REVISION = 14
+DYNAMIC_SYMBOL_ROW = re.compile(r'^[ \t]*(\d+):[ \t]+([0-9a-fA-F]+)[ \t]+(0[xX][0-9a-fA-F]+|\d+)[ \t]+(\S+)[ \t]+(<(?:OS|processor) specific>:[ \t]*\d+|\S+)'
                                 r'[ \t]+(\S+)[ \t]+(\S+)(?:[ \t](.*))?$')
 DYNSYM_TYPES = frozenset(('NOTYPE', 'OBJECT', 'FUNC', 'SECTION', 'FILE', 'COMMON', 'TLS', 'IFUNC', 'GNU_IFUNC'))
 DYNSYM_VISIBILITIES = frozenset(('DEFAULT', 'INTERNAL', 'HIDDEN', 'PROTECTED'))
@@ -19,6 +19,19 @@ SECTION_ROWS = re.compile(r'^ *\[ *(\d+)\] +(?:(\S+) +)?(\S+) +([0-9a-f]+) +([0-
                           r'[0-9a-f]+ +(?:([A-Za-z]+) +)?\d+ +\d+ +\d+ *$', re.M)
 PROGRAM_ROWS = re.compile(r'^ +(\S+) +(0x[0-9a-f]+) +(0x[0-9a-f]+) +0x[0-9a-f]+ +(0x[0-9a-f]+) +'
                           r'(0x[0-9a-f]+) +([RWE ]*) +(?:0x[0-9a-f]+|0) *$', re.M)
+
+
+def normalize_binding(binding):
+    match=re.fullmatch(r'<(?:OS|processor) specific>:[ \t]*(\d+)',binding)
+    return ('GNU_UNIQUE' if int(match[1])==10 else 'BINDING_'+str(int(match[1]))) if match else binding
+
+
+def same_binding(left,right):
+    return left==right or left in ('UNIQUE','GNU_UNIQUE') and right in ('UNIQUE','GNU_UNIQUE')
+
+
+def normalized_dynamic_row(match):
+    row=list(match.groups());row[4]=normalize_binding(row[4]);return tuple(row)
 
 
 def section_category(name, kind, flags):
@@ -151,8 +164,10 @@ def arm_inventory(obj, text, relocation_text, relocation_complete):
 def parse_readelf(text: str, relocation_text=None) -> dict[str, Any]:
     obj: dict[str, Any] = {'exports': [], 'imports': [], 'needed': [], 'soname': None,
         'rpath': [], 'runpath': [], 'interpreter': None, 'versions': [], 'sections': [], 'tls': [],
-        'version_definitions': [], 'version_requirements': [], 'arm_attributes': {}, 'dynamic_flags': []}
+        'version_definitions': [], 'version_requirements': [], 'arm_attributes': {}, 'dynamic_flags': [],
+        'unknown_binding_symbols': [],'defined_version_imports':[]}
     in_dynamic = False
+    defined_symbols=[]
     version_mode = None
     version_file = None
     for line in text.splitlines():
@@ -166,10 +181,15 @@ def parse_readelf(text: str, relocation_text=None) -> dict[str, Any]:
                 version_index = re.fullmatch(r'(.*@\S+) \((\d+)\)',name)
                 if version_index:
                     name = version_index[1]
+                raw_binding=binding;binding=normalize_binding(binding)
                 symbol = dict(name=name, value=int(value, 16), size=int(size, 16 if size.lower().startswith('0x') else 10), type=kind, binding=binding,
                               visibility=visibility, section=section, **symbol_identity(name))
+                if raw_binding!=binding:symbol['binding_raw']=raw_binding
                 symbol['version_index'] = int(version_index[2]) if version_index else None
-                if section == 'UND':
+                if section!='UND':defined_symbols.append(symbol)
+                if binding.startswith('BINDING_'):
+                    obj['unknown_binding_symbols'].append(symbol|{'binding_class':'UNKNOWN'})
+                elif section == 'UND':
                     obj['imports'].append(symbol)
                 elif binding in ('GLOBAL', 'WEAK', 'UNIQUE', 'GNU_UNIQUE') and visibility in ('DEFAULT', 'PROTECTED'):
                     obj['exports'].append(symbol)
@@ -242,17 +262,27 @@ def parse_readelf(text: str, relocation_text=None) -> dict[str, Any]:
     copies = set(re.findall(r'^\s*[0-9a-fA-F]+\s+[0-9a-fA-F]+\s+R_\w+_COPY\s+[0-9a-fA-F]+\s+(\S+)', relocation_text or '', re.M))
     obj['copy_relocations'] = []
     definition_indices = {v['index'] for v in obj['version_definitions']}
-    exported = []
-    for symbol in obj['exports']:
+    definition_names = {v['name'] for v in obj['version_definitions']}
+    imported_definitions=set()
+    for symbol in defined_symbols:
         req = requirements.get((symbol['version_index'], symbol['version']))
-        if (symbol['type'] == 'OBJECT' and symbol['section'].isdigit() and req and req['file']
-                and symbol['version_index'] not in definition_indices
-                and (relocation_text is None or symbol['name'] in copies)):
+        if symbol['version_index'] is None and symbol['version'] not in definition_names:
+            matches=[r for r in obj['version_requirements'] if r['name']==symbol['version']]
+            req=matches[0] if len(matches)==1 else None
+        if not (req and req['file'] and symbol['section'].isdigit() and symbol['version_index'] not in definition_indices):
+            continue
+        symbol.update(version_file=req['file'],version_index=req['index'],defined_in_object=True,
+                      version_source='REQUIREMENT')
+        obj['defined_version_imports'].append(symbol);imported_definitions.add(id(symbol))
+        if symbol['type']=='OBJECT' and (relocation_text is None or symbol['name'] in copies):
+            symbol['copy_relocation']=True
             obj['copy_relocations'].append({'name':symbol['base_name'], 'version':symbol['version'], 'size':symbol['size'],
                                             'provider_soname':req['file']})
-        else:
-            exported.append(symbol)
-    obj['exports'] = exported
+        else:obj['imports'].append(symbol)
+    obj['exports'] = [symbol for symbol in obj['exports'] if id(symbol) not in imported_definitions]
+    obj['imports'].sort(key=lambda s:(s['name'],s['type']))
+    obj['cxx']={name:sorted(s['name'] for s in obj['exports'] if s['name'].startswith(prefix))
+                for name,prefix in (('mangled','_Z'),('rtti','_ZTI'),('vtables','_ZTV'))}
     obj['arm_abi'] = arm_abi(obj)
     return obj
 
@@ -368,9 +398,37 @@ def raw_header(path):
     endian = 'little' if raw[5]==1 else 'big'
     facts['class'] = 'ELF64' if wide else 'ELF32'
     for key,offset in [('type',16),('machine',18),('e_phnum',56 if wide else 44),
-                       ('e_shnum',60 if wide else 48),('e_shstrndx',62 if wide else 50)]:
+                       ('e_shnum',60 if wide else 48),('e_shstrndx',62 if wide else 50),
+                       ('e_ehsize',52 if wide else 40),('e_phentsize',54 if wide else 42),
+                       ('e_shentsize',58 if wide else 46)]:
         facts[key] = int.from_bytes(raw[offset:offset+2],endian)
+    for key,offset in [('e_phoff',32 if wide else 28),('e_shoff',40 if wide else 32)]:
+        facts[key]=int.from_bytes(raw[offset:offset+(8 if wide else 4)],endian)
     return facts
+
+
+def malformed_geometry(path):
+    facts=raw_header(path);issues=[]
+    if facts.get('class') not in ('ELF32','ELF64'):return facts,issues
+    wide=facts['class']=='ELF64'
+    if facts['e_ehsize']!=(64 if wide else 52):issues.append('ELF_HEADER_SIZE_INVALID')
+    for kind,count,width in (('ph',facts['e_phnum'],56 if wide else 32),('sh',facts['e_shnum'],64 if wide else 40)):
+        if count==0 or kind=='ph' and count==0xffff:continue  # Extended counts need separate section-zero evidence.
+        observed=facts['e_'+kind+'entsize'];offset=facts['e_'+kind+'off']
+        if observed!=width:issues.append(('PROGRAM' if kind=='ph' else 'SECTION')+'_ENTRY_SIZE_INVALID')
+        if offset+count*observed>facts['file_size']:
+            issues.append(('PROGRAM' if kind=='ph' else 'SECTION')+'_TABLE_PAST_EOF')
+    return facts,issues
+
+
+def classified_malformed(obj):
+    return (obj.get('elf_runtime_role')=='MALFORMED_ELF' and obj.get('classification_complete') is True
+            and obj.get('export_inventory_status')=='NOT_APPLICABLE'
+            and obj.get('export_inventory_reason_code')=='MALFORMED_ELF')
+
+
+def collection_observed(obj):
+    return obj.get('complete') is True or classified_malformed(obj)
 
 
 def collect_elf(path: Path, virtual: str, tools: Tools, mode: str, *, bounded=False) -> dict[str, Any]:
@@ -383,22 +441,33 @@ def collect_elf(path: Path, virtual: str, tools: Tools, mode: str, *, bounded=Fa
         cap = tools.config['analysis']['max_readelf_bytes']
         result = tools.run([tool, *flags, str(path)], max_capture_bytes=cap, full_output=True)
         initial = result
-        if (result['returncode'] == 1 and not result['stderr'] and not result.get('error')
-                and not result['stdout_truncated'] and not result.get('stderr_truncated')):
-            # Some binutils builds return 1 for -n on a valid file with no notes.
-            sections = SECTION_ROWS.findall(result['stdout'])
-            programs = PROGRAM_ROWS.findall(result['stdout'])
-            if (sections and not any(r[2]=='NOTE' for r in sections)
-                    and not any(r[0]=='NOTE' and int(r[3],16) for r in programs)):
-                interfaces = tools.run([tool,*flags[:-1],str(path)],max_capture_bytes=cap,full_output=True)
-                if interfaces['returncode'] == 0:
-                    result = interfaces
-                    obj['notes_status'] = 'NOT_VERIFIED'
+        attempts=[(flags,result)]
+        def clean(reply,code):
+            return (reply['returncode']==code and not reply['stderr'] and not reply.get('error')
+                    and not reply.get('stdout_truncated') and not reply.get('stderr_truncated'))
+        if clean(result,1):
+            # Retry interfaces without optional architecture data, then optional notes.
+            # A warning/truncation/error is never eligible for recovery.
+            for omitted in (('-A',),('-A','-n')):
+                retry_flags=[flag for flag in flags if flag not in omitted]
+                interfaces=tools.run([tool,*retry_flags,str(path)],max_capture_bytes=cap,full_output=True)
+                attempts.append((retry_flags,interfaces))
+                if clean(interfaces,0):
+                    result=interfaces;obj['arch_attributes_status']='NOT_VERIFIED'
+                    if '-n' in omitted:obj['notes_status']='NOT_VERIFIED'
+                    break
+                if not clean(interfaces,1):break
+        observed_stderr='\n'.join(reply['stderr'] for _,reply in attempts if reply['stderr'])
+        observed_error=next((reply.get('error') for _,reply in attempts if reply.get('error')),'')
+        observed_reason=next((reply.get('reason_code') for _,reply in attempts if reply.get('reason_code')),None)
+        obj['readelf_attempts']=[{'flags':used,'exit_code':reply['returncode'],
+            'error':reply.get('error'),'reason_code':reply.get('reason_code'),
+            'evidence':[reply['stdout_evidence'],reply['stderr_evidence']]} for used,reply in attempts]
         obj['readelf_exit_code'] = result['returncode']
         relocations = None
-        has_copy_candidate = bool(re.search(
-            r'^\s*\d+: +[0-9a-fA-F]+ +(?:0[xX][0-9a-fA-F]+|\d+) +OBJECT +\S+ +\S+ +\d+ +\S+@\S+ \(\d+\)$',
-            result['stdout'], re.M))
+        has_copy_candidate = any(row[3]=='OBJECT' and row[6].isdigit() and '@' in (row[7] or '')
+            for line in result['stdout'].splitlines() if (match:=DYNAMIC_SYMBOL_ROW.match(line))
+            for row in (normalized_dynamic_row(match),))
         if mode != 'quick' and (has_copy_candidate or re.search(r'^\s*Machine:\s*ARM\s*$', result['stdout'], re.M)):
             relocations = tools.run([tool, '-W', '-r', str(path)], max_capture_bytes=cap, full_output=True)
         relocation_complete = bool(relocations and not relocations['returncode'] and not relocations.get('error')
@@ -412,17 +481,17 @@ def collect_elf(path: Path, virtual: str, tools: Tools, mode: str, *, bounded=Fa
             obj['module_metadata'] = read_metadata(path,SECTION_ROWS.findall(result['stdout']),word,endian)
         obj['instrumentation'] = instrumentation(obj)
         obj['evidence'] = [result['stdout_evidence'], result['stderr_evidence']]
-        if result is not initial:
-            obj['evidence'].extend([initial['stdout_evidence'], initial['stderr_evidence']])
+        for _,reply in attempts:
+            if reply is not result:obj['evidence'].extend([reply['stdout_evidence'],reply['stderr_evidence']])
         obj['complete'] = result['returncode'] == 0 and not result.get('error') and not result['stdout_truncated'] and 'machine' in obj
         if obj['complete'] and not result.get('error') and not result.get('stderr_truncated'):
             obj['elf_runtime_role'] = elf_runtime_role(result['stdout'], obj['size'], result['stderr'])
         header_complete = obj['complete']
-        if result['stderr'].strip() and obj['elf_runtime_role'] != 'DEBUG_ONLY':
+        if observed_stderr.strip() and obj['elf_runtime_role'] != 'DEBUG_ONLY':
             obj['complete'] = False
         # ELF-header success is independent of complete negative export evidence.
         symbols = re.search(r"Symbol table '\.dynsym' contains (\d+) entries:\n(.*?)(?:\n\n|\Z)", result['stdout'], re.S)
-        rows = [match.groups() for line in symbols[2].splitlines() if (match := DYNAMIC_SYMBOL_ROW.match(line))] if symbols else []
+        rows = [normalized_dynamic_row(match) for line in symbols[2].splitlines() if (match := DYNAMIC_SYMBOL_ROW.match(line))] if symbols else []
         section_count = dynsym_section_count(result['stdout'])
         anchors = {i for i, row in enumerate(rows) if local_anchor_row(row, section_count)}
         placeholders = {i for i, row in enumerate(rows) if local_placeholder_row(row)}
@@ -433,7 +502,7 @@ def collect_elf(path: Path, virtual: str, tools: Tools, mode: str, *, bounded=Fa
         rows_valid = bool(symbols and result['stdout'].count("Symbol table '.dynsym' contains") == 1
             and int(symbols[1]) >= 1 and len(rows) == int(symbols[1])
             and all(int(index) == i and kind in DYNSYM_TYPES
-                    and binding in ('LOCAL', 'GLOBAL', 'WEAK', 'UNIQUE', 'GNU_UNIQUE')
+                    and (binding in ('LOCAL', 'GLOBAL', 'WEAK', 'UNIQUE', 'GNU_UNIQUE') or re.fullmatch(r'BINDING_\d+',binding))
                     and visibility in DYNSYM_VISIBILITIES
                     and (i == 0 or i in anchors or i in placeholders or ((name or '').strip() and '[...]' not in name))
                     for i, (index,_,_,kind,binding,visibility,_,name) in enumerate(rows))
@@ -455,6 +524,7 @@ def collect_elf(path: Path, virtual: str, tools: Tools, mode: str, *, bounded=Fa
                              for s in obj['imports'])
         obj['export_inventory_complete'] = bool(obj['complete'] and not result.get('error') and not result.get('stderr_truncated')
             and not result['stderr'].strip() and rows_valid and version_valid
+            and not obj['unknown_binding_symbols']
             and all(obj.get(k) for k in ('class', 'endianness', 'type')))
         obj['export_inventory_status'] = ('COMPLETE' if obj['export_inventory_complete'] else
             'NOT_APPLICABLE' if not symbols and obj.get('type', '').startswith('REL') and obj['complete'] else 'UNKNOWN')
@@ -494,20 +564,22 @@ def collect_elf(path: Path, virtual: str, tools: Tools, mode: str, *, bounded=Fa
                            export_inventory_reason='Duplicate decorated dynamic symbol identities; candidate selection is ambiguous.',
                            export_inventory_reason_code='DUPLICATE_DYNSYM_IDENTITY')
                 diagnostics.append('DUPLICATE_DYNSYM_IDENTITY')
-        elif result.get('reason_code'):
-            obj['export_inventory_reason_code'] = result['reason_code']
-        if result.get('reason_code'):
-            diagnostics.append(result['reason_code'])
-        diagnostic = bool(result['stderr'].strip() or result.get('stderr_truncated'))
+        elif observed_reason:
+            obj['export_inventory_reason_code'] = observed_reason
+        if observed_reason:
+            diagnostics.append(observed_reason)
+        diagnostic = bool(observed_stderr.strip() or any(reply.get('stderr_truncated') for _,reply in attempts))
         if informational:
             obj['readelf_diagnostic_classes'] = ['DYNSYM_SH_INFO_LOCAL']
         elif diagnostic:
             diagnostics.append('READELF_DIAGNOSTIC')
-            obj['readelf_diagnostic_classes'] = diagnostic_classes(result['stderr']) or ['OTHER_READELF_DIAGNOSTIC']
+            obj['readelf_diagnostic_classes'] = diagnostic_classes(observed_stderr) or ['OTHER_READELF_DIAGNOSTIC']
         if not rows_valid:
             diagnostics.append('DYNSYM_ROWS_INCONSISTENT')
         if not version_valid:
             diagnostics.append('VERSION_RECORDS_INCONSISTENT')
+        if obj['unknown_binding_symbols']:
+            diagnostics.append('UNKNOWN_SYMBOL_BINDING')
         if not all(obj.get(k) for k in ('machine', 'class', 'endianness', 'type')):
             diagnostics.append('HEADER_FIELDS_MISSING')
         if not obj['complete']:
@@ -534,7 +606,20 @@ def collect_elf(path: Path, virtual: str, tools: Tools, mode: str, *, bounded=Fa
         if relocations:
             obj['evidence'] += [relocations['stdout_evidence'], relocations['stderr_evidence']]
         if not obj['complete']:
-            obj['error'] = result['error'] or result['stderr'] or 'Incomplete ELF parse'
+            obj['error'] = observed_error or observed_stderr or 'Incomplete ELF parse'
+        if (not obj['complete'] and result['returncode'] in (0,1) and not result.get('error')
+                and not result.get('stdout_truncated') and not result.get('stderr_truncated')
+                and re.search(r'unknown',obj.get('type',''),re.I)
+                and re.search(r'section headers.*(?:end|EOF|past)|too many program headers|e_shentsize',observed_stderr,re.I)):
+            header,problems=malformed_geometry(path)
+            if problems:
+                obj.update(elf_runtime_role='MALFORMED_ELF',classification_complete=True,
+                    export_inventory_complete=False,export_inventory_status='NOT_APPLICABLE',
+                    export_inventory_role='MALFORMED_ELF',export_inventory_reason_code='MALFORMED_ELF',
+                    export_inventory_reason='Unknown ELF type with independently proved invalid header geometry; no export applicability.',
+                    resolution_metadata_complete=False,resolution_metadata_evidence=[],
+                    malformed_elf={'header':header,'reason_codes':problems})
+                obj['export_inventory_diagnostics']=['MALFORMED_ELF',*obj['export_inventory_diagnostics']]
     else:
         obj.update(error='readelf unavailable; ELF header fallback only, symbols unsupported',
                    export_inventory_reason_code='OBJECT_INCOMPLETE',

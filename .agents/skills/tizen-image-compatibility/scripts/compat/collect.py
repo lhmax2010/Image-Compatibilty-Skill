@@ -300,7 +300,8 @@ def collect(image: Image, name: str, label: str, mode: str, tools: Tools,
                              export_inventory_status='UNKNOWN',export_inventory_reason_code='OBJECT_INCOMPLETE',
                              error='ELF source changed during collection',sha256=None)
         if not obj.get('complete'):
-            tools.records.append(dict(tool='readelf',side=label,path=virtual,reason_code='OBJECT_INCOMPLETE',
+            from .elf import classified_malformed
+            tools.records.append(dict(tool='readelf',side=label,path=virtual,reason_code='MALFORMED_ELF' if classified_malformed(obj) else 'OBJECT_INCOMPLETE',
                                       returncode=obj.get('readelf_exit_code'),header=raw_header(path)))
         return obj
 
@@ -346,7 +347,8 @@ def collect(image: Image, name: str, label: str, mode: str, tools: Tools,
                                 and not any(x['dimension'] == 'filesystem' for x in m['limitations']))
     m['collector_execution'] = {}
     if 'readelf' in collectors:
-        failures = [o for o in m['elf_objects'] if not o['complete']]
+        from .elf import collection_observed,classified_malformed
+        failures = [o for o in m['elf_objects'] if not collection_observed(o)]
         done = len(m['elf_objects']) - len(failures)
         if tools.config['tools'].get('readelf') is False:
             receipt = {'status': 'NOT_EXECUTED', 'reason_code': 'DISABLED',
@@ -354,6 +356,7 @@ def collect(image: Image, name: str, label: str, mode: str, tools: Tools,
         elif elf_jobs:
             receipt = {'status': 'COMPLETE' if not failures else 'PARTIAL' if done else 'FAILED',
                        'successful': done, 'attempted': len(m['elf_objects']),
+                       'malformed_elf_files':sum(classified_malformed(o) for o in m['elf_objects']),
                        'errors': [{'path': obj['path'], 'reason': obj['error'], 'evidence': obj.get('evidence', [])}
                                   for obj in failures]}
         elif image.format == 'rpm-collection' or (scope_complete and not image.errors and not any(

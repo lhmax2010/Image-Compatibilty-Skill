@@ -258,3 +258,40 @@ Load memory sums segment memory sizes, and allocated NOBITS contributes
 to the bss category. Only the resource gate applies optional resource
 limits. Historical manifests retain file and package measurements where
 available, with uncollected section or load data reported as unknown.
+
+## Numeric bindings and requirement-backed definitions
+
+Some readelf versions print a numeric binding as `<OS specific>: N` or
+`<processor specific>: N`. Both are one binding column, not visibility.
+Value 10 is GNU_UNIQUE and follows the existing UNIQUE policy. Other values
+are retained as BINDING_N with unknown lookup semantics; a syntactically valid
+row does not prove a complete interface inventory for an unknown binding.
+The ordinary symbol table is not a dynamic export source. Relocation rows
+have no binding column and retain their existing parser.
+
+A defined symbol whose version index belongs to version requirements is
+consumer-side storage or a definition of an imported version, independent of
+GLOBAL versus WEAK binding. Record the requirement file and defined-in-object
+observation. Proven COPY relocations use the existing copy requirement channel
+once, without an additional duplicate ordinary import. A required version
+without a COPY relocation remains an import observation. Only an unambiguous
+requirement can supply a missing printed index, and an actual export still
+needs its own version definition. Preserve raw symbol and relocation evidence.
+
+## Optional readelf exits and malformed applicability
+
+Only exit 1 with completely empty stderr and no error or truncation permits
+an interface retry without optional architecture attributes, then without
+notes if needed. A clean successful retry can recover the interface inventory;
+omitted attributes and notes remain NOT_VERIFIED. Every attempt and diagnostic
+is retained. A retry warning, timeout, truncation or other error never proves
+complete negative export evidence.
+
+MALFORMED_ELF requires an unknown ELF type, relevant structural diagnostics and
+independently checked raw header/table geometry outside the actual file size
+or with invalid fixed entry widths. Ambiguous extended counts, plausible
+geometry, missing tools and tool timeouts are not that proof. A classified
+malformed file has no applicable export inventory, is counted separately as
+malformed_elf_files and is outside the export denominator. Its raw error stays
+available; classification is not a successful runtime-ELF parse. Byte-identical
+pairs remain IDENTICAL observations, not proof that either file is valid.
