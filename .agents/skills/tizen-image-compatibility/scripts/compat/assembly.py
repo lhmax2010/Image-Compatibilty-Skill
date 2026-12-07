@@ -222,6 +222,8 @@ def prepare_assembled(source,output,tools,*,inspect_only=False):
                 tree=extract(path,kind,part_work/'extraction',tools,record=item)
                 item.update(status='EXTRACTED',files=tree['files'],bytes=tree['bytes'],evidence_scope=tree['evidence_scope'])
                 write_json(part_work/'metadata.json',tree['metadata']);trees[name]=tree
+                item['output_identity']=identity(tree['root'],tools.config)
+                item['metadata_sha256']=hash_file(part_work/'metadata.json')
                 if (sum(t['files'] for t in trees.values())>tools.config['analysis']['max_extract_files'] or
                         sum(t['bytes'] for t in trees.values())>tools.config['analysis']['max_extract_bytes']):
                     trees.pop(name)
@@ -281,4 +283,15 @@ def resume(source,output,tools):
     if record.get('resume_identity')!=plan_identity(Path(source).resolve(),tools):
         raise PreparationError('PREPARATION_RESUME_MISMATCH','Input or extractor identity changed')
     prepared_input(Path(output),tools.config)
+    for item in record.get('partitions',[]):
+        if item.get('status')!='EXTRACTED':continue
+        relative=item.get('work','');part=PurePosixPath(relative)
+        if part.is_absolute() or '..' in part.parts or not re.fullmatch(r'partitions/\d+',relative):
+            raise PreparationError('PREPARED_OUTPUT_MISMATCH','Invalid partition work identity')
+        work=Path(output)/relative
+        if ((Path(output)/'partitions').is_symlink() or work.is_symlink() or (work/'metadata.json').is_symlink()
+                or (work/'extraction').is_symlink() or (work/'extraction/rootfs').is_symlink()
+                or identity(work/'extraction/rootfs',tools.config)!=item.get('output_identity')
+                or hash_file(work/'metadata.json')!=item.get('metadata_sha256')):
+            raise PreparationError('PREPARED_OUTPUT_MISMATCH','Retained extraction no longer matches its partition identity')
     return record

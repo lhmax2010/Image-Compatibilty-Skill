@@ -68,6 +68,10 @@ class TrustedExtractorTests(Environment):
         self.assertEqual(prepared.evidence_scope()['uid_gid_mode'],'NOT_RESTORED')
         self.assertIsNone(next(row for v,p,row in prepared.walk() if v=='/opt/etc/config')['uid'])
         self.assertEqual(resume(images,out,self.tools)['status'],'READY')
+        original_tree=out/'partitions/2/extraction/rootfs/etc/config';previous=original_tree.read_bytes()
+        original_tree.write_text('changed extraction')
+        with self.assertRaisesRegex(PreparationError,'PREPARED_OUTPUT_MISMATCH'):resume(images,out,self.tools)
+        original_tree.write_bytes(previous)
         (images/'data.img').write_bytes(b'changed')
         with self.assertRaisesRegex(PreparationError,'PREPARATION_RESUME_MISMATCH'):resume(images,out,self.tools)
 
