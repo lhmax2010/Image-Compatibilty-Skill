@@ -2,7 +2,7 @@
 
 Internal Developer Release for Linux. Compare the public interfaces required by applications built for a baseline Tizen image against a candidate image. The default Python CLI runs offline and records findings, coverage and reviewable evidence. The same directory works as an Agent Skill in Cline.
 
-Current `main` release is v1.7.0. The [HQ archive and checksum](docs/pm/hq-package/v1.7.0/) are the current distribution. Archive SHA-256: `8fcabdbab18a069ac348a5c537fb97775837ee47fc5678a0f19ae0f4379be61e`.
+Current `main` development candidate is v1.8.0-rc1; final 1.8.0 awaits PM authorization. Accepted v1.7.0 remains the fallback. The [HQ archive and checksum](docs/pm/hq-package/v1.7.0/) are the current distribution. Archive SHA-256: `8fcabdbab18a069ac348a5c537fb97775837ee47fc5678a0f19ae0f4379be61e`.
 
 ## Test scope and owner review
 
@@ -37,12 +37,14 @@ Recommend `llvm-cxxfilt` for current constrained-template encodings. Discovery p
 
 | Included | What you get |
 | --- | --- |
-| Images | Rootfs directories, rootfs TAR/TAR.GZ, supported SquashFS, merged OCI rootfs and RPM repositories. Read-only flashing-package inspection, standard EROFS extraction with admitted tools, and configured extraction |
+| Images | Rootfs directories, rootfs TAR/TAR.GZ, supported SquashFS, merged OCI rootfs and RPM repositories. Read-only flashing-package inspection and opt-in trusted host extraction/partition assembly |
 | Static evidence | ELF/ABI, API/headers, symbol versions and dynamic links, RPM ownership, isolated RPM payload exports and imports, provider/consumer roles, coverage and Findings |
 | Reports and automation | JSON, CSV, HTML, Markdown and raw Evidence. Configurable CI gates, Impact Analysis, History and optional bounded SQLite indexing |
 | Optional validation | SDK build/links, frozen GCC/Clang probe bundles, authorized SDB observations, exact bindings, expected-test reconciliation and unified reports |
 
 Switch baseline and candidate to test the reverse direction. The default static path requires no SDK, device, SDB, QEMU, root or network. For input coverage, tooling and optional extraction see the [bundled image guide](.agents/skills/tizen-image-compatibility/references/image_preparation.md). An `UNKNOWN` finding reflects insufficient evidence. CI exit 0 only means that the configured gate passed.
+
+Flashing image extraction: **Available with a trusted extractor (validated on VD), Preview without one**. The validation refers to the PM's prior matched vendor-tool route; the new integrated adapter is locally tested with synthetic host tools and awaits native server acceptance. Standard EROFS is fixture-tested Preview, requiring matching local tools. See [VD preparation and the offline validation kit](.agents/skills/tizen-image-compatibility/references/USER_GUIDE.md#vd-flashing-images-with-a-trusted-extractor). Unknown mounts or required extraction failures block full-rootfs absence conclusions. Metadata coverage is recorded separately for content, ownership, mode and security attributes.
 
 The verified SR headless static run produced **903,377 findings**, including **11,490 INCOMPATIBLE** and **860,294 Linking UNKNOWN**. Two real matching ARMv7 SDKs and representative GCC/Clang compile/link operations were verified. On LLVM headed, four frozen basic probes passed **12/12** runs and the exact binding recheck passed **1/1**. These are scoped results. The [known limitations](KNOWN_LIMITATIONS.md) cover the unverified VD/headless Runtime, supervisor, full-size SQLite and product certification boundaries. Historical evidence is retained under [docs](docs/).
 

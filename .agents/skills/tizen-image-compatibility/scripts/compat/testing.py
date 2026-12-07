@@ -222,6 +222,14 @@ def run_matrix(manifests: tuple[dict[str, Any], dict[str, Any]], roots: tuple[An
                 if cell['compiler'] == test['compiler'] and cell['image'] == 'candidate':
                     cell['header_status'] = 'INCOMPATIBLE'
     execution = mode in ('full', 'runtime') and 'runtime' in config['analysis']['modes'] and rt['enabled'] and rt['authorized']
+    from .runtime_authorization import load as load_authorization,permits
+    authorization=None;authorization_reason=None
+    if execution:
+        authorization,authorization_reason=load_authorization(tools,roots)
+        execution=authorization is not None
+        for manifest in manifests:
+            manifest['runtime_authorization']={'status':'ALLOWLIST_LOADED' if execution else 'NOT_VERIFIED',
+                'reason_code':authorization_reason,'sha256':authorization.get('sha256') if authorization else None}
     if execution and roots:
         protected = [Path(root.root).resolve() for root in roots] + [Path(path).resolve() for path in cc['sysroots'].values()]
         for environment in rt['environments'].values():
@@ -234,10 +242,13 @@ def run_matrix(manifests: tuple[dict[str, Any], dict[str, Any]], roots: tuple[An
         compiler, label = cell['compiler'], cell['image']
         environment = rt['environments'].get(label)
         if not execution or not environment:
-            cell['runtime_reason'] = 'Runtime environment missing or execution not explicitly enabled and authorized.'
+            cell['runtime_reason'] = authorization_reason or 'Runtime environment missing or execution not explicitly enabled and authorized.'
             continue
         for (built_by, name), artifact in sorted(built.items()):
             if built_by != compiler:
+                continue
+            if not permits(authorization,environment,artifact['path'],[],artifact['companion']):
+                cell['runtime_reason']='RUNTIME_ARTIFACT_NOT_AUTHORIZED'
                 continue
             result = execute_target(environment, artifact['path'], [], label, roots[0 if label == 'baseline' else 1], tools,
                                     expected=artifact['sha256'], companion=artifact['companion'], companion_hash=artifact['companion_sha256'])
@@ -252,6 +263,11 @@ def run_matrix(manifests: tuple[dict[str, Any], dict[str, Any]], roots: tuple[An
             env = rt['environments'].get(label)
             if env:
                 for probe in rt['probes']:
+                    source=image.resolve(probe['argv'][0])
+                    if not permits(authorization,env,source,probe['argv'][1:]):
+                        for cell in matrix:
+                            if cell['image']==label:cell['runtime_reason']='RUNTIME_ARTIFACT_NOT_AUTHORIZED'
+                        continue
                     result = execute_target(env, Path(probe['argv'][0]), probe['argv'][1:], label, image, tools,
                                             required=probe.get('requires', []))
                     record({'id': 'custom:' + probe['name'], 'name': probe['name'], 'image': label, 'compiler': 'custom',

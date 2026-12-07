@@ -2,6 +2,29 @@
 
 普通 Rootfs 目录、Rootfs TAR/TAR.GZ、SquashFS 和 RPM 集合继续使用现有 CLI。烧录包应先核对内层格式。准备层在本地工作目录中处理数据副本，原始镜像只读打开。GPT 分区通过主、备表的 CRC32、几何、可用扇区、分区重叠和最大允许长度校验后，才按字节范围复制。XZ 采用有内存上限和输出上限的流式解压。支持一个 XZ 流及四字节对齐的零填充。VDFS 依据超级块位置的魔数和布局字段识别。识别记录不代表文件系统完整性验证。 [UEFI GPT 规范](https://uefi.org/specs/UEFI/2.11/05_GUID_Partition_Table_Format.html) · [VDFS 磁盘布局](https://github.com/HinTak/vdfs-tools/blob/master/include/vdfs4_layout.h)
 
+## Trusted bootstrap metadata
+
+The opt-in `preparation.trusted_extractor` route accepts separate `erofs`, `vdfs` and `squashfs` program/argument specifications. It never ships vendor binaries. See [VD flashing images with a trusted extractor](USER_GUIDE.md#vd-flashing-images-with-a-trusted-extractor) for assembly and sandbox requirements. Ordinary rootfs TAR behavior is unchanged.
+
+Each format can provide `listing: {program: /usr/bin/info-tool, args: ["{input}"], parser: json}`. The bounded JSON listing must contain nonnegative integer `files` and `bytes`. `vdfs-info` and `erofs-list` accept only their recognized complete count/row forms; unsupported listings are explicitly UNKNOWN. Listing failure is not an empty inventory. Timeouts, interruption, unsafe outputs and limit violations stop extraction. Live and final checks always apply, including when no complete listing exists.
+
+`preserves_mode` defaults to true as the operator's assertion about the trusted extractor; set it false if that program rewrites modes. Mode values and their availability are recorded per entry. The host UID/GID after non-root extraction is not evidence of original ownership. For actual source-owner metadata, an optional `metadata_receipt: metadata.json` identifies a work-relative bounded regular file produced by the trusted extractor/interface. Its source binding is the original partition's SHA256, before any writable-copy changes:
+
+```json
+{
+  "schema": "tizen-extractor-metadata/1",
+  "input_sha256": "<partition SHA256>",
+  "entries": [
+    {"path": "/etc", "uid": 0, "gid": 0, "mode": "0o755"},
+    {"path": "/etc/config", "uid": 0, "gid": 0, "mode": "0o644"}
+  ]
+}
+```
+
+Entries must be unique canonical image paths actually extracted. Missing fields/entries retain unavailable ownership. Unsafe paths, escaping links and wrong input digests reject the receipt. Its raw bytes are saved as Evidence. This is a trusted operator/tool assertion bound to inspected bytes, not a signature or independently recovered filesystem proof. Even a complete ownership receipt does not establish xattr, ACL, Smack, capability or runtime security completeness. Setuid/setgid bits are recorded as original mode evidence but removed from physical output. Special files are refused rather than materialized. External hardlinks are refused. Each assembled partition retains its own record and raw extraction tree; mount over an existing derived directory records how many underlying entries were hidden.
+
+Preparation resume hashes the source, the entire trusted bootstrap, exact configuration/limits, implementation and completed output/metadata. Changed input, program, supporting libraries, policy or output refuses reuse. Failure output is retained for inspection and is never accepted as a complete rootfs.
+
 ## 检查及准备烧录包
 
 ```bash
@@ -19,6 +42,8 @@ python3 "$SKILL/scripts/prepare_image.py" "$IMAGE" \
 准备回执的 `coverage.evidence_scope` 和分析清单的 `image.input_evidence_scope` 分别记录路径、内容、UID/GID/mode、xattr、ACL、Smack、file capabilities、硬链接、ramdisk 和特殊文件证据。TAR 中保存的 UID/GID/mode 与设备节点声明属于归档元数据。普通 TAR 提取不证明安全属性或硬链接仍完整。对外部提取的输入，用 `analysis.input_scope.baseline` 和 `analysis.input_scope.candidate` 声明已知缺口，例如 `{ramdisk: false, xattrs: false, file_capabilities: false, hardlinks: false}`。除 ramdisk 是否纳入外，配置只接受明确缺口，不提升提取器的证据等级。文件路径盘点与 ELF/符号/安全证据独立核对。
 
 ## VDFS 适配器
+
+新版多分区流程优先使用下文的可信 bootstrap 提取器。此处原有 TAR/回执适配器保留兼容；其单分区覆盖声明不能替代多分区组装证明。
 
 配置由操作方审核的宿主机工具，或包装厂商只读提取器的程序。工具需要在不提权、不挂载、不执行镜像程序的条件下读取输入文件并输出 TAR 与 JSON。应在隔离的低权限环境中运行可信工具并核对具体 VDFS 布局。公开的 Samsung 衍生工具可作为候选，版本匹配、完整文件提取与错误处理需由操作方验证。配置中的命令通过 argv 直接启动。没有配置或宿主工具不可用时，准备返回 `VDFS_EXTRACTOR_UNAVAILABLE`。 [Samsung 衍生 VDFS 工具](https://github.com/HinTak/vdfs-tools)
 

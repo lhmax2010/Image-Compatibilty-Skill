@@ -16,6 +16,56 @@ from compat.report import build_results, generate
 from compat.core import finding
 
 
+class RuntimeAuthorizationTests(Environment):
+    def setup_runtime(self):
+        from compat.images import Image
+        roots=[]
+        for label in ('baseline','candidate'):
+            root=self.base/label;root.mkdir();(root/'probe').write_bytes(b'never executed')
+            roots.append(Image(root,self.workspace,self.tools,label))
+        self.config['runtime'].update(enabled=True,authorized=True,
+            environments={s:{'id':'synthetic-'+s,'runner':['synthetic-controller','{binary}']} for s in ('baseline','candidate')},
+            probes=[{'name':'sample','argv':['/probe'],'dimension':'runtime'}])
+        return tuple(roots)
+
+    def test_config_alone_cannot_dispatch_a_controller(self):
+        from compat.testing import run_matrix
+        roots=self.setup_runtime()
+        with patch('compat.testing.run_target') as controller:
+            tests,matrix,_=run_matrix((self.blank(),self.blank()),roots,self.tools,'runtime')
+            controller.assert_not_called()
+        self.assertFalse(tests)
+        self.assertTrue(all(c['runtime_reason']=='RUNTIME_AUTHORIZATION_FILE_REQUIRED' for c in matrix))
+
+    def test_authorization_binds_environment_artifact_argv_and_permissions(self):
+        from compat.runtime_authorization import load,permits
+        from test_framework import synthetic_runtime_authorization
+        roots=self.setup_runtime()
+        with synthetic_runtime_authorization(self.tools,roots):
+            from compat import runtime_authorization as auth
+            record,reason=auth.load(self.tools,roots)
+        self.assertIsNone(reason);env=self.config['runtime']['environments']['baseline'];source=roots[0].resolve('/probe')
+        self.assertTrue(permits(record,env,source,[]))
+        self.assertFalse(permits(record,dict(env,id='other'),source,[]))
+        self.assertFalse(permits(record,env,source,['unexpected']))
+        source.write_bytes(b'changed');self.assertFalse(permits(record,env,source,[]))
+        path=Path(self.config['runtime']['authorization_file']);path.chmod(0o644)
+        self.assertEqual(load(self.tools,roots)[1],'RUNTIME_AUTHORIZATION_INVALID')
+        path.unlink();self.assertEqual(load(self.tools,roots)[1],'RUNTIME_AUTHORIZATION_INVALID')
+
+    def test_refused_snapshot_resume_preserves_finished_receipt(self):
+        from compat_workflow import main
+        output=self.base/'finished';output.mkdir()
+        (output/'.snapshot-batch').write_text('owned')
+        previous=b'{"finished":"original"}'
+        (output/'run-summary.json').write_bytes(previous)
+        code=main(['batch','--baseline-snapshot','unused-baseline',
+            '--candidate-snapshot','unused-candidate',
+            '--output',str(output),'--work',str(self.base/'batch-work')])
+        self.assertEqual(code,3);self.assertEqual((output/'run-summary.json').read_bytes(),previous)
+        self.assertFalse((output/'run-receipt.json').exists())
+
+
 class DemanglerFallbackTests(Environment):
     def tool(self, name, labels):
         path=self.base/name
@@ -219,6 +269,22 @@ class ServerReasonTests(Environment):
             summary=run_summary.make_summary(a,b,result,self.config,'STATIC_REPORT')
             self.assertEqual(summary['checks']['lexical_headers']['status'],'PARTIAL' if present else 'NOT_APPLICABLE')
             self.config['analysis']['header_checks']=False
+
+    def test_collected_rootfs_incidental_header_is_informational(self):
+        from compat.collect import collect
+        from compat.images import Image
+        for present in (False,True):
+            root=self.base/('root-with-header' if present else 'root-without-header')
+            (root/'etc').mkdir(parents=True);(root/'etc/config').write_text('fixture')
+            if present:
+                (root/'usr/include').mkdir(parents=True);(root/'usr/include/stray.h').write_text('int fixture(void);')
+            image=Image(root,self.workspace,self.tools,'header-input')
+            a=collect(image,'fixture','baseline','static',self.tools,self.workspace)
+            b=copy.deepcopy(a);result=build_results(a,b,[],[],[],self.config)
+            result['scope']='RUNTIME_ROOTFS'
+            summary=run_summary.make_summary(a,b,result,self.config,'STATIC_REPORT')
+            self.assertEqual(summary['checks']['lexical_headers']['status'],'NOT_REQUESTED')
+            self.assertEqual(summary['header_inputs']['baseline']['found_files'],int(present))
 
     def test_importer_counters_have_explicit_different_populations(self):
         from compat.image_verdicts import prebuilt_verdict

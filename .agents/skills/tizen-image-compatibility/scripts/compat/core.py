@@ -48,14 +48,15 @@ DEFAULTS: dict[str, Any] = {
                     'max_metadata_bytes': 128 * 1024**2},
     'preparation': {'platform_partition': 'pltf_t.img', 'xz_memory_mib': 256,
                     'adapter_timeout_seconds': 1800, 'vdfs_adapter': {}, 'erofs_adapter': {},
-                    'erofs_scratch_mib': 1024},
+                    'erofs_scratch_mib': 1024, 'system_partition':'', 'partition_layout':{},
+                    'trusted_extractor':{'enabled':False,'root':'','formats':{}}},
     'policy': {'weak_cxx_export_removal': 'review', 'unique_cxx_export_removal': 'review',
                'executable_export_removal': 'review'},
     'scope': {'test_paths':list(TEST_PATH_PATTERNS), 'test_binaries':'report'},
     'loader': {'environments': {}},
     'debuginfo': {'roots': {}},
     'runtime': {'enabled': False, 'authorized': False, 'timeout_seconds': 60,
-                'environments': {}, 'probes': [], 'repetitions': 1},
+                'environments': {}, 'probes': [], 'repetitions': 1,'authorization_file':''},
     'cross_compilation': {'enabled': True, 'c_tests': True, 'cpp_tests': True,
                           'extended_runtime_probes': False,
                           'sysroots': {}, 'compilers': {}, 'header_limit': 50,
@@ -222,6 +223,10 @@ def validate_config(c: dict[str, Any]) -> None:
                          'max_packages': 250000, 'timeout_seconds': 7200, 'max_metadata_bytes': 1024**3}.items():
         require(type(rpm_payload[key]) is int and 1 <= rpm_payload[key] <= maximum, 'Invalid RPM payload limit: '+key)
     prep = c['preparation']
+    from .trusted_extractor import validate as validate_trusted
+    from .assembly import validate_layout
+    validate_trusted(prep['trusted_extractor'])
+    validate_layout(prep)
     require(type(prep['xz_memory_mib']) is int and 1 <= prep['xz_memory_mib'] <= 1024, 'Invalid XZ memory cap')
     require(type(prep['adapter_timeout_seconds']) is int and 1 <= prep['adapter_timeout_seconds'] <= 7200,
             'Invalid VDFS adapter timeout')
@@ -249,6 +254,7 @@ def validate_config(c: dict[str, Any]) -> None:
         require(isinstance(spec.get('flags', []), list) and all(isinstance(x, str) for x in spec.get('flags', [])), 'Compiler flags must be string array')
     require(all(isinstance(x, str) and not Path(x).is_absolute() and '..' not in Path(x).parts
                 for x in cc['include_dirs']), 'include_dirs must be sysroot-relative')
+    require(isinstance(c['runtime']['authorization_file'],str),'Runtime authorization_file must be a path string')
     for env, spec in c['runtime']['environments'].items():
         require(env in ('baseline', 'candidate') and isinstance(spec, dict), 'Invalid runtime environment')
         require(isinstance(spec.get('id'), str) and bool(spec['id']), 'Runtime environment needs id')

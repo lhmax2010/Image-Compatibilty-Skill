@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.8.0-rc1
+
+Add opt-in confined host extractors, verified partition assembly and offline native validation. Bound agent presentation, require external legacy Runtime authorization, share per-name demangler fallback, and persist workflow exit receipts and requested-evidence reasons. Image Header completion is explicitly requested; importer populations are separately labeled. Vendor native assembly acceptance and new structural parser evidence remain pending. No final 1.8.0 release is authorized.
+
 ## 1.7.0
 
 Publish the PM-authorized 1.7.0 HQ package from the accepted candidate. Version and release documentation only; production scripts and compatibility grading are unchanged.

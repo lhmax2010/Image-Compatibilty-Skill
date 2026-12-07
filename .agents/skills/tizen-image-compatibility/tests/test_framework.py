@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
 import copy
 import hashlib
 import io
@@ -28,6 +29,36 @@ from compat.source import normalize_text, parse_header
 from compat.testing import run_matrix
 from make_synthetic_fixture import create
 from tizen_compat import main
+
+
+@contextmanager
+def synthetic_runtime_authorization(tools,roots):
+    """Test-owner allowlists after compilation, before simulated controller calls.
+
+    Only harness code creates this fixture. Production agents cannot self-authorize.
+    Every allowlist still passes the real file, digest and environment checks.
+    """
+    from compat import runtime_authorization as auth
+    from compat.core import canonical,digest,hash_file
+    original=auth.load
+    def load(*args):
+        allow=[]
+        for label,root in zip(('baseline','candidate'),roots):
+            env=tools.config['runtime']['environments'].get(label)
+            if not env:continue
+            binaries=[(p,[]) for p in (tools.output/'build').glob('*.bin') if p.is_file()]
+            binaries += [(root.resolve(p['argv'][0]),p['argv'][1:]) for p in tools.config['runtime']['probes']]
+            for path,argv in binaries:
+                if not path or not path.is_file():continue
+                companion=path.with_suffix('.so') if path.is_relative_to(tools.output/'build') else None
+                allow.append({'environment_id':env['id'],'environment_sha256':digest(canonical(env).encode()),
+                    'artifact_sha256':hash_file(path),'argv':argv,
+                    'companion_sha256':hash_file(companion) if companion and companion.is_file() else None})
+        path=tools.output.parent/'synthetic-owner-authorization.json'
+        path.write_text(json.dumps({'schema':'tizen-compat-runtime-authorization/v1','execute':True,'allow':allow}))
+        path.chmod(0o600);tools.config['runtime']['authorization_file']=str(path)
+        return original(*args)
+    with patch.object(auth,'load',side_effect=load):yield
 
 
 class Environment(unittest.TestCase):

@@ -269,7 +269,8 @@ class FinalReleaseTests(unittest.TestCase):
                     'expected_artifact_sha256':hash_file(image.root/'probe'), 'receipt_sha256':hash_file(image.root/'probe')}
             if label == 'candidate': data['crash'] = {'signal':11}
             return data
-        with patch('compat.testing.run_target',side_effect=outcome):
+        from test_framework import synthetic_runtime_authorization
+        with synthetic_runtime_authorization(self.tools,roots), patch('compat.testing.run_target',side_effect=outcome):
             tests, _, _ = run_matrix((Environment().blank(),Environment().blank()),tuple(roots),self.tools,'runtime')
         self.assertEqual([r['status'] for r in tests],['COMPATIBLE','INCOMPATIBLE'])
         self.assertEqual(tests[1]['crash'],{'signal':11})

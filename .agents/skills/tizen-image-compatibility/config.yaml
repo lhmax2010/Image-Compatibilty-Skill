@@ -36,6 +36,9 @@ preparation:
   vdfs_adapter: {} # Optional trusted host adapter. See references/image_preparation.md.
   erofs_adapter: {} # Optional trusted vendor extractor.
   erofs_scratch_mib: 1024 # Private tmpfs cap for standard fsck.erofs.
+  system_partition: '' # Required explicit system identity for trusted multi-partition assembly.
+  partition_layout: {} # Partition file name -> verified virtual mount point; no inferred device numbering.
+  trusted_extractor: {enabled: false, root: '', formats: {}} # Off by default; see image_preparation.md.
 policy:
   weak_cxx_export_removal: review # Use incompatible for legacy grading.
   unique_cxx_export_removal: review
@@ -53,6 +56,7 @@ debuginfo:
 runtime:
   enabled: false
   authorized: false
+  authorization_file: '' # Owner-provided private allowlist; config flags cannot authorize execution.
   timeout_seconds: 60
   environments: {}
   probes: []

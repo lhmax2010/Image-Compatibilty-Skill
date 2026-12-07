@@ -84,8 +84,8 @@ Unresolved cases remain UNKNOWN. Review applies to eligible weak C++ copies, uni
 |---|---|
 | ELF, RPM payload and metadata, resource summaries, owner review, local images and resumable batches | Available |
 | Known standard EROFS layouts | Preview. Fixture-tested. Real-image validation is pending. Requires matching local extraction tools. |
-| VD EROFS with unrecognized features and VDFS partitions | In development. A trusted vendor extractor and any required companion data are needed. |
-| Permission and security metadata fidelity in non-root batch extraction | Not available. Validate ownership, capabilities and security labels independently. |
+| Flashing image extraction | Available with a trusted extractor (validated on VD), Preview without one. The PM's matching vendor-tool route was validated; this candidate's integrated assembly still needs native server acceptance. No vendor tools are shipped. |
+| Permission and security metadata fidelity in non-root batch extraction | Per-entry mode and input-bound original ownership when evidenced; unavailable fields stay explicit. Capabilities, ACL and security labels need independent evidence. |
 | HTTPS archive inputs | In development. Provide local verified inputs. |
 | Loader simulation and on-device runtime probes | Preview. Require matched loader evidence or separately authorized device execution. |
 

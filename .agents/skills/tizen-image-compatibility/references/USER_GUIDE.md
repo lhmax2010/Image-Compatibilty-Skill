@@ -1,10 +1,10 @@
-# Tizen Image Compatibility v1.7.0 User Guide
+# Tizen Image Compatibility v1.8.0-rc1 User Guide
 
-Current release family: 1.7.0. See VERSION in the Skill for the exact release identifier.
+Current release family: 1.8.0. See VERSION in the Skill for the exact release identifier.
 
 ## Install for Cline or use the CLI
 
-Download the archive and `SHA256SUMS` from the internal v1.7.0 distribution. Verify the archive digest with `sha256sum` before extracting. Keep the complete extracted directory with its original name. For independent CLI use, follow the [Quick Start](QUICK_START.md) and point `SKILL` to that directory. There is no dependency on an agent API.
+Download the archive and `SHA256SUMS` from the internal v1.8.0-rc1 candidate distribution. Verify the archive digest with `sha256sum` before extracting. Keep the complete extracted directory with its original name. For independent CLI use, follow the [Quick Start](QUICK_START.md) and point `SKILL` to that directory. There is no dependency on an agent API.
 
 For Cline, copy the complete directory into one of these locations in Cline's execution environment.
 
@@ -43,6 +43,43 @@ python3 "$SKILL/scripts/tizen_compat.py" \
 ```
 
 The default static run uses the Python standard library and read-only image collection. Install the optional dependency in your Python environment if you use `--config` (`python3 -m pip install -r "$SKILL/requirements.txt"`). See [config.yaml](../config.yaml) and [Tool requirements](tool_requirements.md). Use `--fail-on HIGH`, `--strict`, and the YAML `ci.minimum_coverage` / `ci.fail_on_collector_failure` as needed. Preserve the distinction between findings, coverage, and CI exit status. [CI and severity rules](severity_rules.md)
+
+## VD flashing images with a trusted extractor
+
+Flashing image extraction: **Available with a trusted extractor (validated on VD), Preview without one**. The VD evidence is the PM's prior extraction with matching vendor tools. The new integration has local synthetic host-only acceptance; the native server must still validate this candidate. Vendor tools and images are not distributed. Standard EROFS remains fixture-tested Preview where matching local tools are needed.
+
+Unpack an operator-trusted bootstrap independently of all image and output directories. Explicitly opt in with a reviewed preparation configuration. The example paths are placeholders; select the actual program paths and supported arguments in that bootstrap.
+
+```yaml
+preparation:
+  system_partition: system.img
+  partition_layout:
+    product.img: /usr/product
+    data.img: /opt
+  trusted_extractor:
+    enabled: true
+    root: /path/to/trusted-bootstrap
+    formats:
+      erofs:
+        program: /usr/bin/fsck.erofs
+        args: ["--extract={output}", "{input}"]
+      vdfs:
+        program: /usr/bin/unpack.vdfs
+        args: [-o, "{output}", -g, "{input}"]
+```
+
+```bash
+python3 "$SKILL/scripts/prepare_image.py" ./inputs/partitions \
+  --assemble --config ./trusted-config.yaml --output ./work/prepared
+```
+
+GPT ranges require both valid tables and checked boundaries. XZ has memory/output limits. Each extractor must be an executable host ELF confined to the trusted bootstrap; foreign-machine, escaping-link and privileged programs are refused before version probing. Bubblewrap exposes the bootstrap read-only, unshares namespaces and network, drops capabilities and permits a single private writable work bind. A fresh proc and minimal private devices include the null device. VDFS works on a space-checked reflink/copy, removed on success. The original stays read-only. Pre-listing when supported, live/final entry and byte limits, output capture limits and deadlines apply independently. Unknown EROFS flags are retained for the admitted trusted tool to handle; the builtin route keeps its existing checks.
+
+The selected system partition supplies fstab/mount-unit mappings when exact partition identities can be proved. The layout map overrides these mappings. Opaque block-device numbers are not guessed. Unknown mounts are UNMAPPED and excluded. Overlay and calibration partitions require explicit layout consent. Any failed/unmapped required partition makes preparation PARTIAL, retains other extracted partitions and prevents absence-based compatibility analysis. Inspect every partition's status, format, counts, mount and reason in extraction-manifest.json. READY describes the recorded mapped set, not an assertion about all product partitions or a ramdisk.
+
+Physical extraction ownership is not original ownership. Mode is retained only where the configured trusted tool preserves it. Original UID/GID can be carried through an optional input-bound metadata receipt (see [preparation contract](image_preparation.md#trusted-bootstrap-metadata)). Missing fields stay unavailable. Xattrs, ACL, Smack, capabilities, hardlinks and special-file fidelity remain separate UNKNOWN/NOT_RESTORED evidence; readable ELF bytes cannot complete them.
+
+For native server acceptance use `scripts/wp15_vd_validate.sh --workspace ./workspace --work ./workspace/.local-work/validation --gcc-bootstrap /path/to/gcc-bootstrap --llvm-bootstrap /path/to/llvm-bootstrap --gcc-images /path/to/gcc-images --llvm-images /path/to/llvm-images --tool /path/to/tizen-image-compatibility`. The explicit workspace must exist. Supply `--partition-layout layout.json` if mounts are opaque, and `--system-partition` for a different observed identity. `--preparation-config` accepts reviewed format templates and extraction limits. The script is offline, never executes image programs, prints counts for both system-only and assembled comparisons, and verifies source/bootstrap/config/output hashes before extraction reuse. Private raw logs stay below the work directory. It refuses incomplete required assembly; it does not repair mounts or install tools.
 
 Manifest reuse recomputes findings from collected inputs. It retains recorded executable tests and skips checks that need the original files, such as a new DWARF layout comparison. Reuse can therefore have a different coverage record from a direct scan.
 

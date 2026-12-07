@@ -89,6 +89,12 @@ def options(path):
                 raise InputError('Report, cache and index must be outside every source input')
             if key.endswith('_manifest') and dest.is_relative_to(source.parent):
                 raise InputError('A reused manifest needs output/cache/index outside its historical report directory')
+    if engine:=data.get('engine_config'):
+        config=load_config(engine)
+        if config['preparation']['trusted_extractor']['enabled']:
+            bootstrap=Path(config['preparation']['trusted_extractor']['root']).resolve()
+            if any(p.is_relative_to(bootstrap) or bootstrap.is_relative_to(p) for p in destinations):
+                raise InputError('Workflow destinations must be independent of the trusted bootstrap')
     return data
 
 
@@ -314,6 +320,8 @@ def main(argv=None):
         if args.command=='run':output=options(args.config)['output']
         elif args.command=='batch':
             output=args.output or (args.work/'snapshot-batch' if args.work else None)
+            if (output is not None and args.baseline_snapshot and (output/'.snapshot-batch').exists() and not args.resume):
+                raise InputError('Use --resume for the existing snapshot batch')
         if output is not None:
             from compat.workflow_receipts import managed
             def work(attempt):

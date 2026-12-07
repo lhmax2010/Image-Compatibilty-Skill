@@ -17,6 +17,7 @@ from compat.images import Image
 from compat.packages import collect_packages
 from compat.testing import run_matrix
 from make_synthetic_fixture import create
+from test_framework import synthetic_runtime_authorization
 
 
 class ExecutionTests(unittest.TestCase):
@@ -76,7 +77,8 @@ print(json.dumps(dict(schema='tizen-compat-runner/v1', environment_id='SYNTHETIC
 
     def test_authorized_adapter_detects_behavior_difference(self):
         images, manifests = self.mock_environments()
-        tests, matrix, findings = run_matrix(manifests, images, self.tools, 'runtime')
+        with synthetic_runtime_authorization(self.tools,images):
+            tests, matrix, findings = run_matrix(manifests, images, self.tools, 'runtime')
         self.assertEqual(len(tests), 2)
         self.assertEqual(tests[0]['status'], 'COMPATIBLE')
         self.assertEqual(tests[1]['status'], 'INCOMPATIBLE')

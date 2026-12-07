@@ -601,3 +601,11 @@ G8: retain the legacy all-removal importer counter, label its population (exclud
 ## Trusted extraction primitives
 
 D-TRUSTED-EXTRACTOR: opt-in host-ELF admission precedes version, listing and extraction. A read-only bootstrap, fresh proc/device namespace, dropped capabilities and one private writable bind confine the extractor. VDFS receives a space-checked reflink/copy; the original stays unchanged. Listing, live and final limits are independent. Original ownership needs input-bound metadata; extracted host ownership is not proof. Eight synthetic admission, confinement, copy, limit, timeout and metadata tests pass. Assembly and native validation remain separate obligations; no vendor-image success is inferred.
+
+## Scoped assembly and Runtime authorization
+
+D-VD-ASSEMBLY: validated GPT ranges and bounded XZ decoding feed separate partition extractions. Select the system partition explicitly; exact fstab/mount-unit identities or an explicit layout define mounts. UNMAPPED and failed partitions stay recorded and cannot establish complete-rootfs absence. Overlay/calibration roles require explicit layout consent. Retain raw EROFS flags and let only the admitted trusted tool handle its supported features; builtin refusal rules remain unchanged. Preserve per-entry mode/ownership availability independently from security attributes. Original TAR identity survives nested-container assembly and partial failure. Guard bootstrap/output overlap and confined hardlinks before mutation.
+
+F-18: the legacy matrix now requires an owner-provided private authorization file pinning exact environment, artifact, companion and argv identities. Config flags alone never dispatch the Controller. Existing frozen/SDB enrollment gates remain intact. Conversation confirmation remains mandatory and cannot be inferred from a file; agents must not create consent. Regression fixtures explicitly create synthetic allowlists before simulated Controller calls. No target binary is executed.
+
+The intermediate full suite passed 525 tests (512 PASS, 13 optional SKIP, zero failures/errors). Additional adjacent extraction controls and final packaging/version checks remain to run after the source freeze. Readelf/parser grading is unchanged; the new server structural evidence remains pending.

@@ -1,6 +1,6 @@
-# Tizen Image Compatibility Skill v1.7.0
+# Tizen Image Compatibility Skill v1.8.0-rc1
 
-Current release family: 1.7.0. See VERSION in the Skill for the exact release identifier.
+Current release family: 1.8.0. See VERSION in the Skill for the exact release identifier.
 
 **Internal Developer Release**
 
@@ -23,3 +23,11 @@ Static-executable export coverage, constrained-template mangling observations an
 ## 1.7.0
 
 Opt-in snapshot-directory discovery, exact profile pairing, metadata-only plans, verified resumable downloads and the existing static batch handoff. Hardening separates the integrity ledger from the agent summary, isolates pair failures, applies requested-work completion, bounds extraction headers and listings, protects the loopback browser with per-start tokens and validates packaged anchors. This release does not certify product runtime compatibility.
+
+## 1.8.0 candidate scope
+
+Trusted bootstrap extraction is off by default. Host-ELF admission, read-only bootstrap isolation, writable VDFS copies, bounded extraction and explicit partition mounts make supported flashing layouts auditable. Partial assembly cannot prove absence. The count-only native kit compares both system-only and assembled inputs and verifies finished extraction before reuse. Original ownership is retained only where independently evidenced; security metadata remains separate.
+
+Compact summaries and Markdown bound image-controlled names as data. Runtime still needs owner conversation consent and external enrollment; the legacy matrix now also pins an exact authorization allowlist. Selected demanglers share per-name fallback and provenance with the review CSV. Durable workflow receipts retain final exit, end state and wall time after terminal detachment. Summaries include reason/importer/review counts, incomplete-check reasons and informational Header counts. Default runtime-rootfs Header completion is NOT_REQUESTED.
+
+The PM's prior VD vendor extraction is distinct from this candidate's local synthetic integration. Native server acceptance, the pending anonymized parser-gap investigation and independent agent acceptance remain open. Keep the accepted 1.7.0 HQ fallback; this entry does not authorize the final 1.8.0 release.

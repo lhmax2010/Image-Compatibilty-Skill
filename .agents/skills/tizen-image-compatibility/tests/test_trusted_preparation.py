@@ -25,6 +25,161 @@ class TrustedExtractorTests(Environment):
         self.source=self.base/'image.bin';self.source.write_bytes(b'image fixture data')
         self.work=self.base/'extract';self.work.mkdir()
 
+    def test_mount_mapping_is_exact_and_does_not_guess_opaque_devices(self):
+        from compat.assembly import discovered_layout,validate_layout
+        root=self.base/'root';(root/'etc').mkdir(parents=True)
+        (root/'etc/fstab').write_text('PARTLABEL=product.img /usr/product erofs ro 0 0\n/dev/mmcblk0p9 /opt vdfs ro 0 0\n')
+        unit=root/'usr/lib/systemd/system';unit.mkdir(parents=True)
+        (unit/'opt.mount').write_text('[Mount]\nWhat=/dev/disk/by-partlabel/data.img\nWhere=/opt\n')
+        self.assertEqual(discovered_layout(root,{'product.img','data.img'}),{'product.img':'/usr/product','data.img':'/opt'})
+        validate_layout({'partition_layout':{'a.img':'/','b.img':'/opt'}})
+        with self.assertRaisesRegex(PreparationError,'PARTITION_LAYOUT_INVALID'):
+            validate_layout({'partition_layout':{'a.img':'/opt/../etc'}})
+        (root/'etc/fstab').unlink();(root/'etc/fstab').symlink_to(self.source)
+        self.assertEqual(discovered_layout(root,{'product.img'}),{})
+
+    def make_images(self):
+        from compat.core import write_json
+        images=self.base/'images';images.mkdir()
+        for name in ('system.img','data.img','extra.img'):
+            raw=bytearray(8192);raw[1024:1032]=b'VDFS0004';(images/name).write_bytes(raw)
+        self.config['preparation'].update(system_partition='system.img',partition_layout={'data.img':'/opt'})
+        return images
+
+    def assembled_capture(self,argv,env,out,err,timeout,limit,cwd=None,**kw):
+        if '--version' in argv:out.write(b'fixture 1');return 0,'','VERIFIED'
+        part=int(Path(cwd).parent.name);root=Path(cwd)/'rootfs'
+        (root/'etc').mkdir(parents=True)
+        (root/'etc/config').write_text(str(part))
+        # Sorted image names: data=0, extra=1, system=2.
+        if part==2:(root/'etc/fstab').write_text('PARTLABEL=extra.img /usr/product vdfs ro 0 0\n')
+        return 0,'','VERIFIED'
+
+    def test_assembly_scope_metadata_and_resume_identity(self):
+        from compat.assembly import prepare_assembled,resume
+        from compat.images import Image
+        images=self.make_images();out=self.base/'assembled'
+        with patch('compat.core.Tools.capture_bounded',side_effect=self.assembled_capture):
+            record=prepare_assembled(images,out,self.tools)
+        self.assertEqual(record['status'],'READY')
+        self.assertEqual({i['mount_point'] for i in record['partitions']},{'/','/opt','/usr/product'})
+        self.assertTrue((out/'rootfs/opt/etc/config').is_file())
+        prepared=Image(out,self.workspace,self.tools,'prepared')
+        self.assertEqual(prepared.evidence_scope()['uid_gid_mode'],'NOT_RESTORED')
+        self.assertIsNone(next(row for v,p,row in prepared.walk() if v=='/opt/etc/config')['uid'])
+        self.assertEqual(resume(images,out,self.tools)['status'],'READY')
+        (images/'data.img').write_bytes(b'changed')
+        with self.assertRaisesRegex(PreparationError,'PREPARATION_RESUME_MISMATCH'):resume(images,out,self.tools)
+
+    def test_partial_partition_preserves_other_results_and_blocks_analysis(self):
+        from compat.assembly import prepare_assembled
+        from compat.preparation import prepared_input
+        images=self.make_images();out=self.base/'partial'
+        def fail(*args,**kw):
+            if '--version' not in args[0] and Path(args[6]).parent.name=='0':return 2,'','VERIFIED'
+            return self.assembled_capture(*args,**kw)
+        with patch('compat.core.Tools.capture_bounded',side_effect=fail):record=prepare_assembled(images,out,self.tools)
+        self.assertEqual(record['status'],'PARTIAL')
+        self.assertTrue((out/'rootfs/etc/config').is_file())
+        self.assertTrue((out/'partitions/2/extraction/rootfs/etc/config').is_file())
+        self.assertIn('TRUSTED_EXTRACTION_FAILED',{x['reason_code'] for x in record['coverage']['excluded_partitions']})
+        with self.assertRaisesRegex(PreparationError,'ROOTFS_INCOMPLETE'):prepared_input(out,self.config)
+
+    def test_unmapped_partition_is_retained_not_silently_merged(self):
+        from compat.assembly import prepare_assembled
+        images=self.make_images();self.config['preparation']['partition_layout']={}
+        with patch('compat.core.Tools.capture_bounded',side_effect=self.assembled_capture):record=prepare_assembled(images,self.base/'unmapped',self.tools)
+        self.assertEqual(record['status'],'PARTIAL')
+        item=next(i for i in record['partitions'] if i['name']=='data.img')
+        self.assertEqual(item['assembly_status'],'UNMAPPED')
+        self.assertEqual(item['status'],'EXTRACTED')
+
+    def test_mount_symlink_and_ambiguous_layout_are_refused(self):
+        from compat.assembly import merge,validate_layout
+        root=self.base/'mounted';root.mkdir();(root/'opt').symlink_to('/outside')
+        tree={'root':self.work,'metadata':{}}
+        with self.assertRaisesRegex(PreparationError,'ASSEMBLY_PATH_UNSAFE'):merge(root,tree,'/opt/data',{})
+        with self.assertRaisesRegex(PreparationError,'PARTITION_LAYOUT_INVALID'):
+            validate_layout({'partition_layout':{'a':'/opt','b':'/opt'}})
+
+    def test_bootstrap_outputs_and_external_hardlinks_are_refused_without_mutation(self):
+        from compat.assembly import prepare_assembled
+        from compat.trusted_extractor import inventory
+        images=self.make_images();out=self.bootstrap/'unexpected-output'
+        with self.assertRaisesRegex(PreparationError,'PREPARATION_OUTPUT_OVERLAP'):prepare_assembled(images,out,self.tools)
+        self.assertFalse(out.exists())
+        root=self.work/'tree';root.mkdir();outside=self.base/'outside-data'
+        outside.write_text('fixture');outside.chmod(0o4755)
+        os.link(outside,root/'hardlink')
+        with self.assertRaisesRegex(PreparationError,'EXTRACTOR_HARDLINK_ESCAPE'):inventory(root,100,10,metadata=True)
+        self.assertEqual(outside.stat().st_mode&0o7777,0o4755)
+        (root/'hardlink').unlink()
+        own=root/'first';own.write_text('fixture');own.chmod(0o4755);os.link(own,root/'second')
+        info=inventory(root,100,10,metadata=True)
+        self.assertEqual({r['mode'] for r in info['metadata'].values()},{'0o4755'})
+        self.assertEqual(own.stat().st_mode&0o7777,0o755)
+
+    def test_gpt_xz_bounds_and_trusted_erofs_unknown_features(self):
+        import lzma
+        from test_preparation import gpt
+        from compat.assembly import prepare_assembled
+        from compat.erofs import blocker,superblock
+        data=bytearray(8192);data[1024:1028]=b'\xe2\xe1\xf5\xe0';data[1036]=12
+        struct.pack_into('<I',data,1104,0x80000000)
+        image=self.base/'disk';image.write_bytes(gpt(lzma.compress(bytes(data))))
+        self.config['preparation']['system_partition']='pltf_t.img'
+        def run(argv,env,out,err,timeout,limit,cwd=None,**kw):
+            if '--version' in argv:out.write(b'fixture 1');return 0,'','VERIFIED'
+            root=Path(cwd)/'rootfs';(root/'etc').mkdir(parents=True);(root/'etc/config').write_text('value')
+            return 0,'','VERIFIED'
+        with patch('compat.core.Tools.capture_bounded',side_effect=run):record=prepare_assembled(image,self.base/'gpt-output',self.tools)
+        self.assertEqual(record['status'],'READY')
+        part=record['partitions'][0]
+        self.assertEqual(part['superblock']['unknown_incompat_mask'],0x80000000)
+        self.assertEqual(blocker(part['superblock'],self.tools),'EROFS_FEATURE_UNSUPPORTED')
+        self.assertTrue(record['layers'][0]['backup_crc_verified'])
+        self.assertEqual(part['compression']['format'],'xz')
+        bad=self.base/'bad-disk';bad.write_bytes(gpt(lzma.compress(bytes(data)),bad='bounds'))
+        with patch('compat.core.Tools.capture_bounded') as capture:
+            with self.assertRaisesRegex(PreparationError,'GPT_INVALID'):prepare_assembled(bad,self.base/'bad-gpt',self.tools)
+            capture.assert_not_called()
+
+    def test_rootfs_tar_keeps_existing_behavior_with_trust_enabled(self):
+        from test_preparation import write_tar
+        from compat.images import Image
+        archive=self.base/'root.tar.gz';write_tar(archive,{'etc/config':b'fixture'},':gz')
+        with patch('compat.core.Tools.capture_bounded') as capture:
+            image=Image(archive,self.workspace,self.tools,'ordinary-root')
+            capture.assert_not_called()
+        self.assertEqual(image.format,'tar')
+        self.assertEqual(image.metadata['/etc/config']['uid'],123)
+        self.assertEqual((image.root/'etc/config').read_bytes(),b'fixture')
+
+    def test_nested_flash_tar_assembly_retains_original_identity_on_partial_failure(self):
+        from test_preparation import write_tar,gpt
+        from compat.images import Image
+        from compat.core import hash_file
+        import lzma
+        vdfs=bytes(1024)+b'VDFS0004'+bytes(7000)
+        archive=self.base/'flash.tar.gz'
+        write_tar(archive,{'images/platform.img':gpt(lzma.compress(vdfs)),'images/data.img':vdfs},':gz')
+        self.config['preparation'].update(system_partition='pltf_t.img',partition_layout={'data.img':'/opt'})
+        for failed in (False,True):
+            def run(argv,env,out,err,timeout,limit,cwd=None,**kw):
+                if '--version' in argv:out.write(b'fixture 1');return 0,'','VERIFIED'
+                if failed and Path(cwd).parent.name=='0':return 2,'','VERIFIED'
+                root=Path(cwd)/'rootfs';(root/'etc').mkdir(parents=True);(root/'etc/config').write_text('value')
+                return 0,'','VERIFIED'
+            label='flash-partial' if failed else 'flash-ready'
+            with patch('compat.core.Tools.capture_bounded',side_effect=run):
+                if failed:
+                    with self.assertRaisesRegex(PreparationError,'ROOTFS_INCOMPLETE'):Image(archive,self.workspace,self.tools,label)
+                else:self.assertTrue((Image(archive,self.workspace,self.tools,label).root/'opt/etc/config').is_file())
+            record=json.loads((self.output/(label+'-extraction-manifest.json')).read_text())
+            self.assertEqual(record['source']['sha256'],hash_file(archive))
+            self.assertEqual(record['layers'][0]['format'],'tar')
+            self.assertEqual(record['status'],'PARTIAL' if failed else 'READY')
+
     def capture(self,argv,env,stdout,stderr,timeout,limit,cwd=None,**kwargs):
         if '--version' in argv:stdout.write(b'Synthetic host extractor 1\n');return 0,'','VERIFIED'
         if '--list' in argv:stdout.write(b'{"files":2,"bytes":10}');return 0,'','VERIFIED'
@@ -42,6 +197,12 @@ class TrustedExtractorTests(Environment):
         wrong.write_bytes(payload);wrong.chmod(0o755)
         with self.assertRaisesRegex(PreparationError,'NON_HOST_EXTRACTOR'):
             admit_program(self.bootstrap,'/bin/foreign')
+        from compat.trusted_extractor import extract
+        self.config['preparation']['trusted_extractor']['formats']['erofs']['program']='/bin/foreign'
+        with patch('compat.core.Tools.capture_bounded') as capture:
+            with self.assertRaisesRegex(PreparationError,'NON_HOST_EXTRACTOR'):
+                extract(self.source,'erofs',self.work,self.tools)
+            capture.assert_not_called()
 
     def test_symlink_escape_and_setuid_are_refused(self):
         from compat.trusted_extractor import admit_program
@@ -110,6 +271,17 @@ class TrustedExtractorTests(Environment):
         self.assertTrue((self.work/'in.img').exists())
         self.assertEqual(audit['extractor']['exit_code'],-1)
         self.assertEqual(len(audit['extractor']['evidence']),2)
+        shutil.rmtree(self.work);self.work.mkdir()
+        self.config['analysis']['max_extract_files']=1
+        def live(*args,**kwargs):
+            value=self.capture(*args,**kwargs)
+            if '--version' not in args[0]:
+                self.assertFalse(kwargs['keep_running']())
+                return -1,'storage reserve exhausted','VERIFIED'
+            return value
+        with patch('compat.core.Tools.capture_bounded',side_effect=live):
+            with self.assertRaisesRegex(PreparationError,'EXTRACT_LIMIT_EXCEEDED'):
+                extract(self.source,'vdfs',self.work,self.tools)
 
     def test_original_metadata_requires_an_input_bound_receipt(self):
         from compat.trusted_extractor import extract

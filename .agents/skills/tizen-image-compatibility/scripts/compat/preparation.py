@@ -219,6 +219,20 @@ def _unpack_payload(path, kind, work, tools, record, inspect_only):
         memlimit = tools.config['preparation']['xz_memory_mib'] * 1024**2
         record['layers'].append(decompress_xz(path, target, limit, memlimit))
         path, kind = target, file_format(target)
+    trusted=tools.config['preparation'].get('trusted_extractor',{})
+    if trusted.get('enabled') and kind in trusted.get('formats',{}):
+        if kind=='erofs':
+            from .erofs import superblock
+            record['layers'].append(superblock(path))
+        else:
+            record['layers'].append({'format':kind})
+        if inspect_only:return None
+        from .trusted_extractor import extract
+        result=extract(path,kind,work/'trusted',tools,record=record)
+        record['trusted_metadata']=result['metadata']
+        record['trusted_evidence_scope']=result['evidence_scope']
+        _set_coverage(record,'runtime-rootfs',all(len(layer['partitions'])==1 for layer in record['layers'] if layer['format']=='gpt'))
+        return result['root']
     if kind == 'vdfs':
         with path.open('rb') as stream:
             record['layers'].append(vdfs_signature(stream.read(PROBE_BYTES)))
@@ -272,6 +286,8 @@ def prepare(source, output, tools, *, inspect_only=False, staged=None, replaceme
               'coverage': {'scope': None, 'complete': False}}
     marker = output / MANIFEST
     protected = [source] + ([replacement[0], replacement[2]] if replacement else [])
+    trusted=tools.config['preparation'].get('trusted_extractor',{})
+    if trusted.get('enabled'):protected.append(Path(trusted['root']).resolve())
     if any(output == p or (p.is_dir() and output.is_relative_to(p)) for p in protected):
         raise PreparationError('PREPARATION_OUTPUT_OVERLAP', 'Preparation output must be outside every input')
     if marker.exists() or marker.is_symlink():
@@ -292,7 +308,8 @@ def prepare(source, output, tools, *, inspect_only=False, staged=None, replaceme
                 legacy = Image(path, work, tools, 'replacement', prepare_input=False)
             else:
                 kind = file_format(source) if source.is_file() else None
-                if kind == 'squashfs':
+                if kind == 'squashfs' and not (tools.config['preparation'].get('trusted_extractor',{}).get('enabled') and
+                    'squashfs' in tools.config['preparation']['trusted_extractor'].get('formats',{})):
                     kind = None  # Standalone SquashFS remains on the existing path.
                 payload = (source, kind) if kind in FLASH_FORMATS else None
                 if staged is not None or (source.is_file() and is_tar_container(source,tools.config)):
@@ -316,6 +333,8 @@ def prepare(source, output, tools, *, inspect_only=False, staged=None, replaceme
                 if payload:
                     archive = _unpack_payload(*payload, work, tools, record, inspect_only)
                     legacy = Image(archive, work, tools, 'extracted', prepare_input=False) if archive else None
+                    if legacy and 'trusted_metadata' in record:
+                        legacy.metadata=record.pop('trusted_metadata');legacy.format='tar'
                 else:
                     if not record['layers']:
                         record['layers'].append({'format': 'directory' if source.is_dir() else file_format(source) or 'unrecognized'})
@@ -356,6 +375,8 @@ def prepare(source, output, tools, *, inspect_only=False, staged=None, replaceme
                         legacy.format = 'tar'  # A copied tree cannot independently re-establish original security metadata.
                 write_json(output / METADATA, legacy.metadata)
                 record['coverage']['evidence_scope'] = legacy.evidence_scope()
+                if 'trusted_evidence_scope' in record:
+                    record['coverage']['evidence_scope']=record.pop('trusted_evidence_scope')
                 if record.get('extractor', {}).get('implementation') == 'fsck.erofs':
                     record['coverage']['evidence_scope']['uid_gid_mode'] = 'NOT_RESTORED'
                 record['output'] = {'root': ROOTS[scope], 'identity': identity(root, tools.config),

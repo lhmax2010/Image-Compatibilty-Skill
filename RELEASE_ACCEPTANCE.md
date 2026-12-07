@@ -1,6 +1,6 @@
 # v1.7.0 release acceptance
 
-Current release family: 1.7.0. See VERSION in the Skill for the exact release identifier.
+Current release family: 1.8.0. See VERSION in the Skill for the exact release identifier.
 
 The active release acceptance is recorded under docs/pm/work-packages/WP-13b/PM_ACCEPTANCE.md. The results below are historical installation checks retained for traceability; they do not assert new release test counts.
 

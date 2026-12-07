@@ -119,6 +119,11 @@ def main(argv: list[str] | None = None) -> int:
         if args.output.is_symlink():
             raise InputError('Output directory must not be a symbolic link')
         output = args.output.resolve()
+        if config['preparation']['trusted_extractor']['enabled']:
+            bootstrap=Path(config['preparation']['trusted_extractor']['root']).resolve()
+            if any(p.is_relative_to(bootstrap) or bootstrap.is_relative_to(p) for p in
+                   [output]+([args.cache.resolve()] if args.cache else [])):
+                raise InputError('Output/cache must be independent of the trusted bootstrap')
         for writable in [output] + ([args.cache.resolve()] if args.cache else []):
             for source in paths:
                 if writable == source or (source.is_dir() and writable.is_relative_to(source)):

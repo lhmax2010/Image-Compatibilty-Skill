@@ -102,7 +102,8 @@ class ReleaseReviewTests(Environment):
         def receipt(env,binary,args,label,image,tools):
             return dict(returncode=0,stdout='synthetic-observation',stderr='',receipt_sha256=hash_file(binary),stdout_evidence='simulated',stderr_evidence='simulated',stages=dict(deployment_status='SUCCESS',execution_status='SUCCESS',behavior_status='UNKNOWN'))
         # Real compilation; harness-only receipts. No artifact or target is executed.
-        with patch('compat.testing.run_target',side_effect=receipt):tests,matrix,_=run_matrix(manifests,roots,self.tools,'full')
+        from test_framework import synthetic_runtime_authorization
+        with synthetic_runtime_authorization(self.tools,roots), patch('compat.testing.run_target',side_effect=receipt):tests,matrix,_=run_matrix(manifests,roots,self.tools,'full')
         expected=[e for m in manifests for e in m['expected_tests']]
         self.assertEqual(len(expected),12);self.assertEqual({e['id'] for e in expected},{t['id'] for t in tests})
         self.assertEqual(manifests[0]['test_manifest_audit'],dict(missing=[],duplicates=[],unexpected=[]))

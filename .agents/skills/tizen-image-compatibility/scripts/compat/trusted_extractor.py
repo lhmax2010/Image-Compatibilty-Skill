@@ -101,7 +101,7 @@ def sandbox(root,program,args,work,tools,source=None):
 
 
 def inventory(root,byte_limit,file_limit,*,metadata=False):
-    total=count=0;rows={};links={}
+    total=count=0;rows={};links={};original_modes={};privileged=[]
     if not root.exists():return {'files':0,'bytes':0,'metadata':{}}
     if root.is_symlink() or not root.is_dir():raise PreparationError('EXTRACTOR_OUTPUT_UNSAFE','Invalid extracted root')
     for directory,dirs,files in os.walk(root,followlinks=False):
@@ -116,12 +116,14 @@ def inventory(root,byte_limit,file_limit,*,metadata=False):
             if total>byte_limit or count>file_limit:raise PreparationError('EXTRACT_LIMIT_EXCEEDED','Extracted content exceeds byte or entry limit')
             if metadata:
                 virtual='/'+path.relative_to(root).as_posix()
-                rows[virtual]={'path':virtual,'type':kind,'mode':oct(stat.S_IMODE(info.st_mode)),
+                original=original_modes.setdefault((info.st_dev,info.st_ino),stat.S_IMODE(info.st_mode))
+                rows[virtual]={'path':virtual,'type':kind,'mode':oct(original),
                                'uid':None,'gid':None,'target':os.readlink(path) if kind=='symlink' else None,
                                'metadata_available':{'mode':True,'uid':False,'gid':False}}
-                if kind!='symlink' and info.st_mode&0o6000:os.chmod(path,stat.S_IMODE(info.st_mode)&~0o6000)
+                if kind!='symlink' and info.st_mode&0o6000:privileged.append((path,original&~0o6000))
     if metadata and any(n!=expected for n,expected in links.values()):
         raise PreparationError('EXTRACTOR_HARDLINK_ESCAPE','Output hardlinks are not confined to the extracted tree')
+    for path,mode in privileged:os.chmod(path,mode,follow_symlinks=False)
     return {'files':count,'bytes':total,'metadata':rows}
 
 
@@ -181,7 +183,9 @@ def source_metadata(spec,work,source_sha,tree,tools):
     name=spec.get('metadata_receipt')
     if not name:return False,None
     path=work/name
-    if path.is_symlink() or not path.is_file() or path.stat().st_size>tools.config['analysis']['max_text_bytes']:
+    if (path.is_symlink() or not path.resolve().is_relative_to(work) or
+            any(p.is_symlink() for p in path.parents if p.is_relative_to(work)) or
+            not path.is_file() or path.stat().st_nlink!=1 or path.stat().st_size>tools.config['analysis']['max_text_bytes']):
         raise PreparationError('EXTRACTOR_METADATA_INVALID','Expected bounded regular metadata receipt')
     try:
         raw=path.read_bytes();value=json.loads(raw)
@@ -228,7 +232,9 @@ def extract(source,kind,work,tools,*,record=None):
         raise PreparationError('EXTRACTOR_ROOT_UNSAFE','Bootstrap must supply a real temporary-directory mount point')
     info=admit_program(root,spec['program'])
     if record is not None:record['extractor']=info
-    work.mkdir(parents=True,exist_ok=True)
+    work.mkdir(parents=True,exist_ok=True,mode=0o700)
+    if any(work.iterdir()):raise PreparationError('EXTRACTOR_OUTPUT_EXISTS','Extraction needs an empty private work directory')
+    work.chmod(0o700)
     source_sha=hash_file(source)
     version=invoke(root,spec['program'],spec.get('version_args',['--version']),work,tools)
     info.update(version=(version['stdout'] or version['stderr']).strip()[:4096],

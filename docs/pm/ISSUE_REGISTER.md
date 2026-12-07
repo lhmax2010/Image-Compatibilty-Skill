@@ -28,7 +28,7 @@ Owner: technical PM (Claude). Maintained by Codex from PM decisions. Baseline co
 | K-06 | Kimi K-F06 | P1 | CONFIRMED-static | core.py L305-318 | Unbounded stdout/stderr written to disk | Accept | Bounded capture for all tools; OUTPUT_LIMIT reason | WP-1 | Verified (PM, 2026-11-27, ae4d269) |
 | K-09 | Kimi K-F09 | P1 | CONFIRMED-static | report_io.py L111 | /proc/pressure/memory read unconditionally | Accept | NOT_AVAILABLE + meminfo/cgroup fallback | WP-1 | Verified (PM, 2026-11-27, ae4d269) |
 | VD-1 | Handover | P0 | NOT_EXECUTED | VD workstation | Real VD sample measurement (v1.5.1) | Accept | ClineSR prompt docs/pm/clinesr/VD-1_PROMPT.md | VD-1 | Verified on the VD-1 and VD-1b samples |
-| VD-2 | Handover | P0 | NOT_EXECUTED | VD workstation | Real VD full acceptance | Accept | Use v1.5.3-rc1 on the fixed VD repositories | VD-2 | Blocked on native RC sample and report budget review |
+| VD-2 | Handover | P0 | CONFIRMED-exec (PM) | Native repositories | Full repository acceptance | Accept | Native rc3–rc7 and 1.6.0 evidence in DECISIONS.md | VD-2 | Closed; new flashing-image assembly has a separate native-candidate gate |
 
 ## Important, scheduled
 
@@ -41,11 +41,11 @@ Owner: technical PM (Claude). Maintained by Codex from PM decisions. Baseline co
 | F-12 | Claude | P2 | CONFIRMED-static | repository.py L184-204 | Version change counted as CHANGED although it is a missing requirement; roles mixed | Accept | Per-role, requirement-based counts; acceptance counts restated | WP-2 | Verified (PM, 2026-11-27, 323e0e1) |
 | F-15 | Claude | P2 | CONFIRMED-exec | linker.py L89-94 | Linking verification needs security-dimension metadata | Accept | Always collect execution metadata when linking is active | WP-3 | Verified (PM, 0c40d40) |
 | F-16 | Claude | P2 | LIKELY | collect.py L211-230 | Cache trusts stored JSON; no permissions; non-atomic | Accept | 0700 per-user cache; re-derive from evidence; atomic writes | WP-6 | PARTIAL (private cache permissions fixed; cached ELF JSON trust remains v1.7 backlog) |
-| F-18 | Claude | P2 | DESIGN_GAP | sdb_runtime.py L71-81; SKILL.md | Agent can self-authorize device execution via config | Accept (doc now) | SKILL.md "always ask"; out-of-band authorization in v1.6 | WP-5 / v1.6 | Open |
+| F-18 | Claude | P2 | CONFIRMED-exec | testing.py; runtime_authorization.py; SKILL.md | Legacy config-only Runtime dispatch | Accept | Owner conversation confirmation plus external exact environment/artifact allowlist; preserve frozen/SDB enrollment | WP-15 | Closed in candidate; config-only dispatch and changed identity negative tests in test_wp15.RuntimeAuthorizationTests |
 | F-20 | Claude | P3 | CONFIRMED-exec | core.py L20 | Stale collector version 1.3.1-phase8a | Accept | Read VERSION | WP-1 | Verified (PM, 2026-11-27, ae4d269) |
 | F-21 | Claude | P2 | LIKELY | rpm_payload.py L252 | `rpm -qp --xml` capped at 16 MiB | Accept | Validated per-archive XML capture limit and OUTPUT_LIMIT evidence | WP-3 | Verified (PM, 0c40d40) |
 | F-22 + K-F08 | Claude + Kimi | P2 | DESIGN_GAP | report_browser.py L152-232 | No local access token; fixed port 8765 | Accept (merged) | URL token; `--port 0` default | WP-6 | Closed (16c1554 token, cookie and random port) |
-| F-23 | Claude | P2 | DESIGN_GAP | results.json / summary.md | Image-controlled strings reach agent-read files | Accept | Agent reads only run-summary.json | WP-5 | Open |
+| F-23 | Claude | P2 | CONFIRMED-exec | agent_view.py; run_summary.py; report_text.py | Image-controlled agent presentation | Accept | Control stripping, per-name cap and explicit data marking; raw evidence unchanged | WP-15 | Closed in candidate; hostile synthetic names in test_wp15.AgentSummaryTests |
 | F-24 | Claude | P3 | CONFIRMED-static | images.py L106-140 | No disk-free preflight for TAR | Accept | doctor preflight | WP-5/6 | Closed (6991426 TAR disk preflight) |
 | K-11 | Kimi K-F11 | P3 | CONFIRMED-static | images.py L188 | /proc, /sys, /run silently excluded | Accept | Record as mountpoint metadata + limitation | WP-6 | Closed (16c1554 explicit virtual-filesystem exclusions) |
 | OPS-3 | Handover | P1 | Reported | tests (frozen_runtime / runtime_release interrupt tests) | Flaky interruption test | Accept | Root cause; no retries, no weakened assertions | WP-2 | Closed — not reproduced in 800 executions (200 × 4 concurrent), assertions unchanged; reopen on recurrence |
@@ -79,7 +79,7 @@ Owner: technical PM (Claude). Maintained by Codex from PM decisions. Baseline co
 | REVIEW-GROUP | VD owner | P1 | CONFIRMED-exec | weak export review | Per-symbol review is too large to curate unaided | Accept | Group decisions with existing symbol IDs and overrides | WP-5 | Local CLI review passed |
 | RPT-SIZE-4 | VD-2 planning | P1 | CONFIRMED-exec | report serialization | RC2 native sample measured 620 MB | Accept | Share report fields and preserve full row recovery | WP-5 | Closed on native data. Full RC3 report was 2,674,646,899 bytes |
 | KIT-9 | ClineSR | P1 | CONFIRMED-exec | VD measurement kit | Revision 8 reporting stops on the full RC3 repository output | Accept | Stream large JSON and produce fixed-label distributions | Revision 9 | Passed local RC3, legacy and 2.82 GB synthetic controls. Detail peaked at 69,916 KiB. Native kit rerun pending |
-| DUP-ID | VD-1c | P1 | CONFIRMED-exec | dynamic symbol inventory | Symmetric duplicate identities need origin evidence | Prepare fixtures | Record export+export, import+import and mixed shapes | WP-5 | RC7 resolves the import-only case. Two export+export objects per side stay blocked by design |
+| DUP-ID | VD-1c | P1 | CONFIRMED-exec (PM) | Dynamic inventory | Duplicate identity origin | Accept | rc7 native acceptance in DECISIONS.md | WP-5 | Closed: 341 import-only objects per side resolved; two export+export objects per side remain UNKNOWN by design |
 
 | ART-INTEGRITY | PM native RC3 | P0 | CONFIRMED-exec | gzip report artifacts | Full-length baseline manifest failed CRC and stopped kit revision 9 | Accept | Durable publication, verification and retry, exit 3 on persistent failure or reuse corruption | RC4 and kit 10 | Closed. Full native RC4 verified both manifests, coverage and all 49,155 evidence files |
 
@@ -185,6 +185,18 @@ package deltas for each image.
 
 - REPORT-PAGING: page the ordinary HTML report; agents must read only the compact summary and Markdown.
 - F-16 remainder: re-derive cached ELF facts from evidence instead of trusting stored JSON; private permissions alone do not establish correctness.
+
+### Explicit post-1.8.0 scope
+
+- REPORT-PAGING: bounded ordinary HTML paging; current agent guidance uses compact JSON/Markdown.
+- F-16 remainder: independent cached JSON fact validation; private file permissions alone are insufficient.
+- PERF-LINK: optimize resolver costs after preserving complete per-requirement reconciliation.
+- Image-scope size split: separate installed image selection from repository availability before attributing growth.
+- Debuginfo abidiff: require matching source/debug provenance and an available trusted ABI tool.
+- Loader profile: derive and validate the image's ld.so.conf search configuration without inferring runtime scope.
+- Optional-tool skips: matching ARM SDK, Clang, LLVM and standard EROFS integrations remain named skips when unavailable.
+
+AGT-2 remains Open pending the PM's independent ClineSR agent acceptance. The reported drill (640 seconds, compact summary 47,993 bytes, results unchanged) and follow-up G1–G10 are evidence, not that acceptance. Parser changes for the new structural gaps are pending anonymized server evidence; none are inferred from aggregate counts.
 
 The current static hardening acceptance executes all required checks. The following 13 skips are optional SDK/target/tool integrations, not substitute PASS results. Runtime and matching SDK certification remain separately unverified.
 

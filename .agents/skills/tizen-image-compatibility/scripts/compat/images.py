@@ -30,6 +30,10 @@ class Image:
             prepared = prepared_input(self.source, tools.config, sdk=sdk) if prepare_input else None
             if prepared:
                 self.root, self.metadata, self.format, self.extraction_manifest = prepared
+            elif (prepare_input and not sdk and tools.config['preparation'].get('trusted_extractor',{}).get('enabled')
+                  and tools.config['preparation'].get('system_partition') and not looks_like_root(self.source)):
+                from .assembly import has_partition_input
+                if has_partition_input(self.source):self._prepare(workspace,tools,label,assemble=True)
         elif not self.source.is_file():
             raise InputError('Image input must be a directory or regular file')
         elif is_tar_container(self.source,tools.config):
@@ -44,11 +48,18 @@ class Image:
                 except PreparationError:
                     flash = True  # Let preparation record the ambiguous payload and fail.
                 if flash:
-                    self._prepare(workspace, tools, label, staged=self)
+                    self._prepare(workspace, tools, label, staged=self,assemble=bool(
+                        tools.config['preparation'].get('trusted_extractor',{}).get('enabled') and
+                        tools.config['preparation'].get('system_partition')))
         else:
             with self.source.open('rb') as stream:
                 prefix = stream.read(PROBE_BYTES)
             if prefix.startswith(b'hsqs'):
+                trusted=tools.config['preparation'].get('trusted_extractor',{})
+                if prepare_input and trusted.get('enabled') and 'squashfs' in trusted.get('formats',{}):
+                    self._prepare(workspace,tools,label)
+                    tools.aliases[str(self.root)]=f'<{label}-rootfs>'
+                    return
                 self.format = 'squashfs'
                 binary = tools.path('unsquashfs')
                 if not binary:
@@ -63,7 +74,8 @@ class Image:
                     raise InfrastructureError(f'SquashFS extraction failed: {result["stderr"]}')
                 self._check_extracted_limits(tools)
             elif prepare_input and identify(prefix) in ('gpt', 'xz', 'vdfs', 'erofs'):
-                self._prepare(workspace, tools, label)
+                self._prepare(workspace, tools, label,assemble=(identify(prefix)=='gpt' and bool(
+                    tools.config['preparation'].get('trusted_extractor',{}).get('enabled') and tools.config['preparation'].get('system_partition'))))
             elif prefix.startswith(b'\xed\xab\xee\xdb') or self.source.suffix.lower() == '.rpm':
                 self.format = 'rpm-collection'
             elif not prefix or not any(prefix):
@@ -126,12 +138,43 @@ class Image:
             fields[key] = 'INCLUDED_DECLARED' if value else 'NOT_RESTORED'
         return fields
 
-    def _prepare(self, workspace, tools, label, *, staged=None):
+    def _prepare(self, workspace, tools, label, *, staged=None, assemble=False):
         bundle = workspace / (label + '-prepared')
+        trusted=tools.config['preparation'].get('trusted_extractor',{})
+        if trusted.get('enabled'):
+            bootstrap=Path(trusted['root']).resolve()
+            if bundle.resolve().is_relative_to(bootstrap) or bootstrap.is_relative_to(bundle.resolve()):
+                raise PreparationError('PREPARATION_OUTPUT_OVERLAP','Scratch must be independent of the bootstrap')
         bundle.mkdir()
         report_marker = tools.output / (label + '-extraction-manifest.json')
         try:
-            prepare(self.source, bundle, tools, staged=staged)
+            if assemble:
+                from .assembly import prepare_assembled
+                if staged:
+                    from .preparation import identity
+                    from .core import write_json
+                    if _stamp(self.source)!=staged.archive_stamp:
+                        raise PreparationError('INPUT_CHANGED','TAR changed after its initial extraction')
+                    original=identity(self.source,tools.config)
+                    changed=False
+                    try:prepare_assembled(staged.root,bundle,tools)
+                    finally:
+                        if (bundle/MANIFEST).is_file():
+                            result=json.loads((bundle/MANIFEST).read_text())
+                            result['source']={'path':str(self.source),**original}
+                            result['layers'].insert(0,{'format':'tar','sha256':original['sha256'],'members_seen':len(staged.metadata)})
+                            result.pop('resume_identity',None)  # Staging is ephemeral, never a resume identity.
+                            try:changed=_stamp(self.source)!=staged.archive_stamp
+                            except OSError:changed=True
+                            if changed:
+                                result['status']='FAILED';result['coverage']['complete']=False
+                                result['failure']={'code':'INPUT_CHANGED','message':'Original TAR changed during assembly'}
+                            write_json(bundle/MANIFEST,result)
+                    if changed:raise PreparationError('INPUT_CHANGED','Original TAR changed during assembly')
+                else:
+                    prepare_assembled(self.source,bundle,tools)
+            else:
+                prepare(self.source, bundle, tools, staged=staged)
             self.root, self.metadata, self.format, _ = prepared_input(bundle, tools.config)
         finally:
             marker = bundle / MANIFEST

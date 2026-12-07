@@ -362,7 +362,8 @@ class MatrixAndSemanticTests(Environment):
         def fake(env, binary, args, label, image, tools):
             return dict(returncode=1 if label == 'baseline' else 0, stdout='same', stderr='', stdout_evidence='a', stderr_evidence='b',
                         stages=dict(deployment_status='SUCCESS', execution_status='SUCCESS', behavior_status='UNKNOWN'))
-        with patch('compat.testing.run_target', side_effect=fake):
+        from test_framework import synthetic_runtime_authorization
+        with synthetic_runtime_authorization(self.tools,roots), patch('compat.testing.run_target', side_effect=fake):
             tests, _, _ = run_matrix((self.blank(), self.blank()), roots, self.tools, 'runtime')
         self.assertEqual([t['status'] for t in tests], ['UNKNOWN', 'UNKNOWN'])
 
@@ -385,7 +386,8 @@ class MatrixAndSemanticTests(Environment):
             def fake(env, binary, args, label, image, tools):
                 return dict(receipt_sha256=hash_file(binary), returncode=own_code if label == 'candidate' else 0, stdout='same', stderr='', stdout_evidence='a', stderr_evidence='b',
                             stages=dict(deployment_status='SUCCESS', execution_status='SUCCESS', behavior_status='UNKNOWN'))
-            with patch('compat.testing.run_target', side_effect=fake):
+            from test_framework import synthetic_runtime_authorization
+            with synthetic_runtime_authorization(self.tools,roots), patch('compat.testing.run_target', side_effect=fake):
                 tests, matrix, _ = run_matrix(manifests, roots, self.tools, 'full')
             runtime = [t for t in tests if t['kind'] == 'runtime']
             self.assertEqual(len(runtime), 2)

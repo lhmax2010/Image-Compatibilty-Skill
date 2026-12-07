@@ -1,5 +1,11 @@
 # SDK compilation and target adapters
 
+Device or Runtime execution always requires the owner's explicit confirmation in the conversation and an independently supplied authorization/enrollment file. An agent must not create that file as a substitute for permission. Static analysis, extraction and SDK build authorization do not authorize target execution.
+
+The legacy `tizen_compat.py` build/runtime matrix also requires `runtime.authorization_file`, even when `enabled` and `authorized` are true. The file must be owner-readable/writable only (mode 0600), a bounded regular non-symlink file owned by the current account, and outside analyzed roots and report output. Schema `tizen-compat-runtime-authorization/v1` contains `execute: true` and `allow` records. Each record pins `environment_id`, `environment_sha256` (SHA256 of the core canonical environment JSON), `artifact_sha256`, exact `argv`, and `companion_sha256` or null. Review/freeze builds before authorizing their exact bytes; missing or mismatched allowlists leave Runtime unexecuted. The record's digest appears in the manifests. A file establishes only the configured allowlist, not independent execution or cleanup proof.
+
+The frozen and profile-scoped SDB entrypoints keep their existing externally pinned enrollment/manifest checks; this legacy gate does not replace or weaken them. A reviewed host synthetic Controller is used in tests. No target program is needed for static collection or the native extraction validation kit.
+
 Normal analysis requires no network. Compilation never silently substitutes host default compilers. Supply explicit compiler executables and actual SDK sysroots for each image. GCC C/C++ may be cross compiler binaries; Clang accepts `target`. `flags` are trusted, user-provided argv elements, not shell strings. Paths are relative to the invocation working directory. Compiler `--version`, target-object ELF machine/class/endian plus ARM EABI/float PCS, full argv and diagnostics are recorded. A target mismatch becomes UNKNOWN. This check does not prove SDK version equivalence.
 
 ```yaml
