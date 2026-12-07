@@ -110,14 +110,18 @@ def candidate_verdict(m,config,loader_counts=None):
             'status':'FAILED' if summary['failed'] else 'UNKNOWN' if partial else 'SATISFIED'}
 
 
+def prebuilt_export_findings(result):
+    codes = {'EXPORT_REMOVED','DEFAULT_VERSION_LOOKUP_LOST','VERSION_DEFINITION_REMOVED',
+             'DATA_SIZE_DECREASED','DATA_SIZE_INCREASED','GNU_UNIQUE_DROPPED','TLS_KIND_CHANGED','KIND_CHANGED'}
+    return [f for f in result['findings'] if f['dimension']=='abi' and f.get('reason_code') in codes
+               and f['status']=='INCOMPATIBLE' and f.get('scope')!='TEST'] if result['findings'] else []
+
+
 def prebuilt_verdict(result,stats,config):
     measured = [stats[side]['export_coverage']['paths'] for side in ('baseline','candidate')]
     if 'abi' not in config['analysis']['modes'] or not all(s['complete'] for s in measured):
         return not_executed('Two measured export inventories are required for the prebuilt comparison.')
-    codes = {'EXPORT_REMOVED','DEFAULT_VERSION_LOOKUP_LOST','VERSION_DEFINITION_REMOVED',
-             'DATA_SIZE_DECREASED','DATA_SIZE_INCREASED','GNU_UNIQUE_DROPPED','TLS_KIND_CHANGED','KIND_CHANGED'}
-    changes = [f for f in result['findings'] if f['dimension']=='abi' and f.get('reason_code') in codes
-               and f['status']=='INCOMPATIBLE' and f.get('scope')!='TEST'] if result['findings'] else []
+    changes=prebuilt_export_findings(result)
     pending = result.get('review',{}).get('groups_pending',0)
     partial = any(s['complete']<s['applicable'] for s in measured)
     return {'status':'RISK_OBSERVED' if changes else 'REVIEW_REQUIRED' if pending else
@@ -125,4 +129,5 @@ def prebuilt_verdict(result,stats,config):
             'incompatible_exports':len(changes),'pending_review_groups':pending,
             'with_observed_baseline_importers':sum(bool(f.get('removal_context',{}).get(
                 'observed_importers',{}).get('baseline')) for f in changes),
+            'importer_population':'CONFIRMED_NON_TEST_PREBUILT_EXPORT_RISKS',
             'test_scope_findings':sum(f.get('scope')=='TEST' for f in result['findings'])}

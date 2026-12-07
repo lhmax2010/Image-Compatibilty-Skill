@@ -5,6 +5,7 @@ comparison:
   baseline_toolchain: gcc
   candidate_toolchain: llvm
 analysis:
+  header_checks: false # Explicitly request lexical Header completion for runtime image inputs.
   modes: [elf, abi, api, headers, linking, compiler_runtime, kernel, ipc, commands, filesystem, packages, services, security, runtime, hardware, network, performance]
   ignore_build_ids: true
   ignore_timestamps: true

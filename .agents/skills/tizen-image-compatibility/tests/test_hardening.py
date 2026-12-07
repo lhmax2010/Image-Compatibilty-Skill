@@ -238,6 +238,7 @@ assert compat_workflow.main(['batch','--plan',str(base/'json-plan/plan.json'),'-
         checks=run_summary.completion_checks(a,b,result,cfg)
         self.assertEqual(checks['installed_package_inventory']['status'],'PARTIAL')
         cfg['analysis']['modes']=['api','headers','linking']
+        cfg['analysis']['header_checks']=True
         for manifest in (a,b):
             manifest['header_inventory_complete']=False
             manifest['filesystem']=[{'path':'/usr/include/fixture.h','type':'file'}]

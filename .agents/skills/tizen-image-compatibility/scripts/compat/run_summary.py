@@ -62,10 +62,12 @@ def completion_checks(a,b,result,config):
     header_targets = any(m.get('public_headers') or any(
         '/include/' in f.get('path','') and f.get('path','').lower().endswith(('.h','.hpp','.hh','.hxx'))
         and f.get('type') in (None,'file','symlink') for f in m.get('filesystem',[])) for m in manifests)
-    add('lexical_headers','api' in modes and header_targets,
+    header_requested='api' in modes and (result.get('scope')!='RUNTIME_ROOTFS' or
+                         config['analysis'].get('header_checks',False) or config['cross_compilation']['semantic_headers'])
+    add('lexical_headers',header_requested and header_targets,
         all(m.get('header_inventory_complete') is True for m in manifests),
         'Requested lexical declarations need a complete header inventory.')
-    if 'api' in modes and not header_targets:
+    if header_requested and not header_targets:
         checks['lexical_headers']['status'] = ('NOT_APPLICABLE' if all(
             m.get('filesystem_path_inventory_complete') is True for m in manifests) else 'PARTIAL')
         checks['lexical_headers']['reason'] = 'No Header targets in the complete scoped path inventory; a global incompleteness flag alone does not establish applicability.'
@@ -94,6 +96,15 @@ def completion_checks(a,b,result,config):
     return checks
 
 
+def collector_reasons(receipt,result,side,name):
+    if name=='readelf':
+        gaps=result.get('export_incomplete_by_reason',{}).get(side,{})
+        if gaps:return dict(gaps)
+    counts=Counter(error.get('reason_code') or receipt.get('reason_code') or 'COLLECTOR_INCOMPLETE'
+                   for error in receipt.get('errors',[]) or [receipt])
+    return dict(counts)
+
+
 def partial_reasons(checks,a,b,result):
     codes={'path_inventory':'PATH_INVENTORY_INCOMPLETE','collectors':'COLLECTOR_RECEIPT_INCOMPLETE',
            'export_inventory':'EXPORT_INVENTORY_INCOMPLETE','lexical_headers':'HEADER_INVENTORY_INCOMPLETE',
@@ -105,12 +116,10 @@ def partial_reasons(checks,a,b,result):
         if check['status'] in ('COMPLETE','NOT_REQUESTED','NOT_APPLICABLE'):continue
         counts=Counter()
         if name=='collectors':
-            for side in result['execution']['collectors'].values():
-                for receipt in side.values():
+            for side,collectors in result['execution']['collectors'].items():
+                for tool,receipt in collectors.items():
                     if receipt.get('applicable') is False or receipt.get('status')=='COMPLETE':continue
-                    errors=receipt.get('errors',[])
-                    for error in errors or [receipt]:
-                        counts[error.get('reason_code') or receipt.get('reason_code') or codes[name]]+=1
+                    counts.update(collector_reasons(receipt,result,side,tool))
         elif name=='export_inventory':
             counts.update(o.get('export_inventory_reason_code') or codes[name] for m in (a,b)
                           for o in m['elf_objects'] if o.get('elf_runtime_role')!='DEBUG_ONLY'
@@ -145,10 +154,15 @@ def make_summary(a, b, result, config, objective=None, reused=False):
                 continue
             if receipt.get('applicable') is False or receipt['status'] == 'COMPLETE':
                 continue
+            reason_counts=collector_reasons(receipt,result,side,name)
             errors.append({'side': side, 'collector': name, 'status': receipt['status'],
-                           'reason': str(receipt.get('reason') or receipt.get('reason_code') or '')[:300],
+                           'reason': str(receipt.get('reason') or receipt.get('reason_code') or
+                                         'Collector evidence is incomplete; see reason_counts.')[:300],
+                           'reason_counts':reason_counts,
                            'error_count': len(receipt.get('errors', [])),
                            **{key: receipt[key] for key in ('reason_code', 'tool') if key in receipt}})
+            errors[-1]['reason_code']=receipt.get('reason_code') or (next(iter(reason_counts)) if len(reason_counts)==1 else 'COLLECTOR_MULTIPLE_REASONS')
+            errors[-1]['reason_counts_unit']='export_inventory_paths' if name=='readelf' and result.get('export_incomplete_by_reason',{}).get(side) else 'collector_diagnostics'
     completion = 'COMPLETE'
     if objective == 'EXPORT_SYMBOLS':
         if a['image'].get('fallback_reason') or b['image'].get('fallback_reason'):
@@ -260,6 +274,11 @@ def make_summary(a, b, result, config, objective=None, reused=False):
     summary.update({key: result[key] for key in ('comparison_validity', 'confounders', 'build_profile','kernel_modules','provenance')
                     if key in result})
     summary['checks'] = completion_checks(a,b,result,config) if objective=='STATIC_REPORT' else {}
+    summary['header_inputs']={side:{'found_files':len({f['path'] for f in m.get('filesystem',[])
+        if f.get('type') in (None,'file','symlink') and f.get('path','').lower().endswith(('.h','.hpp','.hh','.hxx'))}),
+        'collected_headers':len(m.get('public_headers',[])),
+        'request_status':summary['checks'].get('lexical_headers',{}).get('status','NOT_REQUESTED')}
+        for side,m in (('baseline',a),('candidate',b))}
     summary['not_requested_checks'] = sorted(name for name,c in summary['checks'].items() if c['status']=='NOT_REQUESTED')
     summary['filesystem_exclusions'] = {side:m.get('filesystem_exclusions',{}) for side,m in zip(('baseline','candidate'),(a,b))}
     summary['required_checks_not_executed'] = sorted(name for name,counts in result.get('coverage',{}).items()
@@ -273,6 +292,12 @@ def make_summary(a, b, result, config, objective=None, reused=False):
     incompatible=[f for f in result['findings'] if f['status']=='INCOMPATIBLE']
     summary['incompatible_by_reason']=dict(Counter(f.get('reason_code') or 'UNSPECIFIED' for f in incompatible))
     summary['incompatible_with_observed_importers']=sum(bool(f.get('removal_context',{}).get('observed_importers',{}).get('baseline')) for f in incompatible)
+    summary['incompatible_importer_population']='ALL_INCOMPATIBLE_FINDINGS'
+    from .image_verdicts import prebuilt_export_findings
+    summary['removed_exports']=dict(summary['removed_exports'],
+        importer_population='ALL_REMOVAL_OBSERVATIONS_EXCLUDING_DEFAULT_LOOKUP',
+        confirmed_non_test_prebuilt_with_importers=sum(bool(f.get('removal_context',{}).get('observed_importers',{}).get('baseline'))
+                                                    for f in prebuilt_export_findings(result)))
     summary['review_by_kind']=result.get('review',{}).get('by_kind',{})
     requested=dict(summary['checks'])
     if objective!='STATIC_REPORT' and completion!='COMPLETE':

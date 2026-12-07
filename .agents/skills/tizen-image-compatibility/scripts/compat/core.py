@@ -33,7 +33,7 @@ DEFAULT_CAPTURE_BYTES = 64 * 1024 * 1024
 DEFAULTS: dict[str, Any] = {
     'comparison': {'baseline_name': 'baseline', 'candidate_name': 'candidate',
                    'baseline_toolchain': 'unknown', 'candidate_toolchain': 'unknown'},
-    'analysis': {'modes': list(DIMENSIONS), 'ignore_build_ids': True,
+    'analysis': {'modes': list(DIMENSIONS), 'header_checks':False, 'ignore_build_ids': True,
                  'ignore_timestamps': True, 'normalize_build_paths': True,
                  'workers': 4, 'timeout_seconds': 60, 'max_text_bytes': 4194304,
                  'extract_timeout_seconds': 3600, 'rpmdb_timeout_seconds': 900, 'abi_timeout_seconds': 1800,
@@ -186,6 +186,7 @@ def validate_config(c: dict[str, Any]) -> None:
             'analysis.workers must be an integer between 1 and 32')
     scope_fields = {'paths', 'file_contents', 'uid_gid_mode', 'xattrs', 'acl', 'smack', 'file_capabilities',
                     'hardlinks', 'ramdisk', 'special_files'}
+    require(type(c['analysis']['header_checks']) is bool,'analysis.header_checks must be boolean')
     for image, scope in c['analysis']['input_scope'].items():
         require(image in ('baseline', 'candidate') and isinstance(scope, dict) and set(scope) <= scope_fields
                 and all(v is False for k, v in scope.items() if k != 'ramdisk')

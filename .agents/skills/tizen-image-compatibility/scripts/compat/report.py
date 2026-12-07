@@ -39,6 +39,14 @@ def collector_execution(a, b, config):
             if entry is None:
                 entry = {'status': 'UNKNOWN', 'recorded': False, 'reason_code': 'MISSING_RECEIPT',
                          'reason': 'No execution receipt for this collector and image'}
+            elif entry.get('status') in ('PARTIAL','FAILED','UNKNOWN'):
+                from .run_summary import collector_reasons
+                counts=collector_reasons(entry,{'export_incomplete_by_reason':{
+                    side:incomplete_exports(manifest['elf_objects'])}},side,tool)
+                entry=entry|{'reason_counts':counts,'reason_counts_unit':
+                    'export_inventory_paths' if tool=='readelf' and incomplete_exports(manifest['elf_objects']) else 'collector_diagnostics',
+                    'reason':entry.get('reason') or 'Collector evidence is incomplete; see reason_counts.',
+                    'reason_code':entry.get('reason_code') or (next(iter(counts)) if len(counts)==1 else 'COLLECTOR_MULTIPLE_REASONS')}
             records[tool] = entry
             if tool=='rpm' and entry.get('reason_code')=='RPM_DATABASE_NOT_FOUND':
                 from .image_verdicts import boot_parts
@@ -271,6 +279,11 @@ def generate(output: Path, a: dict[str, Any], b: dict[str, Any], results: dict[s
     from .run_summary import verdict_rows
     handoff = results.get('run_summary', {})
     answers = verdict_rows(handoff.get('verdicts', {}))
+    removed=handoff.get('removed_exports',{})
+    importer_note=(f"Importer populations: all removal observations excluding default lookup "
+                   f"{removed.get('exports_with_observed_importers',{}).get('baseline',0):,}; "
+                   f"confirmed non-test prebuilt export risks {removed.get('confirmed_non_test_prebuilt_with_importers',0):,}."
+                   if removed else '')
     banner = ''
     if results.get('comparison_validity') == 'CONFOUNDED':
         shares = ', '.join(f"{c['kind']} (baseline {c['baseline_share']:.1%}, candidate {c['candidate_share']:.1%})"
@@ -309,6 +322,7 @@ def generate(output: Path, a: dict[str, Any], b: dict[str, Any], results: dict[s
             'Static findings are not executable test counts. No runtime execution means no runtime pass.', '']
         from .agent_view import NOTICE
         lines += [NOTICE,'']
+        if importer_note:lines += [importer_note,'']
         if review_notice:
             lines[4:4] = ['**'+review_notice+'**', '']
         if banner:
@@ -405,6 +419,7 @@ def generate(output: Path, a: dict[str, Any], b: dict[str, Any], results: dict[s
                             for obj in manifest.get('elf_objects', [])}
         content = ('<p class="status">'+html_text(banner)+'</p>' if banner else '')
         content += '<h1>Tizen image compatibility</h1><h2>Executive summary</h2>'
+        if importer_note:content += '<p>'+html_text(importer_note)+'</p>'
         content += '<p class="status">' + html_text(results['status']) + '</p>'
         if review_notice:
             content += '<p class="status">'+html_text(review_notice)+'</p>'

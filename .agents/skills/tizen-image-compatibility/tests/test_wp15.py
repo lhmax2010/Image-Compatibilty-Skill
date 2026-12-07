@@ -110,6 +110,7 @@ class AgentSummaryTests(Environment):
 
     def test_requested_partial_reason_counts_and_empty_header_scope(self):
         self.config['runtime']['enabled']=True
+        self.config['analysis']['header_checks']=True
         _,_,_,summary=self.summary()
         self.assertEqual(summary['checks']['lexical_headers']['status'],'NOT_APPLICABLE')
         reasons=summary['execution']['partial_reasons']
@@ -190,3 +191,47 @@ class WorkflowReceiptTests(Environment):
         status=subprocess.run([sys.executable,str(SKILL/'scripts/compat_workflow.py'),'status','--output',str(out)],
                               capture_output=True,text=True,check=True)
         self.assertEqual(json.loads(status.stdout)['exit']['code'],code)
+
+
+class ServerReasonTests(Environment):
+    def test_partial_collector_has_nonempty_reason_and_code_counts(self):
+        a,b,result,_=AgentSummaryTests.summary(self)
+        for side in ('baseline','candidate'):
+            result['execution']['collectors'][side]['readelf']={'status':'PARTIAL','reason':'','errors':[{}]}
+        result['export_incomplete_by_reason']={'baseline':{'DYNSYM_ROWS_INCONSISTENT':5,'OBJECT_INCOMPLETE':4},
+                                             'candidate':{'VERSION_RECORDS_INCONSISTENT':1}}
+        summary=run_summary.make_summary(a,b,result,self.config,'STATIC_REPORT')
+        errors=[e for e in summary['errors'] if e.get('collector')=='readelf']
+        self.assertEqual(len(errors),2)
+        for error in errors:
+            self.assertTrue(error['reason'])
+            self.assertEqual(error['reason_counts'],result['export_incomplete_by_reason'][error['side']])
+
+    def test_rootfs_headers_default_off_explicit_request_and_stray_count(self):
+        for present in (False,True):
+            a,b,result,_=AgentSummaryTests.summary(self)
+            for m in (a,b):
+                if present:m['filesystem']=[{'path':'/usr/include/stray.h','type':'file'}]
+            summary=run_summary.make_summary(a,b,result,self.config,'STATIC_REPORT')
+            self.assertEqual(summary['checks']['lexical_headers']['status'],'NOT_REQUESTED')
+            self.assertEqual(summary['header_inputs']['baseline']['found_files'],int(present))
+            self.config['analysis']['header_checks']=True
+            summary=run_summary.make_summary(a,b,result,self.config,'STATIC_REPORT')
+            self.assertEqual(summary['checks']['lexical_headers']['status'],'PARTIAL' if present else 'NOT_APPLICABLE')
+            self.config['analysis']['header_checks']=False
+
+    def test_importer_counters_have_explicit_different_populations(self):
+        from compat.image_verdicts import prebuilt_verdict
+        context={'cxx_class':'c','binding':'GLOBAL','type':'FUNC','versioned':False,
+                 'observed_importers':{'baseline':1,'candidate':0}}
+        changes=[]
+        for n,status in enumerate(('INCOMPATIBLE','UNKNOWN')):
+            item=finding('abi','/sample','export-'+str(n),'yes','no',status,'HIGH',reason_code='EXPORT_REMOVED')
+            item['removal_context']=copy.deepcopy(context);changes.append(item)
+        a,b,result,summary=AgentSummaryTests.summary(self,changes)
+        stats={side:{'export_coverage':{'paths':{'complete':1,'applicable':1}}} for side in ('baseline','candidate')}
+        answer=prebuilt_verdict(result,stats,self.config)
+        self.assertEqual(answer['with_observed_baseline_importers'],1)
+        self.assertEqual(summary['removed_exports']['exports_with_observed_importers']['baseline'],2)
+        self.assertEqual(summary['removed_exports']['confirmed_non_test_prebuilt_with_importers'],1)
+        self.assertEqual(summary['removed_exports']['importer_population'],'ALL_REMOVAL_OBSERVATIONS_EXCLUDING_DEFAULT_LOOKUP')
