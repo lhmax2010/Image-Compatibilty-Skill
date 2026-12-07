@@ -100,3 +100,21 @@ class ReferenceAttributionTests(Environment):
         result=attribute(old,new,self.base)
         self.assertEqual(result['component_attribution'],'PARTIAL')
         self.assertIn('FINDING_ID_COMPONENT_MISMATCH',result['reason_counts'])
+
+    def test_six_anonymous_objects_reconcile_all_96_synthetic_removals(self):
+        from compat.validation_reference import attribute
+        counts=(43,25,4,22,1,1);rows=[];objects=[]
+        for i,count in enumerate(counts):
+            path=f'/lib/fixture-{i}.so'
+            objects.append({'path':path,'export_inventory_status':'UNKNOWN','export_inventory_complete':False,
+                'export_inventory_reason_code':'DYNSYM_ROWS_INCONSISTENT' if i<3 else 'VERSION_RECORDS_INCONSISTENT'})
+            rows.extend([[f'old-{i}-{j}','INCOMPATIBLE','EXPORT_REMOVED',path,'',''] for j in range(count)])
+        old=self.report('old',rows,objects)
+        new=self.report('new',[],[obj|{'export_inventory_status':'COMPLETE','export_inventory_complete':True} for obj in objects])
+        result=attribute(old,new,self.base)
+        self.assertEqual(result['component_attribution'],'VERIFIED')
+        decreased=result['no_longer_incompatible']
+        self.assertEqual(decreased['by_reason'],{'EXPORT_REMOVED':96})
+        self.assertEqual(decreased['counterpart_status'],{'ABSENT':96})
+        self.assertEqual(sorted(row['count'] for row in decreased['objects']),sorted(counts))
+        self.assertEqual(result['new_incompatible']['count'],0)

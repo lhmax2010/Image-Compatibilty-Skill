@@ -70,7 +70,10 @@ Symbol table '.dynsym' contains 3 entries:
         from compat.weak_review import Review
         a,b=self.pair();a['elf_objects'][0].update(export_inventory_complete=False,export_inventory_status='UNKNOWN')
         # A measured unaffected peer keeps the prebuilt question applicable.
-        for m in (a,b):m['elf_objects'].append(elf('/lib/other.so',type='DYN',sha256='a'*64))
+        for m in (a,b):
+            m.update(collection_complete=True,filesystem_path_inventory_complete=True)
+            m['elf_objects'].extend([elf('/lib/other.so',type='DYN',soname='other.so',exports=[symbol('observed')],sha256='a'*64),
+                elf('/bin/consumer',imports=[symbol('observed')],needed=['other.so'])])
         rows=compare_elf(a,b,review=Review())
         result=build_results(a,b,rows,[],[],self.config);result['scope']='RUNTIME_ROOTFS'
         summary=make_summary(a,b,result,self.config)
@@ -80,6 +83,8 @@ Symbol table '.dynsym' contains 3 entries:
         self.assertEqual(summary['verdicts']['prebuilt_binary_risk']['coverage'],'PARTIAL')
         self.assertFalse(any(f.get('review') or f.get('review_state') for f in rows))
         self.assertNotEqual(summary['verdicts']['candidate_self_consistency']['status'],'FAILED')
+        self.assertEqual(summary['verdicts']['candidate_self_consistency']['failed'],0)
+        self.assertEqual(summary['verdicts']['candidate_self_consistency']['satisfied'],2)
 
     def test_not_applicable_is_not_an_incomplete_object(self):
         a,b=self.pair()
@@ -181,3 +186,15 @@ class PartialReasonTests(Environment):
         summary=blocked_summary('STATIC_REPORT','FAILED',ValueError('INPUT_UNAVAILABLE: synthetic'))
         for kind in ('execution','coverage'):
             self.assertEqual(summary[kind]['partial_reasons']['blocker']['by_reason'],{'INPUT_UNAVAILABLE':1})
+
+    def test_markdown_html_and_json_expose_the_same_gap_codes(self):
+        from compat.report import generate
+        a,b,result,_=self.summary(rpm_missing=True)
+        generate(self.output,a,b,result,self.config,tools=self.tools,objective='STATIC_REPORT')
+        from compat.run_summary import save
+        save(self.output,result['run_summary'])
+        value=json.loads((self.output/'run-summary.json').read_text())
+        self.assertEqual(value['execution']['partial_reasons']['collectors']['by_reason']['RPM_DATABASE_NOT_FOUND'],2)
+        for name in ('summary.md','index.html'):
+            text=(self.output/name).read_text()
+            self.assertIn('RPM_DATABASE_NOT_FOUND',text);self.assertIn('DWARF_EVIDENCE_MISSING',text)
