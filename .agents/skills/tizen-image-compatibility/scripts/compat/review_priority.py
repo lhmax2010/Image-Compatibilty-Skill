@@ -30,14 +30,23 @@ def select_demangler(tools):
     return tools.path('c++filt')
 
 
-def demangle(names, tools, directory):
-    names = sorted(n for n in names if n.startswith('_Z') and '\n' not in n and '\r' not in n)
-    binary = select_demangler(tools)
-    info = dict(path=binary, version=[], status='NOT_EXECUTED', names=len(names), undemangled_names=0)
-    if tools is not None:
-        tools.review_demangler = info
-    if not binary:
-        return {}, 'Demangler unavailable; all review groups are tier 3.'
+def fallback_demangler(tools, primary):
+    if 'demangler_fallback' in tools.config['tools']:
+        candidate=tools.path('demangler_fallback')
+    elif 'llvm' in Path(primary).name:
+        candidate=tools.path('c++filt')
+    else:
+        config={'tools':{k:v for k,v in tools.config['tools'].items() if k not in ('demangler','c++filt')}}
+        class LLVMTools:
+            def path(self,name):
+                return None if name=='c++filt' else tools.path(name)
+        chooser=LLVMTools();chooser.config=config
+        candidate=select_demangler(chooser)
+    return candidate if candidate and Path(candidate).resolve()!=Path(primary).resolve() else None
+
+
+def decode_batch(names, binary, tools, directory):
+    info=dict(path=binary,version=[],status='NOT_EXECUTED',names=len(names),decoded_names=0)
     version = tools.run([binary,'--version'],max_capture_bytes=8192)
     info['version'] = version['stdout'].strip().splitlines()[:6]
     info['version_status'] = ('UNKNOWN' if version['returncode'] or version.get('stdout_truncated')
@@ -52,12 +61,36 @@ def demangle(names, tools, directory):
         lines = result['stdout'].splitlines()
         if (result['returncode'] or result.get('error') or result.get('stdout_truncated')
                 or result.get('stderr_truncated') or len(lines)!=len(batch) or any(not line.strip() for line in lines)):
-            info['status'] = 'FAILED'
-            return {}, 'Demangling incomplete; all review groups are tier 3.'
+            info['status']='FAILED'
+            return {},info
         decoded.update((n,v) for n,v in zip(batch,lines) if n!=v)
-        info['undemangled_names'] += sum(n==v for n,v in zip(batch,lines))
+    info.update(status='COMPLETE',decoded_names=len(decoded))
+    return decoded,info
+
+
+def demangle(names, tools, directory):
+    names=sorted(n for n in set(names) if n.startswith('_Z') and '\n' not in n and '\r' not in n)
+    binary=select_demangler(tools)
+    info=dict(path=binary,version=[],status='NOT_EXECUTED',names=len(names),undemangled_names=len(names))
+    if tools is not None:tools.review_demangler=info
+    if not binary:return {},'Demangler unavailable; all review groups are tier 3.'
+    decoded,primary=decode_batch(names,binary,tools,directory)
+    info.update(primary)
+    if primary['status']=='FAILED':
+        return {},'Demangling incomplete; all review groups are tier 3.'
+    remaining=[name for name in names if name not in decoded]
+    info['primary_undemangled_names']=len(remaining)
+    fallback=fallback_demangler(tools,binary)
+    info['fallback']=dict(path=fallback,version=[],status='NOT_NEEDED' if not remaining else 'UNAVAILABLE',
+                          names=len(remaining),decoded_names=0)
+    if remaining and fallback:
+        extra,secondary=decode_batch(remaining,fallback,tools,directory)
+        info['fallback']=secondary
+        if secondary['status']=='COMPLETE':decoded.update(extra)
+    info['undemangled_names']=len(names)-len(decoded)
     info['status'] = 'PARTIAL' if info['undemangled_names'] else 'COMPLETE'
-    note = (f"{info['undemangled_names']} names could not be demangled by {binary}; "
+    identity=binary+(' and '+fallback if remaining and fallback else '')
+    note = (f"{info['undemangled_names']} names could not be demangled by {identity}; "
             "MANGLING_CHANGED may be incomplete. Install llvm-cxxfilt for full coverage."
             if info['undemangled_names'] else None)
     return decoded,note
@@ -163,5 +196,8 @@ def prioritize(findings,a,b,pairs,tools,output):
         tiers[tier] += 1
     identity = ('Demangler: ' + str(info['path']) + ' — ' + ' / '.join(info['version'])
                 if info.get('path') else 'Demangler unavailable')
+    if fallback:=info.get('fallback',{}):
+        if fallback.get('path') and fallback.get('names'):
+            identity+='; fallback: '+fallback['path']+' — '+' / '.join(fallback.get('version',[]))
     return {'tier_counts':dict(tiers),'coverage_note':note,'demangler':info,
             'priority_note': identity + ('. '+note if note else '')}

@@ -166,16 +166,8 @@ def export(output, findings, tools, write_csv=True, predecoded=False):
     if predecoded:
         demangled = {r['symbol'].partition('@')[0]:r.get('demangled','') for r in records}
     elif tools and names:
-        if binary := tools.path('c++filt'):
-            with tempfile.TemporaryFile(dir=output) as stream:
-                stream.write(('\n'.join(names)+'\n').encode())
-                stream.seek(0)
-                result = tools.run([binary], stdin=stream, max_capture_bytes=64*1024**2, full_output=True)
-            lines = result['stdout'].splitlines()
-            if not (result['returncode'] or result['stdout_truncated']) and len(lines) == len(names):
-                demangled = dict(zip(names, lines))
-        else:
-            tools.records.append({'tool':'c++filt', 'reason_code':'TOOL_UNAVAILABLE'})
+        from .review_priority import demangle
+        demangled,_=demangle(names,tools,output)
     for row in records:
         row['demangled'] = demangled.get(row['symbol'].partition('@')[0], '')
         all_groups[row['group_review_id']].append(row)
