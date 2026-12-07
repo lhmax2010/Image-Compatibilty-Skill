@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.8.0-rc3
+
+Guard export-derived incompatibilities with both inventory completeness records, retain the original reason and expose counted execution/coverage gaps. Attribute optional reference Finding-ID transitions to anonymous object inventories. Admit only listing-reconciled VDFS security-xattr loss while preserving explicit security-metadata limitations and all failure/resource gates. Include the rc2 hermetic tests and receipts. Native vendor revalidation and final 1.8.0 authorization remain separate.
+
 ## 1.8.0-rc2
 
 Unblock native validation with a shared bounded CSV reader, nonblocking reference reports, durable attempt receipts, optional-input scope and explicit operator layout provenance. Build private extractor namespaces without bootstrap mount-point edits, expose bounded phase diagnostics, preserve original modes while making private copies readable, and count individual copy failures. Treat VDFS usage probes as informational. Include the T1 hermetic-test and minimal-PATH acceptance fixes. Native product validation remains separate.

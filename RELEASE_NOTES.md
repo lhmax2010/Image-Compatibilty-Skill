@@ -1,4 +1,4 @@
-# Tizen Image Compatibility Skill v1.8.0-rc2
+# Tizen Image Compatibility Skill v1.8.0-rc3
 
 Current release family: 1.8.0. See VERSION in the Skill for the exact release identifier.
 
@@ -37,3 +37,7 @@ The PM's prior VD vendor extraction is distinct from this candidate's local synt
 ## 1.8.0-rc2 native validation fixes
 
 Bounded shared CSV readers accept large tool-written fields. Optional reference failures remain unavailable observations; admitted attempts retain exit/stage/reason receipts. Extractor namespaces require no bootstrap runtime directories. Private owner-access changes preserve original metadata, per-entry failures retain partial evidence, and operator-declared mounts remain unproven from the image. Nonzero VDFS usage probes do not veto extraction when cleanup is verified. The candidate includes hermetic optional-tool tests and the unpacked minimal-PATH gate.
+
+## 1.8.0-rc3 evidence correctness
+
+Export-derived losses and attribute changes cannot be confirmed from an incomplete baseline or candidate inventory. Guarded observations retain their would-be reason and evidence as UNKNOWN. Execution and coverage summaries independently explain their gaps; proved malformed files are not generic ELF obligations. Optional reference comparisons reconcile original Finding IDs in both directions against anonymous object inventory records. VDFS security-xattr-only failures require an independently matching regular-file inventory before acceptance with explicit metadata loss. Other failures, deadlines and confinement remain blocking; keep-going stays disabled.

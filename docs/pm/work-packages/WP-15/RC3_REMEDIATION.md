@@ -22,7 +22,7 @@ The PM supplied native aggregate counts, not the raw native rc2 receipts/coverag
 
 ## R14 — reference transitions
 
-The validator will retain the aggregate reason delta and additionally join original CSV Finding IDs in both directions. Stream tool CSV through the shared bounded reader; retain only identity, status, reason and component in a private disk-backed join. Stream manifest records one object at a time. Public output contains anonymous object indices, would-be reason counts, counterpart ABSENT/NOT_INCOMPATIBLE counts and reference/current inventory status/reason, never component paths or Finding IDs.
+The validator retains the aggregate reason delta and additionally join original CSV Finding IDs in both directions. Stream tool CSV through the shared bounded reader; retain only identity, status, reason and component in a private disk-backed join. Stream manifest records one object at a time. Public output contains anonymous object indices, would-be reason counts, counterpart ABSENT/NOT_INCOMPATIBLE counts and reference/current inventory status/reason, never component paths or Finding IDs.
 
 Attribution is VERIFIED only with complete identity reconciliation and object inventory evidence. Missing/corrupt manifests, duplicate IDs, missing CSV columns, ambiguous components or changed inputs retain PARTIAL with a counted reason. Optional reference failure cannot stop extraction/comparison. The temporary join is not the separately deferred full enhanced SQLite acceptance and makes no claim about that task.
 
