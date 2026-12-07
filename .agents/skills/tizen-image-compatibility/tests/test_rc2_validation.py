@@ -146,4 +146,3 @@ class NativeValidationRecoveryTests(Environment):
             self.assertEqual(value['stage_reached'],stage);self.assertEqual(value['failure']['exception_class'],'Error')
             self.assertEqual(value['failure']['stage'],stage);self.assertNotIn('/outside',value['failure']['message'])
             self.assertLessEqual(len(value['failure']['message']),300);self.assertIn('<redacted-path>',stderr.getvalue())
-

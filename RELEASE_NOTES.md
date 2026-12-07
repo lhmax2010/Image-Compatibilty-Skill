@@ -1,4 +1,4 @@
-# Tizen Image Compatibility Skill v1.8.0-rc1
+# Tizen Image Compatibility Skill v1.8.0-rc2
 
 Current release family: 1.8.0. See VERSION in the Skill for the exact release identifier.
 
@@ -33,3 +33,7 @@ Compact summaries and Markdown bound image-controlled names as data. Runtime sti
 The supplied structural diagnosis is covered by synthetic controls: numeric OS bindings, requirement-backed defined symbols, clean optional architecture/notes retries and independently proved malformed ELF geometry. Unknown bindings remain unknown; omitted optional metadata is NOT_VERIFIED. Classified malformed files are counted outside export applicability, without implying validity from byte identity.
 
 The PM's prior VD vendor extraction is distinct from this candidate's local synthetic integration. Native server coverage and assembly acceptance and independent agent acceptance remain open. Keep the accepted 1.7.0 HQ fallback; this entry does not authorize the final 1.8.0 release.
+
+## 1.8.0-rc2 native validation fixes
+
+Bounded shared CSV readers accept large tool-written fields. Optional reference failures remain unavailable observations; admitted attempts retain exit/stage/reason receipts. Extractor namespaces require no bootstrap runtime directories. Private owner-access changes preserve original metadata, per-entry failures retain partial evidence, and operator-declared mounts remain unproven from the image. Nonzero VDFS usage probes do not veto extraction when cleanup is verified. The candidate includes hermetic optional-tool tests and the unpacked minimal-PATH gate.

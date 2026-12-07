@@ -1,4 +1,4 @@
-# v1.8.0-rc1 candidate and historical release acceptance
+# v1.8.0-rc2 candidate and historical release acceptance
 
 Current release family: 1.8.0. See VERSION in the Skill for the exact release identifier.
 

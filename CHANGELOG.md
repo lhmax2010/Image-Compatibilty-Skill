@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.8.0-rc2
+
+Unblock native validation with a shared bounded CSV reader, nonblocking reference reports, durable attempt receipts, optional-input scope and explicit operator layout provenance. Build private extractor namespaces without bootstrap mount-point edits, expose bounded phase diagnostics, preserve original modes while making private copies readable, and count individual copy failures. Treat VDFS usage probes as informational. Include the T1 hermetic-test and minimal-PATH acceptance fixes. Native product validation remains separate.
+
 ## 1.8.0-rc1
 
 Add opt-in confined host extractors, verified partition assembly and offline native validation. Bound agent presentation, require external legacy Runtime authorization, share per-name demangler fallback, and persist workflow exit receipts and requested-evidence reasons. Image Header completion is explicitly requested; importer populations are separately labeled. Vendor native assembly and structural-parser acceptance remain pending. No final 1.8.0 release is authorized.
