@@ -40,6 +40,14 @@ def rootfs_counts(manifest):
             'export_coverage_percent': round(100*completed/len(applicable), 2) if applicable else None}
 
 
+def package_inventory_requested(a,b,config,collectors,repository=False):
+    """Shared scope decision, independent of collector success or failure."""
+    return 'packages' in config['analysis']['modes'] and (repository or any(m.get('repository') for m in (a,b)) or
+        any(m.get('package_inventory',{}).get('installed_count') is not None for m in (a,b)) or
+        any(r.get('applicable') is not False and r.get('reason_code')!='RPM_DATABASE_NOT_FOUND'
+            for side in collectors.values() for name,r in side.items() if name=='rpm'))
+
+
 def completion_checks(a,b,result,config):
     """Completion of requested work, independent of compatibility and broad coverage."""
     checks={}
@@ -73,10 +81,7 @@ def completion_checks(a,b,result,config):
             m.get('filesystem_path_inventory_complete') is True for m in manifests) else 'PARTIAL')
         checks['lexical_headers']['reason'] = 'No Header targets in the complete scoped path inventory; a global incompleteness flag alone does not establish applicability.'
     inventories=[m.get('package_inventory',{}) for m in manifests]
-    package_requested='packages' in modes and (bool(result.get('repository')) or
-                        any(m.get('installed_count') is not None for m in inventories) or
-                        any(r.get('applicable') is not False and r.get('reason_code')!='RPM_DATABASE_NOT_FOUND'
-                            for side in result['execution']['collectors'].values() for name,r in side.items() if name=='rpm'))
+    package_requested=package_inventory_requested(a,b,config,result['execution']['collectors'],bool(result.get('repository')))
     add('installed_package_inventory',package_requested,
         all(m.get('status')=='COMPLETE' for m in inventories) if not result.get('repository') else
         all(result['repository'][side].get('metadata_complete')==result['repository'][side].get('rpm_total')
@@ -130,9 +135,8 @@ def partial_reasons(checks,a,b,result):
     gate=result['quality_gate']
     policy={code:1 for key,code in (('strict_status','STRICT_GATE_FAILED'),('coverage_status','MINIMUM_COVERAGE_NOT_MET')) if gate.get(key)=='FAIL'}
     if policy:output['policy']={'status':'PARTIAL','by_reason':policy}
-    # Execution aggregation includes package receipts even when the objective's
-    # package check is not requested (for example, no installed database).
-    # Do not let successful non-package checks hide that concrete source.
+    # Keep causes from every applicable receipt. Explicitly inapplicable,
+    # unrequested database absence is informational rather than an error.
     execution=result['execution']
     if execution['status']!='COMPLETE':
         counts=Counter()
@@ -323,6 +327,8 @@ def make_summary(a, b, result, config, objective=None, reused=False):
         name='export_inventory' if objective=='EXPORT_SYMBOLS' else 'installed_package_inventory'
         requested[name]={'status':'PARTIAL'}
     summary['execution']={'status':execution,'partial_reasons':partial_reasons(requested,a,b,result)}
+    summary['execution']['informational_collectors']={side:{name:{'status':r['status'],'reason_code':r['reason_code']}
+        for name,r in slots.items() if r.get('informational')} for side,slots in result['execution']['collectors'].items()}
     reasons={dim:{'status':'PARTIAL' if info['partially_verified'] else 'NOT_EXECUTED',
                   'by_reason':info['partial_reasons'],'count_unit':'unknown_observations_in_required_checks_or_missing_checks'}
              for dim,info in result['coverage'].items() if info.get('partial_reasons')}

@@ -116,11 +116,12 @@ class PartialReasonTests(Environment):
         result=build_results(a,b,[],[],[],self.config);result['scope']='RUNTIME_ROOTFS'
         return a,b,result,make_summary(a,b,result,self.config)
 
-    def test_missing_rpm_receipt_source_is_not_hidden_by_completion_checks(self):
+    def test_unrequested_rpm_absence_is_informational_under_r18(self):
         a,b,result,summary=self.summary(rpm_missing=True)
-        self.assertEqual(summary['execution_status'],'PARTIAL')
+        self.assertEqual(summary['execution_status'],'COMPLETE')
         reasons=summary['execution']['partial_reasons']
-        self.assertEqual(reasons['collectors']['by_reason']['RPM_DATABASE_NOT_FOUND'],2)
+        self.assertNotIn('collectors',reasons)
+        self.assertEqual(result['execution']['collectors']['baseline']['rpm']['status'],'NOT_APPLICABLE')
         self.assertEqual(summary['required_checks_not_executed'],[])
 
     def test_coverage_layout_unknown_has_its_own_counted_reason(self):
@@ -194,7 +195,9 @@ class PartialReasonTests(Environment):
         from compat.run_summary import save
         save(self.output,result['run_summary'])
         value=json.loads((self.output/'run-summary.json').read_text())
-        self.assertEqual(value['execution']['partial_reasons']['collectors']['by_reason']['RPM_DATABASE_NOT_FOUND'],2)
+        self.assertEqual(value['execution_status'],'COMPLETE')
+        self.assertNotIn('collectors',value['execution']['partial_reasons'])
+        self.assertEqual(value['execution']['informational_collectors']['baseline']['rpm']['reason_code'],'RPM_DATABASE_NOT_FOUND')
         for name in ('summary.md','index.html'):
             text=(self.output/name).read_text()
             self.assertIn('RPM_DATABASE_NOT_FOUND',text);self.assertIn('DWARF_EVIDENCE_MISSING',text)

@@ -25,9 +25,8 @@ from .report_io import FINDING_DETAIL_COLUMNS, FINDING_SCOPE_COLUMNS, cell as cs
 from .core import DIMENSIONS, SCHEMA, STATUSES, canonical, expected_collectors, write_json
 
 
-def collector_execution(a, b, config):
+def collector_execution(a, b, config, *, repository=None):
     collectors = {}
-    states = set()
     for side, manifest in (('baseline', a), ('candidate', b)):
         recorded = manifest.get('collector_execution', {})
         records = collectors[side] = {}
@@ -53,8 +52,19 @@ def collector_execution(a, b, config):
                 if boot_parts(manifest) is not None:
                     records[tool] = entry | {'applicable':False}
                     continue
-            if entry.get('applicable') is not False:
-                states.add(entry['status'])
+    from .run_summary import package_inventory_requested
+    requested=package_inventory_requested(a,b,config,collectors,bool(repository))
+    if not requested:
+        for side,manifest in (('baseline',a),('candidate',b)):
+            entry=collectors[side].get('rpm',{});inventory=manifest.get('package_inventory',{})
+            if (not manifest.get('repository') and not repository and manifest.get('image',{}).get('format')!='rpm-collection'
+                    and manifest.get('filesystem_path_inventory_complete') is True
+                    and entry.get('reason_code')=='RPM_DATABASE_NOT_FOUND' and entry.get('status') in ('NOT_EXECUTED','UNKNOWN')
+                    and not entry.get('errors') and inventory.get('execution') not in ('FAILED','PARTIAL')
+                    and not inventory.get('archive_count') and inventory.get('archive_status')!='PARTIAL'):
+                collectors[side]['rpm']=entry|{'status':'NOT_APPLICABLE','applicable':False,'informational':True,
+                    'recorded_status':entry['status'],'reason':'RPM_DATABASE_NOT_FOUND: no scoped database; installed-package inventory is not requested.'}
+    states={entry['status'] for slots in collectors.values() for entry in slots.values() if entry.get('applicable') is not False}
     if 'FAILED' in states:
         status = 'FAILED'
     elif 'PARTIAL' in states or ('COMPLETE' in states and len(states) > 1):
@@ -97,7 +107,7 @@ def build_results(a: dict[str, Any], b: dict[str, Any], findings: list[dict[str,
     units = [unit for dimension in coverage.values() for unit in dimension['units']]
     duplicate_checks = sum(check.get('occurrences', 1) > 1 for unit in units for check in unit['required_checks'])
     unit_failures = Counter(unit['failure_class'] for unit in units if 'failure_class' in unit)
-    execution = collector_execution(a, b, config)
+    execution = collector_execution(a, b, config,repository=repository)
     execution_gate = 'FAIL' if execution['status'] == 'FAILED' and execution['fail_on_collector_failure'] else 'PASS'
     gate['execution_status'] = execution_gate
     coverage['filesystem']['inventory_exclusions'] = {side:m.get('filesystem_exclusions',{})
