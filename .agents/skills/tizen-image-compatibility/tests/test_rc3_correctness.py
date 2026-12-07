@@ -175,3 +175,9 @@ class PartialReasonTests(Environment):
         self.assertEqual(summary['coverage_status'],'COMPLETE')
         self.assertEqual(summary['coverage']['partial_reasons'],{})
         self.assertEqual(summary['statistics']['baseline']['malformed_elf_files'],1)
+
+    def test_blocked_summary_also_has_counted_execution_and_coverage_causes(self):
+        from compat.run_summary import blocked_summary
+        summary=blocked_summary('STATIC_REPORT','FAILED',ValueError('INPUT_UNAVAILABLE: synthetic'))
+        for kind in ('execution','coverage'):
+            self.assertEqual(summary[kind]['partial_reasons']['blocker']['by_reason'],{'INPUT_UNAVAILABLE':1})

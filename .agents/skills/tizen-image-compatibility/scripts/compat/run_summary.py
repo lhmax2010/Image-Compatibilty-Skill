@@ -400,7 +400,14 @@ def blocked_summary(objective, phase, reason):
         error.update(reason_code='TOOL_TIMEOUT', tool=message.partition(': ')[2])
     if isinstance(reason, ArtifactIntegrityError):
         error.update(reason_code=reason.reason_code, artifact_kind=reason.kind)
+    from .observation import valid_reason_code
+    prefix=message.partition(':')[0]
+    error.setdefault('reason_code',prefix if valid_reason_code(prefix) else 'ANALYSIS_BLOCKED')
     return {'schema':SCHEMA, 'report_status':'INCOMPLETE', 'scope':None, 'requested_objective':objective, 'objective_completion':'BLOCKED',
             'execution_status':phase, 'compatibility_status':'UNKNOWN', 'coverage_status':'NOT_EXECUTED',
+            'execution':{'status':phase,'partial_reasons':{} if phase=='COMPLETE' else {
+                'blocker':{'status':phase,'by_reason':{error['reason_code']:1}}}},
+            'coverage':{'status':'NOT_EXECUTED','partial_reasons':{
+                'blocker':{'status':'NOT_EXECUTED','by_reason':{error['reason_code']:1}}}},
             'review_gate':'NONE', 'statistics':{}, 'high_risk_findings':[], 'errors':[error], 'report_paths':{},
             'next_step':'Resolve the reported blocker and use a new output directory.'}

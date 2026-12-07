@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Native rc2 wrapper: use the matching engine for bounded CSVs, private access and durable receipts.
+# Native rc3 wrapper: matching engine required for export guards, counted gaps and object attribution.
 # All outputs are confined by the shipped validator.
 set -euo pipefail
 tool=''

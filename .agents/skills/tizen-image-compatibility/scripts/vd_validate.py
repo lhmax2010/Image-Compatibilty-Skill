@@ -347,6 +347,8 @@ def execute(args):
         public={'scope':scope,'report_status':value.get('report_status'),'objective_completion':value.get('objective_completion'),
             'elf_counts':{s:stats.get(s,{}).get('elf_observed') for s in records},
             'incompatible_by_reason':value.get('incompatible_by_reason',{}),
+            'guarded_findings':value.get('guarded_findings',{}),
+            'objects_with_incomplete_inventory':value.get('objects_with_incomplete_inventory',{}),
             'requirements':{k:stats.get('requirements',{}).get(k,{}) for k in ('by_kind','by_reason')},
             'review_groups':value.get('review',{}).get('groups_required'),
             'resources':{'runtime_totals':value.get('resource',{}).get('totals',{}).get('runtime',{}),
@@ -356,7 +358,7 @@ def execute(args):
             'requested_checks':{k:value.get('checks',{}).get(k,{}).get('status') for k in ('export_inventory','collectors','lexical_headers')},
             'layout_provenance':{s:{k:v for k,v in value.get('layout_provenance',{}).get(s,{}).items() if k!='mounts'} for s in records},
             'extraction_metadata':value.get('extraction_metadata',{}),
-            'execution':value.get('execution',{}),'reference_status':reference['reference_status'],
+            'execution':value.get('execution',{}),'coverage':value.get('coverage',{}),'reference_status':reference['reference_status'],
             'reference_reason_code':reference['reason_code'],'exit_code':code,'summary_sha256':hash_file(summary)}
         public['wall_seconds']=value.get('wall_seconds')
         metric=next((m for m in reversed(measurements) if isinstance(m,dict) and m.get('stage')=='compare-'+suffix),{})
@@ -369,11 +371,14 @@ def execute(args):
                 if measured.get('applicable') else None)
         if scope=='SYSTEM_ONLY':
             if reference['reference_status']=='AVAILABLE':
+                from compat.validation_reference import attribute
+                transitions=attribute(args.reference_system_report.resolve(),output,work)
                 before=reference['counts'];proof={k:v for k,v in reference.items() if k not in ('counts',)};after=public['incompatible_by_reason']
                 public['incompatible_reason_delta']={'status':'OBSERVED_COUNTS',**proof,
                     'by_reason':{code:after.get(code,0)-before.get(code,0) for code in sorted(before.keys()|after.keys())},
-                    'component_attribution':'NOT_VERIFIED'}
-            else:public['incompatible_reason_delta']={'status':reference['reference_status'],'reason_code':reference['reason_code']}
+                    'component_attribution':transitions['component_attribution'],'finding_transitions':transitions}
+            else:public['incompatible_reason_delta']={'status':reference['reference_status'],'reason_code':reference['reason_code'],
+                'component_attribution':'PARTIAL' if args.reference_system_report else 'NOT_REQUESTED'}
         public['requirements']['by_reason'].setdefault('ALSO_UNSATISFIED_IN_BASELINE',0)
         results[scope]=public;print(json.dumps(public,sort_keys=True),flush=True)
     args._stage='FINALIZE'
