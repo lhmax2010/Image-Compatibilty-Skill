@@ -1,0 +1,245 @@
+{
+  "schema": "native-rc3-acceptance/1",
+  "baseline_commit": "07dfc7177b7640aebf6fed26b2957a926147baad",
+  "scope_commit": "3578a6fa6446656636a1974fdacc73200f179181",
+  "guard_commit": "3167d4da387c135663750f4b0c642867266555bc",
+  "attribution_commit": "f08ebd24a0418c3151f2fdc4afe09db683992561",
+  "version_commit": "e859dfcbdcee870bc7d479f363503007a26a253e",
+  "build_commit": "9be18c0f16c103fbe5f12682273d75f7437ccde7",
+  "version": "1.8.0-rc3",
+  "package": {
+    "sha256": "ad6056084bee90f86376d4b6ba60eda70bc4335115b4250f83c8e2fe83e672ee",
+    "bytes": 567312,
+    "files": 191,
+    "checksums": 190,
+    "scripts": 87,
+    "build_commit": "9be18c0f16c103fbe5f12682273d75f7437ccde7",
+    "builds_byte_identical": true,
+    "script_byte_equality": true
+  },
+  "kit_sha256": "a3b93a21de49e8c6a8a488542b34486dd3c38aecc38125eeae68ced8db821f3c",
+  "counts": {
+    "source": [
+      {
+        "run": 595,
+        "pass": 582,
+        "skip": 13,
+        "failures": 0,
+        "errors": 0,
+        "seconds": 54.708
+      }
+    ],
+    "hq1": [
+      {
+        "run": 580,
+        "pass": 567,
+        "skip": 13,
+        "failures": 0,
+        "errors": 0,
+        "seconds": 53.287
+      },
+      {
+        "run": 580,
+        "pass": 561,
+        "skip": 19,
+        "failures": 0,
+        "errors": 0,
+        "seconds": 50.239
+      }
+    ],
+    "hq2": [
+      {
+        "run": 580,
+        "pass": 567,
+        "skip": 13,
+        "failures": 0,
+        "errors": 0,
+        "seconds": 52.959
+      },
+      {
+        "run": 580,
+        "pass": 561,
+        "skip": 19,
+        "failures": 0,
+        "errors": 0,
+        "seconds": 49.792
+      }
+    ],
+    "with_real_host_llvm": [
+      {
+        "run": 580,
+        "pass": 567,
+        "skip": 13,
+        "failures": 0,
+        "errors": 0,
+        "seconds": 52.648
+      }
+    ],
+    "builder": [
+      {
+        "run": 10,
+        "pass": 10,
+        "skip": 0,
+        "failures": 0,
+        "errors": 0,
+        "seconds": 13.977
+      }
+    ],
+    "correctness_controls": [
+      {
+        "run": 16,
+        "pass": 16,
+        "skip": 0,
+        "failures": 0,
+        "errors": 0,
+        "seconds": 0.843
+      }
+    ],
+    "reference_controls": [
+      {
+        "run": 7,
+        "pass": 7,
+        "skip": 0,
+        "failures": 0,
+        "errors": 0,
+        "seconds": 1.079
+      }
+    ],
+    "native_host_controls": [
+      {
+        "run": 6,
+        "pass": 6,
+        "skip": 0,
+        "failures": 0,
+        "errors": 0,
+        "seconds": 9.776
+      }
+    ]
+  },
+  "verification": {
+    "checksums": true,
+    "scripts_equal_git": true,
+    "disclosure_guards": true,
+    "anchors": true,
+    "demo_scenarios": 9,
+    "markdown_clean_reports": 10,
+    "source_files_unchanged": 617,
+    "older_archives_unchanged": 9,
+    "target_binaries_executed": 0,
+    "package_test_overlays": 0,
+    "normal_and_minimal_path": true
+  },
+  "source_python": "3.12.3",
+  "source_files_at_build_commit": [
+    {
+      "path": ".agents/skills/tizen-image-compatibility/SKILL.md",
+      "sha256": "9e990cd355a061b7aa08a97a5d8c46a95e4a30d088cdbba97828c28497cfb5e0"
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/VERSION",
+      "sha256": "5dba1340d6c6f9d516e64266d698809766f4e633e9b3b756ef2628a43408a153"
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/references/QUICK_START.md",
+      "sha256": "5157570500bdaa95a9f67659a88b5a22f9291e7e7b0dac11f250932b7456d2a6"
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/references/USER_GUIDE.md",
+      "sha256": "b2ae920330674783ed71ec145ecc4ed7fc02fd32b6c3081660ec91e6fa4b06b5"
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/scripts/compat/compare.py",
+      "sha256": "d0a8c34d5999484565506d8d7defa9e4eb025de9e018138f953cbd90bce79515"
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/scripts/compat/coverage.py",
+      "sha256": "4a9329b76988fa027a491417ea19fd6b17b36dcfa77e25f59302408a4b579265"
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/scripts/compat/elf.py",
+      "sha256": "2da18a2bfd2b723794b82ff856a593876928364683e9ff1bbe7ec60eef727512"
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/scripts/compat/report.py",
+      "sha256": "af14b102a3d309231e7bf8a9ab823a5ea88229e0997929fd1a58045e654640ae"
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/scripts/compat/run_summary.py",
+      "sha256": "8fcb77dec20a9bccbdc586c971ffc62890ccff94eed15a7de39f8b76ad3b6d8d"
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/scripts/compat/validation_reference.py",
+      "sha256": "8936c85b085262c215926fcc1433be1805335fab4e8edbe76be5685e2025527b"
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/scripts/vd_validate.py",
+      "sha256": "04f356c98195181b86c4436789338b1a26ab608dc146d65a5ad41be004475ea9"
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/scripts/wp15_vd_validate.sh",
+      "sha256": "a3b93a21de49e8c6a8a488542b34486dd3c38aecc38125eeae68ced8db821f3c"
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/tests/test_native_validation.py",
+      "sha256": "fcaa8327ade11c585c2b1c515e4803eb89f5f1808eb691e8b596ebe44db06730"
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/tests/test_rc3_correctness.py",
+      "sha256": "6884fa736b9adb987918ab1b9708d88e8aae684ee40a3099de99a57a8222a00d"
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/tests/test_rc3_reference.py",
+      "sha256": "1b16307408815943f6fb799bfbaddca8e0bae3596630fa97dfa14b2d992fb196"
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/tests/test_static_fixes.py",
+      "sha256": "f70ab429449123817f9b26673b7df6e97fb727eedb7a782e1c44974217ae5bfa"
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/tests/test_wp3b.py",
+      "sha256": "38a89a50d459060543c3dfacd14b3b1046ab84e0491bfd25c30be6d9edbe63f6"
+    },
+    {
+      "path": "CHANGELOG.md",
+      "sha256": "beed1520ca09dcfb73608df854e26f8f9685e549699d7e4bcab1e37a06a93d25"
+    },
+    {
+      "path": "README.md",
+      "sha256": "16450190735996abd1c6bf5920ae7d834cb5f99aad30a856804b4e05ade46242"
+    },
+    {
+      "path": "RELEASE_NOTES.md",
+      "sha256": "bd3082e48539017a99e8fd05db3e105fe493d1939559d08a651563454cb6aa2c"
+    },
+    {
+      "path": "docs/pm/DECISIONS.md",
+      "sha256": "8f0af07388a10d365620cd4dd0d3ab93b6162b45a646e552ab1e6db8c0d38b82"
+    },
+    {
+      "path": "docs/pm/clinesr/wp15_vd_validate.sh",
+      "sha256": "a3b93a21de49e8c6a8a488542b34486dd3c38aecc38125eeae68ced8db821f3c"
+    },
+    {
+      "path": "docs/pm/work-packages/WP-15/RC3_REMEDIATION.md",
+      "sha256": "d067e048b3703d216eac443c5c8d5a329cb19a80cd8675de1ab18a125e1450c3"
+    },
+    {
+      "path": "docs/pm/work-packages/WP-15/RC3_SCOPE.md",
+      "sha256": "02f69ad9754b716a3f6496009f7710cc7fd2eae6d9fdf237ade7fc6128a24362"
+    }
+  ],
+  "local_log_sha256": {
+    "source-final.log": "b1728e052d65450458f2447436e402bacc0438aed0ed96e40b3d5a77a72ce9a8",
+    "hq1.log": "6a35df60ad74432156301e43a4eb70bae8b13381ecbe87caf37ae21443337d43",
+    "hq2.log": "bc8d2bd29df2871b5efbc597569a72c06b6ce8f5933de95c071b72f409abb38a",
+    "with-tools.log": "81a55a7733d06e2cab028f3ac0ebe97438c817e0ee58167b1990abad832417e3",
+    "builder-tests.log": "97933f98b0027776c428cc2dadd787a735e5bf9baec370b848c6dda50f080f7d",
+    "controls.log": "802d6e80e56b177afad5185aaa923b92d2c56e1356be91415ba25d63be60c43d",
+    "reference.log": "f9f87ad3244909b4aeec051846fe9c345712f3a475114a849555848734882fd9",
+    "native-final.log": "fc918e4753a15ffbd5a4e82975de1bc47ee6cc13904b33fd46774900782a9130"
+  },
+  "native_vendor_revalidation": "NOT_VERIFIED",
+  "native_aggregate_context": "PM_SUPPLIED_RC2_ONLY",
+  "full_enhanced_sqlite": "NOT_RUN_IN_THIS_SCOPE",
+  "final_1_8_0_authorized": false
+}
