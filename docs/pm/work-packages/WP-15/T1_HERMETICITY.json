@@ -1,0 +1,59 @@
+{
+  "fix_commit": "025a80abb157d7ede3cfffaec33255aa4932d454",
+  "before": {
+    "run": 21,
+    "failures": 8,
+    "errors": 4,
+    "skips": 0
+  },
+  "after": {
+    "source": {
+      "run": 539,
+      "pass": 526,
+      "skip": 13,
+      "failures": 0,
+      "errors": 0,
+      "seconds": 50.7
+    },
+    "unpacked_with_tools": {
+      "run": 524,
+      "pass": 511,
+      "skip": 13,
+      "failures": 0,
+      "errors": 0,
+      "seconds": 51.886
+    },
+    "unpacked_without_tools": {
+      "run": 524,
+      "pass": 508,
+      "skip": 16,
+      "failures": 0,
+      "errors": 0,
+      "seconds": 49.892
+    },
+    "builder": {
+      "run": 10,
+      "pass": 10,
+      "skip": 0,
+      "failures": 0,
+      "errors": 0,
+      "seconds": 15.252
+    }
+  },
+  "archive_sha256_unchanged": "d620d0a7ae52ea74e6640397b504ce4709ba99d510b554e82224fa1da0a957a3",
+  "version": "1.8.0-rc1",
+  "production_scripts_unchanged": true,
+  "unpacked_test_overlay": [
+    {
+      "path": "tests/test_trusted_preparation.py",
+      "before": "cf36ae3081dc73b1017e13252be04c9a0f1e9485f18414ddb9ee0c209a95d703",
+      "after": "7e3469f00a60d387b617f26467d39081ddcb2ac3f34db99457b7ac56ee4ceeb8"
+    },
+    {
+      "path": "tests/test_demangler.py",
+      "before": "f4736b4a03be3d703b75c731343184cc3e8f37888f2bb2fec161ef703b342e7b",
+      "after": "28aea0e043542773188c044867936c0b6a440cc2113f58c9af20bb0c1537f61a"
+    }
+  ],
+  "other_unpacked_files_unchanged": true
+}
