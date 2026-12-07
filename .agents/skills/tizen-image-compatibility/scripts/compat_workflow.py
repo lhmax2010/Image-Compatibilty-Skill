@@ -161,10 +161,11 @@ def plan(data, tools):
             'optional_stages':{'enhanced_index':'REQUESTED' if data.get('index_output') else 'NOT_REQUESTED'}}
 
 
-def run(data):
+def run(data, workflow_id=None):
     names = [name for name in PATHS if name in data and name!='index_output']
     argv = [value for name in names for value in ('--'+('config' if name=='engine_config' else name.replace('_','-')),str(data[name]))]
     argv += ['--mode',data['mode'],'--rpm-mode',data['rpm_mode'],'--objective',data['objective']]
+    if workflow_id:argv+=['--workflow-id',workflow_id]
     with engine_directory(data):
         code = tizen_compat.main(argv)
     output = data['output']
@@ -190,7 +191,7 @@ def run(data):
     return 3 if summary['objective_completion']!='COMPLETE' else code
 
 
-def main(argv=None):
+def argument_parser():
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest='command',required=True)
     for name in ('doctor','plan','run'):
@@ -215,7 +216,10 @@ def main(argv=None):
         command.add_argument('--candidate-snapshot')
         command.add_argument('--profiles')
     plan_cmd.add_argument('--export-sources',type=Path)
-    args = parser.parse_args(argv)
+    return parser
+
+
+def dispatch(args,parser):
     try:
         if args.command in ('plan','batch') and (args.baseline_snapshot or args.candidate_snapshot):
             from compat.snapshot import plan as snapshot_plan, batch as snapshot_batch
@@ -241,6 +245,8 @@ def main(argv=None):
             result = snapshot_batch(value,output,config,args.engine_config,args.max_download_bytes)
             print(json.dumps({key:result[key] for key in ('state','downloads','failed','download_bytes')}))
             from compat.release_batch import exit_code
+            from compat.workflow_receipts import batch_summary
+            batch_summary(output,result)
             return exit_code(result)
         if args.command=='batch':
             if not args.plan or not args.output:
@@ -249,6 +255,8 @@ def main(argv=None):
             result = batch(read_json(args.plan,MAX_SUMMARY_JSON),args.output,args.engine_config)
             print(json.dumps(result['totals']))
             from compat.release_batch import exit_code
+            from compat.workflow_receipts import batch_summary
+            batch_summary(args.output,result)
             return exit_code(result)
         if args.command=='plan' and not args.config:
             from compat.release_plan import create
@@ -266,8 +274,8 @@ def main(argv=None):
             if value.get('schema')!=SCHEMA:
                 raise InputError('Unsupported run summary schema')
             if args.command=='status':
-                keys = ('scope','requested_objective','objective_completion','execution_status','compatibility_status','coverage_status')
-                value = {key:value[key] for key in keys}
+                from compat.workflow_receipts import status
+                value=status(args.output)
         elif args.config is None:
             value = {'schema':'tizen-compat-doctor/1','tools':tool_state(load_config(None)),'offline':True}
         else:
@@ -278,7 +286,7 @@ def main(argv=None):
             if args.command=='run':
                 if not all(config['report'][name] for name in ('html','json','csv','markdown')):
                     raise InputError('The workflow requires all standard report outputs. Use the legacy CLI for selective outputs.')
-                return run(data)
+                return run(data,getattr(args,'workflow_id',None))
             value = plan(data,tools)
             if args.command=='doctor':
                 value['schema']='tizen-compat-doctor/1'
@@ -297,6 +305,25 @@ def main(argv=None):
             return 3
         print(json.dumps(blocked_summary(None,'FAILED',exc),ensure_ascii=False),file=sys.stderr)
         return 2
+
+
+def main(argv=None):
+    parser=argument_parser();args=parser.parse_args(argv)
+    try:
+        output=None
+        if args.command=='run':output=options(args.config)['output']
+        elif args.command=='batch':
+            output=args.output or (args.work/'snapshot-batch' if args.work else None)
+        if output is not None:
+            from compat.workflow_receipts import managed
+            def work(attempt):
+                args.workflow_id=attempt
+                return dispatch(args,parser)
+            return managed(output,args.command,work)
+        return dispatch(args,parser)
+    except (OSError,ValueError,KeyError,RuntimeError) as exc:
+        print(json.dumps(blocked_summary(None,'FAILED',exc),ensure_ascii=False),file=sys.stderr)
+        return 3 if args.command=='batch' else 2
 
 
 if __name__=='__main__':

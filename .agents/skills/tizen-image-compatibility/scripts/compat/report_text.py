@@ -22,7 +22,8 @@ def readable(value):
 
 def markdown_text(value):
     # Quotes are ordinary text in Markdown. Escape HTML metacharacters only.
-    return html.escape(readable(value), quote=False)
+    from .agent_view import bounded
+    return html.escape(readable(bounded(value)), quote=False).replace('`','&#96;')
 
 
 def html_text(value):

@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 from contextlib import ExitStack
 import json
+import os
 from pathlib import Path
 import shutil
 import sys
@@ -55,6 +56,7 @@ def parser() -> argparse.ArgumentParser:
     p.add_argument('--baseline-rpm-fallback', type=Path, help='Baseline RPM input if EROFS preparation fails')
     p.add_argument('--candidate-rpm-fallback', type=Path, help='Candidate RPM input if EROFS preparation fails')
     p.add_argument('--output', type=Path, default=Path('compat-report'))
+    p.add_argument('--workflow-id',help=argparse.SUPPRESS)
     p.add_argument('--config', type=Path)
     p.add_argument('--review-decisions', type=Path, action='append', help='Apply owner decisions to matched weak export review IDs')
     p.add_argument('--cache', type=Path, help='Optional incremental ELF cache outside source images')
@@ -130,11 +132,23 @@ def main(argv: list[str] | None = None) -> int:
         if (args.baseline or args.candidate) and (args.baseline_manifest or args.candidate_manifest):
             raise InputError('Choose image inputs or manifest inputs, not both')
         if output.exists() and any(output.iterdir()):
-            raise InputError('Output directory must be empty; use a new report directory (cache can be reused).')
+            allowed=False
+            if args.workflow_id:
+                from compat.workflow_receipts import read
+                import re
+                allowed=bool(re.fullmatch('[a-f0-9]{32}',args.workflow_id))
+                allowed &= read(output/'run-receipt.json').get('attempt_id')==args.workflow_id
+                allowed &= all(p.name in ('run.log','.workflow-lock','run-summary.json','run-receipt.json')
+                               and p.is_file() and not p.is_symlink() and p.stat().st_uid==os.getuid()
+                               and p.stat().st_nlink==1 for p in output.iterdir())
+            if not allowed:raise InputError('Output directory must be empty; use a new report directory (cache can be reused).')
         output.mkdir(parents=True, exist_ok=True)
         try:
             with (output/'.compat-run').open('x', encoding='utf-8') as stream:
-                stream.write('Tizen compatibility report output reservation\n')
+                import uuid
+                json.dump({'schema':'tizen-report-reservation/1','attempt_id':args.workflow_id or uuid.uuid4().hex,
+                           'purpose':'Output ownership reservation; completion is recorded separately.'},stream)
+                stream.write('\n')
         except FileExistsError as exc:
             raise InputError('Output directory was claimed by another run; choose a new directory') from exc
         claimed = True

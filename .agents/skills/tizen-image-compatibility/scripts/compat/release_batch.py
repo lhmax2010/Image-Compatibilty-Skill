@@ -111,7 +111,9 @@ def batch(plan,output,engine_config=None):
                 raise InputError('Batch output overlaps release inputs')
     output.mkdir(exist_ok=True,parents=True)
     marker = output/'.compat-batch'
-    if marker.is_symlink() or (not marker.exists() and any(output.iterdir())):
+    from .workflow_receipts import active_metadata
+    reserved=active_metadata(output)
+    if marker.is_symlink() or (not marker.exists() and any(p.name not in reserved for p in output.iterdir())):
         raise InputError('Use a dedicated batch directory')
     with marker.open('a+') as lock:
         fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)

@@ -423,7 +423,9 @@ def batch(snapshot_plan, output, config, engine_config=None, max_download_bytes=
     output = Path(output).resolve()
     output.mkdir(parents=True,exist_ok=True)
     marker = output/'.snapshot-batch'
-    if marker.is_symlink() or (not marker.exists() and any(output.iterdir())):
+    from .workflow_receipts import active_metadata
+    reserved=active_metadata(output)
+    if marker.is_symlink() or (not marker.exists() and any(p.name not in reserved for p in output.iterdir())):
         raise InputError('Use a dedicated snapshot batch directory')
     cache = Path(snapshot_plan['cache'])
     with marker.open('a+') as lock:

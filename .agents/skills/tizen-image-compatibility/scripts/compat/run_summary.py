@@ -1,5 +1,6 @@
 """Small, deterministic handoff for operators and automation."""
 from itertools import islice
+from collections import Counter
 import json
 
 from .artifacts import ArtifactIntegrityError
@@ -16,8 +17,11 @@ def save(output, summary):
     if isinstance(ledger,dict) and 'file' not in ledger:
         from .artifacts import publish_integrity
         summary['artifact_integrity'] = publish_integrity(output,ledger)
+    from .agent_view import bounded, NOTICE
+    presented=bounded(summary)
+    presented['image_data_notice']=NOTICE
     with atomic_output(output/'run-summary.json', 'w', encoding='utf-8') as stream:
-        json.dump(summary, stream, ensure_ascii=False, indent=2)
+        json.dump(presented, stream, ensure_ascii=False, indent=2)
         stream.write('\n')
 
 
@@ -88,6 +92,35 @@ def completion_checks(a,b,result,config):
         add(name,dimension in modes and requested,ready,
             'Requires an explicitly configured matching environment or provider; unrequested checks retain UNKNOWN compatibility observations.')
     return checks
+
+
+def partial_reasons(checks,a,b,result):
+    codes={'path_inventory':'PATH_INVENTORY_INCOMPLETE','collectors':'COLLECTOR_RECEIPT_INCOMPLETE',
+           'export_inventory':'EXPORT_INVENTORY_INCOMPLETE','lexical_headers':'HEADER_INVENTORY_INCOMPLETE',
+           'installed_package_inventory':'PACKAGE_INVENTORY_INCOMPLETE','loader_resolution':'LOADER_EVIDENCE_MISSING',
+           'dwarf_layout':'DWARF_EVIDENCE_MISSING','sdk_headers':'SDK_EVIDENCE_MISSING',
+           'runtime':'RUNTIME_EVIDENCE_MISSING','performance':'PERFORMANCE_EVIDENCE_MISSING'}
+    output={}
+    for name,check in checks.items():
+        if check['status'] in ('COMPLETE','NOT_REQUESTED','NOT_APPLICABLE'):continue
+        counts=Counter()
+        if name=='collectors':
+            for side in result['execution']['collectors'].values():
+                for receipt in side.values():
+                    if receipt.get('applicable') is False or receipt.get('status')=='COMPLETE':continue
+                    errors=receipt.get('errors',[])
+                    for error in errors or [receipt]:
+                        counts[error.get('reason_code') or receipt.get('reason_code') or codes[name]]+=1
+        elif name=='export_inventory':
+            counts.update(o.get('export_inventory_reason_code') or codes[name] for m in (a,b)
+                          for o in m['elf_objects'] if o.get('elf_runtime_role')!='DEBUG_ONLY'
+                          and o.get('export_inventory_status')!='NOT_APPLICABLE' and o.get('export_inventory_complete') is not True)
+        if not counts:counts[codes.get(name,'REQUESTED_EVIDENCE_MISSING')]=1
+        output[name]={'status':check['status'],'by_reason':dict(counts)}
+    gate=result['quality_gate']
+    policy={code:1 for key,code in (('strict_status','STRICT_GATE_FAILED'),('coverage_status','MINIMUM_COVERAGE_NOT_MET')) if gate.get(key)=='FAIL'}
+    if policy:output['policy']={'status':'PARTIAL','by_reason':policy}
+    return output
 
 
 def make_summary(a, b, result, config, objective=None, reused=False):
@@ -237,6 +270,15 @@ def make_summary(a, b, result, config, objective=None, reused=False):
     summary['verdicts'] = {'prebuilt_binary_risk':prebuilt_verdict(result,stats,config),
                            'candidate_self_consistency':candidate_verdict(b,config,
                                result.get('linking_detail_counts',{}).get('candidate_by_status'))}
+    incompatible=[f for f in result['findings'] if f['status']=='INCOMPATIBLE']
+    summary['incompatible_by_reason']=dict(Counter(f.get('reason_code') or 'UNSPECIFIED' for f in incompatible))
+    summary['incompatible_with_observed_importers']=sum(bool(f.get('removal_context',{}).get('observed_importers',{}).get('baseline')) for f in incompatible)
+    summary['review_by_kind']=result.get('review',{}).get('by_kind',{})
+    requested=dict(summary['checks'])
+    if objective!='STATIC_REPORT' and completion!='COMPLETE':
+        name='export_inventory' if objective=='EXPORT_SYMBOLS' else 'installed_package_inventory'
+        requested[name]={'status':'PARTIAL'}
+    summary['execution']={'status':execution,'partial_reasons':partial_reasons(requested,a,b,result)}
     return summary
 
 

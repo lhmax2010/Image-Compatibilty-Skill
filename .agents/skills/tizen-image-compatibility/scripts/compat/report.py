@@ -307,6 +307,8 @@ def generate(output: Path, a: dict[str, Any], b: dict[str, Any], results: dict[s
             f"Tests: {summary['total_tests']}; passed: {summary['passed_tests']}; failed: {summary['failed_tests']}; unknown: {summary['unknown_tests']}.",
             f"Findings: {summary['findings']}; incompatible: {summary['by_status']['INCOMPATIBLE']}; unknown: {summary['by_status']['UNKNOWN']}.", '',
             'Static findings are not executable test counts. No runtime execution means no runtime pass.', '']
+        from .agent_view import NOTICE
+        lines += [NOTICE,'']
         if review_notice:
             lines[4:4] = ['**'+review_notice+'**', '']
         if banner:

@@ -1,6 +1,6 @@
 # Offline workflow controller
 
-Set `SKILL` to the directory containing `SKILL.md`. Run `python3 "$SKILL/scripts/compat_workflow.py" doctor` to inspect available tools without launching them. Copy [workflow.json](../examples/workflow.json) and edit its paths. Run `plan --config job.json`, then `run --config job.json`. Read `summary --output reports/job`; `status` returns only its scope and status fields.
+Set `SKILL` to the directory containing `SKILL.md`. Run `python3 "$SKILL/scripts/compat_workflow.py" doctor` to inspect available tools without launching them. Copy [workflow.json](../examples/workflow.json) and edit its paths. Run `plan --config job.json`, then `run --config job.json`. Read `summary --output reports/job`; `status` returns its scope/status and completed exit-receipt fields.
 
 | Field | Meaning |
 | --- | --- |
@@ -214,3 +214,11 @@ Batch exits 3 for an empty plan, any blocked/failed pair or incomplete requested
 Each side of --sources must be a JSON array of strings. Filesystem roots are refused before traversal. Snapshot exports keep source provenance in a separate metadata map. JSON operation needs no PyYAML; YAML configuration requires the optional module. The agent summary holds integrity counts and a verified reference to artifact-integrity.json.gz; older inline ledgers remain readable. Never read full HTML or results JSON into an agent context.
 
 The local enhanced browser binds loopback on a random free port unless --port is supplied. Its printed first URL includes a fresh access token; subsequent requests require the resulting HttpOnly, SameSite=Strict cookie. Treat that URL as private. The original Host check remains active.
+
+## Durable execution receipts and agent data
+
+Workflow run and batch write `run-receipt.json` with `exit.code`, `exit.meaning`, `end_state` and `wall_seconds`. Finished receipts bind the current `run-summary.json` SHA-256 and attempt identity; stale or changed summaries cannot be reported as verified success. Status exposes these fields after completion. A running receipt carries no final code. The `.workflow-lock` is a local advisory lock. The engine's `.compat-run` JSON is an output-ownership reservation, not a completion or live-process claim. The legacy batch flock markers remain lock files; use receipts for their outcome.
+
+Only a regular owner-controlled `run.log` may be present before a new workflow run. This supports `nohup` with both stdout and stderr redirected into the report directory. Other pre-existing report outputs are refused; authorized batch resume verifies its existing stage records. Two concurrent workflows cannot share a writable output.
+
+Agent summaries include incompatible-by-reason/importer and review-by-kind counts. Image-derived text is control-stripped and bounded to 200 characters, and marked as untrusted data. Raw Findings, CSVs, manifests and Evidence keep the complete original values. Each requested incomplete check has reason-code counts in `execution.partial_reasons`; unrequested and inapplicable work is excluded. In particular, a complete path inventory with no Header targets makes lexical Header collection NOT_APPLICABLE. An exit of 3 with a COMPLETE report means a valid report with missing required evidence or a coverage/strict obligation; it is distinct from report-generation failure. Always read the reason counts rather than interpreting exit 3 alone as infrastructure failure.

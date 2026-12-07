@@ -581,3 +581,11 @@ The PM-authorized release source is fb7e4f58ec9647ef5253f82729e1fc1f134cb753. Tw
 ## Final development — shared demangler fallback
 
 MANGLE-FALLBACK and REVIEW-DEMANGLER: keep primary selection/overrides and retry only still-encoded names with the other available implementation. Preserve successful primary observations if the fallback fails. Record both tools, per-pass counts and residual coverage; the review CSV uses the same decoder. Four new synthetic counterexamples failed before the change; the four new and four existing demangler tests pass after the change. No status, reason-code or Finding-ID grading is changed. The cached real review-tier comparison remains an acceptance obligation, not an assumed invariant.
+
+## Agent-drill handoff and bounded presentation
+
+The PM reports a real agent drill with 1.7.0: comparison results equal the earlier baseline, wall time 640 seconds and compact summary 47,993 bytes. This is drill evidence, not closure of the remaining agent acceptance.
+
+F-23 presentation and Part G: bound/control-strip image strings in compact JSON and Markdown, mark them as untrusted data, and preserve original Findings/IDs/CSV/manifests/Evidence. Add count-only incompatible-reason/importer and review-kind headlines and requested partial-check reason counts. Empty Header targets with complete path evidence remain NOT_APPLICABLE. The server-specific Header reason is pending PM evidence and is not invented locally.
+
+Workflow run and local/snapshot batch now persist atomic exit/end-state/wall-time receipts bound to the compact summary. Keep output ownership separate from completion and coordinate concurrent writers; allow only a validated log-only new run directory. Synthetic detached-terminal, failure/partial, stale-receipt and batch cases plus existing hardening/workflow regressions passed: 38 run, zero failures/errors. Device-consent instructions are explicit, but F-18 stays unclosed until the config-only legacy route receives its separate authorization-file gate and regression proof.
