@@ -87,7 +87,8 @@ class ImageTests(ReplayFixture):
         rows = [r for r in self.tools.records if r.get('reason_code')=='OBJECT_INCOMPLETE']
         self.assertEqual(len(rows),2)
         self.assertEqual(rows[0]['header'],dict(file_size=52,type=0,machine=40,
-                         e_shnum=0,e_phnum=0,e_shstrndx=0,**{'class':'ELF32'}))
+                         e_shnum=0,e_phnum=0,e_shstrndx=0,e_ehsize=0,e_phentsize=0,
+                         e_shentsize=0,e_phoff=0,e_shoff=0,**{'class':'ELF32'}))
         self.assertIn('returncode',rows[0])
 
     def test_optional_note_exit(self):
@@ -100,10 +101,12 @@ class ImageTests(ReplayFixture):
         response = dict(returncode=1,error='',stdout=output,stderr='',stdout_truncated=False,
                         stderr_truncated=False,stdout_evidence='evidence/x',stderr_evidence='evidence/y')
         with patch.object(self.tools,'path',return_value='readelf'), patch.object(
-                self.tools,'run',side_effect=[response,response|{'returncode':0}]) as run:
+                self.tools,'run',side_effect=lambda argv,**kw:response|{'returncode':1 if '-n' in argv else 0}) as run:
             result = collect_elf(sample,'/sample',self.tools,'quick')
         self.assertTrue(result['complete'])
         self.assertEqual(result['notes_status'],'NOT_VERIFIED')
+        self.assertEqual(result['arch_attributes_status'],'NOT_VERIFIED')
+        self.assertEqual(run.call_count,3)
         self.assertNotIn('-n',run.call_args.args[0])
 
     def test_t_version_header(self):
