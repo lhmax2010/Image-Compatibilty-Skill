@@ -10,7 +10,7 @@ from .linker import dependency_checks, loader_missing
 from .profile import INSTRUMENTATION_EXPORTS, instrumentation
 from .debuginfo import advanced_abi
 from .source import declaration_reachability, header_inventory_complete
-from .elf import byte_identical, normalized_symbol_name,same_binding
+from .elf import byte_identical, normalized_symbol_name,same_binding,export_inventory_incomplete
 from .symbol_rules import classify_symbol_change
 from .observation import Importers
 from .test_scope import TestScope
@@ -117,8 +117,8 @@ def compare_elf(a: dict[str, Any], b: dict[str, Any], *, importers=None, dynamic
         ambiguous = duplicates[0] | duplicates[1]
         left, right = ({name:entries[0] for name,entries in exports(item).items() if name not in ambiguous}
                        for item in (obj,other))
-        old_exports_complete = obj.get('export_inventory_complete') is True and not duplicates[0]
-        new_exports_complete = other.get('export_inventory_complete') is True and not duplicates[1]
+        old_exports_complete = obj.get('export_inventory_complete') is True and not export_inventory_incomplete(obj) and not duplicates[0]
+        new_exports_complete = other.get('export_inventory_complete') is True and not export_inventory_incomplete(other) and not duplicates[1]
         if ambiguous:
             findings.append(finding('abi',path,'duplicate dynamic symbol identities',*map(sorted,duplicates),
                 'UNKNOWN','HIGH','ELF dynamic symbol identity validation',ev,
@@ -128,6 +128,7 @@ def compare_elf(a: dict[str, Any], b: dict[str, Any], *, importers=None, dynamic
                 obj.get('export_inventory_complete'), other.get('export_inventory_complete'), 'UNKNOWN', 'HIGH',
                 'ELF dynamic export inventory completeness', ev,
                 'Observed symbols remain usable evidence; an incomplete inventory cannot prove absence.'))
+        export_differences_start=len(findings)
         if old_exports_complete:
             old_nodes, new_nodes = version_nodes(obj), version_nodes(other)
             for name in sorted(old_nodes.keys() - new_nodes.keys()):
@@ -197,6 +198,14 @@ def compare_elf(a: dict[str, Any], b: dict[str, Any], *, importers=None, dynamic
             reason = 'INSTRUMENTATION_SYMBOL' if name.startswith(INSTRUMENTATION_EXPORTS) else None
             findings.append(finding('abi', path, name, None, right[name], 'COMPATIBLE' if old_exports_complete and not ambiguous else 'UNKNOWN', 'INFO', evidence=ev,
                                     impact='Additional exported interface; existing exports are compared separately.',reason_code=reason))
+        if export_inventory_incomplete(obj) or export_inventory_incomplete(other):
+            for item in findings[export_differences_start:]:
+                if item['baseline'] is not None and item['status'] in ('INCOMPATIBLE','UNKNOWN'):
+                    original={'EXPORT_NOT_OBSERVED':'EXPORT_REMOVED','VERSION_DEFINITION_NOT_OBSERVED':'VERSION_DEFINITION_REMOVED'}.get(
+                        item.get('reason_code'),item.get('reason_code'))
+                    item.update(status='UNKNOWN',reason_code='EXPORT_INVENTORY_INCOMPLETE',
+                        scope_original_reason=original,export_inventory_guarded=True)
+                    item['potential_impact']='Export inventory evidence is incomplete on at least one side; the observed difference cannot confirm an incompatible contract.'
         if obj.get('needed') != other.get('needed'):
             findings.append(finding('linking', path, 'DT_NEEDED', obj.get('needed'), other.get('needed'), 'UNKNOWN', 'MEDIUM', evidence=ev,
                 impact='Runtime implementation/dependency changed; dependency availability is checked separately.'))

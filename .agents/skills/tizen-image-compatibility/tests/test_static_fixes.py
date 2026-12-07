@@ -171,7 +171,9 @@ class ExportFixTests(Environment):
                 self.assertTrue(any(f['status'] == 'INCOMPATIBLE' for f in self.compare(old, new)))
         old = elf('/lib/a.so', exports=[symbol(kind='OBJECT')])
         new = elf('/lib/a.so', export_inventory_complete=False, exports=[symbol(kind='OBJECT', size=8)])
-        self.assertTrue(any(f['interface'] == 'api:size' and f['status'] == 'INCOMPATIBLE' for f in self.compare(old, new)))
+        self.assertTrue(any(f['interface'] == 'api:size' and f['status'] == 'UNKNOWN'
+                            and f['reason_code']=='EXPORT_INVENTORY_INCOMPLETE' and f['scope_original_reason']=='DATA_SIZE_INCREASED'
+                            for f in self.compare(old, new)))
         new['exports'][0]['visibility'] = 'PROTECTED'
         self.assertTrue(any(f['interface'] == 'api:visibility' and f['status'] == 'UNKNOWN' for f in self.compare(old, new)))
 
@@ -426,8 +428,10 @@ class PipelineFixTests(Environment):
         self.assertIsNone(candidate_summary['counts']['func'])
         self.assertEqual(candidate_summary['observed_counts']['object'], 1)
         self.assertTrue(browser.query('package', {'side': ['baseline'], 'id': [package_id]}))
-        selected = browser.query('findings', {'package': [package_id], 'side': ['baseline'], 'status': ['INCOMPATIBLE']})
+        selected = browser.query('findings', {'package': [package_id], 'side': ['baseline'], 'status': ['UNKNOWN']})
         self.assertTrue(any(r['interface'] == 'data:size' for r in selected['rows']))
+        data=next(f for f in stored.values() if f['interface']=='data:size')
+        self.assertEqual((data['reason_code'],data['scope_original_reason']),('EXPORT_INVENTORY_INCOMPLETE','DATA_SIZE_INCREASED'))
         moved = next(f for f in result['findings'] if f['interface'] == 'api')
         self.assertEqual(browser.query('finding', {'id': [moved['id']]})['declaration_reachability']['state'], 'PROVEN_PRESENT')
         self.assertEqual(db.execute('SELECT count(*) FROM unassigned WHERE id=?', (gap['id'],)).fetchone()[0], 1)

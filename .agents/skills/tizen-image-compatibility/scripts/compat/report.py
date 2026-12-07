@@ -7,8 +7,8 @@ import csv
 import tempfile
 from pathlib import Path
 from typing import Any
-from .coverage import coverage_report
-from .elf import INFORMATIONAL_INVENTORY
+from .coverage import coverage_report,gap_reasons
+from .elf import INFORMATIONAL_INVENTORY,export_inventory_incomplete
 from .resources import resource_report, write_resource_csvs
 from .artifacts import record_report_artifact
 from .package_fields import field_summary
@@ -91,6 +91,7 @@ def build_results(a: dict[str, Any], b: dict[str, Any], findings: list[dict[str,
     scope_counts, scope_objects = test_scope.summary(findings)
     coverage, gate = coverage_report(*views, findings, tests, matrix, config, linking_details=linking_details,
                                      test_scope=test_scope)
+    for dimension,info in coverage.items():info['partial_reasons']=gap_reasons(dimension,info)
     units = [unit for dimension in coverage.values() for unit in dimension['units']]
     duplicate_checks = sum(check.get('occurrences', 1) > 1 for unit in units for check in unit['required_checks'])
     unit_failures = Counter(unit['failure_class'] for unit in units if 'failure_class' in unit)
@@ -136,6 +137,9 @@ def build_results(a: dict[str, Any], b: dict[str, Any], findings: list[dict[str,
         **({'linking_detail_counts': linking_details.counts} if linking_details is not None else {}),
         'export_incomplete_by_reason': {side: incomplete_exports(manifest['elf_objects'])
                                         for side, manifest in (('baseline', a), ('candidate', b))},
+        'guarded_findings':dict(Counter(f['scope_original_reason'] for f in findings if f.get('export_inventory_guarded'))),
+        'objects_with_incomplete_inventory':{side:sum(export_inventory_incomplete(o) for o in m['elf_objects'])
+            for side,m in (('baseline',a),('candidate',b))},
         'removed_exports': removed_exports(findings),
         'finding_integrity': {'missing_reason_codes': sum(
             f['status'] in ('UNKNOWN','INCOMPATIBLE') and
@@ -279,6 +283,8 @@ def generate(output: Path, a: dict[str, Any], b: dict[str, Any], results: dict[s
     from .run_summary import verdict_rows
     handoff = results.get('run_summary', {})
     answers = verdict_rows(handoff.get('verdicts', {}))
+    from .run_summary import gap_rows
+    gaps=gap_rows(handoff)
     removed=handoff.get('removed_exports',{})
     importer_note=(f"Importer populations: all removal observations excluding default lookup "
                    f"{removed.get('exports_with_observed_importers',{}).get('baseline',0):,}; "
@@ -411,6 +417,9 @@ def generate(output: Path, a: dict[str, Any], b: dict[str, Any], results: dict[s
             lines += ['', 'Virtual filesystem exclusions: '+', '.join(
                 side+' '+str(row.get('count',0))+' (VIRTUAL_FILESYSTEM_EXCLUDED)'
                 for side,row in handoff['filesystem_exclusions'].items())]
+        if gaps:
+            lines += ['', '## Incomplete evidence reasons', '']
+            lines += ['- '+kind+' / '+check+': '+code+' = '+str(count) for kind,check,code,count in gaps]
         (output / 'summary.md').write_text('\n'.join(lines) + '\n')
     if report['html']:
         finding_preview = 100 if compact and results.get('repository') else 1000
@@ -427,6 +436,7 @@ def generate(output: Path, a: dict[str, Any], b: dict[str, Any], results: dict[s
             content += table(answers,['Question','Assessment'])
             content += table([[label,handoff[key]] for label,key in headline], ['Status field','Value'])
             content += '<p><a href="run-summary.json">Download the compact run summary</a></p>'
+        if gaps:content += '<h2>Incomplete evidence reasons</h2>'+table(gaps,['Status','Check','Reason code','Count'])
         if handoff.get('provenance'):
             content += '<h2>Run details</h2>'+table(list(handoff['provenance'].items()),['Field','Value'])
         if results.get('rootfs_symbol_detail'):

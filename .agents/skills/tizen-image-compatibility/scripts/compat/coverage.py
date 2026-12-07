@@ -92,8 +92,32 @@ def finding_check(name, findings):
     return result
 
 
+def gap_reasons(dimension, info):
+    """Count incomplete required evidence, never image-controlled check names."""
+    from collections import Counter
+    from .observation import valid_reason_code
+    counts=Counter()
+    if info['excluded']:return {}
+    for unit in info['units']:
+        if unit['verification'] in ('COMPLETE','NOT_APPLICABLE'):continue
+        gaps=0
+        for item in unit['required_checks']:
+            if item['verification'] in ('COMPLETE','NOT_APPLICABLE'):continue
+            gaps+=1;reason=item.get('reason','');name=item['id']
+            code=(reason if valid_reason_code(reason) else
+                'DWARF_EVIDENCE_MISSING' if dimension=='abi' and name=='DWARF type/layout ABI' else
+                'EXPORT_INVENTORY_INCOMPLETE' if dimension=='abi' else
+                'LOADER_EVIDENCE_MISSING' if dimension=='linking' else
+                dimension.upper()+'_EVIDENCE_MISSING')
+            counts[code]+=1
+        if not gaps:counts['UNKNOWN_CONTRACT_OBSERVATION']+=1
+    return dict(counts)
+
+
 def assess_object(dim, path, obj, peer, fs, root_findings, linking_details):
     units = []
+    if dim=='elf' and classified_malformed(obj):
+        return [obligation(path,[check('malformed ELF','NOT_APPLICABLE')])]
     if dim == 'abi':
         layout = [f for f in fs if f['interface'] == 'DWARF type/layout ABI']
         if (obj.get('elf_runtime_role') == 'DEBUG_ONLY' or classified_malformed(obj)

@@ -657,6 +657,13 @@ def version_nodes(obj):
             if v.get('index') != 1 and 'BASE' not in (v.get('flags') or '').upper().split()}
 
 
+def export_inventory_incomplete(obj):
+    """Positive completeness evidence is required; inapplicable is not a gap."""
+    return (obj.get('elf_runtime_role')!='DEBUG_ONLY' and obj.get('export_inventory_status')!='NOT_APPLICABLE'
+            and (obj.get('export_inventory_complete') is not True
+                 or obj.get('export_inventory_status') not in (None,'COMPLETE')))
+
+
 def dynamic_exports(obj):
     """Exclude demonstrated GNU ld node markers, including on legacy manifest replay."""
     nodes = version_nodes(obj) if obj.get('export_inventory_complete') is True and 'version_node_markers' not in obj else {}

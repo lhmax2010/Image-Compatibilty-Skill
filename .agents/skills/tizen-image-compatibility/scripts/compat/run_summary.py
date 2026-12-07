@@ -130,6 +130,18 @@ def partial_reasons(checks,a,b,result):
     gate=result['quality_gate']
     policy={code:1 for key,code in (('strict_status','STRICT_GATE_FAILED'),('coverage_status','MINIMUM_COVERAGE_NOT_MET')) if gate.get(key)=='FAIL'}
     if policy:output['policy']={'status':'PARTIAL','by_reason':policy}
+    # Execution aggregation includes package receipts even when the objective's
+    # package check is not requested (for example, no installed database).
+    # Do not let successful non-package checks hide that concrete source.
+    execution=result['execution']
+    if execution['status']!='COMPLETE':
+        counts=Counter()
+        for side,collectors in execution['collectors'].items():
+            for tool,receipt in collectors.items():
+                if receipt.get('applicable') is False or receipt.get('status')=='COMPLETE':continue
+                counts.update(collector_reasons(receipt,result,side,tool))
+        if not counts:counts['NO_APPLICABLE_COLLECTORS' if execution['status']=='NOT_EXECUTED' else 'COLLECTOR_RECEIPT_INCOMPLETE']=1
+        output['collectors']={'status':execution['status'],'by_reason':dict(counts)}
     return output
 
 
@@ -254,6 +266,8 @@ def make_summary(a, b, result, config, objective=None, reused=False):
             'linking_summary':result.get('linking_summary', {}),
             'linking_detail_counts':result.get('linking_detail_counts', {}),
             'export_incomplete_by_reason':result.get('export_incomplete_by_reason', {}),
+            'guarded_findings':result.get('guarded_findings',{}),
+            'objects_with_incomplete_inventory':result.get('objects_with_incomplete_inventory',{}),
             'removed_exports':result.get('removed_exports', {}),
             'identical_objects':result.get('identical_objects',0),
             'identical_objects_with_incomplete_inventory':result.get('identical_objects_with_incomplete_inventory',0),
@@ -309,7 +323,20 @@ def make_summary(a, b, result, config, objective=None, reused=False):
         name='export_inventory' if objective=='EXPORT_SYMBOLS' else 'installed_package_inventory'
         requested[name]={'status':'PARTIAL'}
     summary['execution']={'status':execution,'partial_reasons':partial_reasons(requested,a,b,result)}
+    reasons={dim:{'status':'PARTIAL' if info['partially_verified'] else 'NOT_EXECUTED',
+                  'by_reason':info['partial_reasons'],'count_unit':'incomplete_required_checks_or_unknown_units'}
+             for dim,info in result['coverage'].items() if info.get('partial_reasons')}
+    if coverage!='COMPLETE' and not reasons:
+        reasons['aggregate']={'status':coverage,'by_reason':{'COVERAGE_EVIDENCE_MISSING':1},'count_unit':'aggregate_status'}
+    summary['coverage']={'status':coverage,'partial_reasons':reasons}
     return summary
+
+
+def gap_rows(summary):
+    """Plain fixed codes/counts shared by Markdown and HTML."""
+    return [(kind,check,code,count) for kind in ('execution','coverage')
+        for check,row in summary.get(kind,{}).get('partial_reasons',{}).items()
+        for code,count in row['by_reason'].items()]
 
 
 def verdict_rows(verdicts):
