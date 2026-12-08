@@ -1,0 +1,500 @@
+{
+  "status": "PASS_LOCAL_RC3",
+  "build_commit": "c97b0f34602d053c0b7125675fe886e6847e1a8e",
+  "archive": "tizen-image-compatibility-1.9.0-rc3.tar.gz",
+  "archive_sha256": "78cb96c3e758429b6dbabf8b05ca37089666f6adc84af18d1b7e34e785fb8ab5",
+  "archive_bytes": 675775,
+  "files": 233,
+  "builds_byte_identical": true,
+  "script_byte_equality": {
+    "files": 104,
+    "passed": true
+  },
+  "checksums": true,
+  "disclosure_guard": true,
+  "anchors": true,
+  "source": {
+    "run": 757,
+    "pass": 744,
+    "skips": 13,
+    "failures": 0,
+    "errors": 0,
+    "suite_seconds": 72.062,
+    "skip_reasons": [
+      "Set COMPAT_TEST_ABIDIFF to run real libabigail integration",
+      "Set COMPAT_TEST_CLANG to run real Clang semantic/ARM integration",
+      "Needs real GCC/Clang compile tools",
+      "Needs actual Clang ARM compiler",
+      "Standard EROFS extraction requires local mkfs.erofs and fsck.erofs",
+      "Needs real Clang",
+      "BLOCKED: missing llvm-readelf (WP1_LLVM_READELF)",
+      "BLOCKED: missing clang (WP1_CLANG)",
+      "BLOCKED: missing SR ARM GCC fixture wrapper (WP1_ARM_GCC)",
+      "BLOCKED: missing SR ARM CLANG fixture wrapper (WP1_ARM_CLANG)",
+      "BLOCKED: missing SR ARMv7 GCC fixture wrapper",
+      "BLOCKED: missing Clang",
+      "clang unavailable"
+    ],
+    "wall_seconds": 72.38,
+    "peak_rss_kib": 317176,
+    "skipped_tests": [
+      {
+        "test": "test_real_abidiff_embedded_and_split_layout_break (test_correctness.ExplicitToolIntegrationTests.test_real_abidiff_embedded_and_split_layout_break)",
+        "reason": "Set COMPAT_TEST_ABIDIFF to run real libabigail integration"
+      },
+      {
+        "test": "test_real_clang_ast_and_arm (test_correctness.ExplicitToolIntegrationTests.test_real_clang_ast_and_arm)",
+        "reason": "Set COMPAT_TEST_CLANG to run real Clang semantic/ARM integration"
+      },
+      {
+        "test": "test_explicit_probes_exact_matrix_ids_with_simulated_receipts (test_release_review.ReleaseReviewTests.test_explicit_probes_exact_matrix_ids_with_simulated_receipts)",
+        "reason": "Needs real GCC/Clang compile tools"
+      },
+      {
+        "test": "test_real_arm_v6_v7_and_vfp_fixtures (test_release_review.ReleaseReviewTests.test_real_arm_v6_v7_and_vfp_fixtures)",
+        "reason": "Needs actual Clang ARM compiler"
+      },
+      {
+        "test": "test_real_erofs_images_extract_and_collect_elf (test_rpm_payload.ErofsTests.test_real_erofs_images_extract_and_collect_elf)",
+        "reason": "Standard EROFS extraction requires local mkfs.erofs and fsck.erofs"
+      },
+      {
+        "test": "test_real_hard_softfp_and_soft_pcs (test_v12.TargetAbiTests.test_real_hard_softfp_and_soft_pcs)",
+        "reason": "Needs real Clang"
+      },
+      {
+        "test": "test_negative_llvm_marker_and_relocation_failure (test_wp1.WorkPackageTests.test_negative_llvm_marker_and_relocation_failure)",
+        "reason": "BLOCKED: missing llvm-readelf (WP1_LLVM_READELF)"
+      },
+      {
+        "test": "test_t01_t03_and_cli_clang_x86 (test_wp1.WorkPackageTests.test_t01_t03_and_cli_clang_x86)",
+        "reason": "BLOCKED: missing clang (WP1_CLANG)"
+      },
+      {
+        "test": "test_t01_t03_and_cli_sr_arm (test_wp1.WorkPackageTests.test_t01_t03_and_cli_sr_arm) (family='GCC')",
+        "reason": "BLOCKED: missing SR ARM GCC fixture wrapper (WP1_ARM_GCC)"
+      },
+      {
+        "test": "test_t01_t03_and_cli_sr_arm (test_wp1.WorkPackageTests.test_t01_t03_and_cli_sr_arm) (family='CLANG')",
+        "reason": "BLOCKED: missing SR ARM CLANG fixture wrapper (WP1_ARM_CLANG)"
+      },
+      {
+        "test": "test_t06_package_split_sr_arm (test_wp2.RepositoryFixtures.test_t06_package_split_sr_arm)",
+        "reason": "BLOCKED: missing SR ARMv7 GCC fixture wrapper"
+      },
+      {
+        "test": "test_t08_clang_asan_confound_and_plain_control (test_wp2.RepositoryFixtures.test_t08_clang_asan_confound_and_plain_control)",
+        "reason": "BLOCKED: missing Clang"
+      },
+      {
+        "test": "test_t08r_real_asan_and_minority_case (test_wp3.WP3Tests.test_t08r_real_asan_and_minority_case)",
+        "reason": "clang unavailable"
+      }
+    ]
+  },
+  "source_minimal": {
+    "run": 757,
+    "pass": 738,
+    "skips": 19,
+    "failures": 0,
+    "errors": 0,
+    "suite_seconds": 67.932,
+    "skip_reasons": [
+      "Set COMPAT_TEST_ABIDIFF to run real libabigail integration",
+      "Set COMPAT_TEST_CLANG to run real Clang semantic/ARM integration",
+      "Host-only kit integration needs GCC, bubblewrap and readelf",
+      "Host-only kit integration needs GCC, bubblewrap and readelf",
+      "Host-only kit integration needs GCC, bubblewrap and readelf",
+      "Host-only kit integration needs GCC, bubblewrap and readelf",
+      "Host-only kit integration needs GCC, bubblewrap and readelf",
+      "Needs real GCC/Clang compile tools",
+      "Needs actual Clang ARM compiler",
+      "Requires bwrap and tar for command fixture",
+      "Standard EROFS extraction requires local mkfs.erofs and fsck.erofs",
+      "Needs real Clang",
+      "BLOCKED: missing llvm-readelf (WP1_LLVM_READELF)",
+      "BLOCKED: missing clang (WP1_CLANG)",
+      "BLOCKED: missing SR ARM GCC fixture wrapper (WP1_ARM_GCC)",
+      "BLOCKED: missing SR ARM CLANG fixture wrapper (WP1_ARM_CLANG)",
+      "BLOCKED: missing SR ARMv7 GCC fixture wrapper",
+      "BLOCKED: missing Clang",
+      "clang unavailable"
+    ],
+    "wall_seconds": 68.28999999999999,
+    "peak_rss_kib": 314528,
+    "skipped_tests": [
+      {
+        "test": "test_real_abidiff_embedded_and_split_layout_break (test_correctness.ExplicitToolIntegrationTests.test_real_abidiff_embedded_and_split_layout_break)",
+        "reason": "Set COMPAT_TEST_ABIDIFF to run real libabigail integration"
+      },
+      {
+        "test": "test_real_clang_ast_and_arm (test_correctness.ExplicitToolIntegrationTests.test_real_clang_ast_and_arm)",
+        "reason": "Set COMPAT_TEST_CLANG to run real Clang semantic/ARM integration"
+      },
+      {
+        "test": "test_extractor_failure_log_has_sanitized_stderr_stage_and_receipt (test_native_validation.NativeKitTests.test_extractor_failure_log_has_sanitized_stderr_stage_and_receipt)",
+        "reason": "Host-only kit integration needs GCC, bubblewrap and readelf"
+      },
+      {
+        "test": "test_outside_and_symlink_work_are_refused_before_any_output (test_native_validation.NativeKitTests.test_outside_and_symlink_work_are_refused_before_any_output)",
+        "reason": "Host-only kit integration needs GCC, bubblewrap and readelf"
+      },
+      {
+        "test": "test_real_host_extractor_kit_two_scopes_and_hash_checked_resume (test_native_validation.NativeKitTests.test_real_host_extractor_kit_two_scopes_and_hash_checked_resume)",
+        "reason": "Host-only kit integration needs GCC, bubblewrap and readelf"
+      },
+      {
+        "test": "test_real_host_vdfs_metadata_loss_preserves_listing_and_scope (test_native_validation.NativeKitTests.test_real_host_vdfs_metadata_loss_preserves_listing_and_scope)",
+        "reason": "Host-only kit integration needs GCC, bubblewrap and readelf"
+      },
+      {
+        "test": "test_two_partition_bootstrap_without_tmp_and_unavailable_reference (test_native_validation.NativeKitTests.test_two_partition_bootstrap_without_tmp_and_unavailable_reference)",
+        "reason": "Host-only kit integration needs GCC, bubblewrap and readelf"
+      },
+      {
+        "test": "test_explicit_probes_exact_matrix_ids_with_simulated_receipts (test_release_review.ReleaseReviewTests.test_explicit_probes_exact_matrix_ids_with_simulated_receipts)",
+        "reason": "Needs real GCC/Clang compile tools"
+      },
+      {
+        "test": "test_real_arm_v6_v7_and_vfp_fixtures (test_release_review.ReleaseReviewTests.test_real_arm_v6_v7_and_vfp_fixtures)",
+        "reason": "Needs actual Clang ARM compiler"
+      },
+      {
+        "test": "test_confined_extractor_command_and_evidence_with_host_tool_fixture (test_rpm_payload.ErofsTests.test_confined_extractor_command_and_evidence_with_host_tool_fixture)",
+        "reason": "Requires bwrap and tar for command fixture"
+      },
+      {
+        "test": "test_real_erofs_images_extract_and_collect_elf (test_rpm_payload.ErofsTests.test_real_erofs_images_extract_and_collect_elf)",
+        "reason": "Standard EROFS extraction requires local mkfs.erofs and fsck.erofs"
+      },
+      {
+        "test": "test_real_hard_softfp_and_soft_pcs (test_v12.TargetAbiTests.test_real_hard_softfp_and_soft_pcs)",
+        "reason": "Needs real Clang"
+      },
+      {
+        "test": "test_negative_llvm_marker_and_relocation_failure (test_wp1.WorkPackageTests.test_negative_llvm_marker_and_relocation_failure)",
+        "reason": "BLOCKED: missing llvm-readelf (WP1_LLVM_READELF)"
+      },
+      {
+        "test": "test_t01_t03_and_cli_clang_x86 (test_wp1.WorkPackageTests.test_t01_t03_and_cli_clang_x86)",
+        "reason": "BLOCKED: missing clang (WP1_CLANG)"
+      },
+      {
+        "test": "test_t01_t03_and_cli_sr_arm (test_wp1.WorkPackageTests.test_t01_t03_and_cli_sr_arm) (family='GCC')",
+        "reason": "BLOCKED: missing SR ARM GCC fixture wrapper (WP1_ARM_GCC)"
+      },
+      {
+        "test": "test_t01_t03_and_cli_sr_arm (test_wp1.WorkPackageTests.test_t01_t03_and_cli_sr_arm) (family='CLANG')",
+        "reason": "BLOCKED: missing SR ARM CLANG fixture wrapper (WP1_ARM_CLANG)"
+      },
+      {
+        "test": "test_t06_package_split_sr_arm (test_wp2.RepositoryFixtures.test_t06_package_split_sr_arm)",
+        "reason": "BLOCKED: missing SR ARMv7 GCC fixture wrapper"
+      },
+      {
+        "test": "test_t08_clang_asan_confound_and_plain_control (test_wp2.RepositoryFixtures.test_t08_clang_asan_confound_and_plain_control)",
+        "reason": "BLOCKED: missing Clang"
+      },
+      {
+        "test": "test_t08r_real_asan_and_minority_case (test_wp3.WP3Tests.test_t08r_real_asan_and_minority_case)",
+        "reason": "clang unavailable"
+      }
+    ]
+  },
+  "source_files_unchanged": {
+    "files": 693,
+    "source_unchanged": true
+  },
+  "packages": {
+    "a": [
+      {
+        "run": 742,
+        "pass": 729,
+        "skips": 13,
+        "failures": 0,
+        "errors": 0,
+        "suite_seconds": 69.179
+      },
+      {
+        "run": 742,
+        "pass": 723,
+        "skips": 19,
+        "failures": 0,
+        "errors": 0,
+        "suite_seconds": 64.979
+      }
+    ],
+    "b": [
+      {
+        "run": 742,
+        "pass": 729,
+        "skips": 13,
+        "failures": 0,
+        "errors": 0,
+        "suite_seconds": 70.375
+      },
+      {
+        "run": 742,
+        "pass": 723,
+        "skips": 19,
+        "failures": 0,
+        "errors": 0,
+        "suite_seconds": 63.477
+      }
+    ]
+  },
+  "demos_per_build": 12,
+  "markdown_reports_clean_per_build": 14,
+  "original_record_reconciliation": {
+    "source_reports_unchanged": true,
+    "status": "PASS",
+    "replays": [
+      {
+        "case": "static",
+        "finding_count": 54,
+        "identities_status_reasons_equal": true,
+        "exit": 1
+      },
+      {
+        "case": "workflow",
+        "finding_count": 54,
+        "identities_status_reasons_equal": true,
+        "exit": 1
+      },
+      {
+        "case": "pending",
+        "finding_count": 52,
+        "identities_status_reasons_equal": true,
+        "exit": 1
+      },
+      {
+        "case": "reviewed",
+        "finding_count": 52,
+        "identities_status_reasons_equal": true,
+        "exit": 1
+      },
+      {
+        "case": "policy-report",
+        "finding_count": 45,
+        "identities_status_reasons_equal": true,
+        "exit": 0
+      },
+      {
+        "case": "resources",
+        "finding_count": 41,
+        "identities_status_reasons_equal": true,
+        "exit": 0
+      },
+      {
+        "case": "requirements",
+        "finding_count": 44,
+        "identities_status_reasons_equal": true,
+        "exit": 1
+      },
+      {
+        "case": "modules-report",
+        "finding_count": 42,
+        "identities_status_reasons_equal": true,
+        "exit": 0
+      }
+    ],
+    "same_input_original_ids_status_reasons_preserved": true,
+    "added_observations": 7,
+    "legacy_demo_scenarios": 9,
+    "legacy_markdown_reports": 10
+  },
+  "demo_json_csv_reconciliation": [
+    {
+      "case": "pending",
+      "findings": 60,
+      "json_csv_identity_status_reason_equal": true
+    },
+    {
+      "case": "resources",
+      "findings": 47,
+      "json_csv_identity_status_reason_equal": true
+    },
+    {
+      "case": "reviewed",
+      "findings": 60,
+      "json_csv_identity_status_reason_equal": true
+    },
+    {
+      "case": "requirements",
+      "findings": 48,
+      "json_csv_identity_status_reason_equal": true
+    },
+    {
+      "case": "modules-report",
+      "findings": 42,
+      "json_csv_identity_status_reason_equal": true
+    },
+    {
+      "case": "structured-report",
+      "findings": 51,
+      "json_csv_identity_status_reason_equal": true
+    },
+    {
+      "case": "toolchain-report",
+      "findings": 41,
+      "json_csv_identity_status_reason_equal": true
+    },
+    {
+      "case": "policy-report",
+      "findings": 56,
+      "json_csv_identity_status_reason_equal": true
+    },
+    {
+      "case": "static",
+      "findings": 61,
+      "json_csv_identity_status_reason_equal": true
+    },
+    {
+      "case": "isa-report",
+      "findings": 43,
+      "json_csv_identity_status_reason_equal": true
+    },
+    {
+      "case": "workflow",
+      "findings": 61,
+      "json_csv_identity_status_reason_equal": true
+    },
+    {
+      "case": "isa-raw",
+      "findings": 41,
+      "json_csv_identity_status_reason_equal": true
+    },
+    {
+      "case": "batch/pair-47d8bd46877831ccd61c1cfa/comparison/inventory-szjla1j6/report",
+      "findings": 40,
+      "json_csv_identity_status_reason_equal": true
+    }
+  ],
+  "demo_gzip_crc_files": 558,
+  "demo_index_bytes": {
+    "pending": 196374,
+    "resources": 150004,
+    "reviewed": 195138,
+    "requirements": 150875,
+    "modules-report": 135565,
+    "structured-report": 161952,
+    "toolchain-report": 132882,
+    "policy-report": 179475,
+    "static": 184626,
+    "isa-report": 138961,
+    "workflow": 184626,
+    "isa-raw": 133475,
+    "batch/pair-47d8bd46877831ccd61c1cfa/comparison/inventory-szjla1j6/report": 131237
+  },
+  "new_output_sizes_bytes": {
+    "structured-report": {
+      "verification-plans.csv.gz": 735,
+      "structure-build-evidence.csv.gz": 419,
+      "structure-relocations.csv.gz": 895,
+      "structure-package-summary.csv.gz": 199,
+      "index.html": 161952,
+      "summary.md": 16584,
+      "structure-internal-symbols.csv.gz": 1679,
+      "structure-diff.csv.gz": 1625,
+      "structure-loader-cache.csv.gz": 100,
+      "verification-plans.json": 371,
+      "structure-segments.csv.gz": 964,
+      "structure-loader-config.csv.gz": 100,
+      "structure-sections.csv.gz": 2185,
+      "structure-dynamic.csv.gz": 746,
+      "structure-rootfs-files.csv.gz": 471
+    },
+    "toolchain-report": {
+      "verification-plans.csv.gz": 117,
+      "structure-build-evidence.csv.gz": 502,
+      "structure-relocations.csv.gz": 741,
+      "structure-package-summary.csv.gz": 194,
+      "index.html": 132882,
+      "summary.md": 15737,
+      "structure-internal-symbols.csv.gz": 1459,
+      "structure-diff.csv.gz": 89,
+      "structure-loader-cache.csv.gz": 100,
+      "verification-plans.json": 241,
+      "structure-segments.csv.gz": 784,
+      "structure-loader-config.csv.gz": 100,
+      "structure-sections.csv.gz": 1843,
+      "structure-dynamic.csv.gz": 600,
+      "structure-rootfs-files.csv.gz": 475
+    },
+    "isa-report": {
+      "verification-plans.csv.gz": 696,
+      "structure-build-evidence.csv.gz": 100,
+      "structure-relocations.csv.gz": 100,
+      "structure-isa-observations.csv.gz": 297,
+      "structure-functions.csv.gz": 354,
+      "structure-package-summary.csv.gz": 165,
+      "index.html": 138961,
+      "summary.md": 16528,
+      "structure-internal-symbols.csv.gz": 100,
+      "structure-diff.csv.gz": 89,
+      "codegen-diff.csv.gz": 289,
+      "structure-loader-cache.csv.gz": 100,
+      "verification-plans.json": 358,
+      "structure-segments.csv.gz": 344,
+      "structure-loader-config.csv.gz": 100,
+      "structure-sections.csv.gz": 703,
+      "structure-dynamic.csv.gz": 100,
+      "structure-function-ranges.csv.gz": 298,
+      "structure-rootfs-files.csv.gz": 383
+    }
+  },
+  "kit_revision": 2,
+  "kit_sha256": "46d4da16db9a55f724cc69549d4159726b00580729bbf60bb9b8849df4498f14",
+  "kit_report_checks": [
+    {
+      "case": "static",
+      "passed": true,
+      "output_bytes": 6120
+    },
+    {
+      "case": "resources",
+      "passed": true,
+      "output_bytes": 6040
+    },
+    {
+      "case": "structured-report",
+      "passed": true,
+      "output_bytes": 6792
+    },
+    {
+      "case": "toolchain-report",
+      "passed": true,
+      "output_bytes": 6614
+    },
+    {
+      "case": "isa-report",
+      "passed": true,
+      "output_bytes": 4387
+    }
+  ],
+  "mandatory_matrix": {
+    "PARTIAL": 77,
+    "DEFERRED_POST_DEMO": 30,
+    "OPTIONAL": 7,
+    "total": 114
+  },
+  "target_executions": 0,
+  "publication": "HELD_UNTIL_FINAL_BASELINE",
+  "native_whole_image_budget": "NOT_VERIFIED",
+  "product_compatibility": "UNKNOWN",
+  "real_host_decoder": {
+    "version": "22.1.8",
+    "arm_synthetic_decoded_bytes": 4,
+    "arm_synthetic_decode_failed_bytes": 0,
+    "thumb_decoded_bytes": 14,
+    "thumb_unattributed_bytes": 48,
+    "target_executed": false
+  },
+  "known_limitations": [
+    "Final baseline authorization and rebase/rebuild acceptance are outstanding.",
+    "Image loader facts do not prove process namespace, credentials, AT_SECURE, dlopen or hardware capability; zero original linking grades are upgraded.",
+    "Independent real target proof, frozen risk-specific probe/oracle and device enrollment are unavailable; all new plans stay NOT_EXECUTED.",
+    "Native whole-image time/RSS, full-size SQLite and product runtime compatibility remain unverified.",
+    "Expanded post-demo work is explicitly deferred; synthetic decoder demo is labeled fixture-only, separately from actual host byte-reading checks."
+  ]
+}

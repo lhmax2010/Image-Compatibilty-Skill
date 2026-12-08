@@ -108,3 +108,5 @@ The HQ archive's internal SHA256SUMS is authoritative; obsolete root-level packa
 The local [structured-analysis candidate](docs/pm/hq-package/v1.9.0-rc1/) is reproducible; SHA-256 `15672c63e8baf31cbb0ebb67b1c2ebbe062ee7bcb843b052636fc144d699f598`. Its publication is held; later Tier 1 work remains in progress.
 
 The local [second analysis candidate](docs/pm/hq-package/v1.9.0-rc2/) includes image byte hashes, loader facts and bounded static function evidence. SHA-256 `30903c0fe544bd98d70589936ae18535ef7b8bf53ae5b11e575008b0a6624cd9`. Its independent installed acceptance passed; native/device acceptance and subsequent demo scope are pending. Publication remains held.
+
+The local [third demo-tier candidate](docs/pm/hq-package/v1.9.0-rc3/) adds finding-scoped plans, twelve synthetic demos and the completed capability/test mapping. SHA-256 `78cb96c3e758429b6dbabf8b05ca37089666f6adc84af18d1b7e34e785fb8ab5`. See the [delivery evidence](docs/pm/work-packages/WP-16/RC3_DELIVERY.md). No target execution or native-scale acceptance is implied; publication remains held.

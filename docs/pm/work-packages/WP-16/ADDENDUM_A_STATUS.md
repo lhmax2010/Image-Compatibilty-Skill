@@ -16,7 +16,7 @@ ADDENDUM_A.md is normative for priorities and rc contents. This is progress evid
 | T1-10 RootFS content | Integrated bounded paged hashes and attributed additions/changes/type/move candidates | Native acceptance; incomplete inventories cannot prove absence |
 | T1-11 plans/write-back | Finding-bound plans, default-off existing authorized runner bridge, separate reviewed observation sidecars | Device enrollment, reviewed frozen probe/oracle and independent target proof unavailable; all generated plans NOT_EXECUTED |
 | T1-12 engineering | Bounded index/paging, stage measurements, schema/cache, ratios and complete 114-ID source/test mapping | Native full-scale time/RSS and product validation |
-| T1-13 demos | Twelve local scenarios passed, including three new reproducible structural/toolchain/ISA cases | Fresh fixed-commit installed-package acceptance before candidate seal |
+| T1-13 demos | Twelve scenarios and fourteen Markdown surfaces pass in both fixed-commit installed builds | Native presentation/product validation remains separate |
 
 ## Retained green auxiliary work
 
