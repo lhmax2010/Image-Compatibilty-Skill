@@ -33,3 +33,7 @@ Original linking grades are retained: image cache/config facts do not establish 
 ## Held publication and remaining acceptance
 
 The root checkout, old archives and historical native reports are unchanged. Development commits and candidates remain local until the separate final 1.8.0 baseline is authorized and integrated. No final 1.9.0 VERSION or target execution is authorized. Native data, full resource evidence and independent target execution remain NOT_VERIFIED / NOT_EXECUTED. Final source and unpacked acceptance counts, hashes, sizes and reconciliation are recorded with the candidate, not inherited from older checkpoints.
+
+## Fixed source checkpoint
+
+Before the version/docs-only seal, commit 03a483a21fd0dffa258f7a05173943fb66e2b3e4 passes 757 source tests: 744 PASS, 13 named SKIP, zero failures/errors, 68.89 seconds wall and 314056 KiB peak RSS. The identical immutable snapshot on restricted PATH passes 757: 738 PASS, 19 SKIP, zero failures/errors, 66.77 seconds wall and 316612 KiB peak RSS. Source hash reconciliation passes. The initial new headline negative control had an overbroad assertion about test-scope counts; its correction explicitly preserves the pre-existing test-scope population. All failed and corrected logs remain private. Compileall, shell syntax, staged whitespace and small-file/credential checks pass. These source counts are not substituted for unpacked fixed-build acceptance.

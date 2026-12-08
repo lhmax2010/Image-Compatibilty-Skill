@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.9.0-rc3
+
+Add finding-bound, default-off verification plans, separate reviewed observation import and checked SQLite plan relations. Add three reproducible synthetic demos and a complete 114-ID source/test or deferred mapping. Extend count-only layer summaries, bound loader/toolchain previews, preserve operator cache evidence and decode a broad ARM superset separately from target capability. Display confirmed structured contract failures without changing export populations or original findings. Device/native acceptance and final-baseline publication remain held.
+
 ## 1.9.0-rc2
 
 Integrate declared versus observed compiler/linker evidence, image-only loader facts, bounded full-file RootFS hashes and additional content findings. Add bounded explicit-mode host disassembly, strict Build-ID debug fallback, function/ISA inventories, independent CSV/SQLite projections and unverified Function-layer counts. Confirm page failures by actual target-page address/offset congruence and require complete ARM attribute evidence. Preserve original findings and Runtime authorization gates. Native/device acceptance, finding-derived plans and the expanded demo remain pending; this local candidate is held for the separately authorized final baseline.
