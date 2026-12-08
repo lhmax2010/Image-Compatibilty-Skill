@@ -2,7 +2,7 @@
 
 本地 rc3 候选已封存，自动化与受限真实静态验收通过；部分新增层及设备闭环仍为 PARTIAL。正式产品兼容性保持 UNKNOWN。未推送、未联系设备、未执行目标二进制，未设置最终 1.9.0 版本。
 
-所有改动位于工作区内开发克隆 `.local-work/wp16-dev`。主检出保持 `6c17cc4ec7d2578a37722e8c72fc0aa805020d85`；既有交接材料、旧报告和旧归档未改动。开始时开发树干净，不需要丢弃或恢复 WIP。
+代码与交付改动位于开发克隆 `.local-work/wp16-dev`；备份位于工作区 `.local-backups/wp16/`，临时证据保留在私有工作目录。主检出保持 `6c17cc4ec7d2578a37722e8c72fc0aa805020d85`；既有交接材料、旧报告和旧归档未改动。开始时开发树干净，不需要丢弃或恢复 WIP。
 
 **提交与备份**
 
@@ -18,6 +18,7 @@
 | 6 kit及留证 | `6b2c7cb196132533e27e2b47318103b322c5ba34` | fix: complete count-only handoff and retain bounded verification evidence |
 | 7 封包语法修正 | `15f22c35b3db4b2d0e0ce036bfc21906abb85b5d` | fix: preserve paired auxiliary parsing without address-shaped syntax |
 | 7 候选封存 | `413ec0bf3837fed5226bbe68c65fcd338a744a6d` | build: seal reproducible overnight candidate with bounded native evidence |
+| 8 报告首版 | `3233e1563403e78d788e2c6001f116f248dc52b2` | docs: record overnight delivery and conservative acceptance boundaries |
 
 每个绿色工作项均完成并验证工作区本地 bundle、状态/补丁和证据备份。报告末次元数据提交由 Git 记录，避免在文档中构造自引用 SHA。完整变更路径与摘要见 `OVERNIGHT_SOURCE_CHANGES.json`。
 
@@ -77,16 +78,16 @@ DONE 表示本轮限定功能与测试完成，不代表产品运行时认证；
 | T1-1 段 | PARTIAL | test_elf_structure.test_sections_segments_entry_and_mapping；test_structured_compare.test_actual_target_page_incongruence_needs_complete_geometry_and_known_page；原生后段有 ANALYSIS_STAGE_TIMEOUT，未知目标页不确认失败。 |
 | T1-2 节 | PARTIAL | test_elf_structure.test_sectionless_dynamic_is_recovered_from_program_headers；test_nobits_has_no_file_bytes；原生预算缺口保留。 |
 | T1-3 重定位 | PARTIAL | test_relocations.test_all_architectures_preserve_offsets_names_and_addends；test_structure_export.test_package_and_image_relocations_reconcile_and_diff_preserves_ids；真实 Loader 能力及部分采集未验证。 |
-| T1-4 动态标志 | PARTIAL | test_structured_compare；test_structure_export；变化保留 UNKNOWN，原生预算限制附加层。 |
+| T1-4 动态标志 | PARTIAL | test_structured_compare.test_dynamic_flags_and_initializers_change_as_unknown_only；变化保留 UNKNOWN，原生 ANALYSIS_STAGE_TIMEOUT 限制附加层。 |
 | T1-5 构建证据 | DONE | test_build_evidence.test_image_toolchain_label_is_declared_and_conflict_is_unknown；test_absent_build_or_source_proof_remains_unknown；已区分声明、观察与未知归因。 |
 | T1-6 Loader 配置 | PARTIAL | test_loader_profile.test_complete_image_profile_never_invents_process_context_or_default_dirs；配置/缓存不证明 Namespace、AT_SECURE 或实际 Provider 选择。 |
-| T1-7 ARM 属性 | DONE | test_elf_structure；test_structured_compare；test_structure_export；完整证据才支持表示契约冲突，FP/对齐及运行库观察不推断硬件。 |
+| T1-7 ARM 属性 | DONE | test_structured_compare.test_extended_arm_contracts_distinguish_exact_abi_from_isa；test_arm_attribute_conflict_without_complete_collection_stays_unknown；完整证据才支持表示契约冲突，不推断硬件。 |
 | T1-8 IR/容器 | DONE | test_object_formats.test_bitcode_is_not_misrepresented_as_ordinary_elf；test_thin_archive_is_never_followed_into_host_files；静态成员库存完成，压缩模块延期。 |
 | T1-9 函数/ISA | PARTIAL | test_codegen.test_streamed_disassembly_separates_unknown_bytes_and_isa_candidates；test_unknown_target_profile_does_not_turn_instruction_features_into_confirmed_risks；candidate 1413 个对象含超时原因，硬件能力未知。 |
 | T1-10 文件哈希 | PARTIAL | test_image_evidence.test_content_compare_adds_observations_without_mutating_original_records；test_analysis_budget.test_stopped_hashing_retains_path_and_never_claims_a_digest；每侧 7 个文件不可读。 |
-| T1-11 交换/回写 | PARTIAL | test_plan_exchange 全部 12 项通过；真实 LOADER_RESOLVE 为 NOT_EXECUTED / TARGET_CODE_NONEXECUTION_UNPROVEN；没有独立可信设备证明。 |
+| T1-11 交换/回写 | PARTIAL | test_plan_exchange.test_end_to_end_ingest_keeps_static_records_history_and_synthetic_scope 等全部 12 项通过；真实 LOADER_RESOLVE 为 NOT_EXECUTED / TARGET_CODE_NONEXECUTION_UNPROVEN；没有独立可信设备证明。 |
 | T1-12 工程 | DONE | test_mandatory_matrix 两项；test_analysis_budget 六项；test_layer_summary 四项；114 ID、分页、预算、旧报告和比率控制通过。 |
-| T1-13 demo | DONE | test_structured_demo 两项及解包 12 场景；交换链为明确的 SYNTHETIC，不是 Runtime PASS。 |
+| T1-13 demo | DONE | test_structured_demo.test_hash_exchange_demo_is_explicitly_synthetic_and_preserves_source 等两项及解包 12 场景；交换链为明确的 SYNTHETIC，不是 Runtime PASS。 |
 
 114 个 ID 无增删：72 PARTIAL、36 DEFERRED_POST_DEMO、6 OPTIONAL。C04-02/03/04、C07-01/03/05 从 PARTIAL 调整为 DEFERRED_POST_DEMO；C15-03 从 OPTIONAL 调整为 PARTIAL。C04-06 保留必需的静态归档部分，压缩模块扩展延期。已绿色的内部符号/角色/属性辅助代码保留，没有开展 Tier 2 扩展。
 
