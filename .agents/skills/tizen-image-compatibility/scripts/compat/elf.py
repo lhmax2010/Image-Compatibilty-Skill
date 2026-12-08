@@ -10,7 +10,7 @@ from .profile import instrumentation
 
 HEADER_KEYS = {'Class': 'class', 'Data': 'endianness', 'OS/ABI': 'osabi',
                'ABI Version': 'abi_version', 'Type': 'type', 'Machine': 'machine', 'Flags': 'flags'}
-ELF_INVENTORY_REVISION = 14
+ELF_INVENTORY_REVISION = 15
 DYNAMIC_SYMBOL_ROW = re.compile(r'^[ \t]*(\d+):[ \t]+([0-9a-fA-F]+)[ \t]+(0[xX][0-9a-fA-F]+|\d+)[ \t]+(\S+)[ \t]+(<(?:OS|processor) specific>:[ \t]*\d+|\S+)'
                                 r'[ \t]+(\S+)[ \t]+(\S+)(?:[ \t](.*))?$')
 DYNSYM_TYPES = frozenset(('NOTYPE', 'OBJECT', 'FUNC', 'SECTION', 'FILE', 'COMMON', 'TLS', 'IFUNC', 'GNU_IFUNC'))
@@ -638,6 +638,8 @@ def collect_elf(path: Path, virtual: str, tools: Tools, mode: str, *, bounded=Fa
             obj['nm_symbols_raw'] = result['stdout']
     obj['resource_bytes'] = elf_resource_bytes(result['stdout'] if tool else '',obj['size'],
                                               bool(tool and obj['complete'] and not result.get('stderr_truncated')))
+    from .analysis_detail import collect_structure
+    obj['structure']=collect_structure(path,tools,result['stdout'] if tool else '')
     return obj
 
 

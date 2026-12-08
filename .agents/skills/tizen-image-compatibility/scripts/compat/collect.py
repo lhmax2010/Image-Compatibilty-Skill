@@ -13,7 +13,7 @@ import xml.etree.ElementTree as ET
 from typing import Any
 
 from .report_io import evidence_path, open_payload
-from .core import (DEFAULT_CAPTURE_BYTES, VERSION, SCHEMA, Tools, atomic_output, canonical, digest, expected_collectors,
+from .core import (DEFAULT_CAPTURE_BYTES, VERSION, SCHEMA, REPORT_SCHEMA, Tools, atomic_output, canonical, digest, expected_collectors,
                    hash_file, limitation)
 from .elf import ELF_INVENTORY_REVISION, collect_elf, raw_header
 from .images import Image
@@ -91,7 +91,9 @@ def parse_dbus(text: str) -> list[dict[str, Any]]:
 
 def collect(image: Image, name: str, label: str, mode: str, tools: Tools,
             workspace: Path, cache: Path | None = None) -> dict[str, Any]:
-    m: dict[str, Any] = {'schema_version': SCHEMA, 'collector_version': VERSION,
+    from .analysis_detail import checkpoint,finish_image
+    measurement_start=checkpoint(tools)
+    m: dict[str, Any] = {'schema_version': SCHEMA, 'report_schema':REPORT_SCHEMA,'collector_version': VERSION,
         'image': {'name': name, 'source': str(image.source), 'format': image.format,
                   'toolchain': tools.config['comparison'][label + '_toolchain'], 'architecture': [], 'os_version': '', 'kernel_version': ''},
         'tools': tools.versions, 'collection_mode': mode,
@@ -111,7 +113,9 @@ def collect(image: Image, name: str, label: str, mode: str, tools: Tools,
     m['image']['input_evidence_scope'] = input_scope
     if image.format == 'rpm-collection':
         from .rpm_payload import collect_repository
-        return collect_repository(image, m, tools, workspace, mode, collectors)
+        result=collect_repository(image, m, tools, workspace, mode, collectors)
+        finish_image(tools,label,measurement_start)
+        return result
     m['image']['scope'] = 'RUNTIME_ROOTFS'
     elf_jobs = []
     header_failures = []
@@ -267,7 +271,10 @@ def collect(image: Image, name: str, label: str, mode: str, tools: Tools,
                     tools.store_evidence(io.BytesIO(blob), Path(ref).stem)
                 if stamp(path) != before:
                     raise ValueError('ELF source changed during collection')
-                return stored | {'sha256':content_sha256}
+                from .analysis_detail import collect_structure
+                # Restore derived detail into this run, rather than publishing a
+                # cache reference to a file that exists only in an older report.
+                return stored | {'sha256':content_sha256,'structure':collect_structure(path,tools)}
             except (OSError, ValueError):
                 pass
         obj = collect_elf(path, virtual, tools, mode)
@@ -403,4 +410,5 @@ def collect(image: Image, name: str, label: str, mode: str, tools: Tools,
     for key, value in m.items():
         if isinstance(value, list):
             value.sort(key=canonical)
+    finish_image(tools,label,measurement_start)
     return m

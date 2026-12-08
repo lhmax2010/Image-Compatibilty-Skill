@@ -4,7 +4,7 @@ from collections import Counter
 import json
 
 from .artifacts import ArtifactIntegrityError
-from .core import atomic_output
+from .core import atomic_output,REPORT_SCHEMA
 from .elf import dynamic_exports,classified_malformed
 
 
@@ -259,7 +259,13 @@ def make_summary(a, b, result, config, objective=None, reused=False):
     if detail_file := result.get('coverage_details_file'):
         paths[detail_file] = detail_file
     paths.update({'run-summary.json':'run-summary.json','evidence':'evidence/'})
-    summary = {'schema':SCHEMA, 'scope':scope, 'requested_objective':objective, 'objective_completion':completion,
+    summary = {'schema':SCHEMA, 'report_schema':REPORT_SCHEMA,'scope':scope, 'requested_objective':objective, 'objective_completion':completion,
+            'measurements':result.get('measurements',{}),
+            'structure':{side:{'objects':len(manifest['elf_objects']),
+                'by_status':dict(Counter(o.get('structure',{}).get('status','NOT_EXECUTED') for o in manifest['elf_objects'])),
+                'by_reason':dict(Counter(reason for o in manifest['elf_objects']
+                    for reason in o.get('structure',{}).get('reason_codes',[])))}
+                for side,manifest in (('baseline',a),('candidate',b))},
             'execution_status':execution, 'compatibility_status':result['status'], 'coverage_status':coverage,
             'ci_gate_status':result['quality_gate']['status'], 'source_evidence': 'MANIFEST_REUSE' if reused else 'COLLECTED',
             'resource_gate':result.get('resource',{}).get('gate','NOT_CONFIGURED'),

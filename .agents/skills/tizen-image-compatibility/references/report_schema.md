@@ -141,3 +141,13 @@ fields. Compiler-runtime closure counters carry a scope per image.
 `kernel_modules` counts paired module paths, measured version magic and changed
 import CRCs. Missing measurements have separate counters. A module with both
 changes carries both codes in `module_reason_codes`.
+
+## Additive structured analysis 1.4
+
+`report_schema: "1.4"` identifies additive analysis fields. Manifest `schema_version: "1.2"` and compact summary `schema` remain unchanged so existing report readers continue to accept older reports. `ELF_INVENTORY_REVISION = 15` invalidates prior collected-object caches.
+
+An ELF's `structure` field contains status, reason codes, conservative executable kind, counts and a `detail_file` reference. Full sections/program headers, section mappings, dynamic tags and RELR offsets are in `structure/<payload-sha256>.json.gz`. The hash identifies canonical uncompressed JSON. The compressed artifact also has CRC/length/SHA evidence in the artifact ledger. These files are verified and restored on reuse. Structural success never establishes export, ABI or runtime completeness. Partial parsing retains independently observed geometry under `observed` in its detail, without claiming a complete inventory.
+
+Coverage adds `analysis_counts` (D applicable obligations, A obligations with some performed analysis, P confirmed compatible, F confirmed incompatible) and `analysis_rates` (A_over_D, P_over_P_plus_F, P_over_D). Rates are fractions; existing percentage fields retain their original units. Zero denominators and excluded dimensions have null rates. NOT_APPLICABLE obligations are outside D; partial analysis may count toward A without counting toward P or F.
+
+Run-summary `measurements` is keyed by image side and stage. Wall time is the union of active worker intervals; worker_seconds is their sum. `process_peak_rss_bytes` is the Linux process high-water mark, not stage-attributed memory. Measurements are not persisted in reusable manifests. `structure` aggregate counters expose observed status/reasons only; no real-image acceptance is inferred from local fixtures.

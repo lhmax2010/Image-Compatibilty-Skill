@@ -18,6 +18,7 @@ FIXED_ARTIFACTS = ('baseline-manifest.json.gz', 'candidate-manifest.json.gz', 'c
 PLAIN_REPORT_ARTIFACTS = frozenset(('resource-summary.csv','resource-objects.csv','resource-packages.csv',
                                    'resource-partitions.csv','compiler-runtime.csv'))
 INTEGRITY_FILE = 'artifact-integrity.json.gz'
+DETAIL_NAME = re.compile(r'(structure|relocations|functions|symbols)/[a-f0-9]{64}\.json\.gz\Z')
 
 
 def publish_integrity(root, records):
@@ -54,6 +55,7 @@ def load_integrity(root, recorded):
 
 
 def artifact_kind(path):
+    if DETAIL_NAME.fullmatch(path.parent.name+'/'+path.name):return path.parent.name
     if path.name==INTEGRITY_FILE:return 'artifact_integrity'
     if path.name in PLAIN_REPORT_ARTIFACTS:
         return path.stem.replace('-','_')
@@ -226,7 +228,7 @@ def reuse_integrity(manifests):
         recorded = load_integrity(root, recorded)
 
         def recognized(name):
-            return name in FIXED_ARTIFACTS or name in PLAIN_REPORT_ARTIFACTS or (name.startswith('evidence/') and name.endswith('.gz')
+            return DETAIL_NAME.fullmatch(name) or name in FIXED_ARTIFACTS or name in PLAIN_REPORT_ARTIFACTS or (name.startswith('evidence/') and name.endswith('.gz')
                                                and EVIDENCE_NAME.fullmatch(name.removeprefix('evidence/')))
 
         paths = {root / name for name in recorded if recognized(name)}
@@ -235,14 +237,21 @@ def reuse_integrity(manifests):
         if evidence.is_dir() and not evidence.is_symlink():
             paths.update(path for path in evidence.iterdir() if path.is_file()
                          and path.suffix == '.gz' and EVIDENCE_NAME.fullmatch(path.name))
+        for family in ('structure','relocations','functions','symbols'):
+            folder=root/family
+            if folder.is_symlink():raise ArtifactIntegrityError(family,'invalid detail directory')
+            if folder.is_dir():
+                paths.update(p for p in folder.iterdir() if DETAIL_NAME.fullmatch(family+'/'+p.name))
         paths.update(path for path in manifests if path.parent == root and path.suffix == '.gz' and path.is_file())
         for path in sorted(paths):
             relative = path.relative_to(root).as_posix()
             expected = recorded.get(relative)
             if (expected is not None and not isinstance(expected, dict)) or (
-                    path.parent == evidence and (path.is_symlink() or evidence.is_symlink())):
+                    path.parent.name in ('evidence','structure','relocations','functions','symbols')
+                    and (path.is_symlink() or path.parent.is_symlink())):
                 raise ArtifactIntegrityError(artifact_kind(path), 'invalid artifact record or path')
-            payload_sha = path.name.removesuffix('.txt.gz') if relative.startswith('evidence/') else None
+            payload_sha = (path.name.removesuffix('.txt.gz') if relative.startswith('evidence/') else
+                           path.name.removesuffix('.json.gz') if DETAIL_NAME.fullmatch(relative) else None)
             if relative in PLAIN_REPORT_ARTIFACTS:
                 record_report_artifact(path,expected=expected)
             else:

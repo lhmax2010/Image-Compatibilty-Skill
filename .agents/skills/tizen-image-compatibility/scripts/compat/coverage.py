@@ -75,9 +75,14 @@ def summarize(units, excluded=False):
     complete = sum(u['verification'] == 'COMPLETE' for u in applicable)
     compatible = sum(u['status'] in ('IDENTICAL', 'COMPATIBLE') for u in applicable)
     incompatible = sum(u['status'] == 'INCOMPATIBLE' for u in applicable)
+    analyzed=sum(u['verification']!='NOT_EXECUTED' for u in applicable)
     coverage = round(100 * complete / n, 2) if n and not excluded else None
     rate = round(100 * compatible / n, 2) if n and not excluded else None
     return {'excluded': excluded, 'applicable': n, 'verified': complete, 'completely_verified': complete,
+            'analysis_counts':{'D':n,'A':analyzed,'P':compatible,'F':incompatible},
+            'analysis_rates':{'A_over_D':analyzed/n if n and not excluded else None,
+                              'P_over_P_plus_F':compatible/(compatible+incompatible) if compatible+incompatible and not excluded else None,
+                              'P_over_D':compatible/n if n and not excluded else None},
             'partially_verified': sum(u['verification'] == 'PARTIAL' for u in applicable),
             'unexecuted': sum(u['verification'] == 'NOT_EXECUTED' for u in applicable),
             'not_applicable': len(units) - n, 'compatible': compatible, 'confirmed_compatible': compatible,

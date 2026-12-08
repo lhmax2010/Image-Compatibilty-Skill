@@ -24,6 +24,7 @@ from .test_scope import TEST_PATH_PATTERNS
 
 VERSION = (Path(__file__).resolve().parents[2] / 'VERSION').read_text(encoding='ascii').strip()
 SCHEMA = '1.2'
+REPORT_SCHEMA = '1.4'
 DIMENSIONS = ('elf', 'abi', 'api', 'headers', 'linking', 'compiler_runtime', 'kernel',
               'ipc', 'commands', 'filesystem', 'packages', 'services', 'security',
               'runtime', 'hardware', 'network', 'performance')

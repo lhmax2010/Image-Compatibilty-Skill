@@ -186,6 +186,8 @@ def main(argv: list[str] | None = None) -> int:
                                                            (args.baseline_manifest, args.candidate_manifest), (a, b)):
                     from compat.elf import static_exports_from_evidence
                     static_exports_from_evidence(manifest, manifest_path.parent)
+                    from compat.analysis_detail import restore_details
+                    restore_details(manifest,manifest_path.parent,tools)
                     original = manifest_path.parent / 'evidence'
                     if original.is_dir() and not original.is_symlink():
                         for item in original.iterdir():
@@ -324,6 +326,7 @@ def main(argv: list[str] | None = None) -> int:
                     path,kind = output/checkpoint_manifests[side],'collection_manifest'
                 sources[side] = {'kind':kind,'sha256':hash_file(path)}
             result['provenance'] = provenance(started,sources,config,tools)
+            result['measurements']=getattr(tools,'image_measurements',{})
             stage = 'report'
             generate(output, a, b, result, config, objective=args.objective, reused=bool(args.baseline_manifest),
                      tools=tools, checkpoint_manifests=checkpoint_manifests if repo is not None and config['report']['compress_manifests'] else None)

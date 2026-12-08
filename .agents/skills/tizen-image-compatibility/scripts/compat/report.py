@@ -23,7 +23,7 @@ from .test_scope import TestScope
 from .symbol_references import compact_findings
 from .report_text import html_text, markdown_text, runtime_observations
 from .report_io import FINDING_DETAIL_COLUMNS, FINDING_SCOPE_COLUMNS, cell as csv_cell, csv_rows, finding_cells
-from .core import DIMENSIONS, SCHEMA, STATUSES, canonical, expected_collectors, write_json
+from .core import DIMENSIONS, SCHEMA, REPORT_SCHEMA, STATUSES, canonical, expected_collectors, write_json
 
 
 def collector_execution(a, b, config, *, repository=None):
@@ -164,6 +164,7 @@ def build_results(a: dict[str, Any], b: dict[str, Any], findings: list[dict[str,
         'coverage_policy': {'unit': 'baseline component contract; ABI has separate export and type-layout obligations',
                             'coverage_denominator': 'applicable', 'compatibility_denominator': 'applicable',
                             'verified': 'COMPLETE obligations only; outcomes are independent of completeness'}, 'schema_version': SCHEMA, 'direction': 'baseline consumers on candidate',
+        'report_schema':REPORT_SCHEMA,
         'baseline': a['image'], 'candidate': b['image'], 'status': status,
         'verification': 'PARTIAL' if any(c['partially_verified'] for c in coverage.values()) or (any(c['verified'] for c in coverage.values()) and any(c['unexecuted'] for c in coverage.values())) else 'NOT_EXECUTED' if any(c['unexecuted'] for c in coverage.values()) else 'COMPLETE',
         'summary': {'findings': len(findings), 'by_status': {s: counts[s] for s in STATUSES},
