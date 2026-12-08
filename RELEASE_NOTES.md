@@ -1,4 +1,4 @@
-# Tizen Image Compatibility Skill v1.9.0-rc1
+# Tizen Image Compatibility Skill v1.9.0-rc2
 
 Current release family: 1.9.0. See VERSION in the Skill for the exact release identifier.
 
@@ -23,6 +23,11 @@ Static-executable export coverage, constrained-template mangling observations an
 ## 1.7.0
 
 Opt-in snapshot-directory discovery, exact profile pairing, metadata-only plans, verified resumable downloads and the existing static batch handoff. Hardening separates the integrity ledger from the agent summary, isolates pair failures, applies requested-work completion, bounds extraction headers and listings, protects the loopback browser with per-start tokens and validates packaged anchors. This release does not certify product runtime compatibility.
+
+## 1.8.0 final (historical scope only)
+
+Locally seal the accepted system-only static release. Offline tool subprocesses cannot inherit debuginfod endpoints or a shared cache. State the planned later analysis layers and Preview VDFS metadata boundaries explicitly. Publication requires separate PM push approval.
+
 
 ## 1.8.0 candidate scope
 
@@ -50,7 +55,6 @@ Distribute the PM-accepted R17/R18 corrections without changing compatibility fi
 
 Initial demo-tier collection adds bounded section/segment/dynamic and relocation records, explicit target contracts, separate internal symbols and static containers, complete compressed detail CSVs and optional hashed SQLite projection. Large HTML uses offline pages. Earlier finding identities and outcomes remain intact; new observations are attributed separately. Native scale, minimal function/ISA analysis, image-derived loader facts, full content and finding-derived authorized verification follow in later candidates. This local candidate is held until the prior final release baseline is published.
 
-## 1.8.0 final (historical scope only)
+## 1.9.0-rc2 image and function evidence
 
-Locally seal the accepted system-only static release. Offline tool subprocesses cannot inherit debuginfod endpoints or a shared cache. State the planned later analysis layers and Preview VDFS metadata boundaries explicitly. Publication requires separate PM push approval.
-
+New RootFS content and target-only loader facts remain separate from original process environments. Compiler/linker observations do not certify provenance. A trusted host llvm-objdump at least version 14 is optional for bounded function/ISA analysis; missing tools remain NOT_EXECUTED, and unknown hardware or guarded code never becomes a confirmed ISA failure. Detailed files remain available without enhanced indexing. No target program was executed and no product compatibility certification is claimed.

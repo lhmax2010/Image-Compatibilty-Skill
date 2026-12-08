@@ -1,4 +1,4 @@
-# Local v1.9.0-rc1 candidate and historical release acceptance
+# Local v1.9.0-rc2 candidate and historical release acceptance
 
 Current release family: 1.9.0. See VERSION in the Skill for the exact release identifier.
 

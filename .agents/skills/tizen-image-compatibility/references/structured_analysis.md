@@ -16,7 +16,7 @@ GNU/BSD static archives and LLVM bitcode/GCC IR signatures are classified separa
 
 ## Target contracts and finding changes
 
-- `target.page_size`: positive power-of-two base page up to 1 MiB, or null. Only complete candidate structure with a known target can confirm insufficient LOAD alignment.
+- `target.page_size`: positive power-of-two base page up to 1 MiB, or null. Complete candidate geometry and known target page can confirm address/file-offset page incongruence. Small p_align alone is an UNKNOWN observation.
 - `target.glibc`: explicit numeric target loader contract, or null. The maximum version namespace observed in a complete candidate C library is recorded as a **lower bound**. A low namespace alone cannot prove an old loader or absence of a vendor backport.
 - `target.isa`: reserved target-profile data for the next function-analysis stage; not an executed hardware test.
 - `analysis.structure_timeout_seconds`: 60 seconds by default; `analysis.max_readelf_bytes` also bounds byte parsing and tool output. Resource exhaustion produces a named PARTIAL observation.

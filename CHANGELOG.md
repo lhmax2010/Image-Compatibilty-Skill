@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.9.0-rc2
+
+Integrate declared versus observed compiler/linker evidence, image-only loader facts, bounded full-file RootFS hashes and additional content findings. Add bounded explicit-mode host disassembly, strict Build-ID debug fallback, function/ISA inventories, independent CSV/SQLite projections and unverified Function-layer counts. Confirm page failures by actual target-page address/offset congruence and require complete ARM attribute evidence. Preserve original findings and Runtime authorization gates. Native/device acceptance, finding-derived plans and the expanded demo remain pending; this local candidate is held for the separately authorized final baseline.
+
 ## 1.9.0-rc1
 
 Add bounded ELF sections/segments, sectionless dynamic facts, all-machine relocation inventories, separate internal/static-container observations and conservative explicit target contracts. Preserve original findings while appending attributed structural observations. Stream detailed CSVs independently of enhanced indexing, retain full SQLite projections, bound HTML navigation and detail publication, measure collection stages, and expose additive report schema 1.4 and analysis ratios. Function/ISA, image loader/content and finding-derived device plans remain subsequent candidate scope; no target execution or final release is claimed.
