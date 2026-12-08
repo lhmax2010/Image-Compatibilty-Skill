@@ -121,3 +121,12 @@ class StructuredComparisonTests(Environment):
         reconcile_repository(repo,rows)
         self.assertEqual(repo['packages'][0]['finding_ids'],['old-observation']+[r['id'] for r in rows])
         self.assertTrue(all(r['package_ids']==['RP-demo'] for r in rows))
+
+    def test_arm_attribute_conflict_without_complete_collection_stays_unknown(self):
+        a,b=self.obj(),self.obj()
+        a['arm_attributes']={'Tag_ABI_enum_size':'int'}
+        b['arm_attributes']={'Tag_ABI_enum_size':'small'}
+        b['complete']=False
+        rows=self.compare(a,b)
+        self.assertFalse(any(r['status']=='INCOMPATIBLE' for r in rows))
+        self.assertTrue(any(r['reason_code']=='ARM_ATTRIBUTE_EVIDENCE_INCOMPLETE' for r in rows))

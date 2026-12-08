@@ -174,7 +174,9 @@ def arm_changes(old,new):
         before,after=(a.get(key) for a in attrs)
         if before==after:continue
         reason='ARM_ATTRIBUTE_CHANGED';status='UNKNOWN';severity='MEDIUM'
-        if before is None or after is None:reason='ARM_ATTRIBUTE_EVIDENCE_INCOMPLETE'
+        if before is None or after is None or not all(o.get('complete') is True and
+                o.get('arch_attributes_status')!='NOT_VERIFIED' for o in (old,new)):
+            reason='ARM_ATTRIBUTE_EVIDENCE_INCOMPLETE'
         elif key in ARM_EXACT and before in ARM_EXACT[key] and after in ARM_EXACT[key]:
             reason='ARM_ABI_REPRESENTATION_CHANGED';status='INCOMPATIBLE';severity='HIGH'
         yield reason,key,before,after,status,severity

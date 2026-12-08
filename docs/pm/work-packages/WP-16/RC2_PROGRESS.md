@@ -17,3 +17,7 @@ There is no rc2 package yet. Toolchain, loader and function helpers are not yet 
 ## Whole-rootfs content prerequisite
 
 Five additional reproduce-first controls now exercise bounded paged hashing, numeric byte limits, unreadable inputs, descriptor-confined traversal with no symlink escape, and additive added/changed/type/move-candidate observations. Existing input bytes and modes remain unchanged. Worker futures are bounded and released as they are consumed. Missing content or path evidence remains UNKNOWN and cannot prove removal. This helper is not yet integrated into the image workflow, reuse or report/index projection; those are still required before rc2 acceptance.
+
+## New ARM collection-boundary regression
+
+A new negative control showed that explicit enum strings in an incomplete readelf observation could still trigger the new structured-stage representation conflict. The production gate now requires complete object collection and no explicit unverified architecture-attributes receipt before confirming this new conflict. Otherwise it emits ARM_ATTRIBUTE_EVIDENCE_INCOMPLETE / UNKNOWN. The twelve structured-comparison controls pass, including complete-pair true conflicts. The sealed local rc1 archive is retained as prior test evidence, not a publication-ready replacement for this correction. Include the fix in the next candidate; no original baseline detector or historic report is changed.
