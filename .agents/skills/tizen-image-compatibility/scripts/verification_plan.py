@@ -35,18 +35,45 @@ def document(path):return decode(payload(path))
 
 def main(argv=None):
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('phase',choices=('show','run','ingest'))
+    parser.add_argument('phase',choices=('show','run','ingest','export-exchange','ingest-exchange'))
     parser.add_argument('--report',required=True,type=Path)
     parser.add_argument('--plan-id')
     parser.add_argument('--config',type=Path)
     parser.add_argument('--receipt',type=Path)
+    parser.add_argument('--exchange',type=Path)
+    parser.add_argument('--results',type=Path)
+    parser.add_argument('--previous',type=Path)
     parser.add_argument('--review',type=Path)
     parser.add_argument('--output',type=Path)
     flag=parser.add_mutually_exclusive_group()
     flag.add_argument('--execute',action='store_true');flag.add_argument('--admit',action='store_true')
     args=parser.parse_args(argv)
     try:
-        root=args.report.resolve();summary=document(root/'verification-plans.json')
+        root=args.report.resolve()
+        if args.phase in ('export-exchange','ingest-exchange'):
+            from compat.plan_exchange import export_report,load_document,save_block,print_block,ingest_exchange,save_validation
+            from compat.report_io import csv_reader
+            if args.execute or args.admit:raise InputError('Device dispatch cannot apply to exchange I/O')
+            if args.output is None:raise InputError('Exchange output required')
+            output=args.output.resolve()
+            for source in (root,*[p.resolve() for p in (args.exchange,args.results,args.previous) if p]):
+                if source==output or source in output.parents or output in source.parents:
+                    raise InputError('Exchange output overlaps input')
+            output.mkdir(parents=True,exist_ok=False,mode=0o700)
+            if args.phase=='export-exchange':
+                value=export_report(root);save_block(output/'plan-exchange.json',value);print_block(value);return 0
+            if args.exchange is None or args.results is None:raise InputError('Exchange and results required')
+            plan=load_document(args.exchange);results=load_document(args.results)
+            expected=export_report(root)
+            if any(plan.get(key)!=expected.get(key) for key in ('plan_sha256','report_run_id','image_binding','target_arch','deferred_items')):
+                raise InputError('Exchange does not belong to this report')
+            previous=load_document(args.previous,limit=16*1024**2) if args.previous else None
+            with (root/'findings.csv').open(newline='') as stream:
+                value=ingest_exchange(plan,results,csv_reader(stream),previous=previous)
+            save_validation(output,value)
+            print(json.dumps({'schema':value['schema'],'totals':value['totals'],'formal_compatibility':'UNKNOWN'},sort_keys=True))
+            return 0
+        summary=document(root/'verification-plans.json')
         if args.phase=='show' and args.plan_id is None:
             print(json.dumps({key:summary.get(key) for key in ('schema','status','counts','reason_codes','target_executions')},sort_keys=True))
             return 0
@@ -83,7 +110,7 @@ def main(argv=None):
         print(json.dumps(result,sort_keys=True))
         return 0 if result['state']=='NOT_EXECUTED' else 3
     except (InputError,OSError,ValueError,KeyError,TypeError) as error:
-        print('Verification plan error: '+str(error),file=sys.stderr);return 3
+        print('Verification plan error: '+type(error).__name__,file=sys.stderr);return 3
 
 
 if __name__=='__main__':raise SystemExit(main())

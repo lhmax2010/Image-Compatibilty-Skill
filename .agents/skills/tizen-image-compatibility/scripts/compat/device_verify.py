@@ -1,0 +1,166 @@
+"""Owner-gated read-only evidence. No discovery, deployment, or target execution."""
+import base64,datetime as dt,json,os,re,time
+from collections import Counter
+from pathlib import Path
+from . import device_protocol as wire
+from .core import canonical,digest,write_json
+from .plan_exchange import validate_plan,validate_results,block_sha,is_hash,require,REASONS,save_block
+from .sdb_runtime import safe_path,section_values,SdbRuntimeError
+
+
+def authorize(plan,pin,auth,now=None):
+    require(pin==block_sha(plan),'AUTHORIZATION_PLAN_MISMATCH')
+    if auth is None:raise ValueError('AUTHORIZATION_MISSING')
+    require(isinstance(auth,dict) and auth.get('schema')=='device-authorization/1','AUTHORIZATION_INVALID')
+    require(auth.get('plan_sha256')==plan['plan_sha256'] and auth.get('exchange_sha256')==pin,'AUTHORIZATION_PLAN_MISMATCH')
+    try:expires=dt.datetime.fromisoformat(auth['expires_utc'].replace('Z','+00:00'))
+    except (ValueError,KeyError,TypeError):raise ValueError('AUTHORIZATION_INVALID')
+    require(expires.tzinfo is not None and expires>(now or dt.datetime.now(dt.timezone.utc)),'AUTHORIZATION_EXPIRED')
+    require(auth.get('signed_by')=='OWNER' and is_hash(auth.get('device_fingerprint_sha256')),'AUTHORIZATION_INVALID')
+    require(isinstance(auth.get('sdb_serial'),str) and re.fullmatch(r'[A-Za-z0-9._:+-]{1,256}',auth['sdb_serial']),'AUTHORIZATION_INVALID')
+    require(isinstance(auth.get('build_id'),str) and re.fullmatch(r'[A-Za-z0-9._+-]{1,512}',auth['build_id']),'AUTHORIZATION_INVALID')
+    require(auth.get('fingerprint_source','CPUINFO_SERIAL') in ('CPUINFO_SERIAL','MACHINE_ID','SDB_SERIAL'),'AUTHORIZATION_INVALID')
+    allowed=auth.get('allowed_test_types')
+    require(isinstance(allowed,list) and allowed and set(allowed)<={'CPU_FEATURES','FILE_IDENTITY','LOADER_RESOLVE'},'AUTHORIZATION_INVALID')
+    for key,default,high in (('per_test_timeout_seconds',10,60),('total_timeout_minutes',30,30)):
+        require(type(auth.get(key,default)) is int and 1<=auth.get(key,default)<=high,'AUTHORIZATION_INVALID')
+    roots=auth.get('device_root_allowlist',['/usr/lib','/lib','/usr/bin','/usr/apps','/opt/usr/lib'])
+    require(isinstance(roots,list) and 1<=len(roots)<=16 and all(safe_path(p) and p!='/' for p in roots),'AUTHORIZATION_INVALID')
+    require(plan['target_arch'] in ('armv7l','aarch64'),'IDENTITY_UNAVAILABLE')
+    builds=plan['image_binding'];checksum=digest(auth['build_id'].encode())
+    # If both sides have the same build, use the requested side only as an
+    # observation scope; no cross-image conclusion follows from that ambiguity.
+    sides=[s.upper() for s in ('candidate','baseline') if builds[s+'_build_id_sha256']==checksum]
+    require(sides,'IMAGE_MISMATCH')
+    side=sides[0]
+    require(is_hash(builds[side.lower()+'_loader_sha256']),'IDENTITY_UNAVAILABLE')
+    return side
+
+
+def private_write(path,value):
+    path=Path(path)
+    fd=os.open(path,os.O_WRONLY|os.O_CREAT|os.O_EXCL|os.O_NOFOLLOW,0o600)
+    with os.fdopen(fd,'w') as stream:json.dump(value,stream,sort_keys=True);stream.write('\n')
+
+
+def classify_loader(text,returncode):
+    """Classify recorded/fake trace only; production never invokes a target loader."""
+    if returncode in (124,137,143):return 'TIMEOUT','INCONCLUSIVE'
+    lower=text.lower()
+    if 'undefined symbol' in lower:return 'UNDEFINED_SYMBOL','REPRODUCED'
+    if 'version' in lower and 'not found' in lower:return 'VERSION_NOT_FOUND','REPRODUCED'
+    if 'cannot open shared object file' in lower or 'library not found' in lower:return 'LIB_NOT_FOUND','REPRODUCED'
+    if any(s in lower for s in ('unsupported dynamic tag','unsupported relocation','textrel denied','relr not supported')):
+        return 'LOADER_REJECTED','REPRODUCED'
+    if returncode==0 and not text.strip():return 'RESOLVED_ALL','NOT_REPRODUCED'
+    return 'UNCLASSIFIED','INCONCLUSIVE'
+
+
+def cpu_features(text,arch,required):
+    try:
+        values=section_values(text);cpu=base64.b64decode(values['CPUINFO'],validate=True).decode()
+        data=base64.b64decode(values['AUXV'],validate=True).decode();words=[int(x) for x in data.split()]
+        require(cpu and 2<=len(words)<=1024 and len(words)%2==0)
+        aux={};ended=False
+        for tag,value in zip(words[::2],words[1::2]):
+            if tag==0:ended=True;break
+            require(tag not in aux and min(tag,value)>=0);aux[tag]=value
+        require(ended and 16 in aux)
+        h,h2=aux[16],aux.get(26)
+        if arch=='armv7l':
+            facts={'IDIV':bool(h&(1<<17)) and bool(h&(1<<18)), 'NEON':bool(h&(1<<12)), 'VFPV4':bool(h&(1<<16)),
+                'CRYPTO':None if h2 is None else bool(h2&1 and h2&(1<<2) and h2&(1<<3)),
+                'CRC':None if h2 is None else bool(h2&(1<<4))}
+        else:facts={'IDIV':True,'NEON':bool(h&2),'VFPV4':bool(h&1),'CRYPTO':bool(h&(1<<3) and h&(1<<5) and h&(1<<6)),'CRC':bool(h&(1<<7))}
+        require(required and all(facts.get(k) is not None for k in required))
+        return ('FEATURE_PRESENT','NOT_REPRODUCED') if all(facts[k] for k in required) else ('FEATURE_ABSENT','REPRODUCED')
+    except (ValueError,KeyError,UnicodeError):return 'UNCLASSIFIED','INCONCLUSIVE'
+
+
+def run_device(plan,pin,authorization,output,*,phase,transport=None,factory=None):
+    validate_plan(plan);require(phase in ('admit','execute'))
+    output=Path(output);output.mkdir(parents=True,exist_ok=False,mode=0o700)
+    raw=output/'raw.private';raw.mkdir(mode=0o700)
+    value={'schema':'device-results/1','plan_sha256':plan['plan_sha256'],'exchange_sha256':block_sha(plan),
+        'device_fingerprint_sha256':None,'build_id_sha256':None,'side':'UNKNOWN','phase':phase.upper(),
+        'evidence_source':'NOT_CONTACTED','items':[],'totals':{},'reason_counts':{},'multiple_matches':0}
+    start=time.monotonic();capture=0;binding=None;resolved={};reason=None
+    def call(op,*args):
+        nonlocal capture
+        authorize(plan,pin,authorization)
+        require(time.monotonic()-start<authorization.get('total_timeout_minutes',30)*60,'TOTAL_TIME_BUDGET')
+        response=transport.shell(op,*args,timeout=authorization.get('per_test_timeout_seconds',10)+3)
+        capture+=1;private_write(raw/(str(capture)+'.private.json'),{'operation':wire.name(op),'returncode':response.returncode,'text':response.text})
+        require(response.returncode==0,'TRANSPORT_TIMEOUT' if response.returncode in (124,137,143) else 'TRANSPORT_ERROR')
+        fields=section_values(response.text)
+        if binding:require((fields.get('BOOT'),fields.get('UID'))==binding,'IMAGE_MISMATCH')
+        return response.text,fields
+    try:
+        side=authorize(plan,pin,authorization);value['side']=side
+        if transport is None:
+            require(factory is not None,'TRANSPORT_ERROR');transport=factory(authorization,raw)
+        value['evidence_source']='SYNTHETIC' if getattr(transport,'synthetic',False) else 'SDB_OBSERVATION_UNATTESTED'
+        auth=authorization;fingerprint_source=auth.get('fingerprint_source','CPUINFO_SERIAL')
+        loader=auth.get('loader_path','/lib/ld-linux.so.3' if plan['target_arch']=='armv7l' else '/lib/ld-linux-aarch64.so.1')
+        require(safe_path(loader),'AUTHORIZATION_INVALID')
+        _,fields=call(wire.ADMIT,plan['target_arch'],fingerprint_source,auth['build_id'],loader)
+        actual=digest(auth['sdb_serial'].encode()) if fingerprint_source=='SDB_SERIAL' else fields.get('DEVICE')
+        require(fields.get('ARCH')==plan['target_arch'] and fields.get('BUILD')==auth['build_id']
+            and actual==auth['device_fingerprint_sha256']
+            and fields.get('LOADER')==plan['image_binding'][side.lower()+'_loader_sha256']
+            and re.fullmatch(r'[1-9][0-9]*',fields.get('UID',''))
+            and re.fullmatch(r'[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}',fields.get('BOOT',''))
+            and re.fullmatch(r'0+',fields.get('CAPS','')),'IMAGE_MISMATCH')
+        binding=fields['BOOT'],fields['UID'];value['device_fingerprint_sha256']=actual;value['build_id_sha256']=digest(auth['build_id'].encode())
+        sizes={i['target_size'] for i in plan['items'] if type(i['target_size']) is int and i['target_sha256']}
+        targets={i['target_sha256'] for i in plan['items']};matches={}
+        for root in sorted(set(auth.get('device_root_allowlist',['/usr/lib','/lib','/usr/bin','/usr/apps','/opt/usr/lib']))):
+            for size in sorted(sizes):
+                text,_=call(wire.INVENTORY,*binding,root,size,auth.get('per_test_timeout_seconds',10))
+                for line in text.splitlines():
+                    if not line.startswith('ENTRY|'):continue
+                    _,sha,number,encoded=line.split('|',3)
+                    path=base64.b64decode(encoded,validate=True).decode()
+                    require(is_hash(sha) and number==str(size) and safe_path(path),'TRANSPORT_ERROR')
+                    # An alias root is permitted only within the explicit set of
+                    # authorized directories, never an arbitrary symlink escape.
+                    require(any(path==r or path.startswith(r.rstrip('/')+'/') for r in auth.get('device_root_allowlist',['/usr/lib','/lib','/usr/bin','/usr/apps','/opt/usr/lib'])),'TRANSPORT_ERROR')
+                    if sha in targets:matches.setdefault(sha,set()).add(path)
+        resolved={sha:sorted(paths)[0] for sha,paths in matches.items()};value['multiple_matches']=sum(len(paths)-1 for paths in matches.values())
+    except (ValueError,SdbRuntimeError,OSError,KeyError,TypeError,UnicodeError) as exc:
+        code=getattr(exc,'code',str(exc))
+        reason=code if code in REASONS else 'TRANSPORT_TIMEOUT' if code=='TRANSPORT_TIMEOUT' else 'TRANSPORT_ERROR'
+    private_write(output/'resolve.private.json',resolved)
+    for item in plan['items']:
+        begin=time.monotonic();why=reason;state='NOT_EXECUTED';oracle='NOT_EXECUTED';first=capture
+        try:
+            if why:raise ValueError(why)
+            if item['side']!=value['side'] and plan['image_binding']['candidate_build_id_sha256']!=plan['image_binding']['baseline_build_id_sha256']:
+                raise ValueError('BASELINE_OBSERVATION_ONLY')
+            if item['test_type'] not in authorization['allowed_test_types']:raise ValueError('TEST_TYPE_NOT_AUTHORIZED')
+            path=resolved.get(item['target_sha256'])
+            if path is None:raise ValueError('TARGET_NOT_ON_DEVICE')
+            if phase=='admit':raise ValueError('ADMISSION_ONLY')
+            _,fields=call(wire.IDENTITY,*binding,path)
+            require(fields.get('SHA')==item['target_sha256'] and fields.get('SIZE')==str(item['target_size']),'TARGET_CHANGED')
+            if item['test_type']=='FILE_IDENTITY':oracle,state='IDENTITY_MATCH','NOT_REPRODUCED';why='OBSERVATION_ONLY'
+            elif item['test_type']=='CPU_FEATURES':
+                text,_=call(wire.CPU,*binding,plan['target_arch'])
+                oracle,state=cpu_features(text,plan['target_arch'],item['expected']['required_features'])
+                why='CPU_EVIDENCE_INCOMPLETE' if state=='INCONCLUSIVE' else 'AUTHORIZED_OBSERVATION'
+            else:
+                # LD_TRACE with eager relocation can execute IFUNC/IRELATIVE or
+                # audit/dependency code. No unreviewed loader is ever invoked.
+                raise ValueError('TARGET_CODE_NONEXECUTION_UNPROVEN')
+        except (ValueError,SdbRuntimeError,OSError,KeyError,TypeError,UnicodeError) as exc:
+            code=getattr(exc,'code',str(exc));why=code if code in REASONS else 'TRANSPORT_ERROR'
+            if why in ('TRANSPORT_TIMEOUT','TRANSPORT_ERROR','TOTAL_TIME_BUDGET'):
+                state='INCONCLUSIVE';oracle='TIMEOUT' if why in ('TRANSPORT_TIMEOUT','TOTAL_TIME_BUDGET') else 'UNCLASSIFIED'
+        hashes=[]
+        for n in range(first+1,capture+1):hashes.append(digest((raw/(str(n)+'.private.json')).read_bytes()))
+        value['items'].append({'plan_id':item['plan_id'],'status':state,'oracle_code':oracle,
+            'reason_code':why or 'OBSERVATION_ONLY','duration_ms':min(3600000,int((time.monotonic()-begin)*1000)),
+            'evidence_sha256':digest(canonical({'records':hashes,'reason':why}).encode())})
+    value['totals']=dict(Counter(i['status'] for i in value['items']));value['reason_counts']=dict(Counter(i['reason_code'] for i in value['items']))
+    validate_results(value,plan);save_block(output/'device-results.json',value)
+    return value

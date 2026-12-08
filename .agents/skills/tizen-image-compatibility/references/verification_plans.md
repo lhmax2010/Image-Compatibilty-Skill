@@ -35,3 +35,32 @@ An unreviewed receipt remains POTENTIAL_RISK. A controller claiming cleanup succ
 The current SDB observer does not by itself establish the formal independent target-process guarantee. Its existing NOT_VERIFIED boundary is retained. The new `tizen-reviewed-target-exit/1` format is an owner-reviewed import contract, not a new trusted producer, signature scheme or automatic proof of authenticity. Hashes prove data identity only. The owner must verify the independent evidence source; an agent must not manufacture an approval ledger from a controller's assertions.
 
 REPRODUCED / NOT_REPRODUCED are explicitly reviewed observations within the recorded device build/Profile, not product compatibility states. Formal compatibility stays UNKNOWN, even after such an observation. No real device or target program is run by the synthetic protocol tests. Without an authorized target and independently trusted proof, plans remain NOT_EXECUTED or imported observations remain POTENTIAL_RISK.
+
+## Split-host hash-only exchange
+
+The static-analysis host and authorized work machine can exchange canonical blocks without component, package, symbol, version or path names. `plan-exchange/1` includes image/loader digests, at most forty severity-ordered items and an overflow count. Compact text is bounded to sixteen KiB. Unknown identity remains null and blocks device admission. The item-list digest and complete block digest have different purposes: the external owner allowlist must pin both. Only schema literals contain a slash; remaining strings are strict codes, timestamps or hashes.
+
+Static host:
+
+```bash
+python3 "$SKILL/scripts/verification_plan.py" export-exchange --report report --output exchange
+```
+
+Owner-authorized work machine, after separate conversation consent and a private owner-provided mode-0600 allowlist:
+
+```bash
+python3 "$SKILL/scripts/device_verify.py" admit --plan plan-exchange.json --plan-sha256 COMPLETE_BLOCK_SHA --authorization owner.private.json --output admission
+python3 "$SKILL/scripts/device_verify.py" execute --plan plan-exchange.json --plan-sha256 COMPLETE_BLOCK_SHA --authorization owner.private.json --output observation
+```
+
+Static host after the owner returns the results:
+
+```bash
+python3 "$SKILL/scripts/verification_plan.py" ingest-exchange --report report --exchange exchange/plan-exchange.json --results device-results.json --output observed-report
+```
+
+Export/results stdout is exactly one canonical block and its SHA256. Device serials, paths and raw output stay in private local files; matching uses target size followed by SHA256, never a pasted path. Admission accepts the plan architecture and explicit fingerprint source without writable staging, a user manager or cgroup access. Legacy staged Runtime admission remains unchanged. Authorization here is an external owner allowlist, not a cryptographic signature or proof of conversation consent; agents must never create one to authorize themselves.
+
+`CPU_FEATURES` and `FILE_IDENTITY` use fixed read-only operations; every observation checks target identity first. Missing, changed, inaccessible or ambiguous evidence never becomes a pass. The sidecar reports device observations separately from original static compatibility. Original report JSON/CSV, IDs and statuses remain byte-for-byte unchanged. The derived report attaches `verification_status`, bounded history and evidence scope by the hash of the original ID. Fake transport results are marked SYNTHETIC_ONLY. Live observations remain UNATTESTED_DEVICE_OBSERVATION, not DEVICE_REPRODUCED, until an independently trusted owner review protocol is established. Hashes establish data identity only.
+
+`LOADER_RESOLVE` trace classification is fixture-tested, but actual loader dispatch is intentionally NOT_EXECUTED / TARGET_CODE_NONEXECUTION_UNPROVEN. Eager trace/relocation can invoke resolvers, audit modules or other target code, so it cannot satisfy the no-target-execution boundary merely by setting trace variables. No loader, constructor, main, target probe or private DSO is invoked by this entry. This conservative limitation needs PM review before real loader tests. Independent formal Runtime supervision remains unchanged.

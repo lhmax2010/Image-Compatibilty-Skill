@@ -1,0 +1,32 @@
+{
+  "schema": "device-authorization/1",
+  "sdb_serial": "<OWNER_PINNED_SDB_SERIAL>",
+  "device_fingerprint_sha256": "<OWNER_PINNED_64_HEX_FINGERPRINT>",
+  "fingerprint_source": "<CPUINFO_SERIAL_OR_MACHINE_ID_OR_SDB_SERIAL>",
+  "build_id": "<EXACT_OWNER_APPROVED_BUILD_VALUE>",
+  "plan_sha256": "<ITEM_LIST_64_HEX_DIGEST>",
+  "exchange_sha256": "<COMPLETE_CANONICAL_BLOCK_64_HEX_DIGEST>",
+  "allowed_test_types": ["<OWNER_APPROVED_READ_ONLY_TYPE>"],
+  "device_root_allowlist": ["<OWNER_APPROVED_ABSOLUTE_SCAN_DIRECTORY>"],
+  "loader_path": "<OWNER_APPROVED_ABSOLUTE_LOADER_PATH>",
+  "per_test_timeout_seconds": 10,
+  "total_timeout_minutes": 30,
+  "expires_utc": "<OWNER_APPROVED_UTC_EXPIRY>",
+  "signed_by": "<OWNER_ROLE>",
+  "_field_help": {
+    "schema": "Exact protocol identifier; this placeholder template is not authorization.",
+    "sdb_serial": "One existing authorized connection, never discovery; local/private only.",
+    "device_fingerprint_sha256": "Digest under the selected fingerprint source; exact admission pin.",
+    "fingerprint_source": "Choose CPUINFO_SERIAL, MACHINE_ID or host-side SDB_SERIAL hashing.",
+    "build_id": "Exact observed release value; must hash to one side of the exchange.",
+    "plan_sha256": "Canonical item-list hash from the plan header.",
+    "exchange_sha256": "Canonical complete plan block hash printed by export; also binds header and image pins.",
+    "allowed_test_types": "Explicit subset of CPU_FEATURES, FILE_IDENTITY, LOADER_RESOLVE; loader execution remains safety-blocked.",
+    "device_root_allowlist": "Only these absolute directories may be scanned; no root-wide scan.",
+    "loader_path": "Readonly loader hashing only; no direct loader invocation.",
+    "per_test_timeout_seconds": "Positive integer, maximum sixty; remote inventory and local transport bounded.",
+    "total_timeout_minutes": "Positive integer, maximum thirty; no unlimited scan.",
+    "expires_utc": "Timezone-aware UTC timestamp; expired files cannot contact the device.",
+    "signed_by": "Owner role after manual approval, not a cryptographic signature. Existing conversation consent is separately mandatory."
+  }
+}
