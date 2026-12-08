@@ -255,7 +255,7 @@ def collect(image: Image, name: str, label: str, mode: str, tools: Tools,
     def collect_content(path, virtual, before, content_sha256):
         cap = tools.config['analysis']['max_readelf_bytes']
         key = digest(canonical([VERSION, CACHE_REVISION, ELF_INVENTORY_REVISION, cap, mode, virtual, content_sha256,
-                                tools.config.get('target',{}).get('page_size'),tools.config['analysis']['structure_timeout_seconds'],
+                                tools.config.get('target',{}).get('page_size'),tools.config['analysis']['structure_timeout_seconds'],tools.config['analysis']['max_text_bytes'],
                                 tools.versions.get('readelf'), tools.versions.get('nm')]).encode())
         cache_file = cache / (key + '.json') if cache else None
         if cache_file:
@@ -355,6 +355,8 @@ def collect(image: Image, name: str, label: str, mode: str, tools: Tools,
         m['capabilities'].append({'dimension': 'hardware', 'status': 'NOT_APPLICABLE', 'reason': 'No multimedia userspace interface detected; physical hardware presence is unknown.'})
     else:
         m['limitations'].append(limitation('hardware', 'Driver/codec inventory does not establish device behavior or hardware acceleration.'))
+    from .build_evidence import collect_image
+    m['build_evidence']=collect_image(image,m,tools)
     m['loader_environment'] = tools.config['loader']['environments'].get(label, {})
     m['loader_configuration'] = [x for x in m['configurations'] if x['path'] == '/etc/ld.so.conf' or x['path'].startswith('/etc/ld.so.conf.d/')]
     scope_complete = all(input_scope[key] != 'NOT_RESTORED' for key in ('paths', 'file_contents'))

@@ -173,6 +173,8 @@ class Store:
         path = manifest_path(self.source / (side + '-manifest.json'))
         metadata, sha = ReportStream(path, arrays, {('sdk_package_manifest',)}, record, self.check).read()
         self.manifests[side] = metadata
+        from .structured_report import image_build_objects,index_object
+        for scope,obj in image_build_objects(metadata):index_object(self,side,scope,obj)
         self.source_hashes[path.name] = sha
         for scope in ('runtime', 'sdk'):
             buckets = defaultdict(list)

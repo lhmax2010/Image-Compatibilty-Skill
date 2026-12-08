@@ -133,7 +133,7 @@ def collect_structure(path,tools,readelf_text=''):
 def restore_details(manifest,source,tools):
     """Restore only fixed-family content hashes, never paths from image data."""
     for obj in manifest.get('elf_objects',[]):
-        for key in ('structure','relocations','symtab','functions'):
+        for key in ('structure','relocations','symtab','functions','build_evidence'):
             record=obj.get(key,{})
             if not isinstance(record,dict):raise ValueError('Invalid analysis summary')
             ref=record.get('detail_file')
@@ -158,6 +158,8 @@ def restore_details(manifest,source,tools):
             tools.artifact_integrity[ref]=verify_gzip(folder/filename,payload_sha256=filename.removesuffix('.json.gz'))
     for nested in ('sdk_package_manifest',):
         if manifest.get(nested):restore_details(manifest[nested],source,tools)
+    if manifest.get('build_evidence',{}).get('detail_file'):
+        restore_details({'elf_objects':[{'structure':manifest['build_evidence']}]},source,tools)
     for record in manifest.get('object_formats',[]):
         if not isinstance(record,dict):raise ValueError('Invalid container summary')
         restore_details({'elf_objects':[{'structure':record}]},source,tools)
@@ -177,7 +179,7 @@ def read_detail(root,ref,*,limit=128*1024**2):
 
 
 def detail_references(obj):
-    for kind in ('structure','symtab','relocations','functions'):
+    for kind in ('structure','symtab','relocations','functions','build_evidence'):
         record=obj.get(kind,{})
         if not isinstance(record,dict):raise ValueError('Invalid analysis summary')
         ref=record.get('detail_file')

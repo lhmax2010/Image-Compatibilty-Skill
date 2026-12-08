@@ -298,6 +298,9 @@ def main(argv: list[str] | None = None) -> int:
             runtime, runtime_rows, runtime_findings = runtime_summary(a,b,config,repo,test_scope)
             from compat.structured_compare import compare_structured,reconcile_repository
             new_observations=compare_structured(a,b,config,output,repository=repo,test_scope=test_scope)
+            from compat.build_evidence import compare_build
+            build_observations,build_findings=compare_build(a,b)
+            new_observations.extend(build_findings)
             findings = finalize(findings + runtime_findings + new_observations, config, test_scope)
             if repo is not None:reconcile_repository(repo,findings)
             a['cross_matrix'] = b['cross_matrix'] = matrix
@@ -307,6 +310,7 @@ def main(argv: list[str] | None = None) -> int:
                 result['kernel_modules'] = modules
             if image_reqs is not None:
                 result['image_requirements'] = image_reqs
+            result['build_evidence']=build_observations
             result['review'] = review.summary(findings)
             result['compiler_runtime_summary'] = runtime
             result['_runtime_rows'] = runtime_rows

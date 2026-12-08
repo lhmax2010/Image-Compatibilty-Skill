@@ -2,6 +2,7 @@
 from collections import Counter,defaultdict
 import csv
 import io
+from itertools import chain
 
 from .analysis_detail import read_detail
 from .artifacts import write_gzip
@@ -9,7 +10,8 @@ from .report_io import cell,digest
 
 # Full detail records remain local; names never become filesystem components.
 TABLES={'structure':(('sections','sections'),('segments','program_headers'),('dynamic','dynamic.entries')),
-        'relocations':(('relocations','records'),),'symtab':(('internal-symbols','symbols'),)}
+        'relocations':(('relocations','records'),),'symtab':(('internal-symbols','symbols'),),
+        'build_evidence':(('build-evidence','records'),)}
 COLUMNS=('side','scope','object_path','package_id','source_sha256','detail_file','collection_status','index','record')
 
 
@@ -31,7 +33,10 @@ def projection(manifest,side,root,kind,table,check=lambda:None):
     owners=defaultdict(set)
     for archive in (manifest.get('repository') or {}).get('archives',[]):
         for path in archive.get('objects',[]):owners[path].add(archive['id'])
-    for scope,obj in objects(manifest):
+    selected=objects(manifest)
+    if kind=='build_evidence':
+        selected=chain(selected,image_build_objects(manifest))
+    for scope,obj in selected:
         summary=obj.get(kind,{})
         if not summary.get('detail_file'):continue
         detail=read_detail(root,summary['detail_file']);check()
@@ -87,7 +92,9 @@ def package_summary(a,b):
 def write_csvs(output,a,b,artifacts=None,*,findings=()):
     counts={}
     for kind,tables in TABLES.items():
-        if not any(obj.get(kind,{}).get('detail_file') for m in (a,b) for _,obj in objects(m)):continue
+        targets=(obj for m in (a,b) for _,obj in objects(m))
+        if kind=='build_evidence':targets=chain(targets,(obj for m in (a,b) for _,obj in image_build_objects(m)))
+        if not any(obj.get(kind,{}).get('detail_file') for obj in targets):continue
         for name,table in tables:
             filename='structure-'+name+'.csv.gz'
             def rows():
@@ -168,3 +175,10 @@ def index_container(store,side,scope,record):
         store.db.execute('INSERT INTO analysis_records VALUES(?,?,?,?,?,?,?)',
             (side,scope,record['path'],kind,index,pack(row),digest(row)))
         store.check()
+
+
+def image_build_objects(manifest):
+    for scope,m in (('image',manifest),('sdk-image',manifest.get('sdk_package_manifest') or {})):
+        record=m.get('build_evidence') or {}
+        if not isinstance(record,dict):raise ValueError('Invalid image build summary')
+        if record.get('detail_file'):yield scope,{'path':'/','build_evidence':record}

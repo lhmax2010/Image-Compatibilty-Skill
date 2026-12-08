@@ -202,6 +202,8 @@ def generate(output: Path, a: dict[str, Any], b: dict[str, Any], results: dict[s
     report = config['report']
     from . import report_paging
     paged=bool(report['html'] and report_paging.required(results))
+    from .build_evidence import render_summary
+    build_rows=render_summary(results['build_evidence']) if results.get('build_evidence') else []
     artifacts = tools.artifact_integrity if tools is not None else None
     resource_detail = results.pop('_resource_detail',{})
     runtime_rows = results.pop('_runtime_rows',())
@@ -370,6 +372,8 @@ def generate(output: Path, a: dict[str, Any], b: dict[str, Any], results: dict[s
                 lines += ['### '+heading,'','| '+' | '.join(columns)+' |','| '+' | '.join('---' for _ in columns)+' |']
                 lines += ['| '+' | '.join(markdown_text(value).replace('|','&#124;').replace('\n',' ') for value in row)+' |'
                           for row in rows]+['']
+        if build_rows:
+            lines += ['## Build evidence and comparability','',*('- '+label+': '+markdown_text(value) for label,value in build_rows),'']
         if results.get('structure_files'):
             lines += ['## Structured ELF detail','',*('- ['+name+']('+name+') — '+str(count)+' records'
                 for name,count in sorted(results['structure_files'].items())),'']
@@ -452,6 +456,7 @@ def generate(output: Path, a: dict[str, Any], b: dict[str, Any], results: dict[s
                             for obj in manifest.get('elf_objects', [])}
         content = ('<p class="status">'+html_text(banner)+'</p>' if banner else '')
         content += '<h1>Tizen image compatibility</h1><h2>Executive summary</h2>'
+        if build_rows:content+='<h2>Build evidence and comparability</h2>'+table(build_rows,['Observation','Value'])
         if results.get('structure_files'):
             content+='<h2>Structured ELF detail</h2><ul>'+''.join(
                 '<li><a href="'+html_text(name)+'">'+html_text(name)+'</a>: '+str(count)+' records</li>'

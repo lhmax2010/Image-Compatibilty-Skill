@@ -16,7 +16,7 @@ GZIP_ERRORS = (gzip.BadGzipFile, EOFError, zlib.error)
 EVIDENCE_NAME = re.compile(r'[a-f0-9]{64}\.txt(?:\.gz)?\Z')
 STRUCTURE_CSV = ('structure-sections.csv.gz','structure-segments.csv.gz','structure-dynamic.csv.gz',
                  'structure-relocations.csv.gz','structure-internal-symbols.csv.gz',
-                 'structure-package-summary.csv.gz','structure-diff.csv.gz','structure-static-members.csv.gz')
+                 'structure-package-summary.csv.gz','structure-diff.csv.gz','structure-static-members.csv.gz','structure-build-evidence.csv.gz')
 FIXED_ARTIFACTS = ('baseline-manifest.json.gz', 'candidate-manifest.json.gz', 'coverage-details.json.gz')
 PLAIN_REPORT_ARTIFACTS = frozenset(('resource-summary.csv','resource-objects.csv','resource-packages.csv',
                                    'resource-partitions.csv','compiler-runtime.csv'))

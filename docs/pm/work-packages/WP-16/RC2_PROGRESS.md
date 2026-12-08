@@ -21,3 +21,13 @@ Five additional reproduce-first controls now exercise bounded paged hashing, num
 ## New ARM collection-boundary regression
 
 A new negative control showed that explicit enum strings in an incomplete readelf observation could still trigger the new structured-stage representation conflict. The production gate now requires complete object collection and no explicit unverified architecture-attributes receipt before confirming this new conflict. Otherwise it emits ARM_ATTRIBUTE_EVIDENCE_INCOMPLETE / UNKNOWN. The twelve structured-comparison controls pass, including complete-pair true conflicts. The sealed local rc1 archive is retained as prior test evidence, not a publication-ready replacement for this correction. Include the fix in the next candidate; no original baseline detector or historic report is changed.
+
+## Build-evidence integration checkpoint
+
+T1-5 now runs through fresh ELF and image collection, verified content-cache restoration, manifest reuse, independent CSV/SQLite projections, compact run summary, and readable Markdown/HTML (including paged reports). Compiler and linker observations remain distinct from declared image labels. Raw unknown comment/producer strings remain in verified content-addressed detail; they do not earn known-tool coverage. Family/version identities, rather than changes in the number of observed objects, drive the TOOLCHAIN factor. SOURCE and INSTRUMENTATION remain qualified observations, not causal proof.
+
+Twelve targeted controls cover those paths. The immutable source checkpoint ran 722 tests: 709 passed, 13 skipped, zero failures/errors; wall time 68.41 seconds and peak RSS 312264 KiB. This source run does not replace installed-package acceptance or native validation. No target binary ran. T1-6/9/10 pipeline integration, plans, new demos and final matrix remain outstanding.
+
+## Design clarification pending: page congruence
+
+A byte-only ELF32 counterexample has p_align 512, file offset 0 and virtual address 4096 with a known target page of 4096. The current design's small-alignment rule confirms incompatibility despite zero address/offset remainder. The actual glibc load rejection checks address/offset congruence against the target page, not small p_align alone; see [dl-load.c](https://codebrowser.dev/glibc/glibc/elf/dl-load.c.html). The independent counterexample is retained locally. The rule is pending PM clarification; no dependent grading change or claim of release readiness is made.

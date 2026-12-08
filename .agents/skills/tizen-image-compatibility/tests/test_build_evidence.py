@@ -78,3 +78,75 @@ class BuildCollectionTests(test_framework.Environment):
         self.assertEqual(record['declarations'][0]['status'],'DECLARED')
         self.assertEqual(record['declarations'][0]['family'],'GCC')
         self.assertNotIn('text',record['declarations'][0])
+
+    def test_image_collection_wires_compact_build_evidence_and_reuses_verified_details(self):
+        import shutil,subprocess
+        from compat.images import Image
+        from compat.collect import collect
+        from compat.analysis_detail import read_detail
+        if not shutil.which('gcc') or not shutil.which('readelf'):self.skipTest('Build evidence workflow needs host GCC and readelf')
+        root=self.base/'image';(root/'lib').mkdir(parents=True)
+        (root/'toolchain_info.txt').write_text('Compiler: GCC 14.2.0\n')
+        source=self.base/'fixture.c';source.write_text('int fixture(void){return 3;}')
+        subprocess.run(['gcc','-g','-shared','-nostdlib','-fPIC',str(source),'-o',str(root/'lib/fixture.so')],check=True,capture_output=True,timeout=30)
+        self.config['analysis']['modes']=['elf'];cache=self.base/'cache'
+        first=collect(Image(root,self.workspace,self.tools,'baseline'),'fixture','baseline','static',self.tools,self.workspace,cache)
+        self.assertEqual(first['build_evidence']['declarations'][0]['status'],'DECLARED')
+        self.assertTrue(first['elf_objects'][0]['build_evidence']['observed'])
+        from compat.core import Tools
+        destination=self.base/'reused';destination.mkdir();tools=Tools(destination,self.config)
+        from unittest.mock import patch
+        with patch.object(tools,'run',side_effect=AssertionError('Cache must not rerun ELF collectors')):
+            second=collect(Image(root,self.workspace,tools,'baseline'),'fixture','baseline','static',tools,self.workspace,cache)
+        self.assertEqual(first['elf_objects'],second['elf_objects'])
+        self.assertTrue(read_detail(destination,second['elf_objects'][0]['build_evidence']['detail_file'])['records'])
+
+    def test_object_count_changes_alone_do_not_prove_a_toolchain_change(self):
+        from compat.build_evidence import compare_build
+        row={'build_evidence':{'observed':[{'role':'compiler','family':'GCC','version':'14.2.0','source':'ELF_COMMENT'}]}}
+        a={'image':{},'elf_objects':[row]};b={'image':{},'elf_objects':[row,row]}
+        summary,_=compare_build(a,b)
+        self.assertEqual(summary['factors']['TOOLCHAIN']['status'],'NO_OBSERVED_DIFFERENCE')
+
+    def test_build_records_have_csv_and_separate_hashed_sqlite_projection(self):
+        import gzip
+        from compat.analysis_detail import publish
+        from compat.structured_report import write_csvs,index_object
+        from compat.report_store import Store,unpack
+        from compat.report_io import csv_reader
+        record={'role':'compiler','family':'GCC','source':'ELF_COMMENT','status':'OBSERVED','version':'14.2.0'}
+        obj={'path':'/lib/fixture.so','sha256':'a'*64,'build_evidence':{'status':'COMPLETE',
+            'detail_file':publish(self.tools,'structure',{'format':'BUILD_EVIDENCE','status':'COMPLETE','records':[record]})}}
+        a=self.blank()|{'elf_objects':[obj]}
+        outputs=write_csvs(self.output,a,self.blank(),self.tools.artifact_integrity)
+        self.assertEqual(outputs['structure-build-evidence.csv.gz'],1)
+        with gzip.open(self.output/'structure-build-evidence.csv.gz','rt',newline='') as stream:
+            self.assertEqual(next(csv_reader(stream))['object_path'],obj['path'])
+        destination=self.base/'build-index';destination.mkdir();store=Store(destination,self.output,lambda:None)
+        self.addCleanup(store.db.close);index_object(store,'baseline','runtime',obj)
+        value=store.db.execute("SELECT payload FROM analysis_records WHERE kind='build-evidence'").fetchone()
+        self.assertEqual(unpack(value['payload']),record)
+
+    def test_rendered_build_factors_are_readable_and_keep_html_as_data(self):
+        from compat.build_evidence import render_summary
+        value={'observed':{'baseline':{'compiler_families':{'GCC':1},'linker_families':{},'versions':[]},
+                           'candidate':{'compiler_families':{'CLANG':2},'linker_families':{'LLD':1},'versions':[]}},
+               'factors':{'SOURCE':{'status':'UNKNOWN','counts':{'version_changed':2}},
+                         'TOOLCHAIN':{'status':'OBSERVED_DIFFERENCE','label_conflicts':1},
+                         'INSTRUMENTATION':{'status':'UNKNOWN'},'UNKNOWN':{'status':'UNKNOWN'}}}
+        value['declared']={'baseline':{'user_toolchain':'GCC','image':[{'role':'compiler','family':'GCC','version':'14.2.0'}]}}
+        rows=render_summary(value)
+        self.assertTrue(any('operator GCC' in row[1] and 'DECLARED' in row[1] for row in rows))
+        self.assertTrue(any('GCC' in row[1] and 'CLANG' in row[1] for row in rows))
+        self.assertTrue(any('2 package' in row[1] for row in rows))
+        self.assertTrue(all(isinstance(cell,str) and '{' not in cell and '&quot;' not in cell for row in rows for cell in row))
+
+    def test_unrecognized_notes_are_retained_without_granting_tool_identity(self):
+        from compat.build_evidence import parse_comment,parse_producers,compare_build
+        notes=parse_comment(b'custom synthetic producer\0')
+        producers=parse_producers('DW_AT_producer : custom synthetic frontend\n')
+        self.assertEqual(notes[0]['text'],'custom synthetic producer')
+        self.assertEqual(producers[0]['family'],'UNKNOWN')
+        m={'image':{},'elf_objects':[{'build_evidence':{'observed':notes+producers}}]}
+        summary,_=compare_build(m,m)
+        self.assertEqual(summary['factors']['TOOLCHAIN']['status'],'UNKNOWN')

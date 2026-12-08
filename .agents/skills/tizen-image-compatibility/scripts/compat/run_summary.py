@@ -277,6 +277,7 @@ def make_summary(a, b, result, config, objective=None, reused=False):
     paths.update({'run-summary.json':'run-summary.json','evidence':'evidence/'})
     summary = {'schema':SCHEMA, 'report_schema':REPORT_SCHEMA,'scope':scope, 'requested_objective':objective, 'objective_completion':completion,
             'measurements':result.get('measurements',{}),
+            'build_evidence':result.get('build_evidence',{}),
             'structure':{side:{'objects':len(manifest['elf_objects']),
                 'by_status':dict(Counter(o.get('structure',{}).get('status','NOT_EXECUTED') for o in manifest['elf_objects'])),
                 'by_reason':dict(Counter(reason for o in manifest['elf_objects']

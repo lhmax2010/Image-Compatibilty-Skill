@@ -646,6 +646,8 @@ def collect_elf(path: Path, virtual: str, tools: Tools, mode: str, *, bounded=Fa
     obj['symtab']=collect_symtab(path,tools)
     from .relocations import collect_relocations
     obj['relocations']=collect_relocations(path,tools,obj['structure'],reply=relocations if tool else None)
+    from .build_evidence import collect_object
+    obj['build_evidence']=collect_object(path,tools,obj)
     return obj
 
 

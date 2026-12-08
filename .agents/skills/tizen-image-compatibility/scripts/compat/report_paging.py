@@ -117,6 +117,10 @@ def index(output,results,catalog):
             body+='<a href="'+meta['first_html']+'">Browse '+str(meta['pages'])+' pages</a> · '
             body+='<a href="'+meta['first_json']+'">First bounded JSON page</a>'
         body+='</p>'
+    if results.get('build_evidence'):
+        from .build_evidence import render_summary
+        body+='<h2>Build evidence and comparability</h2>'+table(
+            [{'observation':label,'value':value} for label,value in render_summary(results['build_evidence'])],('observation','value'))
     body+='<h2>Collector execution</h2><p>'+cell(results.get('execution',{}).get('status','Not recorded'))+'</p>'
     body+='<h2>Complete data</h2><ul>'
     for name in ('run-summary.json','summary.md','findings.csv','packages.csv','elf-symbol-summary.csv',

@@ -14,14 +14,19 @@ RULES=(('compiler','CLANG',re.compile(r'\bclang(?:\+\+)?\s+version\b',re.I)),
 def observe(lines,source,status):
     result=[];seen=set()
     for text in lines:
+        if not text.strip():continue
+        found=False
         for role,family,pattern in RULES:
             marker=pattern.search(text)
             if not marker:continue
+            found=True
             version=VERSION.search(text,marker.start())
             value=version[0] if version else None;key=role,family,value,text
             if key in seen:continue
             seen.add(key)
             result.append({'role':role,'family':family,'version':value,'source':source,'status':status,'text':text})
+        if not found:
+            result.append({'role':'unknown','family':'UNKNOWN','version':None,'source':source,'status':status,'text':text})
     return result
 
 
@@ -46,15 +51,20 @@ def declared_family(value):
 
 
 def observed_counts(manifest):
-    compilers=Counter();linkers=Counter();observed=0
+    compilers=Counter();linkers=Counter();versions=Counter();observed=0
     for obj in manifest.get('elf_objects',[]):
         entries=obj.get('build_evidence',{}).get('observed',[])
         kinds={(r['role'],r['family']) for r in entries}
-        observed+=bool(kinds)
+        versions.update({(r['role'],r['family'],r.get('version')) for r in entries
+                         if r['role'] in ('compiler','linker') and r['family']!='UNKNOWN'})
+        observed+=any(role in ('compiler','linker') and family!='UNKNOWN' for role,family in kinds)
         compilers.update(family for role,family in kinds if role=='compiler')
         linkers.update(family for role,family in kinds if role=='linker')
     return {'objects':len(manifest.get('elf_objects',[])),'objects_with_observations':observed,
-            'compiler_families':dict(sorted(compilers.items())),'linker_families':dict(sorted(linkers.items()))}
+            'compiler_families':dict(sorted(compilers.items())),'linker_families':dict(sorted(linkers.items())),
+            'versions':[{'role':key[0],'family':key[1],'version':key[2],'objects':n}
+                        for key,n in sorted(versions.items(),key=lambda row:str(row[0]))[:256]],
+            'version_kinds_omitted':max(0,len(versions)-256)}
 
 
 def source_differences(a,b):
@@ -92,7 +102,8 @@ def compare_build(a,b):
     instrument={side:dict(sorted(Counter(kind for obj in m.get('elf_objects',[]) for kind in instrumentation(obj)).items()))
                 for side,m in (('baseline',a),('candidate',b))}
     have_tools=all(row['objects_with_observations'] for row in observed.values())
-    different_tools=any(observed['baseline'][k]!=observed['candidate'][k] for k in ('compiler_families','linker_families'))
+    identities=[{(r['role'],r['family'],r.get('version')) for r in value['versions']} for value in observed.values()]
+    different_tools=identities[0]!=identities[1]
     factors={
         'SOURCE':{'status':'OBSERVED_DIFFERENCE' if source['version_changed'] or source['unpaired_packages'] else 'UNKNOWN',
                   'counts':source,'reason_code':'PACKAGE_VERSIONS_ARE_NOT_SOURCE_EQUIVALENCE_PROOF'},
@@ -101,7 +112,10 @@ def compare_build(a,b):
         'INSTRUMENTATION':{'status':'OBSERVED_DIFFERENCE' if instrument['baseline']!=instrument['candidate'] else 'UNKNOWN',
                            'observed':instrument},
         'UNKNOWN':{'status':'UNKNOWN','reason_code':'SOURCE_AND_BUILD_CONFIGURATION_NOT_FULLY_PROVEN'}}
-    return {'observed':observed,'factors':factors,'interpretation':'Comparability factors; no causal or compatibility certification.'},findings
+    declared={side:{'user_toolchain':declared_family(m.get('image',{}).get('toolchain')) or 'UNKNOWN',
+        'image':[compact(row) for row in m.get('build_evidence',{}).get('declarations',[])][:256]}
+        for side,m in (('baseline',a),('candidate',b))}
+    return {'observed':observed,'declared':declared,'factors':factors,'interpretation':'Comparability factors; no causal or compatibility certification.'},findings
 
 
 def compact(row):
@@ -155,7 +169,7 @@ def collect_object(path,tools,obj):
     observed=bounded_observations(rows,reasons)
     detail={'status':'PARTIAL' if reasons else 'COMPLETE','reason_codes':sorted(set(reasons)),
             'format':'BUILD_EVIDENCE','records':rows,'evidence':evidence,'sources':sources,
-            'counts':{'observations':len(rows)}}
+            'counts':{'observations':len(rows),'unclassified':sum(row['family']=='UNKNOWN' for row in rows)}}
     ref=publish(tools,'structure',detail)
     result={key:detail[key] for key in ('status','reason_codes','counts')}
     result.update(observed=observed,sources=sources,evidence=evidence,detail_file=ref)
@@ -206,3 +220,32 @@ def bounded_observations(rows,reasons):
             reasons.append('BUILD_SUMMARY_BUDGET_EXCEEDED');break
         observed[key]=value
     return list(observed.values())
+
+
+def render_summary(summary):
+    def number(value):return str(value) if type(value) is int and value>=0 else 'UNKNOWN'
+    def scalar(value):return value[:80] if isinstance(value,str) else 'UNKNOWN'
+    observed=summary.get('observed',{});rows=[]
+    for side in ('baseline','candidate'):
+        declared=summary.get('declared',{}).get(side,{})
+        image=', '.join(scalar(row.get('role'))+' '+scalar(row.get('family'))+' '+scalar(row.get('version'))
+                       for row in declared.get('image',[])[:20]) or 'not supplied'
+        rows.append((side+' declarations','operator '+scalar(declared.get('user_toolchain'))+'; image '+image+' (DECLARED, not observed compiler execution).'))
+    for key,label in (('compiler_families','Observed compilers'),('linker_families','Observed linkers')):
+        values=[]
+        for side in ('baseline','candidate'):
+            entries=observed.get(side,{}).get(key,{})
+            values.append(side+' '+(', '.join(scalar(name)+': '+number(n) for name,n in sorted(entries.items())) or 'unavailable'))
+        rows.append((label,'; '.join(values)))
+    for side in ('baseline','candidate'):
+        versions=observed.get(side,{}).get('versions',[])
+        values=[scalar(row.get('role'))+' '+scalar(row.get('family'))+' '+scalar(row.get('version'))+
+                ' ('+number(row.get('objects'))+' objects)' for row in versions[:20]]
+        rows.append((side+' observed versions', '; '.join(values) if values else 'Not available; compiler identity is not verified.'))
+        if len(versions)>20:rows.append((side+' version preview',str(len(versions))+' variants; '+str(len(versions)-20)+' hidden; full list in run-summary.json.'))
+    factors=summary.get('factors',{});source=factors.get('SOURCE',{}).get('counts',{})
+    rows.append(('Source comparability',number(source.get('version_changed'))+' package version/release changes; source equivalence is not proven.'))
+    rows.append(('Toolchain labels',number(factors.get('TOOLCHAIN',{}).get('label_conflicts'))+' conflicts in image declarations or the observed sample.'))
+    rows.append(('Instrumentation factor',scalar(factors.get('INSTRUMENTATION',{}).get('status'))+'; no causal attribution.'))
+    rows.append(('Evidence boundary','Image labels are DECLARED; object strings/producers are OBSERVED. Build options and source equivalence remain unverified.'))
+    return rows
