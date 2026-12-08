@@ -301,6 +301,12 @@ def main(argv: list[str] | None = None) -> int:
             from compat.build_evidence import compare_build
             build_observations,build_findings=compare_build(a,b)
             new_observations.extend(build_findings)
+            from compat.rootfs_content import compare_manifests as compare_content_manifests
+            content_observations,content_findings=compare_content_manifests(a,b,output)
+            new_observations.extend(content_findings)
+            from compat.codegen import compare_codegen
+            function_observations,function_findings=compare_codegen(a,b,config,output,repo)
+            new_observations.extend(function_findings)
             findings = finalize(findings + runtime_findings + new_observations, config, test_scope)
             if repo is not None:reconcile_repository(repo,findings)
             a['cross_matrix'] = b['cross_matrix'] = matrix
@@ -311,6 +317,10 @@ def main(argv: list[str] | None = None) -> int:
             if image_reqs is not None:
                 result['image_requirements'] = image_reqs
             result['build_evidence']=build_observations
+            result['rootfs_content']=content_observations
+            result['functions']=function_observations
+            result['loader_profile']={side:m.get('loader_profile',{'status':'NOT_EXECUTED'})
+                                      for side,m in (('baseline',a),('candidate',b))}
             result['review'] = review.summary(findings)
             result['compiler_runtime_summary'] = runtime
             result['_runtime_rows'] = runtime_rows

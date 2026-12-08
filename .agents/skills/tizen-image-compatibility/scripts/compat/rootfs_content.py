@@ -40,7 +40,7 @@ def hash_regular(root,path,expected_bytes,deadline=None):
 
 
 def inventory(root,entries,tools,*,path_inventory_complete=False,content_scope_complete=True,
-              max_bytes=100*1024**3,chunk_size=1000,workers=1,timeout_seconds=3600):
+              max_bytes=100*1024**3,chunk_size=1000,workers=1,timeout_seconds=3600,size_provider=None):
     start=time.monotonic();deadline=start+timeout_seconds;reserved=0;counts=Counter();reasons=set();pages=[];pending=[]
     record_complete=True
     if not path_inventory_complete:reasons.add('ROOTFS_PATH_INVENTORY_INCOMPLETE')
@@ -50,6 +50,9 @@ def inventory(root,entries,tools,*,path_inventory_complete=False,content_scope_c
         row={key:entry[key] for key in ('path','type','size','mode','target') if key in entry}
         if entry.get('type')!='file':return row,None
         counts['regular_files']+=1;size=entry.get('size');code=None
+        if size is None and size_provider is not None:
+            try:size=size_provider(entry['path']);row['size']=size
+            except OSError:pass
         if type(size) is not int or size<0:code='ROOTFS_SIZE_UNAVAILABLE'
         elif reserved+size>max_bytes:code='ROOTFS_HASH_BUDGET_EXCEEDED'
         elif time.monotonic()>deadline:code='ROOTFS_HASH_TIMEOUT'
@@ -122,3 +125,15 @@ def compare_content(a,b,*,baseline_complete,candidate_complete):
             paths=sorted(removed_hashes[new['sha256']])
             emit('ROOTFS_CONTENT_MOVED_CANDIDATE',path,{'observed_old_paths':paths[:20],'count':len(paths)},new)
     return findings
+
+
+def compare_manifests(a,b,root):
+    inventories=[m.get('rootfs_content') for m in (a,b)]
+    if not any(inventories):return {},[]
+    values=[{row['path']:row for row in read_records(root,value)} if value else {} for value in inventories]
+    findings=compare_content(*values,baseline_complete=bool(inventories[0] and inventories[0]['record_inventory_complete']),
+                            candidate_complete=bool(inventories[1] and inventories[1]['record_inventory_complete']))
+    summary={side:{k:v for k,v in (value or {'status':'NOT_EXECUTED'}).items() if k!='detail_files'}
+             for side,value in zip(('baseline','candidate'),inventories)}
+    summary['findings_by_reason']=dict(Counter(r['reason_code'] for r in findings))
+    return summary,findings

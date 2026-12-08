@@ -146,3 +146,78 @@ def derived_environment(operator,profile):
     # ld.so.conf describes cache construction, not compiled-in default paths.
     # No namespace, preload, credentials, AT_SECURE or HWCAP is inferred here.
     return result
+
+
+def read_image_bytes(image,path,limit):
+    """Resolve image links inside that image, then open every component nofollow."""
+    import os,stat
+    resolved=image.resolve(path)
+    if resolved is None:return None
+    parts=resolved.relative_to(image.root).parts
+    if not parts:raise ValueError('LOADER_FILE_NOT_REGULAR')
+    directory=os.open(image.root,os.O_RDONLY|os.O_DIRECTORY|os.O_NOFOLLOW)
+    try:
+        for part in parts[:-1]:
+            child=os.open(part,os.O_RDONLY|os.O_DIRECTORY|os.O_NOFOLLOW,dir_fd=directory)
+            os.close(directory);directory=child
+        fd=os.open(parts[-1],os.O_RDONLY|os.O_NOFOLLOW|os.O_NONBLOCK,dir_fd=directory)
+    finally:os.close(directory)
+    with os.fdopen(fd,'rb') as stream:
+        before=os.fstat(stream.fileno())
+        if not stat.S_ISREG(before.st_mode):raise ValueError('LOADER_FILE_NOT_REGULAR')
+        if before.st_size>limit:raise ValueError('LOADER_FILE_BUDGET_EXCEEDED')
+        data=stream.read(limit+1);after=os.fstat(stream.fileno())
+        if len(data)>limit:raise ValueError('LOADER_FILE_BUDGET_EXCEEDED')
+        if (before.st_size,before.st_mtime_ns,before.st_ctime_ns)!=(after.st_size,after.st_mtime_ns,after.st_ctime_ns):
+            raise ValueError('LOADER_FILE_CHANGED')
+        return data
+
+
+def collect_image(image,manifest,tools):
+    import hashlib,time
+    from .analysis_detail import publish,_record
+    start=time.monotonic();paths=[r['path'] for r in manifest['filesystem'] if r['type'] in ('file','symlink')]
+    complete=manifest.get('filesystem_path_inventory_complete') is True
+    limit=min(tools.config['analysis']['max_readelf_bytes'],64*1024**2)
+    config=parse_config(lambda path:read_image_bytes(image,path,min(limit,4*1024**2)),paths,
+                        path_inventory_complete=complete)
+    orders={order for obj in manifest['elf_objects'] for order in ('little','big') if order in obj.get('endianness','')}
+    order=next(iter(orders)) if len(orders)==1 else None
+    try:
+        data=read_image_bytes(image,'/etc/ld.so.cache',limit)
+        if data is None:
+            cache={'status':'NOT_APPLICABLE' if complete else 'PARTIAL','reason_codes':[] if complete else
+                   ['LOADER_PATH_INVENTORY_INCOMPLETE'],'entries':[],'selection_complete':False}
+        else:
+            cache=parse_cache(data,byteorder=order,max_bytes=limit)
+            cache.update(sha256=hashlib.sha256(data).hexdigest(),bytes=len(data))
+            objects={obj['path']:obj for obj in manifest['elf_objects']}
+            missing=0
+            for row in cache['entries']:
+                resolved=image.resolve(row['path'])
+                path='/'+resolved.relative_to(image.root).as_posix() if resolved is not None else None
+                provider=objects.get(path,{})
+                row['provider_path']=path;row['provider_sha256']=provider.get('sha256')
+                row['provider_inventory_complete']=provider.get('complete') is True
+                missing+=not (row['provider_inventory_complete'] and row['provider_sha256'])
+            cache['unverified_provider_records']=missing
+            if missing:
+                cache['selection_complete']=False
+                cache['reason_codes']=sorted(set(cache['reason_codes'])|{'LOADER_CACHE_PROVIDER_EVIDENCE_INCOMPLETE'})
+    except (OSError,ValueError):
+        cache={'status':'PARTIAL','reason_codes':['LOADER_CACHE_READ_FAILED'],'entries':[],'selection_complete':False}
+    reasons=sorted(set(config['reason_codes']+cache['reason_codes']))
+    detail={'format':'IMAGE_LOADER_PROFILE','status':'PARTIAL' if reasons else 'COMPLETE',
+            'source':'IMAGE_DERIVED','reason_codes':reasons,'config':config,'cache':cache}
+    ref=publish(tools,'structure',detail)
+    summary={'status':detail['status'],'reason_codes':detail['reason_codes'],'detail_file':ref,
+             'source':'IMAGE_DERIVED','process_context_status':'NOT_VERIFIED',
+             'config':{k:v for k,v in config.items() if k!='files'},
+             'cache':{k:v for k,v in cache.items() if k!='entries'}}
+    summary['cache']['entry_count']=len(cache['entries'])
+    environment=derived_environment(manifest.get('loader_environment',{}),detail)
+    if detail['status']!='COMPLETE':
+        # A bounded-detail failure must not preserve successful cache credit.
+        environment.update(cache={},cache_complete=False)
+    _record(tools,'loader_profile',start,summary['status'])
+    return summary,environment

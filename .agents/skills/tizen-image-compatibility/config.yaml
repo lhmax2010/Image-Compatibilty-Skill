@@ -25,6 +25,14 @@ target:
   page_size: null # Explicit target base page; unknown means no confirmed page-size failure.
   glibc: null # Explicit target loader contract; namespace maxima alone are lower bounds.
   isa: {} # Optional target profile; no hardware capability is inferred from export counts.
+codegen:
+  enabled: true # Needs a trusted host llvm-objdump >= 14; otherwise NOT_EXECUTED.
+  max_text_bytes_per_object: 268435456 # Bounds executable bytes and streamed decoder output.
+  timeout_seconds: 600 # All explicit-mode ranges of one object combined.
+  workers: 0 # Inherit analysis.workers; a positive value adds a separate concurrency ceiling.
+rootfs_content:
+  hash_all_files: true
+  max_hash_bytes: 107374182400 # Also bounded by analysis.max_extract_bytes; no input changes.
 tools: {} # Example: {readelf: /opt/bin/aarch64-linux-gnu-readelf, abidiff: false}
 rpm_payload:
   mode: payload # metadata omits decompression and ELF collection.

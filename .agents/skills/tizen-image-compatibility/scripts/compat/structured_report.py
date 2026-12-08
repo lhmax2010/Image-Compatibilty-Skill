@@ -11,7 +11,10 @@ from .report_io import cell,digest
 # Full detail records remain local; names never become filesystem components.
 TABLES={'structure':(('sections','sections'),('segments','program_headers'),('dynamic','dynamic.entries')),
         'relocations':(('relocations','records'),),'symtab':(('internal-symbols','symbols'),),
-        'build_evidence':(('build-evidence','records'),)}
+        'build_evidence':(('build-evidence','records'),),
+        'loader_profile':(('loader-cache','cache.entries'),('loader-config','config.files')),
+        'functions':(('functions','functions'),('function-ranges','ranges'),('isa-observations','feature_observations')),
+        'rootfs_content':(('rootfs-files','records'),)}
 COLUMNS=('side','scope','object_path','package_id','source_sha256','detail_file','collection_status','index','record')
 
 
@@ -34,8 +37,7 @@ def projection(manifest,side,root,kind,table,check=lambda:None):
     for archive in (manifest.get('repository') or {}).get('archives',[]):
         for path in archive.get('objects',[]):owners[path].add(archive['id'])
     selected=objects(manifest)
-    if kind=='build_evidence':
-        selected=chain(selected,image_build_objects(manifest))
+    selected=chain(selected,image_detail_objects(manifest,kind))
     for scope,obj in selected:
         summary=obj.get(kind,{})
         if not summary.get('detail_file'):continue
@@ -89,11 +91,11 @@ def package_summary(a,b):
                    {key.removeprefix('class_'):n for key,n in sorted(row.items()) if key.startswith('class_')})
 
 
-def write_csvs(output,a,b,artifacts=None,*,findings=()):
+def write_csvs(output,a,b,artifacts=None,*,findings=(),repository=None):
     counts={}
     for kind,tables in TABLES.items():
         targets=(obj for m in (a,b) for _,obj in objects(m))
-        if kind=='build_evidence':targets=chain(targets,(obj for m in (a,b) for _,obj in image_build_objects(m)))
+        targets=chain(targets,(obj for m in (a,b) for _,obj in image_detail_objects(m,kind)))
         if not any(obj.get(kind,{}).get('detail_file') for obj in targets):continue
         for name,table in tables:
             filename='structure-'+name+'.csv.gz'
@@ -110,6 +112,18 @@ def write_csvs(output,a,b,artifacts=None,*,findings=()):
                                detail['status'],index,row)
         counts['structure-static-members.csv.gz']=gzip_csv(output,'structure-static-members.csv.gz',COLUMNS,members,artifacts)
     if not counts:return counts
+    if any(obj.get('functions',{}).get('detail_file') for m in (a,b) for _,obj in objects(m)):
+        from .codegen import function_pairs
+        for side,manifest in (('baseline',a),('candidate',b)):
+            folder=output/'functions'
+            if folder.is_symlink():raise ValueError('Invalid function export directory')
+            folder.mkdir(exist_ok=True)
+            name='functions/'+side+'.csv.gz'
+            counts[name]=gzip_csv(output,name,COLUMNS,
+                lambda manifest=manifest,side=side:projection(manifest,side,output,'functions','functions'),artifacts)
+        columns=('component','function_key','match','size_delta','baseline','candidate','baseline_detail','candidate_detail')
+        counts['codegen-diff.csv.gz']=gzip_csv(output,'codegen-diff.csv.gz',columns,
+            lambda:([row.get(key) for key in columns] for row in function_pairs(a,b,output,repository)),artifacts)
     columns=('side','scope','package_id','objects','unique_contents','structure_complete','relocation_complete',
              'relocations','relr_encoded_entries','relr_decoded_relocations','by_class')
     counts['structure-package-summary.csv.gz']=gzip_csv(output,'structure-package-summary.csv.gz',columns,
@@ -178,7 +192,44 @@ def index_container(store,side,scope,record):
 
 
 def image_build_objects(manifest):
+    yield from image_detail_objects(manifest,'build_evidence')
+
+
+def image_detail_objects(manifest,kind=None):
     for scope,m in (('image',manifest),('sdk-image',manifest.get('sdk_package_manifest') or {})):
-        record=m.get('build_evidence') or {}
-        if not isinstance(record,dict):raise ValueError('Invalid image build summary')
-        if record.get('detail_file'):yield scope,{'path':'/','build_evidence':record}
+        for key in ('build_evidence','loader_profile','rootfs_content'):
+            if kind is not None and kind!=key:continue
+            record=m.get(key) or {}
+            if not isinstance(record,dict):raise ValueError('Invalid image analysis summary')
+            if key=='rootfs_content':
+                for index,ref in enumerate(record.get('detail_files',[])):
+                    yield scope+'-content',{'path':'/'+str(index),'rootfs_content':{'detail_file':ref}}
+            elif record.get('detail_file'):yield scope,{'path':'/',key:record}
+
+
+def image_fact_rows(result):
+    rows=[]
+    for side in ('baseline','candidate'):
+        content=result.get('rootfs_content',{}).get(side,{})
+        if content:
+            counts=content.get('counts',{})
+            rows.append((side+' RootFS byte inventory',content.get('status','NOT_EXECUTED')+'; '+
+                str(counts.get('hashed_files',0))+' hashed regular files; '+str(counts.get('unmeasured_files',0))+
+                ' unmeasured; '+str(counts.get('hashed_bytes',0))+' bytes; '+
+                ('; '.join(content.get('reason_codes',[])) or 'no observed collection gaps')))
+        profile=result.get('loader_profile',{}).get(side,{})
+        if profile:
+            cache=profile.get('cache',{});config=profile.get('config',{})
+            rows.append((side+' image loader facts',profile.get('status','NOT_EXECUTED')+'; '+
+                str(cache.get('entry_count',0))+' cache records; '+str(len(config.get('configured_cache_dirs',[])))+
+                ' cache-construction directories; process context NOT_VERIFIED; '+
+                ('; '.join(profile.get('reason_codes',[])) or 'no observed collection gaps')))
+        functions=result.get('functions',{}).get(side,{})
+        if functions:
+            n=functions.get('counts',{})
+            rows.append((side+' function inventory',str(n.get('functions',0))+' observed functions; '+
+                str(n.get('decoded_bytes',0))+' decoded bytes; '+str(n.get('decode_failed_bytes',0))+
+                ' decode-failure bytes; '+str(n.get('undecoded_bytes',0))+' undecoded attributed bytes; '+
+                str(n.get('unattributed_bytes',0))+' unattributed bytes; '+
+                ('; '.join(code+': '+str(count) for code,count in sorted(functions.get('by_status',{}).items())) or 'NOT_EXECUTED')))
+    return rows

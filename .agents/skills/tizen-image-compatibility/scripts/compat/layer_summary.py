@@ -13,7 +13,13 @@ KEYS=set(('baseline candidate counts observed by_type by_class by_format by_stat
     'COMPLETE PARTIAL NOT_EXECUTED NOT_REQUESTED NOT_APPLICABLE PARSE_ERROR ABSENT_STRIPPED '
     'IDENTICAL COMPATIBLE INCOMPATIBLE UNKNOWN FAILED SUCCESS AR LLVM_BITCODE GCC_LTO_IR ELF OTHER '
     'TLS COPY IRELATIVE PLT_GOT RELATIVE FUNC IFUNC OBJECT LOCAL GLOBAL WEAK GNU_UNIQUE '
-    'structure symtab relocations functions rootfs_content build_evidence loader_profile').split())
+    'structure symtab relocations functions rootfs_content build_evidence loader_profile '
+    'hashed_files hashed_bytes regular_files unmeasured_files stored_records records '
+    'decoded_bytes decode_failed_bytes undecoded_bytes exec_bytes attributed_bytes unattributed_bytes '
+    'mapping_data_bytes undecoded_mode_unknown_bytes instructions stdout_bytes by_source '
+    'SYMTAB DYNSYM MATCHED_DEBUG_SYMTAB function_layer matching MATCHED UNMATCHED ONE_TO_MANY MANY_TO_ONE '
+    'AMBIGUOUS isa_candidates compiler_families linker_families objects_with_observations '
+    'GCC CLANG LLD BFD cache config entry_count unverified_provider_records conflicts').split())
 PREFIXES=('ELF_','STRUCTURE_','RELR_','RELOCATION_','SYMTAB_','OBJECT_','AR_','ARCHIVE_','TOOL_',
           'THIN_','FUNCTION_','CODEGEN_','UNDECODED_','UNSUPPORTED_','INPUT_','LOADER_','BUILD_','ROOTFS_',
           'R_ARM_','R_AARCH64_','R_X86_64_','R_386_','aeabi_','cxx11_abi_')

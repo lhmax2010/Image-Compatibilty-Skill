@@ -59,6 +59,8 @@ class Store:
         CREATE TABLE analysis_records(side TEXT,scope TEXT,path TEXT,kind TEXT,n INTEGER,payload BLOB,payload_hash TEXT,
           PRIMARY KEY(side,scope,path,kind,n),
           FOREIGN KEY(side,scope,path,kind) REFERENCES analysis_objects(side,scope,path,kind));
+        CREATE VIEW functions AS SELECT side,scope,path,n,payload,payload_hash
+          FROM analysis_records WHERE kind='functions';
         CREATE TABLE raw_elf(side TEXT,scope TEXT,path TEXT,payload BLOB,fingerprint TEXT,
           PRIMARY KEY(side,scope,path));
         CREATE TABLE elf(id TEXT PRIMARY KEY,side TEXT,scope TEXT,path TEXT,aliases TEXT,
@@ -173,8 +175,8 @@ class Store:
         path = manifest_path(self.source / (side + '-manifest.json'))
         metadata, sha = ReportStream(path, arrays, {('sdk_package_manifest',)}, record, self.check).read()
         self.manifests[side] = metadata
-        from .structured_report import image_build_objects,index_object
-        for scope,obj in image_build_objects(metadata):index_object(self,side,scope,obj)
+        from .structured_report import image_detail_objects,index_object
+        for scope,obj in image_detail_objects(metadata):index_object(self,side,scope,obj)
         self.source_hashes[path.name] = sha
         for scope in ('runtime', 'sdk'):
             buckets = defaultdict(list)

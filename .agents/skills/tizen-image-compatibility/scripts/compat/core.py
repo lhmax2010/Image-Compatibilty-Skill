@@ -45,6 +45,8 @@ DEFAULTS: dict[str, Any] = {
                  'timeout_seconds':30, 'download_timeout_seconds':3600, 'retries':2, 'backoff_seconds':1, 'max_metadata_bytes':8*1024**2},
     'tools': {},
     'target':{'page_size':None,'glibc':None,'isa':{}},
+    'rootfs_content':{'hash_all_files':True,'max_hash_bytes':107374182400},
+    'codegen':{'enabled':True,'max_text_bytes_per_object':268435456,'timeout_seconds':600,'workers':0},
     'rpm_payload': {'mode': 'payload', 'max_bytes': 1073741824, 'max_elf_bytes': 268435456,
                     'max_files': 100000, 'max_packages': 100000, 'timeout_seconds': 3600,
                     'max_metadata_bytes': 128 * 1024**2},
@@ -169,7 +171,8 @@ def validate_config(c: dict[str, Any]) -> None:
             require(type(value) is type(default) or
                     (type(default) is int and type(value) is float), f'Invalid type: {section}.{key}')
             if type(default) is int:
-                require(value >= (0 if key in ('header_limit', 'tolerance_percent', 'retries', 'backoff_seconds') else 1),
+                require(value >= (0 if key in ('header_limit', 'tolerance_percent', 'retries', 'backoff_seconds')
+                                 or (section=='codegen' and key=='workers') else 1),
                         f'Invalid range: {section}.{key}')
     require(all(x in DIMENSIONS for x in c['analysis']['modes']), 'Unknown analysis dimension')
     page=c['target']['page_size'];version=c['target']['glibc']
@@ -177,6 +180,19 @@ def validate_config(c: dict[str, Any]) -> None:
             'target.page_size must be null or a positive base-page power of two up to 1048576')
     require(version is None or isinstance(version,str) and re.fullmatch(r'\d+\.\d+(?:\.\d+)?',version),
             'target.glibc must be null or a numeric glibc release')
+    require(type(c['rootfs_content']['hash_all_files']) is bool,'rootfs_content.hash_all_files must be boolean')
+    require(type(c['rootfs_content']['max_hash_bytes']) is int and 0<c['rootfs_content']['max_hash_bytes']<=2**50,
+            'rootfs_content.max_hash_bytes must be a positive bounded integer')
+    require(type(c['codegen']['enabled']) is bool,'codegen.enabled must be boolean')
+    require(type(c['codegen']['max_text_bytes_per_object']) is int and 0<c['codegen']['max_text_bytes_per_object']<=2**32,
+            'codegen.max_text_bytes_per_object must be a positive bounded integer')
+    require(type(c['codegen']['timeout_seconds']) is int and 0<c['codegen']['timeout_seconds']<=86400,
+            'codegen.timeout_seconds must be between 1 and 86400')
+    require(type(c['codegen']['workers']) is int and 0<=c['codegen']['workers']<=32,'codegen.workers must be between 0 and 32')
+    require(isinstance(c['target']['isa'],dict),'target.isa must be a mapping')
+    for key,value in c['target']['isa'].items():
+        require(key in ('arch','fpu','idiv','neon','vfpv4','crypto','crc'),'Unknown target.isa field')
+        require(isinstance(value,str) if key in ('arch','fpu') else type(value) is bool,'Invalid target.isa value')
     budgets = c['resource']['budgets']
     require(set(budgets) <= {'object_growth_percent', 'package_growth_percent', 'total_growth_percent',
                              'load_mem_growth_percent'}

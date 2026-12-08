@@ -254,8 +254,11 @@ def collect(image: Image, name: str, label: str, mode: str, tools: Tools,
 
     def collect_content(path, virtual, before, content_sha256):
         cap = tools.config['analysis']['max_readelf_bytes']
+        from .codegen import llvm_tool
+        decoder=llvm_tool(tools) if mode!='quick' and tools.config['codegen']['enabled'] else None
         key = digest(canonical([VERSION, CACHE_REVISION, ELF_INVENTORY_REVISION, cap, mode, virtual, content_sha256,
                                 tools.config.get('target',{}).get('page_size'),tools.config['analysis']['structure_timeout_seconds'],tools.config['analysis']['max_text_bytes'],
+                                tools.config['codegen'],decoder,
                                 tools.versions.get('readelf'), tools.versions.get('nm')]).encode())
         cache_file = cache / (key + '.json') if cache else None
         if cache_file:
@@ -344,6 +347,9 @@ def collect(image: Image, name: str, label: str, mode: str, tools: Tools,
         if RUNTIMES.search(Path(obj['path']).name):
             m['runtime_libraries'].append({'path': obj['path'], 'soname': obj.get('soname')})
     m['image']['architecture'] = sorted({obj.get('machine', str(obj.get('machine_id', 'unknown'))) for obj in m['elf_objects']})
+    if mode!='quick':
+        from .codegen import augment_debug
+        augment_debug(image,m,tools,label)
     release = image.resolve('/etc/os-release')
     if release and release.is_file() and release.stat().st_size < max_bytes:
         m['image']['os_version'] = parse_keys(release.read_text(errors='replace'))
@@ -365,6 +371,23 @@ def collect(image: Image, name: str, label: str, mode: str, tools: Tools,
                                                and input_scope['paths'] != 'NOT_RESTORED')
     m['collection_complete'] = (m['filesystem_path_inventory_complete'] and scope_complete
                                 and not any(x['dimension'] == 'filesystem' for x in m['limitations']))
+    if 'linking' in active:
+        from .loader_profile import collect_image as collect_loader_profile
+        m['loader_profile'],m['image_loader_environment']=collect_loader_profile(image,m,tools)
+        # Keep the original, operator-declared process environment untouched.
+        # Image cache facts alone do not prove namespace/secure-execution scope.
+    if 'filesystem' in active and tools.config['rootfs_content']['hash_all_files']:
+        from .rootfs_content import inventory as content_inventory
+        m['rootfs_content']=content_inventory(image.root,m['filesystem'],tools,
+            path_inventory_complete=m['filesystem_path_inventory_complete'],
+            content_scope_complete=input_scope['file_contents']!='NOT_RESTORED',
+            max_bytes=min(tools.config['rootfs_content']['max_hash_bytes'],tools.config['analysis']['max_extract_bytes']),
+            workers=tools.config['analysis']['workers'],
+            timeout_seconds=tools.config['analysis']['extract_timeout_seconds'],
+            size_provider=lambda path:(image.root/path.lstrip('/')).lstat().st_size)
+    else:
+        m['rootfs_content']={'status':'NOT_REQUESTED','reason_codes':['ROOTFS_HASH_NOT_REQUESTED'],
+            'detail_files':[],'record_inventory_complete':False,'counts':{}}
     m['collector_execution'] = {}
     if 'readelf' in collectors:
         from .elf import collection_observed,classified_malformed

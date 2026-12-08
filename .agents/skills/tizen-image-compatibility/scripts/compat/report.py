@@ -204,6 +204,8 @@ def generate(output: Path, a: dict[str, Any], b: dict[str, Any], results: dict[s
     paged=bool(report['html'] and report_paging.required(results))
     from .build_evidence import render_summary
     build_rows=render_summary(results['build_evidence']) if results.get('build_evidence') else []
+    from .structured_report import image_fact_rows
+    image_rows=image_fact_rows(results)
     artifacts = tools.artifact_integrity if tools is not None else None
     resource_detail = results.pop('_resource_detail',{})
     runtime_rows = results.pop('_runtime_rows',())
@@ -219,7 +221,7 @@ def generate(output: Path, a: dict[str, Any], b: dict[str, Any], results: dict[s
                 artifacts[name] = record_report_artifact(output/name)
     if report['csv']:
         from .structured_report import write_csvs
-        results['structure_files']=write_csvs(output,a,b,artifacts,findings=results['findings'])
+        results['structure_files']=write_csvs(output,a,b,artifacts,findings=results['findings'],repository=results.get('repository'))
     results['manifest_files'] = checkpoint_manifests or save_manifests(output, a, b, report['compress_manifests'], artifacts)
     results['symbol_differences_mode'] = report.get('symbol_differences', 'changes')
     from .review_priority import prioritize
@@ -374,6 +376,8 @@ def generate(output: Path, a: dict[str, Any], b: dict[str, Any], results: dict[s
                           for row in rows]+['']
         if build_rows:
             lines += ['## Build evidence and comparability','',*('- '+label+': '+markdown_text(value) for label,value in build_rows),'']
+        if image_rows:
+            lines += ['## Image byte inventory and loader facts','',*('- '+label+': '+markdown_text(value) for label,value in image_rows),'']
         if results.get('structure_files'):
             lines += ['## Structured ELF detail','',*('- ['+name+']('+name+') — '+str(count)+' records'
                 for name,count in sorted(results['structure_files'].items())),'']
@@ -457,6 +461,7 @@ def generate(output: Path, a: dict[str, Any], b: dict[str, Any], results: dict[s
         content = ('<p class="status">'+html_text(banner)+'</p>' if banner else '')
         content += '<h1>Tizen image compatibility</h1><h2>Executive summary</h2>'
         if build_rows:content+='<h2>Build evidence and comparability</h2>'+table(build_rows,['Observation','Value'])
+        if image_rows:content+='<h2>Image byte inventory and loader facts</h2>'+table(image_rows,['Observation','Value'])
         if results.get('structure_files'):
             content+='<h2>Structured ELF detail</h2><ul>'+''.join(
                 '<li><a href="'+html_text(name)+'">'+html_text(name)+'</a>: '+str(count)+' records</li>'

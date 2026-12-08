@@ -121,13 +121,18 @@ def index(output,results,catalog):
         from .build_evidence import render_summary
         body+='<h2>Build evidence and comparability</h2>'+table(
             [{'observation':label,'value':value} for label,value in render_summary(results['build_evidence'])],('observation','value'))
+    from .structured_report import image_fact_rows
+    image_rows=image_fact_rows(results)
+    if image_rows:
+        body+='<h2>Image byte inventory and loader facts</h2>'+table(
+            [{'observation':label,'value':value} for label,value in image_rows],('observation','value'))
     body+='<h2>Collector execution</h2><p>'+cell(results.get('execution',{}).get('status','Not recorded'))+'</p>'
     body+='<h2>Complete data</h2><ul>'
     for name in ('run-summary.json','summary.md','findings.csv','packages.csv','elf-symbol-summary.csv',
                  'symbol-differences.csv','report-pages/catalog.json'):
         if (output/name).is_file():body+='<li><a href="'+name+'">'+name+'</a></li>'
-    from .artifacts import STRUCTURE_CSV
-    for name in STRUCTURE_CSV:
+    from .artifacts import STRUCTURE_CSV,ANALYSIS_EXPORTS
+    for name in (*STRUCTURE_CSV,*ANALYSIS_EXPORTS):
         if (output/name).is_file():body+='<li><a href="'+name+'">'+name+'</a></li>'
     body+='</ul><p>No full results JSON is automatically loaded. Display previews never remove original findings or evidence.</p>'
     payload=document('Tizen image compatibility',body).encode()

@@ -17,7 +17,7 @@ This is the rc1 planning scaffold, not complete compliance or release acceptance
 | C02-05 | CM | DEFERRED_POST_DEMO | - | - | ADDENDUM_A_TIER2: no new post-demo scope in the current candidate. |
 | C02-06 | M | BASELINE_RETAINED | - | - | Existing baseline behavior retained; exact evidence mapping pending before rc3. |
 | C03-01 | M | BASELINE_RETAINED | - | - | Existing baseline behavior retained; exact evidence mapping pending before rc3. |
-| C03-02 | M | NOT_EXECUTED | - | - | PENDING_TIER1: implementation or complete evidence mapping required. |
+| C03-02 | M | PARTIAL | scripts/compat/rootfs_content.py | tests/test_image_evidence.py::ImageEvidenceTests.test_content_compare_adds_observations_without_mutating_original_records | Bounded full-file hashing and added/changed/type/move candidates integrated with CSV/index and reuse; native scale pending. |
 | C03-03 | M | DEFERRED_POST_DEMO | - | - | ADDENDUM_A_TIER2: no new post-demo scope in the current candidate. |
 | C03-04 | CM | BASELINE_RETAINED | - | - | Existing baseline behavior retained; exact evidence mapping pending before rc3. |
 | C03-05 | M | DEFERRED_POST_DEMO | - | - | ADDENDUM_A_TIER2: no new post-demo scope in the current candidate. |
@@ -36,7 +36,7 @@ This is the rc1 planning scaffold, not complete compliance or release acceptance
 | C05-05 | CM | DEFERRED_POST_DEMO | - | - | ADDENDUM_A_TIER2: no new post-demo scope in the current candidate. |
 | C05-06 | M | PARTIAL | scripts/compat/elf_struct.py | tests/test_elf_structure.py::StructureTests.test_sectionless_dynamic_is_recovered_from_program_headers | PT_DYNAMIC and offsets; complete sectionless interface recovery not claimed. |
 | C06-01 | M | PARTIAL | scripts/compat/elf_struct.py | tests/test_elf_structure.py::StructureTests.test_elf64_geometry | PH collection; ET_REL applicability retained. |
-| C06-02 | M | PARTIAL | scripts/compat/structured_compare.py | tests/test_structured_compare.py::StructuredComparisonTests.test_known_page_size_confirms_small_alignment_but_unknown_does_not | Only complete structure and explicit target page confirm a page-alignment break; unknown targets remain observations. |
+| C06-02 | M | PARTIAL | scripts/compat/structured_compare.py | tests/test_structured_compare.py::StructuredComparisonTests.test_actual_target_page_incongruence_needs_complete_geometry_and_known_page | Complete geometry and known target page check actual address/offset congruence; small alignment alone stays UNKNOWN. Native acceptance pending. |
 | C06-03 | M | PARTIAL | scripts/compat/structured_compare.py | tests/test_structured_compare.py::StructuredComparisonTests.test_dynamic_flags_and_initializers_change_as_unknown_only | Program-header and flag/init changes appended without rewriting original records. |
 | C06-04 | M | PARTIAL | scripts/compat/elf_struct.py | tests/test_elf_structure.py::StructureTests.test_sections_segments_entry_and_mapping | Existing collected geometry only; not a runtime memory measurement. |
 | C06-05 | M | PARTIAL | scripts/compat/structured_report.py | tests/test_structure_export.py::StructureExportTests.test_streamed_structure_csv_retains_each_section_program_and_relocation | Section mappings and paired segment fingerprints; full records in verified detail and optional index. |
@@ -56,7 +56,7 @@ This is the rc1 planning scaffold, not complete compliance or release acceptance
 | C08-07 | M | DEFERRED_POST_DEMO | - | - | ADDENDUM_A_TIER2: no new post-demo scope in the current candidate. |
 | C09-01 | M | BASELINE_RETAINED | - | - | Existing baseline behavior retained; exact evidence mapping pending before rc3. |
 | C09-02 | M | BASELINE_RETAINED | - | - | Existing baseline behavior retained; exact evidence mapping pending before rc3. |
-| C09-03 | M | NOT_EXECUTED | - | - | PENDING_TIER1: implementation or complete evidence mapping required. |
+| C09-03 | M | PARTIAL | scripts/compat/loader_profile.py | tests/test_image_evidence.py::ImageEvidenceTests.test_image_collection_hashes_all_regular_files_and_keeps_loader_facts_separate | Image-only old/new cache and config facts; no host cache or invented process context. Native attribution pending. |
 | C09-04 | CM | DEFERRED_POST_DEMO | - | - | ADDENDUM_A_TIER2: no new post-demo scope in the current candidate. |
 | C09-05 | M | DEFERRED_POST_DEMO | - | - | ADDENDUM_A_TIER2: no new post-demo scope in the current candidate. |
 | C09-06 | M | DEFERRED_POST_DEMO | - | - | ADDENDUM_A_TIER2: no new post-demo scope in the current candidate. |
@@ -72,9 +72,9 @@ This is the rc1 planning scaffold, not complete compliance or release acceptance
 | C11-04 | M | PARTIAL | scripts/compat/relocations.py | tests/test_relocations.py::RelocationTests.test_irelative_textrel_and_unknown_types_are_not_assumed_supported | Class counts plus conservative TEXTREL/IRELATIVE observations; only explicit supported target contracts can confirm a break. |
 | C11-05 | M | PARTIAL | scripts/compat/structured_compare.py | tests/test_structured_compare.py::StructuredComparisonTests.test_dynamic_flags_and_initializers_change_as_unknown_only | Dynamic/init changes are additional UNKNOWN observations; no runtime inference. |
 | C11-06 | CM | DEFERRED_POST_DEMO | - | - | ADDENDUM_A_TIER2: no new post-demo scope in the current candidate. |
-| C12-01 | M | NOT_EXECUTED | - | - | PENDING_TIER1: implementation or complete evidence mapping required. |
-| C12-02 | M | NOT_EXECUTED | - | - | PENDING_TIER1: implementation or complete evidence mapping required. |
-| C12-03 | M | NOT_EXECUTED | - | - | PENDING_TIER1: implementation or complete evidence mapping required. |
+| C12-01 | M | PARTIAL | scripts/compat/codegen.py | tests/test_codegen_collection.py::CodegenCollectionTests.test_real_read_only_split_debug_lookup_requires_build_id_and_keeps_aliases | Symtab, strict matched-debug and dynsym fallback; unattributed bytes, paired inventories and function layer retain verification gaps. Native scale pending. |
+| C12-02 | M | PARTIAL | scripts/compat/codegen.py | tests/test_codegen_collection.py::CodegenCollectionTests.test_function_collection_streams_verified_ranges_and_preserves_legacy_evidence | Explicit mode/range streaming and decode-failure counts; real host LLVM with frozen synthetic Thumb bytes verified, no target execution. |
+| C12-03 | M | PARTIAL | scripts/compat/codegen.py | tests/test_codegen_collection.py::CodegenCollectionTests.test_isa_candidate_requires_explicit_unsupported_feature_not_image_minimum | Explicit ISA constraints produce UNKNOWN candidates; object-minimum attributes do not prove physical HWCAP absence. Plans/device verification pending. |
 | C12-04 | M | DEFERRED_POST_DEMO | - | - | ADDENDUM_A_TIER2: no new post-demo scope in the current candidate. |
 | C12-05 | M | DEFERRED_POST_DEMO | - | - | ADDENDUM_A_TIER2: no new post-demo scope in the current candidate. |
 | C12-06 | CM | DEFERRED_POST_DEMO | - | - | ADDENDUM_A_TIER2: no new post-demo scope in the current candidate. |

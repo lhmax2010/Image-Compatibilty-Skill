@@ -93,7 +93,7 @@ class DisassemblySink:
         self.ranges=sorted(ranges,key=lambda row:row['start']);self.starts=[r['start'] for r in self.ranges]
         self.profile=profile;self.line_limit=line_limit;self.candidate_limit=candidate_limit
         self.pending=b'';self.discard=False;self.size=0;self.sha=hashlib.sha256()
-        self.counts=Counter();self.candidates=[];self.reason_codes=set();self.last={}
+        self.counts=Counter();self.candidates=[];self.feature_observations=[];self.reason_codes=set();self.last={}
 
     def tell(self):return self.size
 
@@ -149,6 +149,9 @@ class DisassemblySink:
         self.counts['instructions']+=1
         if unknown:self.reason_codes.add('CODEGEN_DECODE_FAILED');return
         for feature in instruction_features(mnemonic,operands):
+            if len(self.feature_observations)<self.candidate_limit:
+                self.feature_observations.append({'address':address,'feature':feature,'mnemonic':mnemonic})
+            else:self.reason_codes.add('CODEGEN_FEATURE_LIMIT')
             if self.profile.get(feature) is not False:continue
             if len(self.candidates)>=self.candidate_limit:
                 self.reason_codes.add('CODEGEN_CANDIDATE_LIMIT');return
@@ -178,3 +181,246 @@ def stream_disassembly(tools,argv,sink,*,timeout,limit):
             'stdout_policy':'Streamed interpretation and digest; full disassembly is not retained.'}
     with tools.lock:tools.records.append(result)
     return result
+
+
+def llvm_tool(tools):
+    """Only a recognized host ELF decoder can be invoked through discovery."""
+    import platform,shutil,threading
+    from pathlib import Path
+    from .core import hash_file
+    with tools.lock:
+        if not hasattr(tools,'codegen_tool_lock'):tools.codegen_tool_lock=threading.Lock()
+    with tools.codegen_tool_lock:
+        if hasattr(tools,'codegen_tool'):return tools.codegen_tool
+        name=tools.config['tools'].get('llvm-objdump','llvm-objdump')
+        path=shutil.which(name) if name else None
+        result={'status':'NOT_EXECUTED','reason_codes':['TOOL_UNAVAILABLE']}
+        if path:
+            try:
+                with open(path,'rb') as stream:header=stream.read(20)
+                host={'x86_64':62,'aarch64':183,'armv7l':40,'i686':3}.get(platform.machine())
+                machine=int.from_bytes(header[18:20],'little' if len(header)>5 and header[5]==1 else 'big')
+                if header[:4]!=b'\x7fELF' or host is None or machine!=host:
+                    result['reason_codes']=['CODEGEN_TOOL_NOT_HOST_ELF']
+                else:
+                    sha=hash_file(Path(path))
+                    reply=tools.run([path,'--version'],max_capture_bytes=16384)
+                    match=re.search(r'\bLLVM version (\d+)(?:\.\d+)*',reply['stdout'])
+                    if (reply['returncode']==0 and not reply.get('error') and match and int(match[1])>=14
+                            and not reply.get('stdout_truncated') and not reply.get('stderr_truncated') and hash_file(Path(path))==sha):
+                        result={'status':'COMPLETE','path':path,'sha256':sha,'version':match[0],'reason_codes':[]}
+                    else:result['reason_codes']=['CODEGEN_TOOL_VERSION_UNVERIFIED']
+            except OSError:result['reason_codes']=['CODEGEN_TOOL_UNREADABLE']
+        tools.codegen_tool=result
+        tools.versions['llvm-objdump']=dict(result)
+        return result
+
+
+def collect_functions(path,obj,tools,*,debug=None):
+    import threading
+    with tools.lock:
+        if not hasattr(tools,'codegen_semaphore'):
+            workers=tools.config['codegen']['workers'] or tools.config['analysis']['workers']
+            tools.codegen_semaphore=threading.BoundedSemaphore(workers)
+    with tools.codegen_semaphore:return _collect_functions(path,obj,tools,debug=debug)
+
+
+def _collect_functions(path,obj,tools,*,debug=None):
+    """Interpret static bytes with bounded host tools, never execute input code."""
+    import time
+    from .analysis_detail import read_detail,publish,_record
+    settings=tools.config['codegen'];start=time.monotonic()
+    if not settings['enabled']:
+        return {'status':'NOT_REQUESTED','reason_codes':['CODEGEN_DISABLED'],'counts':{}}
+    tool=llvm_tool(tools)
+    if tool['status']!='COMPLETE':
+        return {'status':'NOT_EXECUTED','reason_codes':tool['reason_codes'],'counts':{},'tool':tool}
+    geometry=read_detail(tools.output,obj['structure']['detail_file'])
+    if geometry.get('status')!='COMPLETE' or not geometry.get('header'):
+        return {'status':'PARTIAL','reason_codes':['FUNCTION_GEOMETRY_UNAVAILABLE'],'counts':{},'tool':tool}
+    primary=read_detail(tools.output,obj['symtab']['detail_file']) if obj.get('symtab',{}).get('detail_file') else {}
+    value=function_inventory(geometry,primary,debug=debug,dynamic=obj.get('exports',[]),build_id=obj.get('build_id'))
+    if value['counts']['by_source'].get('DYNSYM') and obj.get('export_inventory_complete') is not True:
+        value['reason_codes']=sorted(set(value['reason_codes'])|{'FUNCTION_SYMBOL_INVENTORY_INCOMPLETE'})
+    if debug and value['functions'] and value['functions'][0]['source']=='MATCHED_DEBUG_SYMTAB':
+        value['debug_source']={key:debug[key] for key in ('build_id','source_sha256','logical_path','location','evidence') if key in debug}
+    reasons=set(value['reason_codes']);counter=Counter();runs=[];observations=[]
+    if value['counts']['unattributed_bytes']:reasons.add('UNATTRIBUTED_BYTES')
+    if value['counts']['exec_bytes']>settings['max_text_bytes_per_object']:
+        reasons.add('CODEGEN_BUDGET_EXCEEDED');ranges=[]
+    else:ranges=value['ranges']
+    sections={str(s['index']):s['name'] for s in geometry.get('sections',[])}
+    for index,interval in enumerate(ranges):
+        remaining=settings['timeout_seconds']-(time.monotonic()-start)
+        budget=settings['max_text_bytes_per_object']-counter['stdout_bytes']
+        if remaining<=0 or budget<=0 or index>=4096:
+            reasons.add('CODEGEN_BUDGET_EXCEEDED');break
+        triple={'ARM':'armv7-none-linux-gnueabi','THUMB':'thumbv7-none-linux-gnueabi',
+                'AARCH64':'aarch64-none-linux-gnu','X86_64':'x86_64-none-linux-gnu','X86':'i386-none-linux-gnu'}.get(interval['mode'])
+        if triple is None:reasons.add('UNDECODED_MODE_UNKNOWN');continue
+        argv=[tool['path'],'-d','--triple='+triple,'--start-address='+str(interval['start']),
+              '--stop-address='+str(interval['end'])]
+        if interval['section'] in sections:argv.append('--section='+sections[interval['section']])
+        argv.append(str(path));sink=DisassemblySink([interval],{})
+        reply=stream_disassembly(tools,argv,sink,timeout=remaining,limit=budget)
+        counter.update(sink.counts);counter['stdout_bytes']+=reply['stdout_bytes']
+        reasons.update(sink.reason_codes)
+        if reply['returncode']!=0 or reply.get('error'):reasons.add(reply.get('reason_code') or 'CODEGEN_TOOL_FAILED')
+        if reply['local_process_group_status']!='VERIFIED':reasons.add('CODEGEN_READER_CLEANUP_UNVERIFIED')
+        runs.append(reply|{'argv':["<llvm-objdump>",*reply['argv'][1:-1],'<object>']})
+        remaining_features=max(0,10000-len(observations))
+        observations.extend(sink.feature_observations[:remaining_features])
+        if len(sink.feature_observations)>remaining_features:reasons.add('CODEGEN_FEATURE_LIMIT')
+        if reply['returncode']!=0 or reply.get('error'):break
+    counts=value['counts']|dict(counter)
+    for metric in ('decoded_bytes','decode_failed_bytes','instructions'):counts.setdefault(metric,0)
+    counts['undecoded_bytes']=max(0,counts['attributed_bytes']-counts['decoded_bytes']-counts['decode_failed_bytes'])
+    if counts['undecoded_bytes']:reasons.add('CODEGEN_BYTES_UNDECODED')
+    detail=value|{'format':'FUNCTION_INVENTORY','status':'PARTIAL' if reasons else 'COMPLETE',
+        'reason_codes':sorted(reasons),'counts':counts,'tool':tool,'runs':runs,
+        'feature_observations':observations,'machine':geometry['header']['machine'],
+        'evidence':sorted({r['stderr_evidence'] for r in runs}|set((debug or {}).get('evidence',[])))}
+    ref=publish(tools,'functions',detail)
+    summary={key:detail[key] for key in ('status','reason_codes','counts')}
+    summary.update(detail_file=ref,tool=tool)
+    _record(tools,'functions',start,summary['status'])
+    return summary
+
+
+def target_profile(manifest,config):
+    declared=config['target']['isa'];features={key:value for key,value in declared.items()
+        if key in ('idiv','neon','vfpv4','crypto','crc') and type(value) is bool}
+    observations=[]
+    for obj in manifest.get('elf_objects',[]):
+        if obj.get('soname')=='libc.so.6' or obj.get('loader') or obj.get('elf_runtime_role')=='DYNAMIC_LOADER':
+            observations.append({'path':obj['path'],'attributes':obj.get('arm_attributes',{}),
+                                 'evidence_status':'MINIMUM_REQUIREMENT_OBSERVATION'})
+    return {'source':'CONFIGURED' if declared else 'UNKNOWN','features':features,'declared':declared,
+            'image_minimum_observations':observations[:32],
+            'interpretation':'Image attributes describe object requirements, not actual CPU/HWCAP or absence of optional ISA.'}
+
+
+def function_pairs(a,b,output,repository=None):
+    from .analysis_detail import read_detail
+    from .resources import paired_objects
+    from .symtab import clone_base
+    for component,left,right in paired_objects(a,b,repository):
+        maps=[]
+        for obj in (left,right):
+            grouped=defaultdict(list);ref=(obj or {}).get('functions',{}).get('detail_file')
+            detail=read_detail(output,ref) if ref else {}
+            for row in detail.get('functions',[]):
+                if row.get('name'):grouped[clone_base(row['name'])].append(row)
+            maps.append(grouped)
+        for key in sorted(maps[0].keys()|maps[1].keys()):
+            before,after=(table.get(key,[]) for table in maps)
+            match=('UNMATCHED' if not before or not after else 'MATCHED' if len(before)==len(after)==1 else
+                   'ONE_TO_MANY' if len(before)==1 else 'MANY_TO_ONE' if len(after)==1 else 'AMBIGUOUS')
+            yield {'component':component,'function_key':key,'match':match,'baseline':before,'candidate':after,
+                   'size_delta':after[0]['size']-before[0]['size'] if match=='MATCHED' else None,
+                   'baseline_detail':(left or {}).get('functions',{}).get('detail_file'),
+                   'candidate_detail':(right or {}).get('functions',{}).get('detail_file')}
+
+
+def compare_codegen(a,b,config,output,repository=None):
+    from .analysis_detail import read_detail
+    from .core import finding
+    profile=target_profile(b,config);summary={'target_profile':profile};findings=[];ownership={}
+    if repository:
+        for pair in repository['elf_pairs']:
+            owners=sorted({pair.get(side+'_package_id') for side in ('baseline','candidate') if pair.get(side+'_package_id')})
+            for side in ('baseline','candidate'):
+                if pair.get(side+'_object'):ownership[side,pair[side+'_object']]=(pair['component'],owners)
+    for side,manifest in (('baseline',a),('candidate',b)):
+        counts=Counter();states=Counter();reasons=Counter();sources=Counter()
+        for obj in manifest.get('elf_objects',[]):
+            observation=obj.get('functions',{});states[observation.get('status','NOT_EXECUTED')]+=1
+            counts.update({key:n for key,n in observation.get('counts',{}).items() if type(n) is int})
+            sources.update(observation.get('counts',{}).get('by_source',{}))
+            reasons.update(observation.get('reason_codes',[]))
+            if not observation.get('detail_file'):continue
+            detail=read_detail(output,observation['detail_file'])
+            if detail.get('machine') not in (40,183):continue
+            for item in detail.get('feature_observations',[]):
+                if profile['features'].get(item['feature']) is not False:continue
+                component,owners=ownership.get((side,obj['path']),(obj['path'],[]))
+                row=finding('elf',component,'ISA feature '+item['feature']+' at '+str(item['address']),
+                    {'target_feature_allowed':False,'observation_side':side},item,'UNKNOWN','HIGH',
+                    'bounded explicit-mode host disassembly and configured target ISA',
+                    reason_code='UNSUPPORTED_ISA_CANDIDATE',
+                    impact='Instruction may be guarded or unreachable; authorized target verification is required.')
+                row.update(analysis_origin='codegen_v1_4',guard_status='NOT_VERIFIED',observation_side=side,
+                           analysis_details=[{'detail_file':observation['detail_file'],'source_sha256':obj.get('sha256')}])
+                if repository:row['package_ids']=owners
+                findings.append(row)
+        summary[side]={'by_status':dict(states),'counts':dict(counts)|{'by_source':dict(sources)},'by_reason':dict(reasons)}
+    summary['isa_candidates']=len(findings)
+    matches=Counter(row['match'] for row in function_pairs(a,b,output,repository))
+    observed=[obj.get('functions',{}) for obj in a.get('elf_objects',[])]
+    known=all(type(row.get('counts',{}).get('functions')) is int for row in observed)
+    measured=summary['baseline']['counts'].get('functions',0);defined=measured if known else None;attempted=matches['MATCHED']
+    summary['matching']=dict(matches)
+    summary['function_layer']={'D':defined,'A':attempted,'P':0,'F':0,
+        'A_over_D':attempted/defined if defined else None,'P_over_P_plus_F':None,
+        'P_over_D':0 if defined else None,
+        'observed_definitions':measured,'unmeasured_objects':sum(type(row.get('counts',{}).get('functions')) is not int for row in observed),
+        'status':'NOT_APPLICABLE' if not observed else 'PARTIAL' if known else 'NOT_EXECUTED',
+        'interpretation':'D is observed inventory definitions, null if an inventory is absent. A is exact one-to-one static matching. No runtime function contract is verified.'}
+    return summary,findings
+
+
+def matched_debug(obj,image,tools,label):
+    """Strict read-only lookup; do not construct Image objects or alter aliases."""
+    from pathlib import Path
+    from types import SimpleNamespace
+    from .images import Image
+    from .analysis_detail import read_detail
+    from .core import hash_file
+    from .symtab import collect_symtab
+    build=obj.get('build_id','')
+    if not re.fullmatch(r'[a-fA-F0-9]{8,128}',build):return None
+    tool=tools.path('readelf')
+    if not tool:return None
+    geometry=read_detail(tools.output,obj['structure']['detail_file'])
+    header=geometry.get('header',{})
+    roots=[('image',image)]+[('configured-debug',SimpleNamespace(root=Path(p))) for p in
+                            tools.config['debuginfo']['roots'].get(label,[]) if Path(p).is_dir()]
+    suffix='/.build-id/'+build[:2]+'/'+build[2:]+'.debug'
+    for location,root in roots:
+        for virtual in ('/usr/lib/debug'+suffix,suffix,'/usr/lib/debug'+obj['path']+'.debug'):
+            path=Image.resolve(root,virtual)
+            if path is None:continue
+            try:
+                with path.open('rb') as stream:raw=stream.read(20)
+                if len(raw)!=20 or raw[:4]!=b'\x7fELF' or raw[4] not in (1,2) or raw[5] not in (1,2):continue
+                order='little' if raw[5]==1 else 'big'
+                if ('ELF'+str(32 if raw[4]==1 else 64)!=header.get('class') or
+                        int.from_bytes(raw[18:20],order)!=header.get('machine')):continue
+                sha=hash_file(path)
+                reply=tools.run([tool,'-W','-n','-S',str(path)],max_capture_bytes=tools.config['analysis']['max_readelf_bytes'])
+                if reply['returncode'] or reply.get('error') or reply.get('stdout_truncated') or reply.get('stderr_truncated') or reply['stderr']:continue
+                ids=re.findall(r'Build ID:\s*([a-fA-F0-9]+)',reply['stdout'])
+                if ids!=[build] or not re.search(r'\.debug_info\b',reply['stdout']):continue
+                record=collect_symtab(path,tools)
+                detail=read_detail(tools.output,record['detail_file'])
+                if detail.get('status')!='COMPLETE' or hash_file(path)!=sha:continue
+                return detail|{'build_id':build,'source_sha256':sha,'logical_path':virtual,'location':location,
+                               'evidence':[reply['stdout_evidence'],reply['stderr_evidence']]}
+            except (OSError,ValueError):continue
+    return None
+
+
+def augment_debug(image,manifest,tools,label):
+    if not tools.config['codegen']['enabled']:return
+    memo={}
+    for obj in manifest['elf_objects']:
+        summary=obj.get('functions',{})
+        if not summary.get('detail_file') or summary.get('counts',{}).get('by_source',{}).get('SYMTAB'):continue
+        debug=matched_debug(obj,image,tools,label)
+        if debug is None:continue
+        key=obj.get('sha256'),debug['source_sha256']
+        if key not in memo:
+            path=image.resolve(obj['path'])
+            if path is None:continue
+            memo[key]=collect_functions(path,obj,tools,debug=debug)
+        obj['functions']=memo[key]

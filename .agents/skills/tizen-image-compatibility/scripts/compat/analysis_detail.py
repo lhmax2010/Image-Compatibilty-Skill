@@ -160,6 +160,10 @@ def restore_details(manifest,source,tools):
         if manifest.get(nested):restore_details(manifest[nested],source,tools)
     if manifest.get('build_evidence',{}).get('detail_file'):
         restore_details({'elf_objects':[{'structure':manifest['build_evidence']}]},source,tools)
+    if manifest.get('loader_profile',{}).get('detail_file'):
+        restore_details({'elf_objects':[{'structure':manifest['loader_profile']}]},source,tools)
+    for ref in manifest.get('rootfs_content',{}).get('detail_files',[]):
+        restore_details({'elf_objects':[{'structure':{'detail_file':ref}}]},source,tools)
     for record in manifest.get('object_formats',[]):
         if not isinstance(record,dict):raise ValueError('Invalid container summary')
         restore_details({'elf_objects':[{'structure':record}]},source,tools)

@@ -648,6 +648,11 @@ def collect_elf(path: Path, virtual: str, tools: Tools, mode: str, *, bounded=Fa
     obj['relocations']=collect_relocations(path,tools,obj['structure'],reply=relocations if tool else None)
     from .build_evidence import collect_object
     obj['build_evidence']=collect_object(path,tools,obj)
+    if mode!='quick':
+        from .codegen import collect_functions
+        obj['functions']=collect_functions(path,obj,tools)
+    else:
+        obj['functions']={'status':'NOT_REQUESTED','reason_codes':['CODEGEN_QUICK_MODE'],'counts':{}}
     return obj
 
 

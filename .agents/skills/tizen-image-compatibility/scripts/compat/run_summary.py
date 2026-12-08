@@ -278,6 +278,9 @@ def make_summary(a, b, result, config, objective=None, reused=False):
     summary = {'schema':SCHEMA, 'report_schema':REPORT_SCHEMA,'scope':scope, 'requested_objective':objective, 'objective_completion':completion,
             'measurements':result.get('measurements',{}),
             'build_evidence':result.get('build_evidence',{}),
+            'rootfs_content':result.get('rootfs_content',{}),
+            'loader_profile':result.get('loader_profile',{}),
+            'functions':result.get('functions',{}),
             'structure':{side:{'objects':len(manifest['elf_objects']),
                 'by_status':dict(Counter(o.get('structure',{}).get('status','NOT_EXECUTED') for o in manifest['elf_objects'])),
                 'by_reason':dict(Counter(reason for o in manifest['elf_objects']
