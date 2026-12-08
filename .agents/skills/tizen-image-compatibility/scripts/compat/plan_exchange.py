@@ -217,7 +217,7 @@ def save_validation(output,state):
     output=Path(output);write_json(output/'validation-summary.json',state)
     write_json(output/'verification-status.json',{'schema':state['schema'],'findings':state['findings']})
     text='; '.join(key+': '+str(value) for key,value in sorted(state['totals'].items())) or 'No eligible observations'
-    warning='Observation sidecar only; original static findings and compatibility verdicts are unchanged. Formal compatibility: UNKNOWN.'
+    warning='Evidence scope: '+state['evidence_source']+'. Observation sidecar only; original static findings and compatibility verdicts are unchanged. Formal compatibility: UNKNOWN.'
     (output/'summary.md').write_text('# Verification observations\n\n'+text+'\n\n'+warning+'\n')
     (output/'index.html').write_text('<!doctype html><meta charset="utf-8"><title>Verification observations</title><h1>Verification observations</h1><p>'+html.escape(text)+'</p><p>'+html.escape(warning)+'</p>')
 

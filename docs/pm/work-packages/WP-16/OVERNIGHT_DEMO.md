@@ -1,0 +1,7 @@
+# Overnight item 3 demonstration
+
+All twelve scenarios pass, including the retained first nine. Scenario ten observes one target-page contract failure, one RELR contract failure and one UNKNOWN TEXTREL observation. Scenario eleven records one UNKNOWN declared/observed toolchain mismatch. Scenario twelve retains two UNKNOWN ISA candidates and two unexecuted static follow-up plans, then exercises a separate explicitly synthetic exchange catalog through export, fake-device observation and ingest: two synthetic reproduced feature observations, formal compatibility UNKNOWN and zero target executions.
+
+The catalog's fake release/loader/object identities are not presented as real collected device facts. No SDB executable or device is used. Original static CSV bytes remain unchanged. Three compact pasted blocks and canonical digests are available as linked text files; Markdown explains their scope without embedding escaped/raw JSON. This preserves the Markdown-cleanliness rule. Packaged examples include the three stable synthetic blocks, and their frozen fake clock/created time makes them reproducible.
+
+The actual sandboxed demo run passes sixteen Markdown surfaces. The two structured-demo tests pass, including the missing-module negative control followed by the complete fake chain. Source-only fake transport injection is not a production CLI dispatch flag. The new observation page explicitly shows its SYNTHETIC scope.

@@ -110,5 +110,9 @@ def added(out,skill,*,compile_file,report,pair,sources,check):
     if not candidates or plans['counts']['by_state'].get('NOT_EXECUTED')!=plans['counts']['plans']:
         raise ValueError('Expected fixture-only ISA candidates and unexecuted plans')
     if plans['target_executions']!=0:raise ValueError('A static demonstration cannot execute a target')
+    from make_exchange_fixture import create as exchange_fixture
+    exchanged=exchange_fixture(out/'isa-report',out/'exchange-demo')
+    if exchanged['evidence_source']!='SYNTHETIC' or exchanged['totals'].get('REPRODUCED')!=candidates:
+        raise ValueError('Expected explicitly fake hash-only exchange observations')
     check(12,'Reviewed ISA decoder fixture creates UNKNOWN candidates and plan-only follow-up',
-          isa_candidates=candidates,plans=plans['counts']['plans'],fixture_only=True,target_executions=0)
+          isa_candidates=candidates,plans=plans['counts']['plans'],fake_reproduced=exchanged['totals']['REPRODUCED'],fixture_only=True,target_executions=0)

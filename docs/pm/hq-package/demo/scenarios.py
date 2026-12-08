@@ -232,6 +232,10 @@ if __name__=='__main__':
                              ('pending/weak-export-review.csv','owner-review.csv'),
                              ('decisions.csv','owner-decisions.csv')]:
             shutil.copyfile(out/source,examples/name)
+        exchange=examples/'hash-exchange';exchange.mkdir(exist_ok=True)
+        for name in ('plan-block.txt','results-block.txt','validation-block.txt'):
+            shutil.copyfile(out/'exchange-demo'/name,exchange/name)
+        (exchange/'README.md').write_text('# Synthetic exchange blocks\n\nThe reproducible demo uses fake identities and fake transport only. Read the [plan](plan-block.txt), [results](results-block.txt) and [ingested counts](validation-block.txt), each with its SHA256. No target runs.\n')
         (examples/'demo-summary.json').write_text(json.dumps(facts,indent=2)+'\n')
         (examples/'index.html').write_text('<!doctype html><meta charset="utf-8"><title>Synthetic examples</title>'
             '<h1>Observed synthetic examples</h1><ol>'+''.join('<li>'+html.escape(f['observation'])+

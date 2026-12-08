@@ -18,3 +18,18 @@ class StructuredDemoTests(Environment):
         geometry=read_detail(self.output,obj['structure']['detail_file'])
         self.assertEqual(geometry['status'],'COMPLETE')
         self.assertEqual(path.read_bytes(),before)
+
+    def test_hash_exchange_demo_is_explicitly_synthetic_and_preserves_source(self):
+        import csv,json
+        from make_exchange_fixture import create
+        path=self.output/'findings.csv'
+        with path.open('w',newline='') as stream:
+            writer=csv.DictWriter(stream,fieldnames=('id','reason_code','status','severity'))
+            writer.writeheader();writer.writerow({'id':'TC-fixture','reason_code':'UNSUPPORTED_ISA_CANDIDATE','status':'UNKNOWN','severity':'HIGH'})
+        before=path.read_bytes();summary=create(self.output,self.base/'exchange-demo')
+        self.assertEqual(summary['totals'],{'REPRODUCED':1});self.assertEqual(summary['evidence_source'],'SYNTHETIC')
+        self.assertEqual(path.read_bytes(),before)
+        self.assertIn('SYNTHETIC',(self.base/'exchange-demo/observed/index.html').read_text())
+        for name in ('plan-block.txt','results-block.txt','validation-block.txt'):
+            text=(self.base/'exchange-demo'/name).read_text()
+            self.assertNotIn('/usr/',text);self.assertNotIn('.so',text)
