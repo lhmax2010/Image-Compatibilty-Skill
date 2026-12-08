@@ -81,7 +81,7 @@ def collect_symtab(path,tools):
     if not tool:
         detail={'status':'NOT_EXECUTED','reason_codes':['TOOL_UNAVAILABLE'],'counts':{'symbols':0}}
     else:
-        reply=tools.run([tool,'-W','-s',str(path)],max_capture_bytes=tools.config['analysis']['max_readelf_bytes'],full_output=True)
+        reply=tools.run([tool,'-W','-s','-wN',str(path)],max_capture_bytes=tools.config['analysis']['max_readelf_bytes'],full_output=True)
         complete=not (reply['returncode'] or reply.get('error') or reply.get('stdout_truncated')
                       or reply.get('stderr_truncated') or reply.get('stderr','').strip())
         detail=parse_symtab(reply['stdout'],complete=complete)

@@ -163,7 +163,7 @@ def stream_disassembly(tools,argv,sink,*,timeout,limit):
     """Reuse bounded host-tool capture/reaping while discarding full stdout."""
     import os,tempfile
     from .core import capture_reason
-    env=os.environ.copy();env.update(LC_ALL='C',TZ='UTC')
+    env=os.environ.copy();env.update(LC_ALL='C',TZ='UTC',DEBUGINFOD_URLS='',DEBUGINFOD_CACHE_PATH=str(tools.raw/'.debug-cache'))
     for key in ('CPATH','C_INCLUDE_PATH','CPLUS_INCLUDE_PATH','LIBRARY_PATH','LD_PRELOAD','LD_LIBRARY_PATH'):
         env.pop(key,None)
     with tempfile.TemporaryFile(dir=tools.raw) as stderr:

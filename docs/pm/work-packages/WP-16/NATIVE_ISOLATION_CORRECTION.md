@@ -1,0 +1,9 @@
+# Native dry-run isolation correction
+
+The first native attempt inherited a configured host debuginfod environment. Its preflight had not independently enforced a network namespace or readonly host view. The owned pipeline was stopped, all partial outputs preserved and the attempt marked NOT_VERIFIED. There is no demonstrated external-request log, so actual external traffic is UNKNOWN rather than asserted. No other task or process was stopped; no possible outside cache is modified or deleted.
+
+A reproduce-first host-only subprocess test proves that the prior tool environment passed the host network/cache settings through. Tools and streaming disassembly now disable implicit debug network access and confine any debug cache to their own workspace evidence directory. New internal-symbol/producer calls disable following external debug links; original dynamic-export command flags and evidence identity rules remain unchanged. Cache implementation revision becomes 5, so the unqualified attempt's derived objects are not reused as trusted completed work.
+
+The fresh source checkpoint passes 777 tests with thirteen optional skips and zero failures/errors. Current producer and internal-symbol controls pass thirteen and eight tests respectively. A benign host-Python sandbox admission proves a different network namespace, an allowed workspace write, denied write outside that designated work area and cleared debug-network settings. It executes no target code.
+
+The qualified retry uses that network/readonly boundary for both engines, separate outputs and a fresh cache, with explicit workspace TMPDIR/cache paths and the existing resource stops. The original input hash baseline may be reused as previously measured data, followed by an independent final hash. Seven unreadable files per side remain metadata-only; no input chmod or privileged read is attempted. These limitations and the unqualified attempt are disclosed in the overnight report.

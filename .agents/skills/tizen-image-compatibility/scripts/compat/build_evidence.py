@@ -162,7 +162,7 @@ def collect_object(path,tools,obj):
         if not readelf:
             sources['producer']='NOT_EXECUTED';reasons.append('BUILD_PRODUCER_TOOL_UNAVAILABLE')
         else:
-            reply=tools.run([readelf,'-W','--debug-dump=info','--dwarf-depth=1',str(path)],
+            reply=tools.run([readelf,'-W','--debug-dump=info','--debug-dump=no-follow-links','--dwarf-depth=1',str(path)],
                 max_capture_bytes=tools.config['analysis']['max_readelf_bytes'],full_output=True)
             evidence=[reply['stdout_evidence'],reply['stderr_evidence']]
             rows.extend(parse_producers(reply['stdout']))

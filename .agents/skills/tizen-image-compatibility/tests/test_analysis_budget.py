@@ -51,3 +51,11 @@ class BudgetTests(Environment):
         self.config['analysis']['stage_timeout_seconds']=3600
         self.config['analysis']['max_rss_bytes']=8_000_000_001
         with self.assertRaises(InputError):validate_config(self.config)
+
+    def test_host_tool_environment_cannot_enable_implicit_debug_network_or_external_cache(self):
+        import os,sys,json
+        with patch.dict(os.environ,{'DEBUGINFOD_URLS':'SYNTHETIC_NOT_A_URL','DEBUGINFOD_CACHE_PATH':'SYNTHETIC_OUTSIDE_CACHE'}):
+            result=self.tools.run([sys.executable,'-c',"import os,json;print(json.dumps({k:os.environ.get(k) for k in ('DEBUGINFOD_URLS','DEBUGINFOD_CACHE_PATH')}))"])
+        values=json.loads(result['stdout'])
+        self.assertEqual(values['DEBUGINFOD_URLS'],'')
+        self.assertTrue(__import__('pathlib').Path(values['DEBUGINFOD_CACHE_PATH']).is_relative_to(self.output))
