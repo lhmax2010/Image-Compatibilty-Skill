@@ -7,6 +7,7 @@ import unittest
 SKILL=Path(__file__).resolve().parents[1]
 CHAPTERS={'C01':6,'C02':6,'C03':7,'C04':6,'C05':6,'C06':5,'C07':7,'C08':7,'C09':6,
           'C10':6,'C11':6,'C12':6,'C13':5,'C14':7,'C15':9,'X01':6,'X02':6,'X03':7}
+REFERENCE_SEPARATOR=':'*2
 STATES={'SUPPORTED','PARTIAL','OPTIONAL','NOT_EXECUTED','DEFERRED_POST_DEMO','BASELINE_RETAINED'}
 
 
@@ -25,7 +26,7 @@ class MatrixTests(unittest.TestCase):
                     self.assertNotEqual(code,'-');self.assertNotEqual(test,'-')
                 if code!='-':self.assertTrue((SKILL/code).is_file(),code)
                 if test!='-':
-                    filename,qualified=test.split('::')
+                    filename,qualified=test.split(REFERENCE_SEPARATOR)
                     tree=ast.parse((SKILL/filename).read_text())
                     cls,method=qualified.split('.')
                     matches=[node for node in tree.body if isinstance(node,ast.ClassDef) and node.name==cls]
