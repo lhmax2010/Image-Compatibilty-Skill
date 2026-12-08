@@ -307,6 +307,8 @@ def main(argv: list[str] | None = None) -> int:
             from compat.codegen import compare_codegen
             function_observations,function_findings=compare_codegen(a,b,config,output,repo)
             new_observations.extend(function_findings)
+            from compat.verification_plan import dynamic_loading_observations,generate as generate_verification_plans
+            new_observations.extend(dynamic_loading_observations(a,b,repo))
             findings = finalize(findings + runtime_findings + new_observations, config, test_scope)
             if repo is not None:reconcile_repository(repo,findings)
             a['cross_matrix'] = b['cross_matrix'] = matrix
@@ -319,6 +321,9 @@ def main(argv: list[str] | None = None) -> int:
             result['build_evidence']=build_observations
             result['rootfs_content']=content_observations
             result['functions']=function_observations
+            result['verification_plans']=generate_verification_plans(a,b,findings,tools,repository=repo)
+            from compat.core import write_json
+            write_json(output/'verification-plans.json',result['verification_plans'],compact=True)
             result['loader_profile']={side:m.get('loader_profile',{'status':'NOT_EXECUTED'})
                                       for side,m in (('baseline',a),('candidate',b))}
             result['review'] = review.summary(findings)
@@ -344,6 +349,9 @@ def main(argv: list[str] | None = None) -> int:
                 sources[side] = {'kind':kind,'sha256':hash_file(path)}
             result['provenance'] = provenance(started,sources,config,tools)
             result['measurements']=getattr(tools,'image_measurements',{})
+            from compat.analysis_detail import stage_measurements
+            if metric:=stage_measurements(tools).get('verification_plans'):
+                result['measurements']['postprocessing']={'verification_plans':metric}
             stage = 'report'
             generate(output, a, b, result, config, objective=args.objective, reused=bool(args.baseline_manifest),
                      tools=tools, checkpoint_manifests=checkpoint_manifests if repo is not None and config['report']['compress_manifests'] else None)

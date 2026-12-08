@@ -123,11 +123,21 @@ def prebuilt_verdict(result,stats,config):
     if 'abi' not in config['analysis']['modes'] or not all(s['complete'] for s in measured):
         return not_executed('Two measured export inventories are required for the prebuilt comparison.')
     changes=prebuilt_export_findings(result)
+    # The three explicitly admitted structural rules are not export removals.
+    # Keep their population separate so importer/export statistics retain meaning.
+    structured = Counter(f['reason_code'] for f in result['findings']
+        if f.get('analysis_origin') == 'structured_analysis_v1_4'
+        and f.get('status') == 'INCOMPATIBLE' and f.get('scope') != 'TEST'
+        and f.get('reason_code') in {'PT_LOAD_PAGE_SIZE_UNSUPPORTED',
+            'LOADER_RELOCATION_UNSUPPORTED', 'ARM_ABI_REPRESENTATION_CHANGED'})
+    extra = ({'confirmed_structured_contract_failures':sum(structured.values()),
+              'structured_contract_failures_by_reason':dict(sorted(structured.items()))}
+             if structured else {})
     pending = result.get('review',{}).get('groups_pending',0)
     partial = any(s['complete']<s['applicable'] for s in measured)
-    return {'status':'RISK_OBSERVED' if changes else 'REVIEW_REQUIRED' if pending else
+    return {'status':'RISK_OBSERVED' if changes or structured else 'REVIEW_REQUIRED' if pending else
             'UNKNOWN' if partial else 'NO_CONFIRMED_EXPORT_RISK','coverage':'PARTIAL' if partial else 'COMPLETE',
-            'incompatible_exports':len(changes),'pending_review_groups':pending,
+            **extra, 'incompatible_exports':len(changes),'pending_review_groups':pending,
             'with_observed_baseline_importers':sum(bool(f.get('removal_context',{}).get(
                 'observed_importers',{}).get('baseline')) for f in changes),
             'importer_population':'CONFIRMED_NON_TEST_PREBUILT_EXPORT_RISKS',

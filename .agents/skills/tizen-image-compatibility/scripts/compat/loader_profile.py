@@ -5,6 +5,7 @@ https://codebrowser.dev/glibc/glibc/sysdeps/generic/dl-cache.h.html
 No host cache, library directory or loader process is consulted.
 """
 from collections import defaultdict
+from bisect import bisect_left
 from fnmatch import fnmatchcase
 from pathlib import PurePosixPath
 import posixpath
@@ -132,7 +133,8 @@ def parse_config(read_file,paths,*,path_inventory_complete=False,max_files=256,m
 
 def derived_environment(operator,profile):
     """Only already attested process context may inherit complete cache facts."""
-    result=dict(operator);result['source']='IMAGE_DERIVED'
+    result=dict(operator);result['source']='OPERATOR_AND_IMAGE' if operator else 'IMAGE_DERIVED'
+    result['cache_source']='OPERATOR_CONFIGURED' if operator.get('cache_complete') is True else 'NOT_VERIFIED'
     result['environment_complete']=operator.get('environment_complete') is True
     result.setdefault('model','UNKNOWN')
     cache=profile.get('cache',{})
@@ -142,10 +144,33 @@ def derived_environment(operator,profile):
             for row in cache.get('entries',[]):
                 if row['path'] not in entries[row['name']]:entries[row['name']].append(row['path'])
             result['cache']=dict(entries);result['cache_complete']=True
+            result['cache_source']='IMAGE_DERIVED'
         else:result['cache_complete']=False
     # ld.so.conf describes cache construction, not compiled-in default paths.
     # No namespace, preload, credentials, AT_SECURE or HWCAP is inferred here.
     return result
+
+
+def aliased_inventory(paths,aliases,*,max_extra=200000,max_work=2000000):
+    """Bounded virtual aliases from already resolved image-directory metadata."""
+    known=set(paths);original=len(known);reasons=set();work=0
+    if len(aliases)>256:
+        aliases=aliases[:256];reasons.add('LOADER_CONFIG_ALIAS_BUDGET_EXCEEDED')
+    for _ in range(32):
+        ordered=sorted(known);extra=set()
+        for alias,target in aliases:
+            prefix=target.rstrip('/')+'/'
+            position=bisect_left(ordered,prefix)
+            while position<len(ordered) and ordered[position].startswith(prefix):
+                work+=1
+                if work>max_work or len(known)+len(extra)-original>=max_extra:
+                    return known|extra,sorted(reasons|{'LOADER_CONFIG_ALIAS_BUDGET_EXCEEDED'})
+                translated=alias.rstrip('/')+'/'+ordered[position][len(prefix):]
+                if translated not in known:extra.add(translated)
+                position+=1
+        if not extra:return known,sorted(reasons)
+        known.update(extra)
+    return known,sorted(reasons|{'LOADER_CONFIG_ALIAS_BUDGET_EXCEEDED'})
 
 
 def read_image_bytes(image,path,limit):
@@ -177,10 +202,15 @@ def collect_image(image,manifest,tools):
     import hashlib,time
     from .analysis_detail import publish,_record
     start=time.monotonic();paths=[r['path'] for r in manifest['filesystem'] if r['type'] in ('file','symlink')]
+    directories={r['path'] for r in manifest['filesystem'] if r['type']=='directory'}
+    aliases=[(r['path'],r['resolved']) for r in manifest['filesystem']
+             if r['type']=='symlink' and r.get('resolved') in directories]
+    paths,alias_reasons=aliased_inventory(paths,aliases)
     complete=manifest.get('filesystem_path_inventory_complete') is True
     limit=min(tools.config['analysis']['max_readelf_bytes'],64*1024**2)
     config=parse_config(lambda path:read_image_bytes(image,path,min(limit,4*1024**2)),paths,
                         path_inventory_complete=complete)
+    if alias_reasons:config.update(status='PARTIAL',reason_codes=sorted(set(config['reason_codes']+alias_reasons)))
     orders={order for obj in manifest['elf_objects'] for order in ('little','big') if order in obj.get('endianness','')}
     order=next(iter(orders)) if len(orders)==1 else None
     try:
@@ -215,8 +245,11 @@ def collect_image(image,manifest,tools):
              'config':{k:v for k,v in config.items() if k!='files'},
              'cache':{k:v for k,v in cache.items() if k!='entries'}}
     summary['cache']['entry_count']=len(cache['entries'])
+    summary['config']['configured_cache_dirs_count']=len(config['configured_cache_dirs'])
+    summary['config']['configured_cache_dirs']=config['configured_cache_dirs'][:128]
+    summary['config']['directory_preview_omitted']=max(0,len(config['configured_cache_dirs'])-128)
     environment=derived_environment(manifest.get('loader_environment',{}),detail)
-    if detail['status']!='COMPLETE':
+    if detail['status']!='COMPLETE' and manifest.get('loader_environment',{}).get('cache_complete') is not True:
         # A bounded-detail failure must not preserve successful cache credit.
         environment.update(cache={},cache_complete=False)
     _record(tools,'loader_profile',start,summary['status'])

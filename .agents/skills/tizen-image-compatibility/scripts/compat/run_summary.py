@@ -5,7 +5,7 @@ import json
 
 from .artifacts import ArtifactIntegrityError
 from .core import atomic_output,REPORT_SCHEMA
-from .structured_report import counts as analysis_counts,runtime_symbols
+from .structured_report import counts as analysis_counts,runtime_symbols,structure_counts
 from .elf import dynamic_exports,classified_malformed
 
 
@@ -281,11 +281,13 @@ def make_summary(a, b, result, config, objective=None, reused=False):
             'rootfs_content':result.get('rootfs_content',{}),
             'loader_profile':result.get('loader_profile',{}),
             'functions':result.get('functions',{}),
-            'structure':{side:{'objects':len(manifest['elf_objects']),
+            'verification_plans':{key:value for key,value in result.get('verification_plans',{}).items() if key!='detail_files'},
+            'structure':{side:structure_counts(manifest)|{'objects':len(manifest['elf_objects']),
                 'by_status':dict(Counter(o.get('structure',{}).get('status','NOT_EXECUTED') for o in manifest['elf_objects'])),
                 'by_reason':dict(Counter(reason for o in manifest['elf_objects']
                     for reason in o.get('structure',{}).get('reason_codes',[])))}
                 for side,manifest in (('baseline',a),('candidate',b))},
+            'arm_attributes':{side:structure_counts(manifest)['arm_attributes'] for side,manifest in (('baseline',a),('candidate',b))},
             'symtab':{side:{'objects':len(manifest['elf_objects']),
                 'by_status':dict(Counter(o.get('symtab',{}).get('status','NOT_EXECUTED') for o in manifest['elf_objects'])),
                 'symbols':sum(o.get('symtab',{}).get('counts',{}).get('symbols',0) for o in manifest['elf_objects']),
@@ -415,6 +417,8 @@ def verdict_rows(verdicts):
             text = (f"{exports:,} incompatible export{'s' if exports != 1 else ''} "
                     f"({answer['with_observed_baseline_importers']:,} with observed baseline importers), "
                     f"{groups:,} review group{'s' if groups != 1 else ''} pending.")
+            if count := answer.get('confirmed_structured_contract_failures',0):
+                text += f" {count:,} other confirmed static contract failure{'s' if count != 1 else ''}."
             if count := answer['test_scope_findings']:
                 text += f" Test-scoped findings: {count:,}."
         elif answer['failed'] == 0 and answer['unknown'] > 0:

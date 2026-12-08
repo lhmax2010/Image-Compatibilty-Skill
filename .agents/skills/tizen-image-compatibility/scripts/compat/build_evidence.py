@@ -1,10 +1,10 @@
 """Declared build labels and observed compiler/linker evidence stay distinct."""
 from collections import Counter
 import re
-from .core import finding
+from .core import finding,canonical,digest
 from .profile import instrumentation
 
-VERSION=re.compile(r'\b\d+(?:\.\d+){1,3}\b')
+VERSION=re.compile(r'\b\d{1,6}(?:\.\d{1,6}){1,3}\b')
 RULES=(('compiler','CLANG',re.compile(r'\bclang(?:\+\+)?\s+version\b',re.I)),
        ('compiler','GCC',re.compile(r'\bGCC\b|\bGNU C(?:\+\+|\d+)?\b',re.I)),
        ('linker','LLD',re.compile(r'\bLLD\b',re.I)),
@@ -63,8 +63,9 @@ def observed_counts(manifest):
     return {'objects':len(manifest.get('elf_objects',[])),'objects_with_observations':observed,
             'compiler_families':dict(sorted(compilers.items())),'linker_families':dict(sorted(linkers.items())),
             'versions':[{'role':key[0],'family':key[1],'version':key[2],'objects':n}
-                        for key,n in sorted(versions.items(),key=lambda row:str(row[0]))[:256]],
-            'version_kinds_omitted':max(0,len(versions)-256)}
+                        for key,n in sorted(versions.items(),key=lambda row:str(row[0]))[:32]],
+            'version_identity_sha256':digest(canonical(sorted(versions,key=str)).encode()),
+            'version_kinds_omitted':max(0,len(versions)-32)}
 
 
 def source_differences(a,b):
@@ -93,7 +94,8 @@ def compare_build(a,b):
         if user and (image_labels and user not in image_labels or compilers and user not in compilers):
             conflicts+=1
             findings.append(finding('elf',side,'toolchain declaration and observed sample',
-                {'user_declared':user,'image_declared':sorted(image_labels)},observed[side],
+                {'user_declared':user,'image_declared':sorted(image_labels)},
+                {key:value for key,value in observed[side].items() if key!='version_identity_sha256'},
                 'UNKNOWN','LOW','image declarations and per-object compiler/linker observations',
                 reason_code='TOOLCHAIN_LABEL_MISMATCH',
                 impact='Labels disagree with declarations or the observed sample; this does not prove compiler provenance for every object.')|
@@ -102,7 +104,7 @@ def compare_build(a,b):
     instrument={side:dict(sorted(Counter(kind for obj in m.get('elf_objects',[]) for kind in instrumentation(obj)).items()))
                 for side,m in (('baseline',a),('candidate',b))}
     have_tools=all(row['objects_with_observations'] for row in observed.values())
-    identities=[{(r['role'],r['family'],r.get('version')) for r in value['versions']} for value in observed.values()]
+    identities=[value['version_identity_sha256'] for value in observed.values()]
     different_tools=identities[0]!=identities[1]
     factors={
         'SOURCE':{'status':'OBSERVED_DIFFERENCE' if source['version_changed'] or source['unpaired_packages'] else 'UNKNOWN',

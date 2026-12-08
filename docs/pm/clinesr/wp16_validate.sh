@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Revision 2: all demo-tier layers, including function provenance and plans.
 # Read an existing small summary; no image access, collection or target execution.
 set -euo pipefail
 tool=''

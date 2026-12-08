@@ -16,6 +16,15 @@ def old_cache():
 
 
 class LoaderProfileTests(unittest.TestCase):
+    def test_directory_alias_expansion_is_bounded_and_keeps_original_inventory(self):
+        from compat.loader_profile import aliased_inventory
+        paths=['/actual/one.conf','/actual/two.conf']
+        expanded,reasons=aliased_inventory(paths,[('/alias','/actual')],max_extra=1)
+        self.assertTrue(set(paths)<=expanded)
+        self.assertIn('LOADER_CONFIG_ALIAS_BUDGET_EXCEEDED',reasons)
+        expanded,reasons=aliased_inventory(paths,[('/alias','/actual')])
+        self.assertEqual(len(expanded),4);self.assertFalse(reasons)
+        self.assertEqual(len(paths),2)
     def test_new_cache_little_and_big_endian_keep_entry_identity_and_bounds(self):
         from compat.loader_profile import parse_cache
         for endian,byteorder in (('<','little'),('>','big')):

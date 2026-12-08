@@ -769,3 +769,11 @@ The root checkout stays on the accepted release candidate. Maintenance commits r
 ## Target-page congruence clarification
 
 D16-PAGE-CONGRUENCE: the owner approved replacing the small-p_align confirmation rule in DESIGN C06-02 / section 5 with actual target-page address/file-offset congruence. A synthetic complete ELF with alignment 512, offset 0 and address 4096 is congruent on a 4096-byte target page and must not be confirmed incompatible. Small alignment alone remains UNKNOWN. Complete geometry and a known target page with a nonzero address-minus-offset remainder can confirm the new structured-stage failure; absent target or incomplete geometry cannot. This follows glibc dl-load.c's mapping check. Preserve original findings and add attributed observations; do not edit historical reports or the sealed earlier candidate.
+
+## Demo-tier plans and conservative evidence integration
+
+Finding-derived verification plans remain default-off and preserve original static findings. The existing owner-authorized frozen-bundle workflow is the only device dispatch bridge; explicit review binds the object, release and artifact. Separate result writeback needs reviewed independent process evidence and never changes formal compatibility from UNKNOWN. No device or target dispatch occurred. Declared image identity is not environment attestation.
+
+The three permitted confirmed structural-contract failures now appear separately in the prebuilt-risk headline; export and observed-importer populations keep their original meaning. Synthetic negative evidence reproduced the earlier export-only summary omission. Original cases retain their fields and values. Broader ARM decoding is solely an instruction-reading profile, never hardware evidence. Cache revision 3 invalidates earlier collector outputs after these changes; original inventory/report schema contracts remain additive.
+
+Twelve reproducible local demos include three new structural, toolchain and explicitly synthetic ISA/plan cases. Native/runtime budgets and product compatibility remain unverified. Publication is still held for the separately authorized final baseline. The full mandatory matrix records all 114 identifiers with concrete test/deferred boundaries; no deferred item is claimed complete.

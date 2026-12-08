@@ -160,6 +160,32 @@ def counts(manifest,kind):
     return dict(totals)|{'by_type':dict(sorted(types.items())),'by_class':dict(sorted(classes.items()))}
 
 
+def structure_counts(manifest):
+    from .structured_compare import textrel
+    totals=Counter();sections=Counter();programs=Counter();flags=Counter();initializers=Counter()
+    attrs=Counter();complete_attrs=0;with_attrs=0
+    for obj in manifest.get('elf_objects',[]):
+        record=obj.get('structure') or {}
+        if not isinstance(record,dict):record={}
+        known=all(type(record.get(k)) is int for k in ('section_count','program_header_count'))
+        totals['measured_objects' if known else 'unmeasured_objects']+=1
+        if known:
+            totals['section_count']+=record['section_count'];totals['program_header_count']+=record['program_header_count']
+        sections.update(record.get('sections_by_category',{}));programs.update(record.get('programs_by_type',{}))
+        dynamic=record.get('dynamic_flags',{});flags.update(dynamic.keys());initializers.update(record.get('initialization',{}).keys())
+        totals['textrel_objects']+=textrel(dynamic)
+        totals['bind_now_objects']+=('BIND_NOW' in dynamic or any(v&8 for v in dynamic.get('FLAGS',[])) or
+                                     any(v&1 for v in dynamic.get('FLAGS_1',[])))
+        attributes=obj.get('arm_attributes') or {}
+        if not isinstance(attributes,dict):attributes={}
+        attrs.update(attributes.keys());with_attrs+=bool(attributes)
+        complete_attrs+=bool(attributes) and obj.get('complete') is True and obj.get('arch_attributes_status')!='NOT_VERIFIED'
+    return dict(totals)|{'sections_by_category':dict(sections),'programs_by_type':dict(programs),
+        'objects_with_dynamic_tag':dict(flags),'objects_with_initialization_tag':dict(initializers),
+        'arm_attributes':{'objects':len(manifest.get('elf_objects',[])),'objects_with_attributes':with_attrs,
+                          'complete_attribute_objects':complete_attrs,'by_key':dict(attrs)}}
+
+
 def runtime_symbols(manifest):
     """Name-pattern observations only; no inference about linked-in code."""
     counts=Counter()
@@ -221,7 +247,7 @@ def image_fact_rows(result):
         if profile:
             cache=profile.get('cache',{});config=profile.get('config',{})
             rows.append((side+' image loader facts',profile.get('status','NOT_EXECUTED')+'; '+
-                str(cache.get('entry_count',0))+' cache records; '+str(len(config.get('configured_cache_dirs',[])))+
+                str(cache.get('entry_count',0))+' cache records; '+str(config.get('configured_cache_dirs_count',len(config.get('configured_cache_dirs',[]))))+
                 ' cache-construction directories; process context NOT_VERIFIED; '+
                 ('; '.join(profile.get('reason_codes',[])) or 'no observed collection gaps')))
         functions=result.get('functions',{}).get(side,{})
@@ -232,4 +258,13 @@ def image_fact_rows(result):
                 ' decode-failure bytes; '+str(n.get('undecoded_bytes',0))+' undecoded attributed bytes; '+
                 str(n.get('unattributed_bytes',0))+' unattributed bytes; '+
                 ('; '.join(code+': '+str(count) for code,count in sorted(functions.get('by_status',{}).items())) or 'NOT_EXECUTED')))
+            if functions.get('synthetic_fixture_objects'):
+                rows.append((side+' fixture-only decoder evidence',str(functions['synthetic_fixture_objects'])+
+                             ' synthetic decoder fixtures; these are not real tool runs or target executions.'))
+    plans=result.get('verification_plans',{})
+    if plans:
+        counts=plans.get('counts',{})
+        rows.append(('Finding verification plans',str(counts.get('plans',0))+' plans; '+
+            str(counts.get('by_state',{}).get('NOT_EXECUTED',0))+' NOT_EXECUTED; '+
+            str(counts.get('omitted',0))+' omitted by budget. Device authorization and independently reviewed proof remain required.'))
     return rows

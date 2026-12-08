@@ -228,3 +228,6 @@ For RUNTIME_ROOTFS image inputs, lexical Header completion is NOT_REQUESTED by d
 Every incomplete collector is accompanied by nonempty reason text and `reason_counts`. For readelf, `export_inventory_paths` identifies the counting unit when export-gap categories supply those counts; collector error counts can have a different denominator. The export-gap parser is unchanged.
 
 Importer headline populations are explicit. `removed_exports.exports_with_observed_importers` retains its legacy all-removal-observations population, excluding default-lookup duplicates. The prebuilt verdict counts only confirmed, non-test incompatible export risks. `confirmed_non_test_prebuilt_with_importers` exposes that subset beside the old counter. These can differ legitimately; no native server Finding is inferred solely from the two reported totals.
+# Finding-derived device follow-up
+
+Read [verification plans](verification_plans.md) for the separate plan-only catalog, frozen-bundle/SDB bridge and reviewed result sidecars. Plan generation never authorizes execution or updates static findings. Missing target identity, owner authorization, oracle or independent target-process proof stays explicitly unverified. No target binary is executed during offline analysis.

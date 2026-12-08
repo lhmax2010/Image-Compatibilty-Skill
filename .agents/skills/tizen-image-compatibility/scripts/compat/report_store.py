@@ -61,6 +61,10 @@ class Store:
           FOREIGN KEY(side,scope,path,kind) REFERENCES analysis_objects(side,scope,path,kind));
         CREATE VIEW functions AS SELECT side,scope,path,n,payload,payload_hash
           FROM analysis_records WHERE kind='functions';
+        CREATE TABLE verification_plans(id TEXT PRIMARY KEY,payload BLOB,payload_hash TEXT);
+        CREATE TABLE verification_plan_findings(plan_id TEXT,finding_id TEXT,
+          PRIMARY KEY(plan_id,finding_id),FOREIGN KEY(plan_id) REFERENCES verification_plans(id),
+          FOREIGN KEY(finding_id) REFERENCES findings(id));
         CREATE TABLE raw_elf(side TEXT,scope TEXT,path TEXT,payload BLOB,fingerprint TEXT,
           PRIMARY KEY(side,scope,path));
         CREATE TABLE elf(id TEXT PRIMARY KEY,side TEXT,scope TEXT,path TEXT,aliases TEXT,
@@ -355,6 +359,9 @@ class Store:
             self.check()
         metadata, sha = ReportStream(self.source / 'results.json', arrays, objects, record, self.check).read()
         self.metadata = metadata
+        if metadata.get('verification_plans'):
+            from .verification_plan import index_plans
+            index_plans(self,metadata['verification_plans'])
         self.source_hashes['results.json'] = sha
         if metadata.get('schema_version') != '1.2':
             raise ValueError('Report enhancement requires the explicit schema-1.2 inventories and assessments')

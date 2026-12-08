@@ -222,6 +222,9 @@ def generate(output: Path, a: dict[str, Any], b: dict[str, Any], results: dict[s
     if report['csv']:
         from .structured_report import write_csvs
         results['structure_files']=write_csvs(output,a,b,artifacts,findings=results['findings'],repository=results.get('repository'))
+        if results.get('verification_plans'):
+            from .verification_plan import write_csv
+            results['structure_files']['verification-plans.csv.gz']=write_csv(output,results['verification_plans'],artifacts)
     results['manifest_files'] = checkpoint_manifests or save_manifests(output, a, b, report['compress_manifests'], artifacts)
     results['symbol_differences_mode'] = report.get('symbol_differences', 'changes')
     from .review_priority import prioritize

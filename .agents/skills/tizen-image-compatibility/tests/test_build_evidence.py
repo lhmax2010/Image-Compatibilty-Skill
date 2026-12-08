@@ -4,6 +4,17 @@ import test_framework  # Register the installed scripts path without tool discov
 
 
 class BuildEvidenceTests(unittest.TestCase):
+    def test_bounded_version_preview_still_detects_a_toolchain_change_beyond_preview(self):
+        from compat.build_evidence import compare_build
+        a={'image':{},'elf_objects':[{'build_evidence':{'observed':[{'role':'compiler','family':'GCC',
+            'version':'14.2.'+str(n),'source':'ELF_COMMENT'}]}} for n in range(80)]}
+        import copy
+        b=copy.deepcopy(a);b['elf_objects'][-1]['build_evidence']['observed'][0]['version']='99.9.9'
+        summary,_=compare_build(a,b)
+        self.assertLessEqual(len(summary['observed']['baseline']['versions']),32)
+        self.assertEqual(summary['observed']['baseline']['version_kinds_omitted'],48)
+        self.assertEqual(summary['factors']['TOOLCHAIN']['status'],'OBSERVED_DIFFERENCE')
+
     def test_comment_compiler_and_linker_are_separate_observations(self):
         from compat.build_evidence import parse_comment
         rows=parse_comment(b'\0GCC: (GNU) 14.2.0\0Linker: LLD 22.1.8\0clang version 22.1.8\0')

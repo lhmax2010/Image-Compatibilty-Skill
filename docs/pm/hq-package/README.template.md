@@ -8,12 +8,12 @@ Compare a baseline build with a candidate on Linux. The offline workflow examine
 |---|---|
 | `tizen-image-compatibility/` | Install this entire directory in the agent's skills folder, or use its CLI directly |
 | `tizen-image-compatibility/examples/` | Sample configuration, observed synthetic results and an HTML overview |
-| `demo/run_demo.sh` | Recreate nine examples, including their complete reports |
+| `demo/run_demo.sh` | Recreate twelve examples, including their complete reports |
 | `SHA256SUMS` | Check every delivered file against its digest |
 
 ## 2. Requirements
 
-Use Linux, Python 3.10 or later, and GNU readelf. RPM payload analysis additionally needs RPM query and extraction tools. The demo needs GCC, G++ and binutils. YAML configuration needs PyYAML. Optional tools include filesystem extractors, c++filt for review priority, and abidiff for DWARF evidence. The offline comparison runs unprivileged.
+Use Linux, Python 3.10 or later, and GNU readelf. RPM payload analysis additionally needs RPM query and extraction tools. The demo needs GCC, G++ and binutils with RELR fixture support. YAML configuration needs PyYAML. Optional tools include filesystem extractors, llvm-cxxfilt/c++filt for review priority, abidiff for DWARF evidence and a trusted host llvm-objdump at least version 14 for function/ISA byte analysis. Missing optional tools stay explicitly unverified. The offline comparison runs unprivileged.
 
 ### Optional demangler
 
@@ -28,7 +28,7 @@ python3 "$skill/scripts/compat_workflow.py" doctor
 bash demo/run_demo.sh demo-output
 ```
 
-Use a fresh demo output directory. The nine checks cover tool availability, static changes, partial workflow coverage, owner decisions, test scope, resource growth, candidate dependencies, module CRCs, and a batch with one blocked pair. The last check repeats the batch and verifies stage reuse. Read the per-scenario reports or open the [packaged example overview](tizen-image-compatibility/examples/index.html).
+Use a fresh demo output directory. The first nine checks cover tool availability, static changes, partial workflow coverage, owner decisions, test scope, resource growth, candidate dependencies, module CRCs, and a batch with one blocked pair and verified stage reuse. Three additional synthetic scenarios show target-page/RELR contracts with a TEXTREL observation, declared-versus-observed toolchain labels, and a reviewed ARM decoder fixture producing UNKNOWN ISA candidates and unexecuted device plans. The last scenario explicitly uses recorded synthetic decoder evidence; it does not claim an actual decoder or target execution. Read the per-scenario reports or open the [packaged example overview](tizen-image-compatibility/examples/index.html).
 
 ## 4. Running on real inputs
 
@@ -63,6 +63,8 @@ Start with `index.html` or `summary.md`. **Report complete. Analysis coverage: â
 Read the candidate self-consistency counts together. **Failed** counts requirements with a confirmed failure in the stated scope. **Satisfied** counts requirements for which the check found supporting evidence. **Not determinable** is the report wording for the `unknown` counter. It includes unresolved checks or incomplete object inventories. When failed is zero and unknown is positive, the readable candidate answer begins **No failures found** and states how many requirements could not be determined. Read **failed**, **satisfied** and **unknown** together. The machine status remains **UNKNOWN** until the unresolved requirements can be evaluated. Coverage remains partial. **NOT_EXECUTED** means the check did not run and has no measured counts.
 
 `run-summary.json` records statuses, coverage, gates and artifact integrity. Use `findings.csv`, `results.json` and `evidence/` to trace individual findings. Resource, symbol, requirement and package CSVs support independent counting. Distinguish boot-package scope from a complete runtime filesystem.
+
+Structured section/segment/relocation, function and full-file hash detail is content-addressed and available through independent compressed CSVs without SQLite. Large indexes use bounded navigation pages. Image loader cache/config facts cannot establish process namespaces, credentials or hardware capability. Read [finding verification plans](tizen-image-compatibility/references/verification_plans.md) for plan-only follow-up, the existing authorized SDB bridge and separate reviewed observation sidecars. No plan authorizes execution or rewrites a static Finding.
 
 Exit 0 means the configured gate passed. Exit 1 can accompany a completed report with a confirmed break or failed gate. Exit 2 indicates invalid invocation or input. Exit 3 covers execution or integrity failures and partial workflow objectives. Read the reason before deciding whether to rerun.
 

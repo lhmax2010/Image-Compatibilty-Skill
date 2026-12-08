@@ -193,7 +193,7 @@ def reconcile_repository(repository,findings):
     """Add new observations to existing ownership; never replace old relations."""
     by_package=defaultdict(list)
     for row in findings:
-        if row.get('analysis_origin') not in ('structured_analysis_v1_4','codegen_v1_4'):continue
+        if row.get('analysis_origin') not in ('structured_analysis_v1_4','codegen_v1_4','verification_plan_v1_4'):continue
         for owner in row.get('package_ids',[]):by_package[owner].append(row)
     for package in repository['packages']:
         observed=by_package.get(package['id'],[])

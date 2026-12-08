@@ -1,0 +1,141 @@
+{
+  "comparison_base": "19fa29ae27a02352430bfe319b84491e88fef157",
+  "files": [
+    {
+      "path": ".agents/skills/tizen-image-compatibility/references/mandatory_v1.1_matrix.md",
+      "sha256": "26582ba7ea396a95f688ac7648879251e0895163d47b0744f9ac5921afb5c6e7",
+      "bytes": 27136
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/references/workflow.md",
+      "sha256": "2fa4ee4421e48f9b3e6b19268313090ca3017decef9e937699bad5f0153780a6",
+      "bytes": 20414
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/references/verification_plans.md",
+      "sha256": "ee82c378c9044bfaa9c2d4ec0d822250e656366025f30f5552a9442e1fb2aca5",
+      "bytes": 4277
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/scripts/compat/artifacts.py",
+      "sha256": "80c34e910e1df6de8eaf6b7367a25aa87db6fed1b4b25b2e6fe11bd82be61374",
+      "bytes": 13121
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/scripts/compat/build_evidence.py",
+      "sha256": "055f3aa53f94618ea4d0c1c3f84cf082a1d56adc8cd1e93d971767ec680eaf14",
+      "bytes": 15082
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/scripts/compat/codegen.py",
+      "sha256": "ccf5c942a855da98ce8f2799c793e1d088c37c9a8f958420a2933aa2aa7d644b",
+      "bytes": 27826
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/scripts/compat/collect.py",
+      "sha256": "7b4b9d9797261369b34651a0321ac1e10822cfa2104d38af5c1668c417581fe8",
+      "bytes": 28992
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/scripts/compat/image_verdicts.py",
+      "sha256": "379626151988e8753be28c7e5883f689a5a227dbabd647e0df017c75c0c244c7",
+      "bytes": 7832
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/scripts/compat/layer_summary.py",
+      "sha256": "07b4cfb066c48a27133b73a164b08fa6d02e028c2a9c8e62b50ffb2dda7ee62e",
+      "bytes": 4312
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/scripts/compat/loader_profile.py",
+      "sha256": "51e4c14f3901b62ab4b8e1ab979f9c50fc312eb68b4c35b86f5bbf272e6d2005",
+      "bytes": 15404
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/scripts/compat/report.py",
+      "sha256": "dc8d535c42b145a41ddd5d27371174077936c97ab340f682e732fad96e560561",
+      "bytes": 47707
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/scripts/compat/report_store.py",
+      "sha256": "85bccba5e90d67587ceb098d2b70e5a36ac700cf290dca9fe37e67693a0c68c1",
+      "bytes": 23973
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/scripts/compat/run_summary.py",
+      "sha256": "85ede50058db7170f7663b140eed213d86f27b578f5e32c5aaed86abe5338d8d",
+      "bytes": 33576
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/scripts/compat/structured_compare.py",
+      "sha256": "08a98d27a1c07e84c82b66ba87f9502d14ae6d091e4b4a80b88ae7d592c551dd",
+      "bytes": 12933
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/scripts/compat/structured_report.py",
+      "sha256": "31ff9977ff728ab74ad8d36241356caa6a6b8934af0b2e165455c018f4ae83ca",
+      "bytes": 15704
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/scripts/compat/verification_plan.py",
+      "sha256": "f63f11c654745cc270fa7d8b8ec30d514db9d39b82dddda8c4cde8b47479f515",
+      "bytes": 13423
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/scripts/make_structured_fixture.py",
+      "sha256": "a3807370be1a4b0ef5acc7de6098065eadaaad1726e361a58b81e41fc06d8979",
+      "bytes": 1329
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/scripts/verification_plan.py",
+      "sha256": "c2811b7357b38b7ddf14ba023dcc47213841f1474cb3ea6d0df1b24b6785b702",
+      "bytes": 4408
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/scripts/tizen_compat.py",
+      "sha256": "2997b192f66b4c69a914636f2c6e38c6e67f89830588c32b2ce9325a9a5c437f",
+      "bytes": 27105
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/tests/test_build_evidence.py",
+      "sha256": "e8ffef0377d0da85a60ad4931ddb64802d752fd7c2d36e72817362811019904a",
+      "bytes": 11398
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/tests/test_codegen_collection.py",
+      "sha256": "fe7a37d88a988fc4f1ec88d8533eec3714796029cd35ca6b7f0cda74ab1067d3",
+      "bytes": 10807
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/tests/test_image_evidence.py",
+      "sha256": "db371afd53b71233d79645002ea71ede04cd66cbcd14ad474e406c47bd82896f",
+      "bytes": 9158
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/tests/test_layer_summary.py",
+      "sha256": "47b8814776cd7802fff31e2aa44bc4b2fb171708bd3f43595ce548dfd8237e2f",
+      "bytes": 2569
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/tests/test_loader_profile.py",
+      "sha256": "8cccd6684c136d561ea2ff51a4faca3fd1a6a51c9fac5673dd6d36d92cff3169",
+      "bytes": 5829
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/tests/test_structured_demo.py",
+      "sha256": "0e05683d776472395dca0bb8396b9a2459f998df9452e90d2c9bbc822cf798f6",
+      "bytes": 1134
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/tests/test_verdict_render.py",
+      "sha256": "7083b87bc18f625a3b8f9500f3b5630ef550f504368690b5c7dbbe1455c8f5a6",
+      "bytes": 4777
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/tests/test_verification_plan.py",
+      "sha256": "0d6e2abe0bc65c0f3322358fab92ef4f046b4f7414aba24123d026f7bcab5197",
+      "bytes": 9322
+    }
+  ],
+  "current_commit": "Recorded by the fixed build commit in candidate acceptance; avoids self-referential hashes."
+}

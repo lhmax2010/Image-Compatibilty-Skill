@@ -255,17 +255,23 @@ def _collect_functions(path,obj,tools,*,debug=None):
         budget=settings['max_text_bytes_per_object']-counter['stdout_bytes']
         if remaining<=0 or budget<=0 or index>=4096:
             reasons.add('CODEGEN_BUDGET_EXCEEDED');break
-        triple={'ARM':'armv7-none-linux-gnueabi','THUMB':'thumbv7-none-linux-gnueabi',
+        # Decode a broad superset first. A decoder restricted to the target's
+        # minimum ISA can hide exactly the unsupported instructions we seek.
+        # This choice never becomes evidence of target CPU/HWCAP support.
+        triple={'ARM':'armv8a-none-linux-gnueabi','THUMB':'thumbv8a-none-linux-gnueabi',
                 'AARCH64':'aarch64-none-linux-gnu','X86_64':'x86_64-none-linux-gnu','X86':'i386-none-linux-gnu'}.get(interval['mode'])
         if triple is None:reasons.add('UNDECODED_MODE_UNKNOWN');continue
         argv=[tool['path'],'-d','--triple='+triple,'--start-address='+str(interval['start']),
               '--stop-address='+str(interval['end'])]
+        if interval['mode'] in ('ARM','THUMB'):argv+=['--mcpu=cortex-a53','--mattr=+crypto,+crc']
+        elif interval['mode']=='AARCH64':argv+=['--mattr=+crypto,+crc']
         if interval['section'] in sections:argv.append('--section='+sections[interval['section']])
         argv.append(str(path));sink=DisassemblySink([interval],{})
         reply=stream_disassembly(tools,argv,sink,timeout=remaining,limit=budget)
         counter.update(sink.counts);counter['stdout_bytes']+=reply['stdout_bytes']
         reasons.update(sink.reason_codes)
         if reply['returncode']!=0 or reply.get('error'):reasons.add(reply.get('reason_code') or 'CODEGEN_TOOL_FAILED')
+        if reply.get('stderr_bytes'):reasons.add('CODEGEN_TOOL_DIAGNOSTIC')
         if reply['local_process_group_status']!='VERIFIED':reasons.add('CODEGEN_READER_CLEANUP_UNVERIFIED')
         runs.append(reply|{'argv':["<llvm-objdump>",*reply['argv'][1:-1],'<object>']})
         remaining_features=max(0,10000-len(observations))
@@ -279,6 +285,7 @@ def _collect_functions(path,obj,tools,*,debug=None):
     detail=value|{'format':'FUNCTION_INVENTORY','status':'PARTIAL' if reasons else 'COMPLETE',
         'reason_codes':sorted(reasons),'counts':counts,'tool':tool,'runs':runs,
         'feature_observations':observations,'machine':geometry['header']['machine'],
+        'decoder_profile_scope':'DECODING_ONLY_NOT_TARGET_CAPABILITY',
         'evidence':sorted({r['stderr_evidence'] for r in runs}|set((debug or {}).get('evidence',[])))}
     ref=publish(tools,'functions',detail)
     summary={key:detail[key] for key in ('status','reason_codes','counts')}
@@ -332,9 +339,10 @@ def compare_codegen(a,b,config,output,repository=None):
             for side in ('baseline','candidate'):
                 if pair.get(side+'_object'):ownership[side,pair[side+'_object']]=(pair['component'],owners)
     for side,manifest in (('baseline',a),('candidate',b)):
-        counts=Counter();states=Counter();reasons=Counter();sources=Counter()
+        counts=Counter();states=Counter();reasons=Counter();sources=Counter();fixtures=0
         for obj in manifest.get('elf_objects',[]):
             observation=obj.get('functions',{});states[observation.get('status','NOT_EXECUTED')]+=1
+            fixtures+=observation.get('source')=='REVIEWED_SYNTHETIC_DECODER_FIXTURE'
             counts.update({key:n for key,n in observation.get('counts',{}).items() if type(n) is int})
             sources.update(observation.get('counts',{}).get('by_source',{}))
             reasons.update(observation.get('reason_codes',[]))
@@ -346,14 +354,17 @@ def compare_codegen(a,b,config,output,repository=None):
                 component,owners=ownership.get((side,obj['path']),(obj['path'],[]))
                 row=finding('elf',component,'ISA feature '+item['feature']+' at '+str(item['address']),
                     {'target_feature_allowed':False,'observation_side':side},item,'UNKNOWN','HIGH',
-                    'bounded explicit-mode host disassembly and configured target ISA',
+                    ('reviewed synthetic decoder fixture and configured target ISA; no target execution'
+                     if detail.get('source')=='REVIEWED_SYNTHETIC_DECODER_FIXTURE' else
+                     'bounded explicit-mode host disassembly and configured target ISA'),
                     reason_code='UNSUPPORTED_ISA_CANDIDATE',
                     impact='Instruction may be guarded or unreachable; authorized target verification is required.')
                 row.update(analysis_origin='codegen_v1_4',guard_status='NOT_VERIFIED',observation_side=side,
                            analysis_details=[{'detail_file':observation['detail_file'],'source_sha256':obj.get('sha256')}])
                 if repository:row['package_ids']=owners
                 findings.append(row)
-        summary[side]={'by_status':dict(states),'counts':dict(counts)|{'by_source':dict(sources)},'by_reason':dict(reasons)}
+        summary[side]={'by_status':dict(states),'counts':dict(counts)|{'by_source':dict(sources)},
+                       'by_reason':dict(reasons),'synthetic_fixture_objects':fixtures}
     summary['isa_candidates']=len(findings)
     matches=Counter(row['match'] for row in function_pairs(a,b,output,repository))
     observed=[obj.get('functions',{}) for obj in a.get('elf_objects',[])]

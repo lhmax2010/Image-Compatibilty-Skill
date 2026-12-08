@@ -5,6 +5,19 @@ from compat.core import InputError
 
 
 class LayerSummaryTests(Environment):
+    def test_all_demo_layers_keep_counts_without_names_or_raw_paths(self):
+        from compat.layer_summary import summarize
+        value={'structure':{'baseline':{'section_count':3,'program_header_count':2,
+            'sections_by_category':{'text':1,'OTHER_CUSTOM':2},'programs_by_type':{'LOAD':1,'GNU_STACK':1}}},
+            'functions':{'baseline':{'counts':{'decoded_bytes':4},'synthetic_fixture_objects':1}},
+            'arm_attributes':{'baseline':{'objects_with_attributes':2,'by_key':{'Tag_ABI_enum_size':2}}},
+            'verification_plans':{'counts':{'plans':1,'by_state':{'NOT_EXECUTED':1},'by_category':{'ISA':1}}},
+            'native_component':'private-fixture','loader_profile':{'baseline':{'config':{'configured_cache_dirs':['/private-fixture']}}}}
+        result=summarize(value)
+        self.assertEqual(result['structure']['baseline']['section_count'],3)
+        self.assertEqual(result['functions']['baseline']['synthetic_fixture_objects'],1)
+        self.assertEqual(result['arm_attributes']['baseline']['by_key']['Tag_ABI_enum_size'],2)
+        self.assertNotIn('private-fixture',json.dumps(result))
     def test_fixed_layers_counts_only_and_missing_layers_are_not_executed(self):
         from compat.layer_summary import summarize
         value={'finding_counts':{'INCOMPATIBLE':3},'structure':{'baseline':{'objects':2,'by_status':{'COMPLETE':2}}},

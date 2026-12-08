@@ -8,6 +8,35 @@ from test_loader_profile import new_cache
 
 
 class ImageEvidenceTests(Environment):
+    def test_config_include_glob_follows_image_directory_alias_without_host_resolution(self):
+        root=self.tree('root');(root/'usr/settings').mkdir();(root/'usr/settings/one.conf').write_text('/synthetic/library\n')
+        (root/'etc/ld.so.conf.d').symlink_to('../usr/settings',target_is_directory=True)
+        (root/'etc/ld.so.conf').write_text('include /etc/ld.so.conf.d/*.conf\n')
+        manifest=self.collect(root,'baseline')
+        self.assertEqual(manifest['loader_profile']['config']['configured_cache_dirs'],['/synthetic/library'])
+
+    def test_explicit_operator_cache_is_not_overwritten_by_partial_image_facts(self):
+        import copy
+        root=self.tree('root');(root/'etc/ld.so.cache').write_bytes(b'unsupported image cache')
+        operator={'model':'glibc','environment_complete':True,'cache_complete':True,
+                  'cache':{'libfixture.so.1':['/usr/lib/libfixture.so.1']},'default_dirs':['/usr/lib']}
+        self.config['loader']['environments']['baseline']=copy.deepcopy(operator)
+        manifest=self.collect(root,'baseline')
+        self.assertEqual(manifest['loader_profile']['status'],'PARTIAL')
+        self.assertEqual(manifest['loader_environment'],operator)
+        self.assertTrue(manifest['image_loader_environment']['cache_complete'])
+        self.assertEqual(manifest['image_loader_environment']['cache_source'],'OPERATOR_CONFIGURED')
+
+    def test_loader_directory_preview_is_bounded_and_full_evidence_is_preserved(self):
+        import json
+        from compat.analysis_detail import read_detail
+        root=self.tree('root');(root/'etc/ld.so.conf').write_text(''.join('/synthetic/'+str(n)+'\n' for n in range(500)))
+        manifest=self.collect(root,'baseline');profile=manifest['loader_profile']
+        self.assertEqual(profile['config']['configured_cache_dirs_count'],500)
+        self.assertLess(len(json.dumps(profile)),12000)
+        detail=read_detail(self.output,profile['detail_file'])
+        self.assertEqual(len(detail['config']['configured_cache_dirs']),500)
+
     def tree(self,name):
         root=self.base/name;(root/'etc').mkdir(parents=True);(root/'usr/lib').mkdir(parents=True)
         (root/'etc/ld.so.conf').write_bytes(b'/usr/lib\n')

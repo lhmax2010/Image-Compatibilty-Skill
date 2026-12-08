@@ -41,6 +41,9 @@ class CodegenCollectionTests(Environment):
         self.assertEqual(detail['feature_observations'][0]['feature'],'idiv')
         self.assertNotIn('disassembly',detail)
         self.assertEqual(detail['runs'][0]['argv'][-1],'<object>')
+        self.assertIn('--mcpu=cortex-a53',detail['runs'][0]['argv'])
+        self.assertIn('--mattr=+crypto,+crc',detail['runs'][0]['argv'])
+        self.assertEqual(detail['decoder_profile_scope'],'DECODING_ONLY_NOT_TARGET_CAPABILITY')
 
     def test_missing_decoder_disables_function_layer_without_compatibility_credit(self):
         from compat.codegen import collect_functions

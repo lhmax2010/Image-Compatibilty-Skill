@@ -19,7 +19,7 @@ STRUCTURE_CSV = ('structure-sections.csv.gz','structure-segments.csv.gz','struct
                  'structure-package-summary.csv.gz','structure-diff.csv.gz','structure-static-members.csv.gz','structure-build-evidence.csv.gz',
                  'structure-rootfs-files.csv.gz','structure-loader-cache.csv.gz','structure-loader-config.csv.gz')
 STRUCTURE_CSV+=('structure-functions.csv.gz','structure-function-ranges.csv.gz','structure-isa-observations.csv.gz')
-ANALYSIS_EXPORTS=('functions/baseline.csv.gz','functions/candidate.csv.gz','codegen-diff.csv.gz')
+ANALYSIS_EXPORTS=('functions/baseline.csv.gz','functions/candidate.csv.gz','codegen-diff.csv.gz','verification-plans.csv.gz')
 FIXED_ARTIFACTS = ('baseline-manifest.json.gz', 'candidate-manifest.json.gz', 'coverage-details.json.gz')
 PLAIN_REPORT_ARTIFACTS = frozenset(('resource-summary.csv','resource-objects.csv','resource-packages.csv',
                                    'resource-partitions.csv','compiler-runtime.csv'))
@@ -65,6 +65,7 @@ def artifact_kind(path):
     if path.name in STRUCTURE_CSV:return path.name.removesuffix('.csv.gz').replace('-','_')
     if path.parent.name+'/'+path.name in ANALYSIS_EXPORTS:return 'functions_'+path.name.removesuffix('.csv.gz')
     if path.name=='codegen-diff.csv.gz':return 'codegen_diff'
+    if path.name=='verification-plans.csv.gz':return 'verification_plans'
     if path.name==INTEGRITY_FILE:return 'artifact_integrity'
     if path.name in PLAIN_REPORT_ARTIFACTS:
         return path.stem.replace('-','_')

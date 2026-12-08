@@ -1,33 +1,33 @@
-# Mandatory v1.1 matrix scaffold
+# Mandatory v1.1 capability and evidence matrix
 
-This is the rc1 planning scaffold, not complete compliance or release acceptance. The owner-supplied root reference remains untracked. All 114 IDs and levels are represented. BASELINE_RETAINED means unchanged prior scope whose precise per-ID evidence mapping is still pending; it is not a new support certification. PARTIAL entries cite actual implemented controls and state remaining scope. NOT_EXECUTED means pending Tier 1 implementation. DEFERRED_POST_DEMO applies to new Tier 2 scope, without disabling older capabilities. Already implemented green helpers are explicitly retained as PARTIAL. No native or device result is inferred.
+All 114 identifiers and original M/CM levels are represented. Source capability and evidence mapping is not native or product certification. PARTIAL and OPTIONAL cite implemented controls and their remaining boundaries. DEFERRED_POST_DEMO follows the approved priority split without disabling prior behavior. Configured/device tests cite synthetic protocol or optional-tool controls, not invented real execution. No pending baseline mapping is treated as support.
 
 | ID | Level | Status | Code | Test | Reason / scope |
 | --- | --- | --- | --- | --- | --- |
-| C01-01 | M | BASELINE_RETAINED | - | - | Existing baseline behavior retained; exact evidence mapping pending before rc3. |
-| C01-02 | M | BASELINE_RETAINED | - | - | Existing baseline behavior retained; exact evidence mapping pending before rc3. |
-| C01-03 | CM | NOT_EXECUTED | - | - | PENDING_TIER1: implementation or complete evidence mapping required. |
+| C01-01 | M | PARTIAL | scripts/compat/collect.py | tests/test_framework.py::EndToEndTests.test_full_offline_cli_and_reuse | Input manifests, tool/config provenance and repeatable same-input reuse; unavailable build identity remains explicit. |
+| C01-02 | M | PARTIAL | scripts/compat/images.py | tests/test_preparation.py::PreparationTests.test_adapter_mismatch_and_unsafe_tar_never_publish_ready | Confined validated inputs and explicit preparation failures; missing facts cannot certify full scope. |
+| C01-03 | CM | PARTIAL | scripts/compat/build_evidence.py | tests/test_build_evidence.py::BuildCollectionTests.test_image_toolchain_info_is_declared_not_a_compiler_execution_receipt | Declared labels, comment/producer and per-side versions; no final-link provenance claim. |
 | C01-04 | CM | DEFERRED_POST_DEMO | - | - | ADDENDUM_A_TIER2: no new post-demo scope in the current candidate. |
-| C01-05 | M | NOT_EXECUTED | - | - | PENDING_TIER1: implementation or complete evidence mapping required. |
-| C01-06 | M | BASELINE_RETAINED | - | - | Existing baseline behavior retained; exact evidence mapping pending before rc3. |
+| C01-05 | M | PARTIAL | scripts/compat/build_evidence.py | tests/test_build_evidence.py::BuildEvidenceTests.test_absent_build_or_source_proof_remains_unknown | SOURCE/TOOLCHAIN/INSTRUMENTATION/UNKNOWN factors; full build flags and causal attribution deferred. |
+| C01-06 | M | PARTIAL | scripts/compat/collect.py | tests/test_framework.py::EndToEndTests.test_full_offline_cli_and_reuse | Input manifests, tool/config provenance and repeatable same-input reuse; unavailable build identity remains explicit. |
 | C02-01 | CM | DEFERRED_POST_DEMO | - | - | ADDENDUM_A_TIER2: no new post-demo scope in the current candidate. |
-| C02-02 | M | BASELINE_RETAINED | - | - | Existing baseline behavior retained; exact evidence mapping pending before rc3. |
+| C02-02 | M | PARTIAL | scripts/compat/repository.py | tests/test_acceptance.py::AcceptanceTests.test_rename_split_removed_added_and_architecture_are_distinct_clues | Inventory additions/removals, versions and ambiguous rename/split clues; available archives remain distinct from installed packages. |
 | C02-03 | CM | DEFERRED_POST_DEMO | - | - | ADDENDUM_A_TIER2: no new post-demo scope in the current candidate. |
 | C02-04 | CM | DEFERRED_POST_DEMO | - | - | ADDENDUM_A_TIER2: no new post-demo scope in the current candidate. |
 | C02-05 | CM | DEFERRED_POST_DEMO | - | - | ADDENDUM_A_TIER2: no new post-demo scope in the current candidate. |
-| C02-06 | M | BASELINE_RETAINED | - | - | Existing baseline behavior retained; exact evidence mapping pending before rc3. |
-| C03-01 | M | BASELINE_RETAINED | - | - | Existing baseline behavior retained; exact evidence mapping pending before rc3. |
+| C02-06 | M | PARTIAL | scripts/compat/report.py | tests/test_v12.py::PackageAnalysisTests.test_all_package_report_formats_and_escaping | Complete package machine records and scoped human previews; inventory failures and unassigned evidence retained. |
+| C03-01 | M | PARTIAL | scripts/compat/collect.py | tests/test_framework.py::ImageTests.test_prepared_metadata_only_exposes_deliberate_special_files | Magic-based ELF scan and scoped filesystem inventory including deliberate special-file metadata; virtual exclusions and unavailable metadata explicit. |
 | C03-02 | M | PARTIAL | scripts/compat/rootfs_content.py | tests/test_image_evidence.py::ImageEvidenceTests.test_content_compare_adds_observations_without_mutating_original_records | Bounded full-file hashing and added/changed/type/move candidates integrated with CSV/index and reuse; native scale pending. |
 | C03-03 | M | DEFERRED_POST_DEMO | - | - | ADDENDUM_A_TIER2: no new post-demo scope in the current candidate. |
-| C03-04 | CM | BASELINE_RETAINED | - | - | Existing baseline behavior retained; exact evidence mapping pending before rc3. |
+| C03-04 | CM | OPTIONAL | scripts/compat/images.py | tests/test_phase8a.py::ExecutionTests.test_input_scope_preserves_explicit_gaps | Only retained/observed original security metadata is usable; extraction loss never proves absence. Enforcement requires target evidence. |
 | C03-05 | M | DEFERRED_POST_DEMO | - | - | ADDENDUM_A_TIER2: no new post-demo scope in the current candidate. |
 | C03-06 | CM | DEFERRED_POST_DEMO | - | - | ADDENDUM_A_TIER2: no new post-demo scope in the current candidate. |
-| C03-07 | M | BASELINE_RETAINED | - | - | Existing baseline behavior retained; exact evidence mapping pending before rc3. |
-| C04-01 | M | BASELINE_RETAINED | - | - | Existing baseline behavior retained; exact evidence mapping pending before rc3. |
+| C03-07 | M | PARTIAL | scripts/compat/images.py | tests/test_framework.py::ImageTests.test_reject_tar_symlink_write | Confined archive/link handling, no scriptlets or input execution; failures remain evidence gaps. |
+| C04-01 | M | PARTIAL | scripts/compat/collect.py | tests/test_framework.py::ImageTests.test_prepared_metadata_only_exposes_deliberate_special_files | Magic-based ELF scan and scoped filesystem inventory including deliberate special-file metadata; virtual exclusions and unavailable metadata explicit. |
 | C04-02 | M | PARTIAL | scripts/compat/elf_struct.py | tests/test_elf_structure.py::StructureTests.test_sections_segments_entry_and_mapping | Kept tested entry/geometry observation; no entry comparison. |
 | C04-03 | M | PARTIAL | scripts/compat/elf_struct.py | tests/test_elf_structure.py::StructureTests.test_exec_kind_never_assumes_every_dyn_is_pie | Kept tested conservative role helper; no new grading. |
 | C04-04 | M | PARTIAL | scripts/compat/elf_struct.py | tests/test_elf_structure.py::StructureTests.test_existing_gnu_property_helper_and_truncated_note | Kept existing tested note helper only; no BTI/PAC comparison. |
-| C04-05 | M | BASELINE_RETAINED | - | - | Existing baseline behavior retained; exact evidence mapping pending before rc3. |
+| C04-05 | M | PARTIAL | scripts/compat/elf.py | tests/test_correctness.py::AbiAndGateTests.test_arm_eabi_and_float_abi | Architecture/EABI/PCS and loader evidence gates; ISA requirements are distinct from hardware capability. |
 | C04-06 | CM | PARTIAL | scripts/compat/object_formats.py | tests/test_object_formats.py::ObjectFormatTests.test_regular_gnu_and_bsd_member_names_and_elf_magic | Static ar inventory; compressed module extension deferred. |
 | C05-01 | M | PARTIAL | scripts/compat/structured_report.py | tests/test_structure_export.py::StructureExportTests.test_full_enhancement_reconciles_details_and_accounts_for_their_disk_budget | Sections, streamed CSV and full hashed SQLite projection; native acceptance remains pending. |
 | C05-02 | M | PARTIAL | scripts/compat/elf_struct.py | tests/test_structure_export.py::StructureExportTests.test_sections_constructors_and_relr_are_classified_without_rel_confusion | Refined categories, including constructors and RELR; custom sections remain raw observations. |
@@ -41,31 +41,31 @@ This is the rc1 planning scaffold, not complete compliance or release acceptance
 | C06-04 | M | PARTIAL | scripts/compat/elf_struct.py | tests/test_elf_structure.py::StructureTests.test_sections_segments_entry_and_mapping | Existing collected geometry only; not a runtime memory measurement. |
 | C06-05 | M | PARTIAL | scripts/compat/structured_report.py | tests/test_structure_export.py::StructureExportTests.test_streamed_structure_csv_retains_each_section_program_and_relocation | Section mappings and paired segment fingerprints; full records in verified detail and optional index. |
 | C07-01 | M | PARTIAL | scripts/compat/symtab.py | tests/test_symtab.py::SymtabTests.test_dynsym_and_internal_symbols_are_kept_separate | Function-source prerequisite retained; no internal diff extension. |
-| C07-02 | M | BASELINE_RETAINED | - | - | Existing baseline behavior retained; exact evidence mapping pending before rc3. |
+| C07-02 | M | PARTIAL | scripts/compat/elf.py | tests/test_phase8a.py::VersionTests.test_gnu_marker_change_with_retained_node_and_ordinary_abs | Version definitions/needs/default lookup preserved; ordinary ABS symbols are not globally ignored. |
 | C07-03 | M | PARTIAL | scripts/compat/symtab.py | tests/test_symtab.py::SymtabTests.test_dynsym_and_internal_symbols_are_kept_separate | Kept tested internal/local row classification. |
-| C07-04 | M | BASELINE_RETAINED | - | - | Existing baseline behavior retained; exact evidence mapping pending before rc3. |
+| C07-04 | M | PARTIAL | scripts/compat/compare.py | tests/test_correctness.py::RealELFTests.test_default_version_removal_preserves_explicit_import | Export/import/version/binding/type/data-size observations and complete-inventory removal guards; symbol presence is not full ABI proof. |
 | C07-05 | M | PARTIAL | scripts/compat/symtab.py | tests/test_symtab.py::SymtabTests.test_aliases_and_icf_are_candidates_without_double_counted_bytes | Kept green candidate helpers only; no equivalence/ICF proof. |
 | C07-06 | CM | DEFERRED_POST_DEMO | - | - | ADDENDUM_A_TIER2: no new post-demo scope in the current candidate. |
 | C07-07 | M | DEFERRED_POST_DEMO | - | - | ADDENDUM_A_TIER2: no new post-demo scope in the current candidate. |
 | C08-01 | M | DEFERRED_POST_DEMO | - | - | ADDENDUM_A_TIER2: no new post-demo scope in the current candidate. |
-| C08-02 | CM | BASELINE_RETAINED | - | - | Existing baseline behavior retained; exact evidence mapping pending before rc3. |
-| C08-03 | CM | BASELINE_RETAINED | - | - | Existing baseline behavior retained; exact evidence mapping pending before rc3. |
-| C08-04 | CM | BASELINE_RETAINED | - | - | Existing baseline behavior retained; exact evidence mapping pending before rc3. |
-| C08-05 | M | BASELINE_RETAINED | - | - | Existing baseline behavior retained; exact evidence mapping pending before rc3. |
-| C08-06 | M | BASELINE_RETAINED | - | - | Existing baseline behavior retained; exact evidence mapping pending before rc3. |
+| C08-02 | CM | OPTIONAL | scripts/compat/debuginfo.py | tests/test_correctness.py::ExplicitToolIntegrationTests.test_real_abidiff_embedded_and_split_layout_break | Optional matched DWARF/libabigail public type/layout analysis; unavailable tools/types remain UNKNOWN. CTF/BTF and runtime C++ semantics not claimed. |
+| C08-03 | CM | OPTIONAL | scripts/compat/debuginfo.py | tests/test_correctness.py::ExplicitToolIntegrationTests.test_real_abidiff_embedded_and_split_layout_break | Optional matched DWARF/libabigail public type/layout analysis; unavailable tools/types remain UNKNOWN. CTF/BTF and runtime C++ semantics not claimed. |
+| C08-04 | CM | OPTIONAL | scripts/compat/debuginfo.py | tests/test_correctness.py::ExplicitToolIntegrationTests.test_real_abidiff_embedded_and_split_layout_break | Optional matched DWARF/libabigail public type/layout analysis; unavailable tools/types remain UNKNOWN. CTF/BTF and runtime C++ semantics not claimed. |
+| C08-05 | M | PARTIAL | scripts/compat/coverage.py | tests/test_v12.py::CompletenessTests.test_confirmed_failure_and_unknown_are_independent | Confirmed failures and unverified obligations stay independent; no symbol-only full ABI pass. |
+| C08-06 | M | PARTIAL | scripts/compat/debuginfo.py | tests/test_phase8a_final.py::DwarfIdentityTests.test_dwarf_diagnostics_identity_preserves_raw_evidence | Stable logical DWARF identity and retained raw diagnostics; missing/mismatched types remain explicit gaps. |
 | C08-07 | M | DEFERRED_POST_DEMO | - | - | ADDENDUM_A_TIER2: no new post-demo scope in the current candidate. |
-| C09-01 | M | BASELINE_RETAINED | - | - | Existing baseline behavior retained; exact evidence mapping pending before rc3. |
-| C09-02 | M | BASELINE_RETAINED | - | - | Existing baseline behavior retained; exact evidence mapping pending before rc3. |
+| C09-01 | M | PARTIAL | scripts/compat/linker.py | tests/test_correctness.py::LoaderTests.test_runpath_not_inherited_rpath_is | DT_NEEDED/SONAME/interpreter/search and static closure model; complete actual process context is independently required. |
+| C09-02 | M | PARTIAL | scripts/compat/linker.py | tests/test_static_fixes.py::LoaderFixTests.test_reused_provider_keeps_version_import_and_root_role_evidence | Per-root loaded-object reuse and transitive constraints; no cross-root/namespace or host-library completion. |
 | C09-03 | M | PARTIAL | scripts/compat/loader_profile.py | tests/test_image_evidence.py::ImageEvidenceTests.test_image_collection_hashes_all_regular_files_and_keeps_loader_facts_separate | Image-only old/new cache and config facts; no host cache or invented process context. Native attribution pending. |
 | C09-04 | CM | DEFERRED_POST_DEMO | - | - | ADDENDUM_A_TIER2: no new post-demo scope in the current candidate. |
 | C09-05 | M | DEFERRED_POST_DEMO | - | - | ADDENDUM_A_TIER2: no new post-demo scope in the current candidate. |
 | C09-06 | M | DEFERRED_POST_DEMO | - | - | ADDENDUM_A_TIER2: no new post-demo scope in the current candidate. |
-| C10-01 | M | BASELINE_RETAINED | - | - | Existing baseline behavior retained; exact evidence mapping pending before rc3. |
-| C10-02 | M | BASELINE_RETAINED | - | - | Existing baseline behavior retained; exact evidence mapping pending before rc3. |
-| C10-03 | M | BASELINE_RETAINED | - | - | Existing baseline behavior retained; exact evidence mapping pending before rc3. |
-| C10-04 | M | BASELINE_RETAINED | - | - | Existing baseline behavior retained; exact evidence mapping pending before rc3. |
-| C10-05 | M | NOT_EXECUTED | - | - | PENDING_TIER1: implementation or complete evidence mapping required. |
-| C10-06 | M | BASELINE_RETAINED | - | - | Existing baseline behavior retained; exact evidence mapping pending before rc3. |
+| C10-01 | M | PARTIAL | scripts/compat/linker.py | tests/test_correctness.py::LoaderTests.test_missing_loader_and_candidate_own_vs_baseline_imports | Consumer/provider and versioned import records retain baseline-on-candidate and candidate-self scopes; unresolved context is UNKNOWN. |
+| C10-02 | M | PARTIAL | scripts/compat/linker.py | tests/test_v12.py::LookupHardeningTests.test_multiple_providers_order_is_evidence_not_verification | glibc scope/version/visibility/binding gates; multiple providers and absent process facts never grant verification. |
+| C10-03 | M | PARTIAL | scripts/compat/linker.py | tests/test_v12.py::LookupHardeningTests.test_weak_unique_ifunc_hidden_and_object_type | Weak/unique/IFUNC/type cases distinguish missing from unknown or inapplicable; strong failure requires proven scope. |
+| C10-04 | M | PARTIAL | scripts/compat/linker.py | tests/test_correctness.py::LoaderTests.test_missing_loader_and_candidate_own_vs_baseline_imports | Consumer/provider and versioned import records retain baseline-on-candidate and candidate-self scopes; unresolved context is UNKNOWN. |
+| C10-05 | M | PARTIAL | scripts/compat/verification_plan.py | tests/test_verification_plan.py::VerificationPlanTests.test_rule_families_and_missing_identity_never_earn_a_runtime_pass | Minimal finding-linked plans cover ISA/RELR/TEXTREL/IFUNC/default-version/COPY/dynamic-load hints; unavailable devices remain NOT_EXECUTED. |
+| C10-06 | M | PARTIAL | scripts/compat/linker.py | tests/test_correctness.py::LoaderTests.test_missing_loader_and_candidate_own_vs_baseline_imports | Consumer/provider and versioned import records retain baseline-on-candidate and candidate-self scopes; unresolved context is UNKNOWN. |
 | C11-01 | M | PARTIAL | scripts/compat/relocations.py | tests/test_relocations.py::RelocationTests.test_sectionless_dynamic_byte_count_needs_word_size_and_format | REL/RELA plus sectionless context and pure RELR collection. |
 | C11-02 | M | PARTIAL | scripts/compat/relocations.py | tests/test_relocations.py::RelocationTests.test_relr_counts_encoded_and_expanded_separately | Object, package and image counts; streaming CSV and full SQLite rows tested; native scale pending. |
 | C11-03 | M | PARTIAL | scripts/compat/structured_compare.py | tests/test_structured_compare.py::StructuredComparisonTests.test_library_namespace_maximum_does_not_prove_an_old_loader | Upstream RELR table only; namespace maxima are lower bounds, not proof of vendor loader capability. |
@@ -78,43 +78,43 @@ This is the rc1 planning scaffold, not complete compliance or release acceptance
 | C12-04 | M | DEFERRED_POST_DEMO | - | - | ADDENDUM_A_TIER2: no new post-demo scope in the current candidate. |
 | C12-05 | M | DEFERRED_POST_DEMO | - | - | ADDENDUM_A_TIER2: no new post-demo scope in the current candidate. |
 | C12-06 | CM | DEFERRED_POST_DEMO | - | - | ADDENDUM_A_TIER2: no new post-demo scope in the current candidate. |
-| C13-01 | M | BASELINE_RETAINED | - | - | Existing baseline behavior retained; exact evidence mapping pending before rc3. |
+| C13-01 | M | PARTIAL | scripts/compat/compiler_runtime.py | tests/test_wp9.py::RuntimeSummaryTests.test_t_rt_summary | Visible dynamic runtime families and consumer closures; coexistence alone is not a defect. Static components, vendor provenance and runtime behavior remain unknown. |
 | C13-02 | M | PARTIAL | scripts/compat/structured_report.py | tests/test_structure_export.py::StructureExportTests.test_runtime_helpers_and_dual_abi_are_observations_not_compatibility_credit | Dynamic helper name classes counted; statically linked components remain UNKNOWN. |
-| C13-03 | M | BASELINE_RETAINED | - | - | Existing baseline behavior retained; exact evidence mapping pending before rc3. |
+| C13-03 | M | PARTIAL | scripts/compat/compiler_runtime.py | tests/test_wp9.py::RuntimeSummaryTests.test_t_rt_summary | Visible dynamic runtime families and consumer closures; coexistence alone is not a defect. Static components, vendor provenance and runtime behavior remain unknown. |
 | C13-04 | M | PARTIAL | scripts/compat/structured_report.py | tests/test_structure_export.py::StructureExportTests.test_runtime_helpers_and_dual_abi_are_observations_not_compatibility_credit | Dynamic dual-ABI name observations; same-interface mixed closure not proven. |
-| C13-05 | M | BASELINE_RETAINED | - | - | Existing baseline behavior retained; exact evidence mapping pending before rc3. |
+| C13-05 | M | PARTIAL | scripts/compat/compiler_runtime.py | tests/test_wp9.py::RuntimeSummaryTests.test_t_rt_summary | Visible dynamic runtime families and consumer closures; coexistence alone is not a defect. Static components, vendor provenance and runtime behavior remain unknown. |
 | C14-01 | M | DEFERRED_POST_DEMO | - | - | ADDENDUM_A_TIER2: no new post-demo scope in the current candidate. |
-| C14-02 | M | BASELINE_RETAINED | - | - | Existing baseline behavior retained; exact evidence mapping pending before rc3. |
+| C14-02 | M | PARTIAL | scripts/compat/package_analysis.py | tests/test_v12.py::PackageAnalysisTests.test_sdk_unassigned_not_guessed_from_runtime_path | Runtime/SDK/component ownership and candidate boundaries stay distinct; proprietary source identity is not inferred. |
 | C14-03 | M | PARTIAL | scripts/compat/structured_compare.py | tests/test_structured_compare.py::StructuredComparisonTests.test_extended_arm_contracts_distinguish_exact_abi_from_isa | Known enum/wchar representations compared; FP/align changes observed conservatively, existing PCS checks retained. |
-| C14-04 | M | BASELINE_RETAINED | - | - | Existing baseline behavior retained; exact evidence mapping pending before rc3. |
+| C14-04 | M | PARTIAL | scripts/compat/testing.py | tests/test_final_release.py::FinalReleaseTests.test_representative_c_and_cxx_probes_positive_and_negative | Existing configured C/C++ probes retained; broad automatic callback/STL/cross-DSO boundary plan expansion is post-demo scope. |
 | C14-05 | M | PARTIAL | scripts/compat/object_formats.py | tests/test_object_formats.py::RealArchiveRpmTests.test_real_rpm_payload_workflow_keeps_member_elf_separate_and_reuse_identity | Real synthetic RPM collection/reuse; IR signatures classified, compiler interoperability not claimed. |
 | C14-06 | CM | DEFERRED_POST_DEMO | - | - | ADDENDUM_A_TIER2: no new post-demo scope in the current candidate. |
-| C14-07 | M | BASELINE_RETAINED | - | - | Existing baseline behavior retained; exact evidence mapping pending before rc3. |
-| C15-01 | M | NOT_EXECUTED | - | - | PENDING_TIER1: implementation or complete evidence mapping required. |
-| C15-02 | M | BASELINE_RETAINED | - | - | Existing baseline behavior retained; exact evidence mapping pending before rc3. |
-| C15-03 | M | NOT_EXECUTED | - | - | PENDING_TIER1: implementation or complete evidence mapping required. |
-| C15-04 | CM | NOT_EXECUTED | - | - | PENDING_TIER1: implementation or complete evidence mapping required. |
+| C14-07 | M | PARTIAL | scripts/compat/runtime_summary.py | tests/test_probe_workflow.py::WorkflowTests.test_unified_report_keeps_scope_and_escapes_outputs | Static and profile-scoped runtime observations remain separate; no unexecuted or cleanup-unverified combination becomes formal Runtime PASS. |
+| C15-01 | M | PARTIAL | scripts/compat/verification_plan.py | tests/test_verification_plan.py::VerificationPlanTests.test_rule_families_and_missing_identity_never_earn_a_runtime_pass | Minimal finding-linked plans cover ISA/RELR/TEXTREL/IFUNC/default-version/COPY/dynamic-load hints; unavailable devices remain NOT_EXECUTED. |
+| C15-02 | M | OPTIONAL | scripts/compat/sdb_runtime.py | tests/test_sdb_runtime.py::SdbRuntimeTests.test_disallowed_execution_has_no_transport_calls | Existing enrolled SDB/frozen-bundle execution path; synthetic protocol controls only this round, no current device execution. |
+| C15-03 | M | OPTIONAL | scripts/frozen_runtime.py | tests/test_frozen_runtime.py::FrozenRuntimeTests.test_incomplete_or_unsuccessful_native_blocks_its_cross | Existing same-byte native-reference-first gate retained; headed observations never certify headless or cross-image compatibility. |
+| C15-04 | CM | PARTIAL | scripts/compat/verification_plan.py | tests/test_verification_plan.py::VerificationPlanTests.test_config_cannot_enable_dispatch_and_default_bridge_is_plan_only | Default plan-only bridge; explicit device flags still require plan, image, bundle and existing per-run authorization. No target ran. |
 | C15-05 | CM | DEFERRED_POST_DEMO | - | - | ADDENDUM_A_TIER2: no new post-demo scope in the current candidate. |
-| C15-06 | CM | BASELINE_RETAINED | - | - | Existing baseline behavior retained; exact evidence mapping pending before rc3. |
-| C15-07 | M | NOT_EXECUTED | - | - | PENDING_TIER1: implementation or complete evidence mapping required. |
-| C15-08 | M | NOT_EXECUTED | - | - | PENDING_TIER1: implementation or complete evidence mapping required. |
-| C15-09 | M | NOT_EXECUTED | - | - | PENDING_TIER1: implementation or complete evidence mapping required. |
+| C15-06 | CM | OPTIONAL | scripts/compat/runtime_build.py | tests/test_probe_workflow.py::WorkflowTests.test_build_freezes_reviewed_steps_and_rejects_wrong_link_failure | Configured frozen probes and DSO bundles retained; no automatic build or device dispatch by static finding plans. |
+| C15-07 | M | PARTIAL | scripts/compat/sdb_runtime.py | tests/test_sdb_runtime.py::SdbRuntimeTests.test_cleanup_missing_stale_or_residual | Bounded enrolled SDB timeout/cleanup protocol; independent formal target-process source remains NOT_VERIFIED this round. |
+| C15-08 | M | PARTIAL | scripts/compat/verification_plan.py | tests/test_verification_plan.py::VerificationPlanTests.test_forged_or_unreviewed_receipt_cannot_close_a_risk | Unreviewed or missing identity/oracle/independent cleanup cannot close risk; raw observations and formal compatibility stay separate. |
+| C15-09 | M | PARTIAL | scripts/compat/verification_plan.py | tests/test_verification_plan.py::VerificationPlanTests.test_cli_ingest_retains_raw_receipt_and_original_report_with_no_dispatch | Minimal separate observation sidecars retain raw receipt and owner review; static findings/history are never overwritten. |
 | X01-01 | M | DEFERRED_POST_DEMO | - | - | ADDENDUM_A_TIER2: no new post-demo scope in the current candidate. |
 | X01-02 | M | DEFERRED_POST_DEMO | - | - | ADDENDUM_A_TIER2: no new post-demo scope in the current candidate. |
 | X01-03 | M | DEFERRED_POST_DEMO | - | - | ADDENDUM_A_TIER2: no new post-demo scope in the current candidate. |
-| X01-04 | M | BASELINE_RETAINED | - | - | Existing baseline behavior retained; exact evidence mapping pending before rc3. |
-| X01-05 | M | BASELINE_RETAINED | - | - | Existing baseline behavior retained; exact evidence mapping pending before rc3. |
+| X01-04 | M | PARTIAL | scripts/compat/package_analysis.py | tests/test_v12.py::PackageAnalysisTests.test_consumer_provider_roles_and_unassigned_files | Image/package/ELF/symbol/provider associations retain unknown ownership and unassigned evidence; section/function detail is separately linked. |
+| X01-05 | M | PARTIAL | scripts/compat/history.py | tests/test_final_release.py::FinalReleaseTests.test_real_history_pipeline_fixed_new_ambiguous_and_disappeared | Stable original records, audited duplicates and scoped history; additive detail does not remove original evidence. |
 | X01-06 | M | DEFERRED_POST_DEMO | - | - | ADDENDUM_A_TIER2: no new post-demo scope in the current candidate. |
-| X02-01 | M | BASELINE_RETAINED | - | - | Existing baseline behavior retained; exact evidence mapping pending before rc3. |
-| X02-02 | M | BASELINE_RETAINED | - | - | Existing baseline behavior retained; exact evidence mapping pending before rc3. |
+| X02-01 | M | PARTIAL | scripts/compat/core.py | tests/test_phase8a_final.py::DwarfIdentityTests.test_history_pairs_only_same_dwarf_observation_and_keeps_original_ids | Content-derived logical finding identities; original IDs/status/reasons remain intact on replay. |
+| X02-02 | M | PARTIAL | scripts/compat/compare.py | tests/test_framework.py::ComparisonTests.test_severity_override_and_exclude | Existing severity and explicit policy scopes retained; raw observations are distinct from confirmed risk grading. |
 | X02-03 | M | DEFERRED_POST_DEMO | - | - | ADDENDUM_A_TIER2: no new post-demo scope in the current candidate. |
-| X02-04 | M | BASELINE_RETAINED | - | - | Existing baseline behavior retained; exact evidence mapping pending before rc3. |
+| X02-04 | M | PARTIAL | scripts/compat/core.py | tests/test_framework.py::InfrastructureTests.test_timeout_records_evidence | Tool versions/commands/bounded raw evidence and failure receipts retained; data hashes do not authenticate runtime claims. |
 | X02-05 | M | DEFERRED_POST_DEMO | - | - | ADDENDUM_A_TIER2: no new post-demo scope in the current candidate. |
-| X02-06 | M | NOT_EXECUTED | - | - | PENDING_TIER1: implementation or complete evidence mapping required. |
-| X03-01 | M | BASELINE_RETAINED | - | - | Existing baseline behavior retained; exact evidence mapping pending before rc3. |
-| X03-02 | M | BASELINE_RETAINED | - | - | Existing baseline behavior retained; exact evidence mapping pending before rc3. |
+| X02-06 | M | PARTIAL | scripts/compat/verification_plan.py | tests/test_verification_plan.py::VerificationPlanTests.test_rule_families_and_missing_identity_never_earn_a_runtime_pass | Minimal finding-linked plans cover ISA/RELR/TEXTREL/IFUNC/default-version/COPY/dynamic-load hints; unavailable devices remain NOT_EXECUTED. |
+| X03-01 | M | PARTIAL | scripts/compat/coverage.py | tests/test_v12.py::CompletenessTests.test_required_ids_deduplication_and_denominators | Applicable obligations precede pass counts; incomplete, unpaired and NOT_APPLICABLE states remain distinct. |
+| X03-02 | M | PARTIAL | scripts/compat/coverage.py | tests/test_v12.py::CompletenessTests.test_required_ids_deduplication_and_denominators | Applicable obligations precede pass counts; incomplete, unpaired and NOT_APPLICABLE states remain distinct. |
 | X03-03 | M | PARTIAL | scripts/compat/coverage.py | tests/test_structure_integration.py::StructureIntegrationTests.test_coverage_exposes_all_three_rates_with_no_zero_denominator_pass | D/A/P/F fractions additive; zero denominator null. |
-| X03-04 | M | NOT_EXECUTED | - | - | PENDING_TIER1: implementation or complete evidence mapping required. |
-| X03-05 | M | BASELINE_RETAINED | - | - | Existing baseline behavior retained; exact evidence mapping pending before rc3. |
-| X03-06 | M | BASELINE_RETAINED | - | - | Existing baseline behavior retained; exact evidence mapping pending before rc3. |
-| X03-07 | M | BASELINE_RETAINED | - | - | Existing baseline behavior retained; exact evidence mapping pending before rc3. |
+| X03-04 | M | PARTIAL | scripts/compat/codegen.py | tests/test_codegen_collection.py::CodegenCollectionTests.test_function_csv_sqlite_and_match_counts_preserve_each_observed_row | Image/package/ELF/lookup/function counts and full records; function matching is static, P/F stay unverified without a function contract. |
+| X03-05 | M | PARTIAL | scripts/compat/report.py | tests/test_acceptance.py::AcceptanceTests.test_cross_format_exact_records_and_corruption_detection | Complete structured records, escaped human previews, bounded pages and original evidence links; original CSV/JSON identity checks retained. |
+| X03-06 | M | PARTIAL | scripts/compat/runtime_summary.py | tests/test_probe_workflow.py::WorkflowTests.test_unified_report_keeps_scope_and_escapes_outputs | Static and profile-scoped runtime observations remain separate; no unexecuted or cleanup-unverified combination becomes formal Runtime PASS. |
+| X03-07 | M | PARTIAL | scripts/compat/report_enhance.py | tests/test_structure_export.py::StructureExportTests.test_full_enhancement_reconciles_details_and_accounts_for_their_disk_budget | Independent small-fixture detail/payload/reference reconciliation and unchanged source hashes; current native scale/index acceptance is not inferred. |

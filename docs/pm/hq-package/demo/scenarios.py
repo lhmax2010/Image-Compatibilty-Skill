@@ -213,6 +213,8 @@ int retained(int x) { Shape s; return twice(x)+twice(long(x))+s.sides(); }
             and repeat['totals']['stage_actions']=={'SKIPPED':7} and repeat['totals']['reports']==1
             and len(repeat['blocked_pairs'])==1,'one report, blocked pair and seven verified skips')
     check(9,'Batch indexes both pairs and reuses all completed stages',reported=1,blocked=1,skipped=7)
+    from structured_scenarios import added
+    added(out,SKILL,compile_file=compile_file,report=report,pair=pair,sources=sources,check=check)
     return passed
 
 

@@ -5,7 +5,7 @@ from pathlib import Path
 from .core import InputError
 
 LAYERS=('structure','symtab','relocations','relocation_totals','runtime_symbol_observations','object_formats',
-        'functions','rootfs_content','loader_profile','build_evidence','verification_plans')
+        'arm_attributes','functions','rootfs_content','loader_profile','build_evidence','verification_plans')
 KEYS=set(('baseline candidate counts observed by_type by_class by_format by_status by_reason status_counts '
     'objects symbols total containers gcc_lto_elf_objects relr_encoded_entries relr_decoded_relocations '
     'wall_seconds worker_seconds process_peak_rss_bytes unique_contents files bytes matched unmatched '
@@ -19,10 +19,20 @@ KEYS=set(('baseline candidate counts observed by_type by_class by_format by_stat
     'mapping_data_bytes undecoded_mode_unknown_bytes instructions stdout_bytes by_source '
     'SYMTAB DYNSYM MATCHED_DEBUG_SYMTAB function_layer matching MATCHED UNMATCHED ONE_TO_MANY MANY_TO_ONE '
     'AMBIGUOUS isa_candidates compiler_families linker_families objects_with_observations '
-    'GCC CLANG LLD BFD cache config entry_count unverified_provider_records conflicts').split())
+    'GCC CLANG LLD BFD cache config entry_count unverified_provider_records conflicts '
+    'verification_plans by_category by_state plans omitted eligible_findings detail_pages_incomplete '
+    'POTENTIAL_RISK REPRODUCED NOT_REPRODUCED ISA RELR DEFAULT_VERSION DYNAMIC_LOADING TEXTREL '
+    'section_count program_header_count sections_by_category programs_by_type measured_objects unmeasured_objects '
+    'objects_with_dynamic_tag objects_with_initialization_tag textrel_objects bind_now_objects '
+    'arm_attributes objects_with_attributes complete_attribute_objects by_key synthetic_fixture_objects '
+    'text rodata data bss rel rela relr got got_plt plt tls_data tls_bss init fini init_array fini_array '
+    'preinit_array arm_exidx arm_extab eh_frame eh_frame_hdr gcc_except_table hash gnu_hash prelink debug '
+    'note gcc_lto null OTHER_CUSTOM LOAD DYNAMIC INTERP NOTE PHDR TLS GNU_EH_FRAME GNU_STACK GNU_RELRO GNU_PROPERTY '
+    'FLAGS FLAGS_1 BIND_NOW INIT FINI INIT_ARRAY INIT_ARRAYSZ FINI_ARRAY FINI_ARRAYSZ PREINIT_ARRAY PREINIT_ARRAYSZ '
+    'label_conflicts paired_packages version_changed unpaired_packages ASAN UBSAN TSAN HWASAN COVERAGE').split())
 PREFIXES=('ELF_','STRUCTURE_','RELR_','RELOCATION_','SYMTAB_','OBJECT_','AR_','ARCHIVE_','TOOL_',
           'THIN_','FUNCTION_','CODEGEN_','UNDECODED_','UNSUPPORTED_','INPUT_','LOADER_','BUILD_','ROOTFS_',
-          'R_ARM_','R_AARCH64_','R_X86_64_','R_386_','aeabi_','cxx11_abi_')
+          'R_ARM_','R_AARCH64_','R_X86_64_','R_386_','aeabi_','cxx11_abi_','Tag_','TYPE_')
 
 
 def numeric(value,depth=0):

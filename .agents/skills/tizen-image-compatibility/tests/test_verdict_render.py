@@ -1,6 +1,7 @@
 """T-VERDICT-RENDER checks the three human surfaces and the machine contract."""
 import html
 import json
+import unittest
 from unittest.mock import patch
 
 from test_wp5 import ReplayFixture
@@ -53,3 +54,26 @@ class VerdictRenderTests(ReplayFixture):
         self.check_surfaces(risk, candidate, [
             ('Prebuilt binary risk','RISK OBSERVED — 5,287 incompatible exports (172 with observed baseline importers), 504 review groups pending.'),
             ('Candidate self-consistency (RPM available set)','No failures found — 15,536 requirements could not be determined; coverage partial. Satisfied: 592,753.')])
+
+
+class StructuredRiskHeadlineTests(unittest.TestCase):
+    def test_confirmed_non_export_contract_risk_is_visible_without_changing_export_counts(self):
+        from compat.image_verdicts import prebuilt_verdict
+        from compat.run_summary import verdict_rows
+        stats={side:{'export_coverage':{'paths':{'complete':1,'applicable':1}}}
+               for side in ('baseline','candidate')}
+        config={'analysis':{'modes':['abi']}}
+        base={'findings':[]}
+        original=prebuilt_verdict(base,stats,config)
+        self.assertEqual(original['status'],'NO_CONFIRMED_EXPORT_RISK')
+        row={'dimension':'elf','reason_code':'PT_LOAD_PAGE_SIZE_UNSUPPORTED',
+             'status':'INCOMPATIBLE','analysis_origin':'structured_analysis_v1_4'}
+        answer=prebuilt_verdict({'findings':[row]},stats,config)
+        self.assertEqual(answer['status'],'RISK_OBSERVED')
+        self.assertEqual(answer['incompatible_exports'],0)
+        self.assertEqual(answer['confirmed_structured_contract_failures'],1)
+        text=verdict_rows({'prebuilt_binary_risk':answer})[0][1]
+        self.assertIn('1 other confirmed static contract failure',text)
+        for change in ({'status':'UNKNOWN'},{'scope':'TEST'},{'analysis_origin':'other'}):
+            self.assertEqual(prebuilt_verdict({'findings':[row|change]},stats,config),
+                             original|{'test_scope_findings':int(change.get('scope')=='TEST')})

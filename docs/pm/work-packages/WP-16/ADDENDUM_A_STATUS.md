@@ -8,15 +8,15 @@ ADDENDUM_A.md is normative for priorities and rc contents. This is progress evid
 | T1-2 sections | Implemented refined tables, NOBITS/compression, PT_DYNAMIC, paired projections | Native acceptance |
 | T1-3 relocations | Implemented collection, package/image counts, RELR target facts, conservative changes, CSV/SQLite | Native acceptance; other loader capabilities remain UNKNOWN |
 | T1-4 dynamic flags | Implemented UNKNOWN flag/init comparisons | Native acceptance |
-| T1-5 toolchain evidence | NOT_EXECUTED | Evidence pipeline and mismatch/comparability |
-| T1-6 image loader profile | NOT_EXECUTED | Target-only config/cache parser and attributed resolution changes |
-| T1-7 ARM/runtime attributes | Known representation conflicts and conservative FP/align observations, helper/dual-ABI counts | Native acceptance |
-| T1-8 IR/static containers | PARTIAL: ar GNU/BSD names, bounded member inventories and bitcode/GCC IR signatures, RootFS/payload routing | Actual synthetic RPM/report/reuse and separate static-member index controls pass; native acceptance pending |
-| T1-9 functions/ISA | SPIKE COMPLETE; internal-symbol source tested | Production ranges, decode accounting, target ISA and Function layer |
-| T1-10 RootFS content | NOT_EXECUTED | Full hashing, additions and attributed changes |
-| T1-11 plans/write-back | NOT_EXECUTED | Minimal plans, trusted admission and ingest |
-| T1-12 engineering | PARTIAL: paging controls, stage measurements, schema/cache and ratio controls, 114-ID matrix scaffold | Complete per-ID mapping, budgets and native acceptance |
-| T1-13 demos | NOT_EXECUTED | Three new installed-package scenarios |
+| T1-5 toolchain evidence | Integrated declared/observed comment and producer evidence; bounded previews; source and instrumentation factors | Native acceptance; declarations never prove actual compiler provenance |
+| T1-6 image loader profile | Integrated confined config/cache parsing and complete same-image provider identities; operator evidence remains distinct | No original linking verdict is upgraded from cache alone; native process evidence is absent |
+| T1-7 ARM/runtime attributes | Known representation conflicts need complete evidence; FP/align and helper/dual-ABI observations remain conservative | Native acceptance |
+| T1-8 IR/static containers | Bounded separate member inventories, report/reuse and synthetic RPM controls | Native acceptance; no compiler interoperability certification |
+| T1-9 functions/ISA | Integrated bounded host decoding, strict mode/ranges, Build-ID debug fallback, Function-layer CSV/SQLite and candidate ISA plans | Native resource budget; runtime execution; decoded candidates are not proof of unsupported hardware |
+| T1-10 RootFS content | Integrated bounded paged hashes and attributed additions/changes/type/move candidates | Native acceptance; incomplete inventories cannot prove absence |
+| T1-11 plans/write-back | Finding-bound plans, default-off existing authorized runner bridge, separate reviewed observation sidecars | Device enrollment, reviewed frozen probe/oracle and independent target proof unavailable; all generated plans NOT_EXECUTED |
+| T1-12 engineering | Bounded index/paging, stage measurements, schema/cache, ratios and complete 114-ID source/test mapping | Native full-scale time/RSS and product validation |
+| T1-13 demos | Twelve local scenarios passed, including three new reproducible structural/toolchain/ISA cases | Fresh fixed-commit installed-package acceptance before candidate seal |
 
 ## Retained green auxiliary work
 
@@ -32,3 +32,7 @@ Keep the already implemented internal-symbol source and candidate alias/clone gr
 All detailed logs, binaries and copied source snapshots remain in private workspace evidence. No historic native report is modified. No maintenance commit is published before final 1.8.0. The root checkout and existing archives remain unchanged.
 
 The detailed implementation and reproduce-first evidence are in [RC1 implementation](RC1_IMPLEMENTATION.md). Full-suite counts and package acceptance are recorded in the candidate delivery record; earlier checkpoints are not inherited as evidence for later code.
+
+## Third-candidate scope
+
+The completed source-level mapping has 114 identifiers: 77 PARTIAL, 30 DEFERRED_POST_DEMO and 7 OPTIONAL. PARTIAL means tested capability with the stated input, semantic or native-validation boundary; it is not product certification. Plans cannot silently dispatch or promote static findings. Exact test references are AST-checked. The three new demos distinguish real host byte inspection from recorded synthetic decoder evidence. Corrected page congruence supersedes the earlier small-alignment rule. See RC3_IMPLEMENTATION.md for current implementation and final candidate acceptance for fresh test counts.
