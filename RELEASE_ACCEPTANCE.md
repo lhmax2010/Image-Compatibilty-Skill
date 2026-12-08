@@ -1,8 +1,10 @@
-# v1.8.0-rc4 candidate and historical release acceptance
+# Local v1.9.0-rc1 candidate and historical release acceptance
 
-Current release family: 1.8.0. See VERSION in the Skill for the exact release identifier.
+Current release family: 1.9.0. See VERSION in the Skill for the exact release identifier.
 
-Current candidate evidence is recorded under [the development acceptance](docs/pm/work-packages/WP-15/RC4_ACCEPTANCE.md); rc4 server confirmation remains pending; the matched trusted EROFS system route is validated, and VDFS remains Preview. Accepted 1.7.0 fallback evidence is in docs/pm/work-packages/WP-13b/PM_ACCEPTANCE.md. The results below are historical installation checks retained for traceability; they do not assert new release test counts.
+Current local structured-candidate evidence is [recorded with its package](docs/pm/hq-package/v1.9.0-rc1/ACCEPTANCE.json). This is not acceptance of subsequent demo scope or product compatibility; publication remains held. The following baseline evidence is historical.
+
+Prior candidate evidence is recorded under [the development acceptance](docs/pm/work-packages/WP-15/RC4_ACCEPTANCE.md); rc4 server confirmation remains pending; the matched trusted EROFS system route is validated, and VDFS remains Preview. Accepted 1.7.0 fallback evidence is in docs/pm/work-packages/WP-13b/PM_ACCEPTANCE.md. The results below are historical installation checks retained for traceability; they do not assert new release test counts.
 
 **Local release candidate accepted for a scoped offline pilot and the synthetic headquarters demo. Full company production rollout remains NOT READY.** The [production readiness decision](docs/production-readiness/PRODUCTION_READINESS.md) records separate functional, security, portability, company Agent, demo and distribution gates.
 
