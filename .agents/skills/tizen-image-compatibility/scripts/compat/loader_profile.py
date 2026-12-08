@@ -1,0 +1,148 @@
+"""Read image-only loader configuration and bounded glibc cache metadata.
+
+Format reference: glibc sysdeps/generic/dl-cache.h and elf/cache.c,
+https://codebrowser.dev/glibc/glibc/sysdeps/generic/dl-cache.h.html
+No host cache, library directory or loader process is consulted.
+"""
+from collections import defaultdict
+from fnmatch import fnmatchcase
+from pathlib import PurePosixPath
+import posixpath
+import struct
+
+OLD=b'ld.so-1.7.0'
+NEW=b'glibc-ld.so.cache1.1'
+
+
+def parse_cache(data,*,byteorder=None,max_entries=100000,max_bytes=64*1024**2):
+    result={'status':'PARTIAL','format':'UNKNOWN','entries':[],'reason_codes':[],
+            'selection_complete':False,'source':'IMAGE_DERIVED'}
+    reasons=set()
+    try:
+        if len(data)>max_bytes:raise ValueError('LOADER_CACHE_BUDGET_EXCEEDED')
+        endian={'little':'<','big':'>'}.get(byteorder)
+        base=0;old_count=None
+        if data.startswith(OLD):
+            if endian is None:raise ValueError('LOADER_CACHE_ENDIAN_UNAVAILABLE')
+            if len(data)<16:raise ValueError('LOADER_CACHE_TRUNCATED')
+            old_count=struct.unpack_from(endian+'I',data,12)[0]
+            if old_count>max_entries:raise ValueError('LOADER_CACHE_ENTRY_LIMIT')
+            end=16+12*old_count
+            if end>len(data):raise ValueError('LOADER_CACHE_TRUNCATED')
+            embedded=(end+7)//8*8
+            if data[embedded:embedded+len(NEW)]==NEW:base=embedded
+            else:result['format']='OLD_1_7'
+        if data[base:base+len(NEW)]==NEW:
+            result['format']='COMPAT_NEW_1_1' if base else 'NEW_1_1'
+            if len(data)-base<48:raise ValueError('LOADER_CACHE_TRUNCATED')
+            flag=data[base+28];order={2:'<',3:'>'}.get(flag&3)
+            if flag&3==1:raise ValueError('LOADER_CACHE_ENDIAN_INVALID')
+            if flag&~3:reasons.add('LOADER_CACHE_FLAGS_UNSUPPORTED')
+            if order and endian and order!=endian:raise ValueError('LOADER_CACHE_ENDIAN_MISMATCH')
+            endian=order or endian
+            if endian is None:raise ValueError('LOADER_CACHE_ENDIAN_UNAVAILABLE')
+            count,length=struct.unpack_from(endian+'II',data,base+20)
+            if count>max_entries:raise ValueError('LOADER_CACHE_ENTRY_LIMIT')
+            begin=base+48;strings=begin+24*count;limit=strings+length
+            if limit>len(data):raise ValueError('LOADER_CACHE_TRUNCATED')
+            extension=struct.unpack_from(endian+'I',data,base+32)[0]
+            if extension:
+                if extension<limit or extension>=len(data):raise ValueError('LOADER_CACHE_EXTENSION_INVALID')
+                reasons.add('LOADER_CACHE_EXTENSION_UNINTERPRETED')
+            offsets=[struct.unpack_from(endian+'iIIIQ',data,begin+24*i) for i in range(count)]
+            string_base=base
+        elif result['format']=='OLD_1_7':
+            begin=16;strings=begin+12*old_count;limit=len(data);string_base=strings
+            offsets=[(*struct.unpack_from(endian+'iII',data,begin+12*i),0,0) for i in range(old_count)]
+        else:raise ValueError('LOADER_CACHE_FORMAT_UNSUPPORTED')
+        def string(offset):
+            absolute=string_base+offset
+            if not strings<=absolute<limit:raise ValueError('LOADER_CACHE_STRING_OFFSET_INVALID')
+            end=data.find(b'\0',absolute,min(limit,absolute+4097))
+            if end<0:raise ValueError('LOADER_CACHE_STRING_UNTERMINATED')
+            try:return data[absolute:end].decode('utf-8')
+            except UnicodeError as exc:raise ValueError('LOADER_CACHE_ENCODING_UNSUPPORTED') from exc
+        for flags,key,value,osversion,hwcap in offsets:
+            name,path=string(key),string(value)
+            if not name or '/' in name or name in ('.','..'):raise ValueError('LOADER_CACHE_NAME_INVALID')
+            if not path.startswith('/') or path!=posixpath.normpath(path) or path.startswith('//'):
+                raise ValueError('LOADER_CACHE_PATH_NONCANONICAL')
+            result['entries'].append({'name':name,'path':path,'flags':flags,'osversion':osversion,'hwcap':hwcap})
+        result['status']='COMPLETE';result['byteorder']='little' if endian=='<' else 'big'
+        if any(row['hwcap'] for row in result['entries']):reasons.add('LOADER_CACHE_HWCAP_CONTEXT_UNAVAILABLE')
+        if any(row['flags'] not in (1,3) for row in result['entries']):reasons.add('LOADER_CACHE_ABI_FILTER_UNAVAILABLE')
+        variants=defaultdict(set)
+        for row in result['entries']:variants[row['name']].add(row['path'])
+        if any(len(paths)>1 for paths in variants.values()):reasons.add('LOADER_CACHE_MULTIPLE_PROVIDERS')
+        result['selection_complete']=not reasons
+    except (ValueError,struct.error) as error:
+        code=str(error) if isinstance(error,ValueError) and str(error).startswith('LOADER_') else 'LOADER_CACHE_FORMAT_INVALID'
+        reasons.add(code)
+    result['reason_codes']=sorted(reasons)
+    return result
+
+
+def parse_config(read_file,paths,*,path_inventory_complete=False,max_files=256,max_bytes=4*1024**2):
+    known=set(paths);directories=[];files=[];reasons=set();visited=set();active=set();used=0;work=0
+    if not path_inventory_complete:reasons.add('LOADER_PATH_INVENTORY_INCOMPLETE')
+    def visit(path,depth=0):
+        nonlocal used,work
+        if depth>32:reasons.add('LOADER_CONFIG_DEPTH_EXCEEDED');return
+        if path in active:reasons.add('LOADER_CONFIG_INCLUDE_CYCLE');return
+        if path in visited:return
+        if len(visited)>=max_files:reasons.add('LOADER_CONFIG_FILE_LIMIT');return
+        visited.add(path);active.add(path)
+        try:
+            data=read_file(path)
+            if data is None:
+                reasons.add('LOADER_CONFIG_FILE_UNAVAILABLE');return
+            used+=len(data)
+            if used>max_bytes:reasons.add('LOADER_CONFIG_BUDGET_EXCEEDED');return
+            import hashlib
+            files.append({'path':path,'sha256':hashlib.sha256(data).hexdigest(),'bytes':len(data)})
+            text=data.decode('utf-8')
+            for line in text.splitlines():
+                text=line.partition('#')[0].strip()
+                if not text:continue
+                if text.startswith('include '):
+                    for pattern in text.split()[1:]:
+                        if not pattern.startswith('/') or '..' in PurePosixPath(pattern).parts:
+                            reasons.add('LOADER_CONFIG_INCLUDE_UNSUPPORTED');continue
+                        parts=PurePosixPath(pattern).parts;matched=[]
+                        for target in known:
+                            work+=1
+                            if work>2000000:reasons.add('LOADER_CONFIG_MATCH_BUDGET_EXCEEDED');return
+                            candidate=PurePosixPath(target).parts
+                            if len(parts)==len(candidate) and all(fnmatchcase(pathtoken,token) for pathtoken,token in zip(candidate,parts)):
+                                matched.append(target)
+                        if not matched and not any(ch in pattern for ch in '*?['):
+                            reasons.add('LOADER_CONFIG_FILE_UNAVAILABLE')
+                        for target in sorted(matched):visit(target,depth+1)
+                elif (text.startswith('/') and len(text.split())==1 and text==posixpath.normpath(text)
+                      and not text.startswith('//') and '$' not in text):
+                    if text not in directories:directories.append(text)
+                else:reasons.add('LOADER_CONFIG_DIRECTIVE_UNSUPPORTED')
+        except (OSError,UnicodeError):reasons.add('LOADER_CONFIG_READ_FAILED')
+        finally:active.discard(path)
+    if '/etc/ld.so.conf' in known:visit('/etc/ld.so.conf')
+    elif not path_inventory_complete:reasons.add('LOADER_CONFIG_FILE_UNAVAILABLE')
+    return {'status':'PARTIAL' if reasons else 'COMPLETE' if files else 'NOT_APPLICABLE',
+            'configured_cache_dirs':directories,'files':files,'reason_codes':sorted(reasons),'source':'IMAGE_DERIVED'}
+
+
+def derived_environment(operator,profile):
+    """Only already attested process context may inherit complete cache facts."""
+    result=dict(operator);result['source']='IMAGE_DERIVED'
+    result['environment_complete']=operator.get('environment_complete') is True
+    result.setdefault('model','UNKNOWN')
+    cache=profile.get('cache',{})
+    if not operator.get('cache_complete'):
+        if cache.get('status')=='COMPLETE' and cache.get('selection_complete') is True:
+            entries=defaultdict(list)
+            for row in cache.get('entries',[]):
+                if row['path'] not in entries[row['name']]:entries[row['name']].append(row['path'])
+            result['cache']=dict(entries);result['cache_complete']=True
+        else:result['cache_complete']=False
+    # ld.so.conf describes cache construction, not compiled-in default paths.
+    # No namespace, preload, credentials, AT_SECURE or HWCAP is inferred here.
+    return result
