@@ -1,4 +1,4 @@
-# Tizen Image Compatibility Skill v1.8.0-rc3
+# Tizen Image Compatibility Skill v1.8.0-rc4
 
 Current release family: 1.8.0. See VERSION in the Skill for the exact release identifier.
 
@@ -41,3 +41,7 @@ Bounded shared CSV readers accept large tool-written fields. Optional reference 
 ## 1.8.0-rc3 evidence correctness
 
 Export-derived losses and attribute changes cannot be confirmed from an incomplete baseline or candidate inventory. Guarded observations retain their would-be reason and evidence as UNKNOWN. Execution and coverage summaries independently explain their gaps; proved malformed files are not generic ELF obligations. Optional reference comparisons reconcile original Finding IDs in both directions against anonymous object inventory records. VDFS security-xattr-only failures require an independently matching regular-file inventory before acceptance with explicit metadata loss. Other failures, deadlines and confinement remain blocking; keep-going stays disabled.
+
+## 1.8.0-rc4 coverage and execution follow-up
+
+Distribute the PM-accepted R17/R18 corrections without changing compatibility findings: actual coverage reasons, unit/check reconciliation and informational unrequested RPM database absence. Matched trusted EROFS system extraction is validated on the real VD images. VDFS data extraction remains Preview and FAILED on the reported inputs; the native kit retains a separate system-only result while full assembly stays incomplete. No R16 rule or final release is included.

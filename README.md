@@ -2,7 +2,7 @@
 
 Internal Developer Release for Linux. Compare the public interfaces required by applications built for a baseline Tizen image against a candidate image. The default Python CLI runs offline and records findings, coverage and reviewable evidence. The same directory works as an Agent Skill in Cline.
 
-Current `main` development candidate is v1.8.0-rc3; final 1.8.0 awaits PM authorization. The [rc3 candidate archive and checksum](docs/pm/hq-package/v1.8.0-rc3/) are available for native validation; SHA-256 `ad6056084bee90f86376d4b6ba60eda70bc4335115b4250f83c8e2fe83e672ee`. Prior candidate archives remain unchanged. Accepted v1.7.0 remains the fallback; its [HQ archive and checksum](docs/pm/hq-package/v1.7.0/) retain SHA-256 `8fcabdbab18a069ac348a5c537fb97775837ee47fc5678a0f19ae0f4379be61e`.
+Current `main` development candidate is v1.8.0-rc4; final 1.8.0 awaits PM authorization. The most recently distributed [rc3 candidate archive and checksum](docs/pm/hq-package/v1.8.0-rc3/) are available for native validation; SHA-256 `ad6056084bee90f86376d4b6ba60eda70bc4335115b4250f83c8e2fe83e672ee`. Prior candidate archives remain unchanged. Accepted v1.7.0 remains the fallback; its [HQ archive and checksum](docs/pm/hq-package/v1.7.0/) retain SHA-256 `8fcabdbab18a069ac348a5c537fb97775837ee47fc5678a0f19ae0f4379be61e`.
 
 ## Test scope and owner review
 
@@ -44,7 +44,11 @@ Recommend `llvm-cxxfilt` for current constrained-template encodings. Discovery p
 
 Switch baseline and candidate to test the reverse direction. The default static path requires no SDK, device, SDB, QEMU, root or network. For input coverage, tooling and optional extraction see the [bundled image guide](.agents/skills/tizen-image-compatibility/references/image_preparation.md). An `UNKNOWN` finding reflects insufficient evidence. CI exit 0 only means that the configured gate passed.
 
-Flashing image extraction: **Available with a trusted extractor (validated on VD), Preview without one**. The validation refers to the PM's prior matched vendor-tool route; the new integrated adapter is locally tested with synthetic host tools and awaits native server acceptance. Standard EROFS is fixture-tested Preview, requiring matching local tools. See [VD preparation and the offline validation kit](.agents/skills/tizen-image-compatibility/references/USER_GUIDE.md#vd-flashing-images-with-a-trusted-extractor). Unknown mounts or required extraction failures block full-rootfs absence conclusions. Metadata coverage is recorded separately for content, ownership, mode and security attributes.
+VD flashing images: system partition (EROFS) via trusted extractor — Available, validated on the real VD images.
+
+/opt (VDFS) via trusted extractor — Preview: on these images unpack.vdfs reports errors that an unprivileged sandbox cannot avoid; such a partition is reported FAILED and the comparison falls back to the system partition, with the reason in the report.
+
+The native kit retains a separate system-only report; failed required partitions leave full assembly incomplete. Generic standard EROFS remains fixture-tested Preview, requiring matching local tools. See [VD preparation and the offline validation kit](.agents/skills/tizen-image-compatibility/references/USER_GUIDE.md#vd-flashing-images-with-a-trusted-extractor). Metadata fidelity is recorded separately; no sandbox or compatibility gate is relaxed.
 
 The verified SR headless static run produced **903,377 findings**, including **11,490 INCOMPATIBLE** and **860,294 Linking UNKNOWN**. Two real matching ARMv7 SDKs and representative GCC/Clang compile/link operations were verified. On LLVM headed, four frozen basic probes passed **12/12** runs and the exact binding recheck passed **1/1**. These are scoped results. The [known limitations](KNOWN_LIMITATIONS.md) cover the unverified VD/headless Runtime, supervisor, full-size SQLite and product certification boundaries. Historical evidence is retained under [docs](docs/).
 

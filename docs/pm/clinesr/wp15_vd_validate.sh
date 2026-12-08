@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Native rc3 wrapper: matching engine required for export guards, counted gaps and object attribution.
+# Native rc4 wrapper: matching engine required for precise coverage reasons and scoped RPM applicability.
 # All outputs are confined by the shipped validator.
 set -euo pipefail
 tool=''

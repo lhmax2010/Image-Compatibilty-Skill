@@ -84,10 +84,13 @@ Unresolved cases remain UNKNOWN. Review applies to eligible weak C++ copies, uni
 |---|---|
 | ELF, RPM payload and metadata, resource summaries, owner review, local images and resumable batches | Available |
 | Known standard EROFS layouts | Preview. Fixture-tested. Real-image validation is pending. Requires matching local extraction tools. |
-| Flashing image extraction | Available with a trusted extractor (validated on VD), Preview without one. The PM's matching vendor-tool route was validated; this candidate's integrated assembly still needs native server acceptance. No vendor tools are shipped. |
+| VD flashing images: system partition (EROFS) via trusted extractor | Available, validated on the real VD images. |
+| /opt (VDFS) via trusted extractor | Preview: on these images unpack.vdfs reports errors that an unprivileged sandbox cannot avoid; such a partition is reported FAILED and the comparison falls back to the system partition, with the reason in the report. |
 | Permission and security metadata fidelity in non-root batch extraction | Per-entry mode and input-bound original ownership when evidenced; unavailable fields stay explicit. Capabilities, ACL and security labels need independent evidence. |
 | HTTPS archive inputs | In development. Provide local verified inputs. |
 | Loader simulation and on-device runtime probes | Preview. Require matched loader evidence or separately authorized device execution. |
+
+The fallback is the native kit's independent system-only report, excluding /opt. Required partition failure still blocks the assembled-image comparison. R16 is pending for final 1.8.0; VDFS becomes Available only after native success. No vendor tools are shipped.
 
 ## 8. Known limitations
 

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.8.0-rc4
+
+Package the PM-accepted R17/R18 fixes: report actual unknown coverage reasons, reserve export-inventory guard counts for guarded observations, retain unit-level causes, and classify proved unrequested rootfs RPM database absence as informational. Keep actual database queries and failure gates. Document real validated trusted EROFS system extraction separately from Preview VDFS; retain system-only scope on required partition failure. R16 and final 1.8.0 remain pending.
+
 ## 1.8.0-rc3
 
 Guard export-derived incompatibilities with both inventory completeness records, retain the original reason and expose counted execution/coverage gaps. Attribute optional reference Finding-ID transitions to anonymous object inventories. Admit only listing-reconciled VDFS security-xattr loss while preserving explicit security-metadata limitations and all failure/resource gates. Include the rc2 hermetic tests and receipts. Native vendor revalidation and final 1.8.0 authorization remain separate.

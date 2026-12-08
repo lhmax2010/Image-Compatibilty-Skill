@@ -1,10 +1,10 @@
-# Tizen Image Compatibility v1.8.0-rc3 User Guide
+# Tizen Image Compatibility v1.8.0-rc4 User Guide
 
 Current release family: 1.8.0. See VERSION in the Skill for the exact release identifier.
 
 ## Install for Cline or use the CLI
 
-Download the archive and `SHA256SUMS` from the internal v1.8.0-rc3 candidate distribution. Verify the archive digest with `sha256sum` before extracting. Keep the complete extracted directory with its original name. For independent CLI use, follow the [Quick Start](QUICK_START.md) and point `SKILL` to that directory. There is no dependency on an agent API.
+Download the archive and `SHA256SUMS` from the internal v1.8.0-rc4 candidate distribution. Verify the archive digest with `sha256sum` before extracting. Keep the complete extracted directory with its original name. For independent CLI use, follow the [Quick Start](QUICK_START.md) and point `SKILL` to that directory. There is no dependency on an agent API.
 
 For Cline, copy the complete directory into one of these locations in Cline's execution environment.
 
@@ -46,7 +46,11 @@ The default static run uses the Python standard library and read-only image coll
 
 ## VD flashing images with a trusted extractor
 
-Flashing image extraction: **Available with a trusted extractor (validated on VD), Preview without one**. The VD evidence is the PM's prior extraction with matching vendor tools. The new integration has local synthetic host-only acceptance; the native server must still validate this candidate. Vendor tools and images are not distributed. Standard EROFS remains fixture-tested Preview where matching local tools are needed.
+VD flashing images: system partition (EROFS) via trusted extractor — Available, validated on the real VD images.
+
+/opt (VDFS) via trusted extractor — Preview: on these images unpack.vdfs reports errors that an unprivileged sandbox cannot avoid; such a partition is reported FAILED and the comparison falls back to the system partition, with the reason in the report.
+
+The native validation kit continues its independent SYSTEM_ONLY report; the assembled-image comparison remains NOT_EXECUTED when required /opt extraction fails. A system-only result does not cover /opt. R16 is pending for final 1.8.0; VDFS becomes Available only after native success. Vendor tools and images are not distributed. Generic standard EROFS remains fixture-tested Preview requiring matching local tools; that route is distinct from the validated matched trusted extractor.
 
 Unpack an operator-trusted bootstrap independently of all image and output directories. Explicitly opt in with a reviewed preparation configuration. The example paths are placeholders; select the actual program paths and supported arguments in that bootstrap.
 
