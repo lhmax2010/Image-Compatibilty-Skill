@@ -29,6 +29,9 @@ KEYS=set(('baseline candidate counts observed by_type by_class by_format by_stat
     'preinit_array arm_exidx arm_extab eh_frame eh_frame_hdr gcc_except_table hash gnu_hash prelink debug '
     'note gcc_lto null OTHER_CUSTOM LOAD DYNAMIC INTERP NOTE PHDR TLS GNU_EH_FRAME GNU_STACK GNU_RELRO GNU_PROPERTY '
     'FLAGS FLAGS_1 BIND_NOW INIT FINI INIT_ARRAY INIT_ARRAYSZ FINI_ARRAY FINI_ARRAYSZ PREINIT_ARRAY PREINIT_ARRAYSZ '
+    'verdicts prebuilt_binary_risk candidate_self_consistency incompatible_exports pending_review_groups '
+    'with_observed_baseline_importers confirmed_structured_contract_failures structured_contract_failures_by_reason '
+    'test_scope_findings failed satisfied unknown '
     'label_conflicts paired_packages version_changed unpaired_packages ASAN UBSAN TSAN HWASAN COVERAGE').split())
 PREFIXES=('ELF_','STRUCTURE_','RELR_','RELOCATION_','SYMTAB_','OBJECT_','AR_','ARCHIVE_','TOOL_',
           'THIN_','FUNCTION_','CODEGEN_','UNDECODED_','UNSUPPORTED_','INPUT_','LOADER_','BUILD_','ROOTFS_',
@@ -50,6 +53,7 @@ def numeric(value,depth=0):
 
 def summarize(value):
     result={key:numeric(value.get(key,{})) for key in ('finding_counts','measurements')}
+    result['verdicts']=numeric(value['verdicts']) if 'verdicts' in value else {'status':'NOT_EXECUTED'}
     for key in LAYERS:
         result[key]=numeric(value[key]) if key in value else {'status':'NOT_EXECUTED'}
     return result
