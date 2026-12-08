@@ -64,7 +64,8 @@ def cpu_features(text,arch,required):
         data=base64.b64decode(values['AUXV'],validate=True).decode();words=[int(x) for x in data.split()]
         require(cpu and 2<=len(words)<=1024 and len(words)%2==0)
         aux={};ended=False
-        for tag,value in zip(words[::2],words[1::2]):
+        for index in range(0,len(words),2):
+            tag,value=words[index:index+2]
             if tag==0:ended=True;break
             require(tag not in aux and min(tag,value)>=0);aux[tag]=value
         require(ended and 16 in aux)

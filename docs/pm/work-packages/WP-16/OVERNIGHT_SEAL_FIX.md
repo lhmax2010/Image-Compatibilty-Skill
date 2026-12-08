@@ -1,0 +1,5 @@
+# Packaging syntax correction
+
+The first seal attempt passed 763 installed tests with thirteen normal or nineteen restricted-PATH skips, script equality and both twelve-scenario demonstrations, then correctly stopped at the disclosure guard. The address matcher interpreted Python's stepped list-slice syntax in the auxiliary-vector parser as an address. This was a syntax false positive, not an actual device address. The attempt is not accepted as a package; its complete log and source commit remain local.
+
+The parser now iterates paired indexes with identical bounds and values. No guard rule or exception is added. Both architecture/fingerprint controls remain green. A fresh immutable source run passes 778 tests normally (765 PASS, thirteen SKIP) and on restricted PATH (759 PASS, nineteen SKIP), with no failures/errors and unchanged source hashes. The actual production module passes the unchanged address guard. Only the private device-observation parser is restyled; the already validated static detector and native Finding results are unchanged.
