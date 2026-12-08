@@ -1,0 +1,113 @@
+[
+  {
+    "case": "structured-report",
+    "original_count": 40,
+    "current_count": 51,
+    "changed_original_ids": [],
+    "additional": [
+      {
+        "id": "TC-1c6e60635c502c77",
+        "component": "/usr/lib/fixture.so",
+        "status": "UNKNOWN",
+        "reason_code": "DYNAMIC_FLAGS_CHANGED"
+      },
+      {
+        "id": "TC-32ce3232d32c0f49",
+        "component": "/usr/lib/fixture.so",
+        "status": "UNKNOWN",
+        "reason_code": "ROOTFS_CONTENT_CHANGED"
+      },
+      {
+        "id": "TC-484a4ad054d390d7",
+        "component": "/usr/lib/fixture.so",
+        "status": "UNKNOWN",
+        "reason_code": "PROGRAM_HEADER_CHANGED"
+      },
+      {
+        "id": "TC-4ea69256e476fcc8",
+        "component": "/usr/lib/fixture.so",
+        "status": "INCOMPATIBLE",
+        "reason_code": "PT_LOAD_PAGE_SIZE_UNSUPPORTED"
+      },
+      {
+        "id": "TC-60a3be32913c9959",
+        "component": "/usr/lib/fixture.so",
+        "status": "UNKNOWN",
+        "reason_code": "RELOCATION_COUNTS_CHANGED"
+      },
+      {
+        "id": "TC-629685420e1c8cde",
+        "component": "/usr/lib/fixture.so",
+        "status": "UNKNOWN",
+        "reason_code": "INITIALIZATION_CHANGED"
+      },
+      {
+        "id": "TC-6f1da5e88a570815",
+        "component": "/usr/lib/fixture.so",
+        "status": "UNKNOWN",
+        "reason_code": "PROGRAM_HEADER_CHANGED"
+      },
+      {
+        "id": "TC-7b60fa616cb41b44",
+        "component": "/usr/lib/fixture.so",
+        "status": "UNKNOWN",
+        "reason_code": "SECTION_LAYOUT_CHANGED"
+      },
+      {
+        "id": "TC-90ba6b180f5d73b4",
+        "component": "/usr/lib/fixture.so",
+        "status": "INCOMPATIBLE",
+        "reason_code": "LOADER_RELOCATION_UNSUPPORTED"
+      },
+      {
+        "id": "TC-aab71cfb5110e891",
+        "component": "/usr/lib/fixture.so",
+        "status": "UNKNOWN",
+        "reason_code": "PROGRAM_HEADER_CHANGED"
+      },
+      {
+        "id": "TC-e34c3842b1f500ed",
+        "component": "/usr/lib/fixture.so",
+        "status": "UNKNOWN",
+        "reason_code": "TEXTREL_ADDED"
+      }
+    ],
+    "current_exit": 1
+  },
+  {
+    "case": "toolchain-report",
+    "original_count": 40,
+    "current_count": 41,
+    "changed_original_ids": [],
+    "additional": [
+      {
+        "id": "TC-ca358dd6a4c439a0",
+        "component": "candidate",
+        "status": "UNKNOWN",
+        "reason_code": "TOOLCHAIN_LABEL_MISMATCH"
+      }
+    ],
+    "current_exit": 0
+  },
+  {
+    "case": "isa-report",
+    "original_count": 41,
+    "current_count": 43,
+    "changed_original_ids": [],
+    "additional": [
+      {
+        "id": "TC-430b3f49d976a91e",
+        "component": "/usr/lib/fixture",
+        "status": "UNKNOWN",
+        "reason_code": "UNSUPPORTED_ISA_CANDIDATE"
+      },
+      {
+        "id": "TC-47364a4e002a217a",
+        "component": "/usr/lib/fixture",
+        "status": "UNKNOWN",
+        "reason_code": "UNSUPPORTED_ISA_CANDIDATE"
+      }
+    ],
+    "current_exit": 0
+  }
+]

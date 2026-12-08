@@ -1,0 +1,508 @@
+{
+  "scope": "LOCAL_CANDIDATE_NOT_PUBLISHED",
+  "version": "1.9.0-rc3",
+  "build_commit": "15f22c35b3db4b2d0e0ce036bfc21906abb85b5d",
+  "builds": {
+    "a": {
+      "sha256": "dddbe59d38cd1ecb335b105c29e70023b86b2da302edc72b2ef8d1597d4280be",
+      "suites": [
+        {
+          "run": 763,
+          "pass": 750,
+          "skip": 13,
+          "fail": 0,
+          "error": 0,
+          "seconds": 63.97
+        },
+        {
+          "run": 763,
+          "pass": 744,
+          "skip": 19,
+          "fail": 0,
+          "error": 0,
+          "seconds": 65.376
+        }
+      ],
+      "demos_per_invocation": 12,
+      "demo_invocations": 2,
+      "clean_markdown_surfaces": 16,
+      "script_byte_equality": "PASS",
+      "guards": "PASS",
+      "anchors": "PASS",
+      "checksums": "PASS"
+    },
+    "b": {
+      "sha256": "dddbe59d38cd1ecb335b105c29e70023b86b2da302edc72b2ef8d1597d4280be",
+      "suites": [
+        {
+          "run": 763,
+          "pass": 750,
+          "skip": 13,
+          "fail": 0,
+          "error": 0,
+          "seconds": 65.804
+        },
+        {
+          "run": 763,
+          "pass": 744,
+          "skip": 19,
+          "fail": 0,
+          "error": 0,
+          "seconds": 61.576
+        }
+      ],
+      "demos_per_invocation": 12,
+      "demo_invocations": 2,
+      "clean_markdown_surfaces": 16,
+      "script_byte_equality": "PASS",
+      "guards": "PASS",
+      "anchors": "PASS",
+      "checksums": "PASS"
+    }
+  },
+  "archive_sha256": "dddbe59d38cd1ecb335b105c29e70023b86b2da302edc72b2ef8d1597d4280be",
+  "archive_bytes": 703231,
+  "files": 245,
+  "scripts": 110,
+  "byte_identical_builds": true,
+  "source": [
+    {
+      "run": 778,
+      "pass": 765,
+      "skip": 13,
+      "fail": 0,
+      "error": 0,
+      "seconds": 64.174
+    },
+    {
+      "run": 778,
+      "pass": 759,
+      "skip": 19,
+      "fail": 0,
+      "error": 0,
+      "seconds": 67.968
+    }
+  ],
+  "source_skipped_tests": {
+    "normal": [
+      {
+        "test": "test_real_abidiff_embedded_and_split_layout_break (test_correctness.ExplicitToolIntegrationTests.test_real_abidiff_embedded_and_split_layout_break)",
+        "reason": "Set COMPAT_TEST_ABIDIFF to run real libabigail integration"
+      },
+      {
+        "test": "test_real_clang_ast_and_arm (test_correctness.ExplicitToolIntegrationTests.test_real_clang_ast_and_arm)",
+        "reason": "Set COMPAT_TEST_CLANG to run real Clang semantic/ARM integration"
+      },
+      {
+        "test": "test_explicit_probes_exact_matrix_ids_with_simulated_receipts (test_release_review.ReleaseReviewTests.test_explicit_probes_exact_matrix_ids_with_simulated_receipts)",
+        "reason": "Needs real GCC/Clang compile tools"
+      },
+      {
+        "test": "test_real_arm_v6_v7_and_vfp_fixtures (test_release_review.ReleaseReviewTests.test_real_arm_v6_v7_and_vfp_fixtures)",
+        "reason": "Needs actual Clang ARM compiler"
+      },
+      {
+        "test": "test_real_erofs_images_extract_and_collect_elf (test_rpm_payload.ErofsTests.test_real_erofs_images_extract_and_collect_elf)",
+        "reason": "Standard EROFS extraction requires local mkfs.erofs and fsck.erofs"
+      },
+      {
+        "test": "test_real_hard_softfp_and_soft_pcs (test_v12.TargetAbiTests.test_real_hard_softfp_and_soft_pcs)",
+        "reason": "Needs real Clang"
+      },
+      {
+        "test": "test_negative_llvm_marker_and_relocation_failure (test_wp1.WorkPackageTests.test_negative_llvm_marker_and_relocation_failure)",
+        "reason": "BLOCKED: missing llvm-readelf (WP1_LLVM_READELF)"
+      },
+      {
+        "test": "test_t01_t03_and_cli_clang_x86 (test_wp1.WorkPackageTests.test_t01_t03_and_cli_clang_x86)",
+        "reason": "BLOCKED: missing clang (WP1_CLANG)"
+      },
+      {
+        "test": "test_t01_t03_and_cli_sr_arm (test_wp1.WorkPackageTests.test_t01_t03_and_cli_sr_arm) (family='GCC')",
+        "reason": "BLOCKED: missing SR ARM GCC fixture wrapper (WP1_ARM_GCC)"
+      },
+      {
+        "test": "test_t01_t03_and_cli_sr_arm (test_wp1.WorkPackageTests.test_t01_t03_and_cli_sr_arm) (family='CLANG')",
+        "reason": "BLOCKED: missing SR ARM CLANG fixture wrapper (WP1_ARM_CLANG)"
+      },
+      {
+        "test": "test_t06_package_split_sr_arm (test_wp2.RepositoryFixtures.test_t06_package_split_sr_arm)",
+        "reason": "BLOCKED: missing SR ARMv7 GCC fixture wrapper"
+      },
+      {
+        "test": "test_t08_clang_asan_confound_and_plain_control (test_wp2.RepositoryFixtures.test_t08_clang_asan_confound_and_plain_control)",
+        "reason": "BLOCKED: missing Clang"
+      },
+      {
+        "test": "test_t08r_real_asan_and_minority_case (test_wp3.WP3Tests.test_t08r_real_asan_and_minority_case)",
+        "reason": "clang unavailable"
+      }
+    ],
+    "minimal": [
+      {
+        "test": "test_real_abidiff_embedded_and_split_layout_break (test_correctness.ExplicitToolIntegrationTests.test_real_abidiff_embedded_and_split_layout_break)",
+        "reason": "Set COMPAT_TEST_ABIDIFF to run real libabigail integration"
+      },
+      {
+        "test": "test_real_clang_ast_and_arm (test_correctness.ExplicitToolIntegrationTests.test_real_clang_ast_and_arm)",
+        "reason": "Set COMPAT_TEST_CLANG to run real Clang semantic/ARM integration"
+      },
+      {
+        "test": "test_extractor_failure_log_has_sanitized_stderr_stage_and_receipt (test_native_validation.NativeKitTests.test_extractor_failure_log_has_sanitized_stderr_stage_and_receipt)",
+        "reason": "Host-only kit integration needs GCC, bubblewrap and readelf"
+      },
+      {
+        "test": "test_outside_and_symlink_work_are_refused_before_any_output (test_native_validation.NativeKitTests.test_outside_and_symlink_work_are_refused_before_any_output)",
+        "reason": "Host-only kit integration needs GCC, bubblewrap and readelf"
+      },
+      {
+        "test": "test_real_host_extractor_kit_two_scopes_and_hash_checked_resume (test_native_validation.NativeKitTests.test_real_host_extractor_kit_two_scopes_and_hash_checked_resume)",
+        "reason": "Host-only kit integration needs GCC, bubblewrap and readelf"
+      },
+      {
+        "test": "test_real_host_vdfs_metadata_loss_preserves_listing_and_scope (test_native_validation.NativeKitTests.test_real_host_vdfs_metadata_loss_preserves_listing_and_scope)",
+        "reason": "Host-only kit integration needs GCC, bubblewrap and readelf"
+      },
+      {
+        "test": "test_two_partition_bootstrap_without_tmp_and_unavailable_reference (test_native_validation.NativeKitTests.test_two_partition_bootstrap_without_tmp_and_unavailable_reference)",
+        "reason": "Host-only kit integration needs GCC, bubblewrap and readelf"
+      },
+      {
+        "test": "test_explicit_probes_exact_matrix_ids_with_simulated_receipts (test_release_review.ReleaseReviewTests.test_explicit_probes_exact_matrix_ids_with_simulated_receipts)",
+        "reason": "Needs real GCC/Clang compile tools"
+      },
+      {
+        "test": "test_real_arm_v6_v7_and_vfp_fixtures (test_release_review.ReleaseReviewTests.test_real_arm_v6_v7_and_vfp_fixtures)",
+        "reason": "Needs actual Clang ARM compiler"
+      },
+      {
+        "test": "test_confined_extractor_command_and_evidence_with_host_tool_fixture (test_rpm_payload.ErofsTests.test_confined_extractor_command_and_evidence_with_host_tool_fixture)",
+        "reason": "Requires bwrap and tar for command fixture"
+      },
+      {
+        "test": "test_real_erofs_images_extract_and_collect_elf (test_rpm_payload.ErofsTests.test_real_erofs_images_extract_and_collect_elf)",
+        "reason": "Standard EROFS extraction requires local mkfs.erofs and fsck.erofs"
+      },
+      {
+        "test": "test_real_hard_softfp_and_soft_pcs (test_v12.TargetAbiTests.test_real_hard_softfp_and_soft_pcs)",
+        "reason": "Needs real Clang"
+      },
+      {
+        "test": "test_negative_llvm_marker_and_relocation_failure (test_wp1.WorkPackageTests.test_negative_llvm_marker_and_relocation_failure)",
+        "reason": "BLOCKED: missing llvm-readelf (WP1_LLVM_READELF)"
+      },
+      {
+        "test": "test_t01_t03_and_cli_clang_x86 (test_wp1.WorkPackageTests.test_t01_t03_and_cli_clang_x86)",
+        "reason": "BLOCKED: missing clang (WP1_CLANG)"
+      },
+      {
+        "test": "test_t01_t03_and_cli_sr_arm (test_wp1.WorkPackageTests.test_t01_t03_and_cli_sr_arm) (family='GCC')",
+        "reason": "BLOCKED: missing SR ARM GCC fixture wrapper (WP1_ARM_GCC)"
+      },
+      {
+        "test": "test_t01_t03_and_cli_sr_arm (test_wp1.WorkPackageTests.test_t01_t03_and_cli_sr_arm) (family='CLANG')",
+        "reason": "BLOCKED: missing SR ARM CLANG fixture wrapper (WP1_ARM_CLANG)"
+      },
+      {
+        "test": "test_t06_package_split_sr_arm (test_wp2.RepositoryFixtures.test_t06_package_split_sr_arm)",
+        "reason": "BLOCKED: missing SR ARMv7 GCC fixture wrapper"
+      },
+      {
+        "test": "test_t08_clang_asan_confound_and_plain_control (test_wp2.RepositoryFixtures.test_t08_clang_asan_confound_and_plain_control)",
+        "reason": "BLOCKED: missing Clang"
+      },
+      {
+        "test": "test_t08r_real_asan_and_minority_case (test_wp3.WP3Tests.test_t08r_real_asan_and_minority_case)",
+        "reason": "clang unavailable"
+      }
+    ]
+  },
+  "source_unchanged": true,
+  "kit": {
+    "native": {
+      "stdout_redaction": "PASS",
+      "exchange_exact_bytes": "PASS",
+      "compact_bytes": 16262,
+      "items": 34
+    },
+    "synthetic": {
+      "stdout_redaction": "PASS",
+      "exchange_exact_bytes": "PASS",
+      "compact_bytes": 1266,
+      "items": 2
+    },
+    "kit_sha256": "ad8ccd5d3a0c1e60eeb308ce08adeaa6eacad6cb3d19d47a48c4405f59c98790"
+  },
+  "native": {
+    "source_commit": "851e7d502d58ce41e0a0c56008d6ec2c521b6cb1",
+    "runs": [
+      {
+        "phase": "current",
+        "exit": 1,
+        "wall_seconds": 2146.027,
+        "peak_sampled_tree_rss_bytes": 2103537664,
+        "guard_stop": null
+      },
+      {
+        "phase": "legacy",
+        "exit": 1,
+        "wall_seconds": 361.944,
+        "peak_sampled_tree_rss_bytes": 1453666304,
+        "guard_stop": null
+      }
+    ],
+    "tuple_reconciliation": {
+      "legacy_count": 40934,
+      "current_count": 51079,
+      "missing_or_changed_original_tuples": 0,
+      "additional_by_reason": {
+        "DYNAMIC_FLAGS_CHANGED": 2,
+        "DYNAMIC_LOAD_INTERFACE_OBSERVED": 370,
+        "INITIALIZATION_CHANGED": 718,
+        "PROGRAM_HEADER_CHANGED": 3869,
+        "RELOCATION_COUNTS_CHANGED": 578,
+        "ROOTFS_CONTENT_CHANGED": 2160,
+        "ROOTFS_ENTRY_ADDED": 224,
+        "ROOTFS_ENTRY_REMOVED": 69,
+        "ROOTFS_FILE_CONTENT_INCOMPLETE": 7,
+        "SECTION_LAYOUT_CHANGED": 723,
+        "STRUCTURE_EVIDENCE_INCOMPLETE": 1425
+      }
+    },
+    "record_consistency": {
+      "json_csv_unique_ids_status_reason_component": "PASS",
+      "findings": 51079,
+      "status_counts": {
+        "INCOMPATIBLE": 231,
+        "UNKNOWN": 27462,
+        "IDENTICAL": 464,
+        "COMPATIBLE": 22920,
+        "NOT_APPLICABLE": 2
+      },
+      "evidence_reference_errors": {}
+    },
+    "page_counts": {
+      "html_files": 849,
+      "largest_html_bytes": 51153,
+      "index_bytes": 6986
+    },
+    "plan_exchange": {
+      "items": 34,
+      "deferred": 197,
+      "bytes": 16262,
+      "redaction": "PASS"
+    },
+    "input_unchanged_scope": "READABLE_CONTENT_AND_OBSERVED_METADATA",
+    "all_input_bytes_verified": false,
+    "unreadable_files_per_side": 7
+  },
+  "matrix_delta": {
+    "C04-02": {
+      "before": "PARTIAL",
+      "after": "DEFERRED_POST_DEMO"
+    },
+    "C04-03": {
+      "before": "PARTIAL",
+      "after": "DEFERRED_POST_DEMO"
+    },
+    "C04-04": {
+      "before": "PARTIAL",
+      "after": "DEFERRED_POST_DEMO"
+    },
+    "C07-01": {
+      "before": "PARTIAL",
+      "after": "DEFERRED_POST_DEMO"
+    },
+    "C07-03": {
+      "before": "PARTIAL",
+      "after": "DEFERRED_POST_DEMO"
+    },
+    "C07-05": {
+      "before": "PARTIAL",
+      "after": "DEFERRED_POST_DEMO"
+    },
+    "C15-03": {
+      "before": "OPTIONAL",
+      "after": "PARTIAL"
+    }
+  },
+  "target_executions": 0,
+  "real_device_contacts": 0,
+  "runtime_compatibility": "UNKNOWN",
+  "full_native_sqlite": "NOT_VERIFIED",
+  "publication": "HELD",
+  "old_report_replay": {
+    "source_reports_unchanged": true,
+    "status": "PASS",
+    "replays": [
+      {
+        "case": "static",
+        "finding_count": 54,
+        "identities_status_reasons_equal": true,
+        "exit": 1
+      },
+      {
+        "case": "workflow",
+        "finding_count": 54,
+        "identities_status_reasons_equal": true,
+        "exit": 1
+      },
+      {
+        "case": "pending",
+        "finding_count": 52,
+        "identities_status_reasons_equal": true,
+        "exit": 1
+      },
+      {
+        "case": "reviewed",
+        "finding_count": 52,
+        "identities_status_reasons_equal": true,
+        "exit": 1
+      },
+      {
+        "case": "policy-report",
+        "finding_count": 45,
+        "identities_status_reasons_equal": true,
+        "exit": 0
+      },
+      {
+        "case": "resources",
+        "finding_count": 41,
+        "identities_status_reasons_equal": true,
+        "exit": 0
+      },
+      {
+        "case": "requirements",
+        "finding_count": 44,
+        "identities_status_reasons_equal": true,
+        "exit": 1
+      },
+      {
+        "case": "modules-report",
+        "finding_count": 42,
+        "identities_status_reasons_equal": true,
+        "exit": 0
+      }
+    ],
+    "same_input_original_ids_status_reasons_preserved": true,
+    "added_observations": 7,
+    "summary_status_reads": 16,
+    "legacy_demo_scenarios": 9,
+    "legacy_markdown_reports": 10
+  },
+  "new_demo_deltas": [
+    {
+      "case": "structured-report",
+      "original_count": 40,
+      "current_count": 51,
+      "changed_original_ids": [],
+      "additional": [
+        {
+          "id": "TC-1c6e60635c502c77",
+          "component": "/usr/lib/fixture.so",
+          "status": "UNKNOWN",
+          "reason_code": "DYNAMIC_FLAGS_CHANGED"
+        },
+        {
+          "id": "TC-32ce3232d32c0f49",
+          "component": "/usr/lib/fixture.so",
+          "status": "UNKNOWN",
+          "reason_code": "ROOTFS_CONTENT_CHANGED"
+        },
+        {
+          "id": "TC-484a4ad054d390d7",
+          "component": "/usr/lib/fixture.so",
+          "status": "UNKNOWN",
+          "reason_code": "PROGRAM_HEADER_CHANGED"
+        },
+        {
+          "id": "TC-4ea69256e476fcc8",
+          "component": "/usr/lib/fixture.so",
+          "status": "INCOMPATIBLE",
+          "reason_code": "PT_LOAD_PAGE_SIZE_UNSUPPORTED"
+        },
+        {
+          "id": "TC-60a3be32913c9959",
+          "component": "/usr/lib/fixture.so",
+          "status": "UNKNOWN",
+          "reason_code": "RELOCATION_COUNTS_CHANGED"
+        },
+        {
+          "id": "TC-629685420e1c8cde",
+          "component": "/usr/lib/fixture.so",
+          "status": "UNKNOWN",
+          "reason_code": "INITIALIZATION_CHANGED"
+        },
+        {
+          "id": "TC-6f1da5e88a570815",
+          "component": "/usr/lib/fixture.so",
+          "status": "UNKNOWN",
+          "reason_code": "PROGRAM_HEADER_CHANGED"
+        },
+        {
+          "id": "TC-7b60fa616cb41b44",
+          "component": "/usr/lib/fixture.so",
+          "status": "UNKNOWN",
+          "reason_code": "SECTION_LAYOUT_CHANGED"
+        },
+        {
+          "id": "TC-90ba6b180f5d73b4",
+          "component": "/usr/lib/fixture.so",
+          "status": "INCOMPATIBLE",
+          "reason_code": "LOADER_RELOCATION_UNSUPPORTED"
+        },
+        {
+          "id": "TC-aab71cfb5110e891",
+          "component": "/usr/lib/fixture.so",
+          "status": "UNKNOWN",
+          "reason_code": "PROGRAM_HEADER_CHANGED"
+        },
+        {
+          "id": "TC-e34c3842b1f500ed",
+          "component": "/usr/lib/fixture.so",
+          "status": "UNKNOWN",
+          "reason_code": "TEXTREL_ADDED"
+        }
+      ],
+      "current_exit": 1
+    },
+    {
+      "case": "toolchain-report",
+      "original_count": 40,
+      "current_count": 41,
+      "changed_original_ids": [],
+      "additional": [
+        {
+          "id": "TC-ca358dd6a4c439a0",
+          "component": "candidate",
+          "status": "UNKNOWN",
+          "reason_code": "TOOLCHAIN_LABEL_MISMATCH"
+        }
+      ],
+      "current_exit": 0
+    },
+    {
+      "case": "isa-report",
+      "original_count": 41,
+      "current_count": 43,
+      "changed_original_ids": [],
+      "additional": [
+        {
+          "id": "TC-430b3f49d976a91e",
+          "component": "/usr/lib/fixture",
+          "status": "UNKNOWN",
+          "reason_code": "UNSUPPORTED_ISA_CANDIDATE"
+        },
+        {
+          "id": "TC-47364a4e002a217a",
+          "component": "/usr/lib/fixture",
+          "status": "UNKNOWN",
+          "reason_code": "UNSUPPORTED_ISA_CANDIDATE"
+        }
+      ],
+      "current_exit": 0
+    }
+  ],
+  "native_detector_files_unchanged_after_validation": true,
+  "native_plan_generation_ast_unchanged": true
+}
