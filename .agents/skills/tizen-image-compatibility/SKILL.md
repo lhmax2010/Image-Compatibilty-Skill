@@ -55,12 +55,13 @@ Snapshot CLI examples, after setting OLD and NEW to explicitly supplied snapshot
     python3 "$SKILL/scripts/compat_workflow.py" plan --baseline-snapshot "$OLD" --candidate-snapshot "$NEW" --work snapshot-work
     python3 "$SKILL/scripts/compat_workflow.py" batch --baseline-snapshot "$OLD" --candidate-snapshot "$NEW" --work snapshot-work --resume
 
-## Structured static detail
-
-Read [structured analysis](references/structured_analysis.md) for verified section, segment, relocation and internal/container inventory outputs, explicit target configuration, bounded offline pages and incomplete-evidence semantics. These are static observations, not target execution results.
-
 ## 1.8.0 scope limitations
 
 Code generation / disassembly analysis (C12), relocation-type loader-capability checks, segment/RELRO/section structure comparison, image loader-profile use and device-targeted verification are **not implemented in 1.8.0**. They are planned for 1.9.0.
 
 The VD `/opt` VDFS trusted extractor remains **Preview**. Native extraction fails during extended-attribute restoration: per side 11,760 `security.SMACK64` EPERM errors and one `system.*` EINVAL. Version-probe exit 122 is informational. SYSTEM_PRODUCT_DATA is NOT_EXECUTED; the validated VD scope is SYSTEM_ONLY. Security-label and ACL fidelity are not established.
+
+
+## Structured static detail
+
+Read [structured analysis](references/structured_analysis.md) for verified section, segment, relocation and internal/container inventory outputs, explicit target configuration, bounded offline pages and incomplete-evidence semantics. These are static observations, not target execution results.

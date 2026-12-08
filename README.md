@@ -6,6 +6,12 @@ This local development clone prepares v1.9.0-rc1 structured static evidence. Pub
 
 Published baseline release is v1.8.0. The final package is locally sealed under [HQ archive and checksum](docs/pm/hq-package/v1.8.0/). The 1.8.0 final release was published to main after PM independent verification. Archive SHA-256 `703edad20d89c532b199793cf62bcf994d6f54641866c1c1a19ca419e021ba57`. Earlier candidate archives remain unchanged.
 
+## 1.8.0 scope limitations
+
+Code generation / disassembly analysis (C12), relocation-type loader-capability checks, segment/RELRO/section structure comparison, image loader-profile use and device-targeted verification are **not implemented in 1.8.0**. They are planned for 1.9.0.
+
+The VD `/opt` VDFS trusted extractor remains **Preview**. Native extraction fails during extended-attribute restoration: per side 11,760 `security.SMACK64` EPERM errors and one `system.*` EINVAL. Version-probe exit 122 is informational. SYSTEM_PRODUCT_DATA is NOT_EXECUTED; the validated VD scope is SYSTEM_ONLY. Security-label and ACL fidelity are not established.
+
 ## Test scope and owner review
 
 The default `scope.test_binaries: report` classifies Findings for test-path
@@ -99,9 +105,4 @@ Batch status: exit 3 means an empty plan, blocked/failed pair, or incomplete req
 
 The HQ archive's internal SHA256SUMS is authoritative; obsolete root-level package inventories are retired. Personal-path publication checks are run locally with `python3 tools/check_publication.py`. Historical Git content is retained and must be protected by repository access controls.
 
-
-## 1.8.0 scope limitations
-
-Code generation / disassembly analysis (C12), relocation-type loader-capability checks, segment/RELRO/section structure comparison, image loader-profile use and device-targeted verification are **not implemented in 1.8.0**. They are planned for 1.9.0.
-
-The VD `/opt` VDFS trusted extractor remains **Preview**. Native extraction fails during extended-attribute restoration: per side 11,760 `security.SMACK64` EPERM errors and one `system.*` EINVAL. Version-probe exit 122 is informational. SYSTEM_PRODUCT_DATA is NOT_EXECUTED; the validated VD scope is SYSTEM_ONLY. Security-label and ACL fidelity are not established.
+The local [structured-analysis candidate](docs/pm/hq-package/v1.9.0-rc1/) is reproducible; SHA-256 `15672c63e8baf31cbb0ebb67b1c2ebbe062ee7bcb843b052636fc144d699f598`. Its publication is held; later Tier 1 work remains in progress.

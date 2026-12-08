@@ -108,12 +108,13 @@ Run the installed unit suite and retain the skip reasons for optional toolchains
 python3 -m unittest discover -s tizen-image-compatibility/tests -v
 ```
 
-## 10. Structured static observations
-
-See [structured analysis](tizen-image-compatibility/references/structured_analysis.md). Sections, segments, dynamic tags, relocations and separate internal/container inventories have compressed detailed CSVs independently of enhanced SQLite. Unknown target contracts stay unverified; only specified, complete evidence can establish a new incompatibility. Large reports use bounded offline pages without fetching complete results JSON. Function/ISA and finding-derived device validation remain later candidate scope.
-
 ## 1.8.0 scope limitations
 
 Code generation / disassembly analysis (C12), relocation-type loader-capability checks, segment/RELRO/section structure comparison, image loader-profile use and device-targeted verification are **not implemented in 1.8.0**. They are planned for 1.9.0.
 
 The VD `/opt` VDFS trusted extractor remains **Preview**. Native extraction fails during extended-attribute restoration: per side 11,760 `security.SMACK64` EPERM errors and one `system.*` EINVAL. Version-probe exit 122 is informational. SYSTEM_PRODUCT_DATA is NOT_EXECUTED; the validated VD scope is SYSTEM_ONLY. Security-label and ACL fidelity are not established.
+
+
+## 10. Structured static observations
+
+See [structured analysis](tizen-image-compatibility/references/structured_analysis.md). Sections, segments, dynamic tags, relocations and separate internal/container inventories have compressed detailed CSVs independently of enhanced SQLite. Unknown target contracts stay unverified; only specified, complete evidence can establish a new incompatibility. Large reports use bounded offline pages without fetching complete results JSON. Function/ISA and finding-derived device validation remain later candidate scope.

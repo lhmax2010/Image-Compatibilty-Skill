@@ -1,0 +1,50 @@
+{
+  "status": "PASS_LOCAL_RC1",
+  "build_commit": "381bbd05d9d27fbe5a2f38a13bc33c109cc23314",
+  "archive": "tizen-image-compatibility-1.9.0-rc1.tar.gz",
+  "archive_sha256": "15672c63e8baf31cbb0ebb67b1c2ebbe062ee7bcb843b052636fc144d699f598",
+  "archive_bytes": 621701,
+  "builds_byte_identical": true,
+  "script_byte_equality": {
+    "files": 97,
+    "passed": true
+  },
+  "checksums": true,
+  "disclosure_guard": true,
+  "anchors": true,
+  "source": {
+    "run": 688,
+    "failures": 0,
+    "errors": 0,
+    "skips": 13
+  },
+  "source_minimal": {
+    "run": 688,
+    "failures": 0,
+    "errors": 0,
+    "skips": 19
+  },
+  "package": {
+    "run": 673,
+    "failures": 0,
+    "errors": 0,
+    "skips": 13
+  },
+  "package_minimal": {
+    "run": 673,
+    "failures": 0,
+    "errors": 0,
+    "skips": 19
+  },
+  "demos_per_build": 9,
+  "markdown_reports_clean_per_build": 10,
+  "kit_sha256": "a6d90b70e3fed8561d8ab4e67f5ce56d368c906dddca295e28b650044c17cb13",
+  "target_executions": 0,
+  "publication": "HELD_UNTIL_FINAL_BASELINE",
+  "whole_demo_scope_complete": false,
+  "known_limitations": [
+    "Native scale not verified",
+    "Subsequent Tier 1 layers pending",
+    "No device authorization or execution"
+  ]
+}
