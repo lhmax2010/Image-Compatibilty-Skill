@@ -101,10 +101,17 @@ def compare_structured(a,b,config,output,*,repository=None,test_scope=None):
             emit('STRUCTURE_EVIDENCE_INCOMPLETE','structured collection coverage',refs[0],refs[1])
         if right and right.get('status')=='COMPLETE' and right.get('header',{}).get('type') in ('DYN','EXEC'):
             loads=[p for p in right['program_headers'] if p['type']=='LOAD']
-            bad=[p for p in loads if p['align'] and page and p['align']<page]
+            # glibc dl-load.c validates target-page address/file congruence.
+            # A small p_align alone is not proof that a mapping is rejected.
+            bad=[p for p in loads if page and (p['vaddr']-p['offset'])%page]
             if bad:
-                emit('PT_LOAD_PAGE_SIZE_UNSUPPORTED','PT_LOAD base-page alignment',{'target_page_size':page},
-                     {'count':len(bad),'minimum_alignment':min(p['align'] for p in bad)},severity='HIGH',status='INCOMPATIBLE')
+                emit('PT_LOAD_PAGE_SIZE_UNSUPPORTED','PT_LOAD target-page address/offset congruence',{'target_page_size':page},
+                     {'count':len(bad),'segments':[{'index':p['index'],'offset':p['offset'],'vaddr':p['vaddr'],
+                        'remainder':(p['vaddr']-p['offset'])%page} for p in bad]},severity='HIGH',status='INCOMPATIBLE')
+            small=[p for p in loads if p['align'] and page and p['align']<page]
+            if small and not bad:
+                emit('PT_LOAD_SMALL_ALIGNMENT_OBSERVED','PT_LOAD small alignment',{'target_page_size':page},
+                     {'count':len(small),'minimum_alignment':min(p['align'] for p in small)},severity='INFO')
             relr=right.get('relr',{})
             if relr.get('encoded_entries'):
                 capability=loader_support('RELR',right['header']['machine'],glibc)

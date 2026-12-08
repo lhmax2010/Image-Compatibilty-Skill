@@ -32,15 +32,32 @@ class StructuredComparisonTests(Environment):
             config['target']['page_size']=invalid
             with self.assertRaises(InputError):validate_config(config)
 
-    def test_known_page_size_confirms_small_alignment_but_unknown_does_not(self):
+    def test_small_alignment_with_target_page_congruence_is_not_incompatible(self):
         a=self.obj();detail=copy.deepcopy(__import__('compat.analysis_detail',fromlist=['read_detail']).read_detail(
             self.output,a['structure']['detail_file']))
         detail['program_headers'][0]['align']=512;b=self.obj(**detail)
         self.config['target']['page_size']=4096
         rows=self.compare(a,b)
-        self.assertTrue(any(f['reason_code']=='PT_LOAD_PAGE_SIZE_UNSUPPORTED' and f['status']=='INCOMPATIBLE' for f in rows))
+        self.assertTrue(any(f['reason_code']=='PT_LOAD_SMALL_ALIGNMENT_OBSERVED' and f['status']=='UNKNOWN' for f in rows))
+        self.assertFalse(any(f['status']=='INCOMPATIBLE' for f in rows))
         self.config['target']['page_size']=None
         self.assertFalse(any(f['status']=='INCOMPATIBLE' for f in self.compare(a,b)))
+
+    def test_actual_target_page_incongruence_needs_complete_geometry_and_known_page(self):
+        from test_elf_structure import image32
+        from compat.elf_struct import read_structure
+        import struct
+        raw=bytearray(image32(load_align=512));struct.pack_into('<I',raw,52+8,4608)
+        struct.pack_into('<I',raw,296+12,4832)
+        path=self.base/'page-fixture';path.write_bytes(raw);detail=read_structure(path)
+        self.assertEqual(detail['status'],'COMPLETE')
+        a,b=self.obj(),self.obj(**detail);self.config['target']['page_size']=4096
+        rows=self.compare(a,b)
+        self.assertTrue(any(r['reason_code']=='PT_LOAD_PAGE_SIZE_UNSUPPORTED' and r['status']=='INCOMPATIBLE' for r in rows))
+        self.config['target']['page_size']=None
+        self.assertFalse(any(r['status']=='INCOMPATIBLE' for r in self.compare(a,b)))
+        self.config['target']['page_size']=4096;b=self.obj(**(detail|{'status':'PARTIAL'}))
+        self.assertFalse(any(r['status']=='INCOMPATIBLE' for r in self.compare(a,b)))
 
     def test_invalid_or_incomplete_geometry_never_grants_a_confirmed_page_break(self):
         a=self.obj();b=self.obj(status='PARTIAL',reason_codes=['STRUCTURE_BUDGET_EXCEEDED'])
