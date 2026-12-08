@@ -34,3 +34,15 @@ class MatrixTests(unittest.TestCase):
                     self.assertIn(method,{node.name for node in matches[0].body if isinstance(node,(ast.FunctionDef,ast.AsyncFunctionDef))})
                 if state=='NOT_EXECUTED':self.assertIn('PENDING_TIER1',reason)
                 if state=='DEFERRED_POST_DEMO':self.assertIn('ADDENDUM_A_TIER2',reason)
+
+    def test_tier2_priorities_and_new_exchange_controls_are_explicit(self):
+        rows={line.split('|')[1].strip():line for line in (SKILL/'references/mandatory_v1.1_matrix.md').read_text().splitlines()
+              if line.startswith(('| C','| X'))}
+        tier2=('C01-04','C02-01','C02-03','C02-04','C02-05','C03-03','C03-05','C03-06',
+               'C04-02','C04-03','C04-04','C05-04','C05-05','C07-01','C07-03','C07-05','C07-06','C07-07',
+               'C08-01','C08-07','C09-04','C09-05','C09-06','C11-06','C12-04','C12-05','C12-06',
+               'C14-01','C14-06','C15-05','X01-01','X01-02','X01-03','X01-06','X02-03','X02-05')
+        for ident in tier2:self.assertIn('DEFERRED_POST_DEMO',rows[ident],ident)
+        for ident in ('C15-01','C15-03','C15-04','C15-07','C15-08','C15-09','X02-06'):
+            self.assertIn('tests/test_plan_exchange.py',rows[ident])
+        self.assertIn('Static ar inventory; compressed module extension deferred.',rows['C04-06'])

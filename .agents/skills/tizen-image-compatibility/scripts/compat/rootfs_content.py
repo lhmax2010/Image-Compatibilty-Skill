@@ -10,6 +10,7 @@ import time
 
 from .analysis_detail import publish,read_detail,_record
 from .core import finding
+from .analysis_budget import gate as stage_gate
 
 
 def hash_regular(root,path,expected_bytes,deadline=None):
@@ -54,6 +55,7 @@ def inventory(root,entries,tools,*,path_inventory_complete=False,content_scope_c
             try:size=size_provider(entry['path']);row['size']=size
             except OSError:pass
         if type(size) is not int or size<0:code='ROOTFS_SIZE_UNAVAILABLE'
+        elif (budget_code:=stage_gate(tools,'rootfs_content')):code=budget_code
         elif reserved+size>max_bytes:code='ROOTFS_HASH_BUDGET_EXCEEDED'
         elif time.monotonic()>deadline:code='ROOTFS_HASH_TIMEOUT'
         else:

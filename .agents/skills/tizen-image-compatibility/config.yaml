@@ -12,6 +12,8 @@ analysis:
   normalize_build_paths: true
   workers: 4
   timeout_seconds: 60 # Short collector operations.
+  stage_timeout_seconds: 3600 # Shared per added stage across the run; exhaustion is PARTIAL.
+  max_rss_bytes: 8000000000 # Cooperative main-process RSS ceiling for added work.
   structure_timeout_seconds: 60 # Bounded pure-byte structure parsing per object.
   extract_timeout_seconds: 3600 # SquashFS, rpm2cpio and EROFS extraction.
   rpmdb_timeout_seconds: 900 # Installed RPM database queries on the scratch copy.

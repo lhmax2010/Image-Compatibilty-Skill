@@ -99,6 +99,8 @@ def loader_support(kind,machine,glibc):
 
 
 def collect_relocations(path,tools,structure,*,reply=None):
+    from .analysis_budget import blocked
+    if value:=blocked(tools,'relocations'):return value
     start=time.monotonic();tool=tools.path('readelf')
     if not tool:
         detail={'status':'NOT_EXECUTED','reason_codes':['TOOL_UNAVAILABLE'],'records':[],'counts':{'total':0}}

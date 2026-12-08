@@ -44,3 +44,11 @@ Stage measurements include active wall intervals, worker-seconds, object outcome
 ## Validation boundary
 
 Synthetic controls prove parser behavior, resource and integrity failures, source immutability, CSV/SQLite projection and old-record retention. Native migration coverage and resource targets still need the matching authorized inputs and server. Function decoding, image-derived loader profiles, full RootFS hashing and finding-derived execution plans are subsequent demo-tier work; no target execution is implied by this collection stage.
+
+## Added-stage resource ceilings
+
+The current candidate integrates function/ISA, image loader facts, full regular-file hashes and finding-derived exchange plans. Earlier paragraphs describing later candidate work are historical implementation order, not a claim that these stages are absent. Device evidence and native acceptance remain separate.
+
+`analysis.stage_timeout_seconds` defaults to 3600 and cannot be raised above that ceiling. `analysis.max_rss_bytes` defaults to 8000000000 and also cannot be raised. The cooperative guard applies to additional analysis stages and retains original readelf interface evidence. Exhausted stages return PARTIAL with ANALYSIS_STAGE_TIMEOUT or ANALYSIS_RSS_BUDGET_EXCEEDED. Function range subprocess time is clipped to the remaining stage budget; original per-object byte/time limits remain. Hashing stops assigning new work and retains unmeasured paths. Budget-exhausted derived objects are not persisted as reusable successful cache entries. Cache implementation revision is 4; inventory revision remains 15.
+
+The memory guard measures the main process's current RSS, not a sum of allocations or a device memory prediction. It is not an OS-wide hard limit and does not retrofit interruption into legacy compatibility detectors. Measurements explicitly retain process high-water semantics. The controlled native dry-run supervisor additionally monitors total wall time, sampled process-tree RSS and the workspace free-space reserve; any stop is incomplete evidence, never a successful performance acceptance. Full legacy-pipeline hard resource enforcement remains outside this narrow additive change.

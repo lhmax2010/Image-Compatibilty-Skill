@@ -37,7 +37,7 @@ DEFAULTS: dict[str, Any] = {
     'analysis': {'modes': list(DIMENSIONS), 'header_checks':False, 'ignore_build_ids': True,
                  'ignore_timestamps': True, 'normalize_build_paths': True,
                  'workers': 4, 'timeout_seconds': 60, 'max_text_bytes': 4194304,
-                 'structure_timeout_seconds':60, 'extract_timeout_seconds': 3600, 'rpmdb_timeout_seconds': 900, 'abi_timeout_seconds': 1800,
+                 'stage_timeout_seconds':3600, 'max_rss_bytes':8_000_000_000, 'structure_timeout_seconds':60, 'extract_timeout_seconds': 3600, 'rpmdb_timeout_seconds': 900, 'abi_timeout_seconds': 1800,
                  'max_readelf_bytes': 512 * 1024**2,
                  'max_tar_long_header_bytes':65536, 'max_tar_pax_header_bytes':1048576,
                  'max_extract_bytes': 107374182400, 'max_extract_files': 2000000, 'input_scope': {}, 'source_snapshots': {}},
@@ -269,6 +269,8 @@ def validate_config(c: dict[str, Any]) -> None:
                 and Path(command[0]).name not in ('sudo', 'doas', 'pkexec', 'mount', 'losetup', 'chroot')
                 and isinstance(version, list) and all(isinstance(v, str) and '\0' not in v for v in version),
                 filesystem.upper()+' adapter needs an absolute host executable and separate {input}, {output}, {receipt} arguments')
+    require(c['analysis']['stage_timeout_seconds']<=3600 and c['analysis']['max_rss_bytes']<=8_000_000_000,
+            'Added-stage wall/RSS budgets cannot exceed the release ceiling')
     cc = c['cross_compilation']
     require(set(cc['sysroots']) <= {'baseline', 'candidate'}, 'Unknown sysroot image key')
     require(all(isinstance(v, str) for v in cc['sysroots'].values()), 'Sysroots must be paths')

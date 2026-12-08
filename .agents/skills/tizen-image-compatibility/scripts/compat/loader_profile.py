@@ -199,6 +199,8 @@ def read_image_bytes(image,path,limit):
 
 
 def collect_image(image,manifest,tools):
+    from .analysis_budget import blocked
+    if value:=blocked(tools,'loader_profile'):return value,dict(manifest.get('loader_environment',{}))
     import hashlib,time
     from .analysis_detail import publish,_record
     start=time.monotonic();paths=[r['path'] for r in manifest['filesystem'] if r['type'] in ('file','symlink')]

@@ -24,7 +24,7 @@ RUNTIMES = re.compile(r'lib(c\+\+|stdc\+\+|gcc|clang_rt|unwind|omp|gomp|atomic|a
 HARDWARE = re.compile(r'(lib(EGL|GLES|GL\.|vulkan|drm|wayland|asound|avcodec|avformat|swscale|v4l|va\.)|gstreamer|camera|/dri/|/vulkan/|/alsa/)')
 NETWORK = re.compile(r'(lib(ssl|crypto|gnutls|nss|curl|nghttp2)|/ssl/|/NetworkManager/|/connman/|/resolv\.conf$|/hosts$|/bluetooth/|/systemd/network/|/include/(net|netinet|arpa)/)')
 SECURITY = re.compile(r'(selinux|smack|apparmor|seccomp|/security/|/polkit|/sudoers|/passwd$|/group$|/dbus-1/system.d/)')
-CACHE_REVISION = 3
+CACHE_REVISION = 4
 MAX_CACHE_OBJECT_BYTES = 128 * 1024 * 1024
 
 
@@ -257,7 +257,7 @@ def collect(image: Image, name: str, label: str, mode: str, tools: Tools,
         from .codegen import llvm_tool
         decoder=llvm_tool(tools) if mode!='quick' and tools.config['codegen']['enabled'] else None
         key = digest(canonical([VERSION, CACHE_REVISION, ELF_INVENTORY_REVISION, cap, mode, virtual, content_sha256,
-                                tools.config.get('target',{}).get('page_size'),tools.config['analysis']['structure_timeout_seconds'],tools.config['analysis']['max_text_bytes'],
+                                tools.config.get('target',{}).get('page_size'),tools.config['analysis']['stage_timeout_seconds'],tools.config['analysis']['max_rss_bytes'],tools.config['analysis']['structure_timeout_seconds'],tools.config['analysis']['max_text_bytes'],
                                 tools.config['codegen'],decoder,
                                 tools.versions.get('readelf'), tools.versions.get('nm')]).encode())
         cache_file = cache / (key + '.json') if cache else None
@@ -293,7 +293,8 @@ def collect(image: Image, name: str, label: str, mode: str, tools: Tools,
             obj.update(complete=False, resolution_metadata_complete=False, export_inventory_complete=False,
                        export_inventory_status='UNKNOWN', export_inventory_reason_code='OBJECT_INCOMPLETE',
                        error='ELF source changed during collection')
-        if cache_file and obj['complete']:
+        from .analysis_budget import budget_gap
+        if cache_file and obj['complete'] and not budget_gap(obj):
             try:
                 from .analysis_detail import cache_details
                 cache_details(obj,cache,tools)

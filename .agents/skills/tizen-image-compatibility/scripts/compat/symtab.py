@@ -75,6 +75,8 @@ def parse_symtab(text,*,complete=True):
 
 
 def collect_symtab(path,tools):
+    from .analysis_budget import blocked
+    if value:=blocked(tools,'symtab'):return value
     start=time.monotonic();tool=tools.path('readelf');evidence=[]
     if not tool:
         detail={'status':'NOT_EXECUTED','reason_codes':['TOOL_UNAVAILABLE'],'counts':{'symbols':0}}

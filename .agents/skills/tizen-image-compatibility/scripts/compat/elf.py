@@ -638,6 +638,12 @@ def collect_elf(path: Path, virtual: str, tools: Tools, mode: str, *, bounded=Fa
             obj['nm_symbols_raw'] = result['stdout']
     obj['resource_bytes'] = elf_resource_bytes(result['stdout'] if tool else '',obj['size'],
                                               bool(tool and obj['complete'] and not result.get('stderr_truncated')))
+    from .analysis_budget import blocked
+    if value:=blocked(tools,'additional_analysis'):
+        for key in ('structure','symtab','relocations','build_evidence','functions'):obj[key]=dict(value)
+        if mode=='quick' or not tools.config['codegen']['enabled']:
+            obj['functions']={'status':'NOT_REQUESTED','reason_codes':['CODEGEN_QUICK_MODE' if mode=='quick' else 'CODEGEN_DISABLED'],'counts':{}}
+        return obj
     from .analysis_detail import collect_structure
     obj['structure']=collect_structure(path,tools,result['stdout'] if tool else '')
     from .symtab import collect_symtab

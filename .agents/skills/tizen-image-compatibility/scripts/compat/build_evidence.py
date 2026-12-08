@@ -125,6 +125,8 @@ def compact(row):
 
 
 def collect_object(path,tools,obj):
+    from .analysis_budget import blocked
+    if value:=blocked(tools,'build_evidence'):return value
     import os,stat,time
     from .analysis_detail import read_detail,publish,_record
     start=time.monotonic();rows=[];reasons=[];evidence=[];sources={}

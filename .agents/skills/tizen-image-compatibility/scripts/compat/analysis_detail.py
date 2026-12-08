@@ -50,6 +50,9 @@ def stage_measurements(tools,*,since=None):
             'worker_seconds':round(sum(end-start for start,end,_,_ in rows),6),
             'process_peak_rss_bytes':max(row[2] for row in rows),
             'rss_scope':'Process high-water mark, not stage-attributed allocation.',
+            'budget_limit_seconds':tools.config['analysis'].get('stage_timeout_seconds',3600),
+            'rss_limit_bytes':tools.config['analysis'].get('max_rss_bytes',8_000_000_000),
+            'budget_reason_counts':dict(getattr(tools,'analysis_budget_reasons',{}).get(key,{})),
             'status_counts':dict(Counter(row[3] for row in rows))}
     return result
 
@@ -99,10 +102,13 @@ def publish(tools,directory,detail):
 
 
 def collect_structure(path,tools,readelf_text=''):
+    from .analysis_budget import blocked,remaining
+    if value:=blocked(tools,'structure'):return value
     start=time.monotonic()
     detail=read_structure(path,max_bytes=tools.config['analysis']['max_readelf_bytes'],
                           page_size=tools.config.get('target',{}).get('page_size'),
-                          timeout_seconds=tools.config['analysis']['structure_timeout_seconds'])
+                          timeout_seconds=min(tools.config['analysis']['structure_timeout_seconds'],
+                              remaining(tools,'structure')))
     if detail.get('header'):
         counts={'section':len(detail['sections']),'program':len(detail['program_headers'])}
         for kind,n in counts.items():

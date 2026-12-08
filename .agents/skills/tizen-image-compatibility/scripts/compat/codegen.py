@@ -218,6 +218,8 @@ def llvm_tool(tools):
 
 def collect_functions(path,obj,tools,*,debug=None):
     import threading
+    from .analysis_budget import blocked
+    if value:=blocked(tools,'codegen'):return value
     with tools.lock:
         if not hasattr(tools,'codegen_semaphore'):
             workers=tools.config['codegen']['workers'] or tools.config['analysis']['workers']
@@ -235,6 +237,8 @@ def _collect_functions(path,obj,tools,*,debug=None):
     tool=llvm_tool(tools)
     if tool['status']!='COMPLETE':
         return {'status':'NOT_EXECUTED','reason_codes':tool['reason_codes'],'counts':{},'tool':tool}
+    if not obj.get('structure',{}).get('detail_file'):
+        return {'status':'PARTIAL','reason_codes':['FUNCTION_GEOMETRY_UNAVAILABLE'],'counts':{},'tool':tool}
     geometry=read_detail(tools.output,obj['structure']['detail_file'])
     if geometry.get('status')!='COMPLETE' or not geometry.get('header'):
         return {'status':'PARTIAL','reason_codes':['FUNCTION_GEOMETRY_UNAVAILABLE'],'counts':{},'tool':tool}
@@ -251,7 +255,10 @@ def _collect_functions(path,obj,tools,*,debug=None):
     else:ranges=value['ranges']
     sections={str(s['index']):s['name'] for s in geometry.get('sections',[])}
     for index,interval in enumerate(ranges):
-        remaining=settings['timeout_seconds']-(time.monotonic()-start)
+        from .analysis_budget import gate,remaining as stage_remaining
+        if code:=gate(tools,'codegen'):
+            reasons.add(code);break
+        remaining=min(settings['timeout_seconds']-(time.monotonic()-start),stage_remaining(tools,'codegen'))
         budget=settings['max_text_bytes_per_object']-counter['stdout_bytes']
         if remaining<=0 or budget<=0 or index>=4096:
             reasons.add('CODEGEN_BUDGET_EXCEEDED');break
