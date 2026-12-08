@@ -159,7 +159,12 @@ def validate_results(value,plan):
 def ingest_exchange(plan,results,rows,previous=None):
     validate_results(results,plan)
     wanted={item['finding_ref']:item for item in plan['items']};records={r['plan_id']:r for r in results['items']}
-    old={r['finding_ref']:r for r in (previous or {}).get('findings',[])};findings=[]
+    if previous is not None:
+        require(previous.get('schema')=='validation-summary/1' and previous.get('plan_sha256')==plan['plan_sha256']
+            and previous.get('exchange_sha256')==block_sha(plan),'VERIFICATION_HISTORY_PLAN_MISMATCH')
+    old={r['finding_ref']:r for r in (previous or {}).get('findings',[])}
+    require(len(old)==len((previous or {}).get('findings',[])),'VERIFICATION_HISTORY_DUPLICATE')
+    findings=[]
     for row in rows:
         ref=digest(row['id'].encode())
         if ref not in wanted:continue
@@ -167,9 +172,10 @@ def ingest_exchange(plan,results,rows,previous=None):
         require(row.get('reason_code')==item['rule_code'],'EXCHANGE_FINDING_RULE_MISMATCH')
         state=r['status'];evidence='SYNTHETIC_ONLY' if results['evidence_source']=='SYNTHETIC' else 'UNATTESTED_DEVICE_OBSERVATION'
         # No receipt authenticates itself, and no observation changes a verdict.
-        history=list(old.get(ref,{}).get('history',[]))[-99:]
+        history=list(old.get(ref,{}).get('history',[]))
+        require(len(history)<100,'VERIFICATION_HISTORY_BUDGET_EXCEEDED')
         if ref in old:history.append({k:v for k,v in old[ref].items() if k!='history'})
-        findings.append({'finding_ref':ref,'verification_status':state,'oracle_code':r['oracle_code'],
+        findings.append({'finding_id':row['id'],'finding_ref':ref,'verification_status':state,'oracle_code':r['oracle_code'],
             'reason_code':r['reason_code'],'evidence_level':evidence,'history':history,
             'static_status':row.get('status'),'static_reason_code':row.get('reason_code'),'formal_compatibility':'UNKNOWN'})
     require({r['finding_ref'] for r in findings}==set(wanted),'EXCHANGE_FINDING_NOT_FOUND')
@@ -219,7 +225,8 @@ def save_validation(output,state):
     text='; '.join(key+': '+str(value) for key,value in sorted(state['totals'].items())) or 'No eligible observations'
     warning='Evidence scope: '+state['evidence_source']+'. Observation sidecar only; original static findings and compatibility verdicts are unchanged. Formal compatibility: UNKNOWN.'
     (output/'summary.md').write_text('# Verification observations\n\n'+text+'\n\n'+warning+'\n')
-    (output/'index.html').write_text('<!doctype html><meta charset="utf-8"><title>Verification observations</title><h1>Verification observations</h1><p>'+html.escape(text)+'</p><p>'+html.escape(warning)+'</p>')
+    table=''.join('<tr>'+''.join('<td>'+html.escape(str(row.get(k,'')))+'</td>' for k in ('finding_id','static_status','verification_status','evidence_level'))+'</tr>' for row in state['findings'])
+    (output/'index.html').write_text('<!doctype html><meta charset="utf-8"><title>Verification observations</title><h1>Verification observations</h1><p>'+html.escape(text)+'</p><p>'+html.escape(warning)+'</p><table><tr><th>Finding</th><th>Static status</th><th>Observation</th><th>Evidence scope</th></tr>'+table+'</table>')
 
 
 def load_document(path,*,limit=LIMIT,private=False):

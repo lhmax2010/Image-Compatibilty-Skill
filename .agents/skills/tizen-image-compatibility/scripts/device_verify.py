@@ -34,7 +34,7 @@ def main(argv=None):
         # No factory is called until the external owner file and both plan pins pass.
         value=run_device(plan,args.plan_sha256,auth,output,phase=args.phase,factory=make_transport)
         print_block(value)
-        return 3 if any(i['status'] in ('NOT_EXECUTED','INCONCLUSIVE') for i in value['items']) else 0
+        return 3 if value['evidence_source']=='NOT_CONTACTED' or value['side']=='UNKNOWN' or any(i['status'] in ('NOT_EXECUTED','INCONCLUSIVE') for i in value['items']) else 0
     except (OSError,ValueError,KeyError,TypeError):
         print('DEVICE_VERIFICATION_BLOCKED',file=sys.stderr);return 3
 

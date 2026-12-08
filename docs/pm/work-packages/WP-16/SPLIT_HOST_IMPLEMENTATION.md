@@ -12,3 +12,7 @@ Conservative decisions for PM review:
 - Finding writeback is an immutable derived sidecar/report projection, joined by the original ID hash, with bounded history. Do not rewrite a multi-gigabyte historical static JSON/CSV merely to add observation fields. Static ID/status/reason/payload remain unchanged.
 
 These choices keep T1-11 PARTIAL despite green tests. They are not silent omissions or a runtime pass. The owner-facing placeholder template documents every local field and cannot authorize access unchanged. Usage and exact three-host commands are in references/verification_plans.md. Raw negative/positive logs and snapshot hashes remain in private workspace evidence.
+
+## Overnight evidence retention
+
+Per-item evidence_sha256 hashes a retained mode-0600 private JSON proof file, which links admission/prior-operation hashes and the item's raw-operation hashes. Transport exceptions also retain their private class/message record. The returned block contains only the digest. Imported canonical input blocks remain beside the derived validation report; its local Finding join and evidence scope are escaped for HTML. A mismatched history plan, duplicate prior references or the history ceiling causes explicit rejection without altering historical input files. An empty/unauthorized request does not return success. The name-free exchange itself still carries no local Finding IDs, paths or raw evidence.

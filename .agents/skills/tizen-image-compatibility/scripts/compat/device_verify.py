@@ -49,10 +49,12 @@ def classify_loader(text,returncode):
     lower=text.lower()
     if 'undefined symbol' in lower:return 'UNDEFINED_SYMBOL','REPRODUCED'
     if 'version' in lower and 'not found' in lower:return 'VERSION_NOT_FOUND','REPRODUCED'
-    if 'cannot open shared object file' in lower or 'library not found' in lower:return 'LIB_NOT_FOUND','REPRODUCED'
+    if 'cannot open shared object file' in lower or 'library not found' in lower or '=> not found' in lower:return 'LIB_NOT_FOUND','REPRODUCED'
     if any(s in lower for s in ('unsupported dynamic tag','unsupported relocation','textrel denied','relr not supported')):
         return 'LOADER_REJECTED','REPRODUCED'
-    if returncode==0 and not text.strip():return 'RESOLVED_ALL','NOT_REPRODUCED'
+    lines=[line.strip() for line in text.splitlines() if line.strip()]
+    if returncode==0 and lines and all(re.fullmatch(r'(?:[^\s]+ => )?/[^\s]+ \(0x[0-9a-fA-F]+\)',line) for line in lines):
+        return 'RESOLVED_ALL','NOT_REPRODUCED'
     return 'UNCLASSIFIED','INCONCLUSIVE'
 
 
@@ -89,8 +91,13 @@ def run_device(plan,pin,authorization,output,*,phase,transport=None,factory=None
         nonlocal capture
         authorize(plan,pin,authorization)
         require(time.monotonic()-start<authorization.get('total_timeout_minutes',30)*60,'TOTAL_TIME_BUDGET')
-        response=transport.shell(op,*args,timeout=authorization.get('per_test_timeout_seconds',10)+3)
-        capture+=1;private_write(raw/(str(capture)+'.private.json'),{'operation':wire.name(op),'returncode':response.returncode,'text':response.text})
+        capture+=1
+        record=raw/(str(capture)+'.private.json')
+        try:response=transport.shell(op,*args,timeout=authorization.get('per_test_timeout_seconds',10)+3)
+        except (SdbRuntimeError,OSError,ValueError) as exc:
+            private_write(record,{'operation':wire.name(op),'exception_class':type(exc).__name__,'message':str(exc)[:3000]})
+            raise
+        private_write(record,{'operation':wire.name(op),'returncode':response.returncode,'text':response.text})
         require(response.returncode==0,'TRANSPORT_TIMEOUT' if response.returncode in (124,137,143) else 'TRANSPORT_ERROR')
         fields=section_values(response.text)
         if binding:require((fields.get('BOOT'),fields.get('UID'))==binding,'IMAGE_MISMATCH')
@@ -158,9 +165,12 @@ def run_device(plan,pin,authorization,output,*,phase,transport=None,factory=None
                 state='INCONCLUSIVE';oracle='TIMEOUT' if why in ('TRANSPORT_TIMEOUT','TOTAL_TIME_BUDGET') else 'UNCLASSIFIED'
         hashes=[]
         for n in range(first+1,capture+1):hashes.append(digest((raw/(str(n)+'.private.json')).read_bytes()))
+        evidence={'plan_id':item['plan_id'],'record_sha256':hashes,
+            'prior_record_sha256':[digest((raw/(str(n)+'.private.json')).read_bytes()) for n in range(1,first+1)],'reason':why}
+        evidence_file=raw/('item-'+item['plan_id']+'.private.json');private_write(evidence_file,evidence)
         value['items'].append({'plan_id':item['plan_id'],'status':state,'oracle_code':oracle,
             'reason_code':why or 'OBSERVATION_ONLY','duration_ms':min(3600000,int((time.monotonic()-begin)*1000)),
-            'evidence_sha256':digest(canonical({'records':hashes,'reason':why}).encode())})
+            'evidence_sha256':digest(evidence_file.read_bytes())})
     value['totals']=dict(Counter(i['status'] for i in value['items']));value['reason_counts']=dict(Counter(i['reason_code'] for i in value['items']))
     validate_results(value,plan);save_block(output/'device-results.json',value)
     return value

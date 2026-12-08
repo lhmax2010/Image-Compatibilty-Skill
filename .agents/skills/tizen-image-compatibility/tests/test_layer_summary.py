@@ -39,3 +39,31 @@ class LayerSummaryTests(Environment):
         (self.output/'results.json').write_text('not JSON')
         self.assertEqual(read_summary(self.output)['finding_counts']['UNKNOWN'],4)
         with self.assertRaisesRegex(InputError,'LAYER_SUMMARY_BUDGET_EXCEEDED'):read_summary(self.output,limit=8)
+
+    def test_budget_measurements_and_exact_exchange_block_without_private_names(self):
+        import contextlib,io,hashlib,os
+        from unittest.mock import patch
+        from compat.layer_summary import summarize,read_summary
+        from analysis_summary import main
+        from compat.plan_exchange import create_exchange,save_block
+        value={'measurements':{'baseline':{'functions':{'wall_seconds':2,'budget_reason_counts':{'ANALYSIS_STAGE_TIMEOUT':1},
+            'budget_limit_seconds':3,'rss_limit_bytes':8000000000}}},
+            'functions':{'function_layer':{'status':'PARTIAL','D':None,'A':0}},
+            'build_evidence':{'factors':{'TOOLCHAIN':{'status':'OBSERVED_DIFFERENCE'}}}}
+        result=summarize(value)
+        self.assertEqual(result['measurements']['baseline']['functions']['budget_reason_counts'],{'ANALYSIS_STAGE_TIMEOUT':1})
+        self.assertIsNone(result['functions']['function_layer']['D'])
+        self.assertEqual(result['build_evidence']['factors']['TOOLCHAIN']['status'],'OBSERVED_DIFFERENCE')
+        (self.output/'run-summary.json').write_text(json.dumps(value))
+        plan=create_exchange({'elf_objects':[]},{'elf_objects':[]},[],created='2026-12-08T00:00:00Z')
+        save_block(self.output/'plan-exchange.json',plan)
+        stream=io.StringIO()
+        with patch('sys.argv',['analysis_summary','--report',str(self.output),'--plan-exchange']),contextlib.redirect_stdout(stream):
+            self.assertEqual(main(),0)
+        lines=stream.getvalue().splitlines();self.assertEqual(lines[1],'PLAN_EXCHANGE_BEGIN');self.assertEqual(lines[-1],'PLAN_EXCHANGE_END')
+        self.assertEqual(lines[2].encode(),(self.output/'plan-exchange.json').read_bytes())
+        self.assertEqual(lines[3],'SHA256 '+hashlib.sha256(lines[2].encode()).hexdigest())
+        for text in (lines[0],lines[1],lines[-1]):
+            for marker in ('/','.so','@','GLIBC_','lib'):self.assertNotIn(marker,text)
+        (self.output/'run-summary.json').unlink();os.mkfifo(self.output/'run-summary.json')
+        with self.assertRaisesRegex(InputError,'LAYER_SUMMARY_UNSAFE_INPUT'):read_summary(self.output)

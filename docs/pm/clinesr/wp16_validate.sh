@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Revision 2: all demo-tier layers, including function provenance and plans.
+# Revision 3: bounded layer counters, stage budgets and an exact hash-only exchange block.
 # Read an existing small summary; no image access, collection or target execution.
 set -euo pipefail
 tool=''
@@ -17,4 +17,4 @@ if [[ -z "$report" || -z "$tool" || ! -r "$tool/scripts/analysis_summary.py" ]];
     printf '%s\n' 'Matching tool and report directories are required' >&2
     exit 2
 fi
-exec python3 -B -E "$tool/scripts/analysis_summary.py" --report "$report"
+exec python3 -B -E "$tool/scripts/analysis_summary.py" --report "$report" --plan-exchange

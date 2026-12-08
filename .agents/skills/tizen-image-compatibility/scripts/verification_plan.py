@@ -70,6 +70,7 @@ def main(argv=None):
             previous=load_document(args.previous,limit=16*1024**2) if args.previous else None
             with (root/'findings.csv').open(newline='') as stream:
                 value=ingest_exchange(plan,results,csv_reader(stream),previous=previous)
+            save_block(output/'plan-exchange.json',plan);save_block(output/'device-results.json',results)
             save_validation(output,value)
             print(json.dumps({'schema':value['schema'],'totals':value['totals'],'formal_compatibility':'UNKNOWN'},sort_keys=True))
             return 0

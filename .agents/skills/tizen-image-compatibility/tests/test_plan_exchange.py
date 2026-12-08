@@ -89,6 +89,8 @@ class ExchangeTests(Environment):
         self.assertEqual(v['totals'],{'REPRODUCED':1});self.assertEqual(v['multiple_matches'],1)
         private=self.base/'duplicate/resolve.private.json'
         self.assertEqual(private.stat().st_mode&0o777,0o600)
+        proof=self.base/'duplicate/raw.private'/('item-'+v['items'][0]['plan_id']+'.private.json')
+        self.assertEqual(hashlib.sha256(proof.read_bytes()).hexdigest(),v['items'][0]['evidence_sha256'])
         self.assertTrue(all(p.stat().st_mode&0o777==0o600 for p in (self.base/'duplicate/raw.private').iterdir()))
 
     def test_timeout_bad_cpu_evidence_and_changed_target_are_not_passes(self):
@@ -102,10 +104,12 @@ class ExchangeTests(Environment):
     def test_all_loader_oracles_and_no_target_execution_guard(self):
         from compat.device_verify import classify_loader,run_device
         from compat.plan_exchange import block_sha
-        for text,code in (('', 'RESOLVED_ALL'),('undefined symbol: fixture','UNDEFINED_SYMBOL'),
+        for text,code in (('fixture => /synthetic/fixture (0x1234)', 'RESOLVED_ALL'),('undefined symbol: fixture','UNDEFINED_SYMBOL'),
             ('version `FIXTURE` not found','VERSION_NOT_FOUND'),('cannot open shared object file','LIB_NOT_FOUND'),
             ('unsupported dynamic tag','LOADER_REJECTED')):
             self.assertEqual(classify_loader(text,0)[0],code)
+        self.assertEqual(classify_loader('',0)[0],'UNCLASSIFIED')
+        self.assertEqual(classify_loader('fixture => not found',0)[0],'LIB_NOT_FOUND')
         self.assertEqual(classify_loader('unexpected diagnostic',0)[0],'UNCLASSIFIED')
         self.assertEqual(classify_loader('',124)[0],'TIMEOUT')
         p,rows=self.plan();p['items'][0].update(test_type='LOADER_RESOLVE',rule_code='TEXTREL_ADDED',expected={'oracles':['RESOLVED_ALL','LOADER_REJECTED','TIMEOUT'],'required_features':[]})
@@ -124,6 +128,14 @@ class ExchangeTests(Environment):
         self.assertEqual(state['findings'][0]['evidence_level'],'SYNTHETIC_ONLY')
         again=ingest_exchange(p,v,rows,previous=state)
         self.assertEqual(len(again['findings'][0]['history']),1)
+        full=copy.deepcopy(again);full['findings'][0]['history']=[{}]*100
+        with self.assertRaisesRegex(ValueError,'VERIFICATION_HISTORY_BUDGET_EXCEEDED'):ingest_exchange(p,v,rows,full)
+        wrong_history=copy.deepcopy(state);wrong_history['exchange_sha256']='0'*64
+        with self.assertRaisesRegex(ValueError,'VERIFICATION_HISTORY_PLAN_MISMATCH'):ingest_exchange(p,v,rows,wrong_history)
+        from compat.plan_exchange import save_validation
+        escaped=copy.deepcopy(state);escaped['findings'][0]['finding_id']='<synthetic>'
+        save_validation(self.base,escaped)
+        markup=(self.base/'index.html').read_text();self.assertIn('&lt;synthetic&gt;',markup);self.assertNotIn('<synthetic>',markup)
         wrong=copy.deepcopy(v);wrong['plan_sha256']='f'*64
         with self.assertRaises(ValueError):ingest_exchange(p,wrong,rows)
         for secret in ('/private','.so','@','GLIBC_'):
@@ -157,6 +169,12 @@ class ExchangeTests(Environment):
         self.assertEqual(hashlib.sha256(raw).hexdigest(),lines[1].split()[1])
         self.assertEqual(json.loads(lines[0]),json.loads(raw))
         self.assertNotIn('private',stdout.getvalue());self.assertNotIn('/usr/',stdout.getvalue())
+        from compat.plan_exchange import create_exchange
+        empty=create_exchange({'elf_objects':[]},{'elf_objects':[]},[],created='2026-12-08T00:00:00Z')
+        empty_file=self.base/'empty-plan.json';save_block(empty_file,empty)
+        with patch('device_verify.make_transport') as factory,contextlib.redirect_stdout(io.StringIO()):
+            code=main(['execute','--plan',str(empty_file),'--plan-sha256',block_sha(empty),'--output',str(self.base/'empty-unauthorized')])
+        self.assertEqual(code,3);factory.assert_not_called()
         auth.chmod(0o644)
         with patch('device_verify.make_transport') as factory,contextlib.redirect_stderr(io.StringIO()):
             code=main(['admit','--plan',str(plan),'--plan-sha256',block_sha(p),'--authorization',str(auth),'--output',str(self.base/'badmode')])
