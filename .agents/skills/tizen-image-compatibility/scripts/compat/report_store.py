@@ -54,6 +54,11 @@ class Store:
         self.db.execute('PRAGMA temp_store=FILE')
         self.db.set_progress_handler(self._progress, 50000)
         self.db.executescript('''
+        CREATE TABLE analysis_objects(side TEXT,scope TEXT,path TEXT,kind TEXT,detail_file TEXT,status TEXT,
+          PRIMARY KEY(side,scope,path,kind));
+        CREATE TABLE analysis_records(side TEXT,scope TEXT,path TEXT,kind TEXT,n INTEGER,payload BLOB,payload_hash TEXT,
+          PRIMARY KEY(side,scope,path,kind,n),
+          FOREIGN KEY(side,scope,path,kind) REFERENCES analysis_objects(side,scope,path,kind));
         CREATE TABLE raw_elf(side TEXT,scope TEXT,path TEXT,payload BLOB,fingerprint TEXT,
           PRIMARY KEY(side,scope,path));
         CREATE TABLE elf(id TEXT PRIMARY KEY,side TEXT,scope TEXT,path TEXT,aliases TEXT,
@@ -147,7 +152,7 @@ class Store:
     def read_manifest(self, side):
         names = ('elf_objects', 'filesystem', 'packages', 'public_headers', 'configurations',
                  'commands', 'services', 'hardware', 'network', 'security_interfaces',
-                 'available_packages', 'kernel', 'ipc', 'runtime_libraries', 'development',
+                 'object_formats', 'available_packages', 'kernel', 'ipc', 'runtime_libraries', 'development',
                  'test_results', 'expected_tests', 'sdk_headers')
         arrays = {(name,) for name in names} | {('sdk_package_manifest', name) for name in names}
         def record(path, value):
@@ -159,6 +164,11 @@ class Store:
                                       if k not in ('path', 'evidence', 'resolution_metadata_evidence')})
                 self.db.execute('INSERT INTO raw_elf VALUES(?,?,?,?,?)',
                                 (side, scope, value['path'], pack(value), fingerprint))
+                from .structured_report import index_object
+                index_object(self,side,scope,value)
+            elif path[-1]=='object_formats':
+                from .structured_report import index_container
+                index_container(self,side,scope,value)
             self.check()
         path = manifest_path(self.source / (side + '-manifest.json'))
         metadata, sha = ReportStream(path, arrays, {('sdk_package_manifest',)}, record, self.check).read()

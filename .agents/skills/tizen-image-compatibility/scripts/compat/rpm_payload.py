@@ -79,8 +79,10 @@ def file_content(stream, length, elf_path, tools, mode, path, scan_elf):
     crc += sum(prefix)
     remaining = length-len(prefix)
     is_elf = prefix == b'\x7fELF'
+    from .object_formats import SIGNATURES,collect_object_format
+    is_container=prefix in SIGNATURES
     result = None
-    if is_elf and scan_elf:
+    if (is_elf or is_container) and scan_elf:
         if length > tools.config['rpm_payload']['max_elf_bytes']:
             raise ValueError('ELF exceeds the per-file collection limit at '+path)
         if shutil.disk_usage(elf_path.parent).free < length+RESERVE:
@@ -100,8 +102,11 @@ def file_content(stream, length, elf_path, tools, mode, path, scan_elf):
             remaining -= len(block)
         if target:
             target.close()
-            result = collect_elf(elf_path,path,tools,mode,bounded=True)
-            pack_symbol_inventory(result)
+            if is_elf:
+                result = collect_elf(elf_path,path,tools,mode,bounded=True)
+                pack_symbol_inventory(result)
+            else:
+                result={'_object_format':collect_object_format(elf_path,path,tools,source_sha256=checksum.hexdigest())}
     finally:
         if target:
             target.close()
@@ -145,6 +150,8 @@ def scan_cpio(stream, scratch, tools, mode, scan_elf, deadline):
             entry['type'] = 'file'
             sha, actual, elf, magic = file_content(stream,size,scratch/'elf',tools,mode,path,scan_elf)
             entry['sha256'] = sha
+            if elf and '_object_format' in elf:
+                entry['object_format']=elf['_object_format'];elf=None
             if links > 1:
                 groups.setdefault((major,minor,ino),[]).append((entry,links,elf,magic))
             else:
@@ -178,6 +185,7 @@ def scan_cpio(stream, scratch, tools, mode, scan_elf, deadline):
         origin, _, elf, magic = (populated or group)[0]
         for row, _, _, _ in group:
             row.update(sha256=origin['sha256'],size=origin['size'],hardlink=origin['path'])
+            if origin.get('object_format'):row['object_format']=origin['object_format']|{'path':row['path']}
             elf_magic += magic
             if elf:
                 objects[row['path']] = elf | {'path':row['path']}
@@ -282,6 +290,10 @@ def collect_repository(image, manifest, tools, workspace, mode, collectors):
                 if stamp(path) != original:
                     raise ValueError('RPM source changed during collection')
                 manifest['elf_objects'].extend(objects)
+                for file in row['payload_files']:
+                    if record:=file.get('object_format'):
+                        manifest.setdefault('object_formats',[]).append(record|{
+                            'package_path':file['path'],'path':'/@rpm/'+row['id']+file['path'],'rpm_archive_id':row['id']})
                 errors.extend({'archive':relative,'stage':'elf','reason':obj.get('error','Incomplete ELF collection'),
                                'path':obj['package_path'],'evidence':obj.get('evidence',[])} for obj in objects
                               if not collection_observed(obj))

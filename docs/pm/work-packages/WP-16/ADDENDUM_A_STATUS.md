@@ -4,14 +4,14 @@ ADDENDUM_A.md is normative for priorities and rc contents. This is progress evid
 
 | Tier 1 | Current status | Remaining before completion |
 | --- | --- | --- |
-| T1-1 segments | PARTIAL: byte-only PH/LOAD/mapping collection tested | Compare, target-page rules, CSV/SQLite |
-| T1-2 sections | PARTIAL: per-section, NOBITS, compression flags, PT_DYNAMIC | Remaining categories, paired details and index |
-| T1-3 relocations | PARTIAL: cross-machine REL/RELA/RELR and sectionless parser; engine collection | Package aggregation, target detection, rule integration and details export |
-| T1-4 dynamic flags | Collected summary only | Comparisons |
+| T1-1 segments | Implemented collection, explicit target-page and conservative comparisons, compressed CSV/SQLite controls | Native acceptance |
+| T1-2 sections | Implemented refined tables, NOBITS/compression, PT_DYNAMIC, paired projections | Native acceptance |
+| T1-3 relocations | Implemented collection, package/image counts, RELR target facts, conservative changes, CSV/SQLite | Native acceptance; other loader capabilities remain UNKNOWN |
+| T1-4 dynamic flags | Implemented UNKNOWN flag/init comparisons | Native acceptance |
 | T1-5 toolchain evidence | NOT_EXECUTED | Evidence pipeline and mismatch/comparability |
 | T1-6 image loader profile | NOT_EXECUTED | Target-only config/cache parser and attributed resolution changes |
-| T1-7 ARM/runtime attributes | Existing baseline retained | New comparisons and counts |
-| T1-8 IR/static containers | PARTIAL: ar GNU/BSD names, bounded member inventories and bitcode/GCC IR signatures, RootFS/payload routing | Full report/reuse and synthetic RPM acceptance |
+| T1-7 ARM/runtime attributes | Known representation conflicts and conservative FP/align observations, helper/dual-ABI counts | Native acceptance |
+| T1-8 IR/static containers | PARTIAL: ar GNU/BSD names, bounded member inventories and bitcode/GCC IR signatures, RootFS/payload routing | Actual synthetic RPM/report/reuse and separate static-member index controls pass; native acceptance pending |
 | T1-9 functions/ISA | SPIKE COMPLETE; internal-symbol source tested | Production ranges, decode accounting, target ISA and Function layer |
 | T1-10 RootFS content | NOT_EXECUTED | Full hashing, additions and attributed changes |
 | T1-11 plans/write-back | NOT_EXECUTED | Minimal plans, trusted admission and ingest |
@@ -30,3 +30,5 @@ Keep the already implemented internal-symbol source and candidate alias/clone gr
 - The Thumb spike proves explicit ranges/mode are needed with the verified LLVM version. No ARM target code ran.
 
 All detailed logs, binaries and copied source snapshots remain in private workspace evidence. No historic native report is modified. No maintenance commit is published before final 1.8.0. The root checkout and existing archives remain unchanged.
+
+The detailed implementation and reproduce-first evidence are in [RC1 implementation](RC1_IMPLEMENTATION.md). Full-suite counts and package acceptance are recorded in the candidate delivery record; earlier checkpoints are not inherited as evidence for later code.

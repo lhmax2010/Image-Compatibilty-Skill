@@ -8,6 +8,7 @@ from collections import Counter
 import os
 import stat
 import struct
+import time
 
 
 PROGRAM_TYPES={0:'NULL',1:'LOAD',2:'DYNAMIC',3:'INTERP',4:'NOTE',5:'SHLIB',6:'PHDR',7:'TLS',
@@ -29,11 +30,16 @@ class BudgetExceeded(ParseError):pass
 
 
 class Reader:
-    def __init__(self,stream,size,limit,max_entries):
+    def __init__(self,stream,size,limit,max_entries,timeout_seconds=60):
         self.stream,self.size,self.remaining,self.max_entries=stream,size,limit,max_entries
         self.observed={}
+        self.deadline=time.monotonic()+timeout_seconds
+
+    def check(self):
+        if time.monotonic()>self.deadline:raise BudgetExceeded('STRUCTURE_TIME_BUDGET_EXCEEDED')
 
     def read(self,offset,length):
+        self.check()
         if offset<0 or length<0 or offset>self.size or length>self.size-offset:
             raise ParseError('ELF_RANGE_PAST_EOF')
         if length>self.remaining:raise BudgetExceeded('STRUCTURE_BUDGET_EXCEEDED')
@@ -52,9 +58,10 @@ def classify_exec_kind(header,segments,dynamic,*,dynsym=False):
     if header['type']=='EXEC':
         return 'STATIC_EXECUTABLE' if not (kinds&{'INTERP','DYNAMIC'} or dynsym) else 'NON_PIE_EXECUTABLE'
     if header['type']=='DYN':
-        if any(v&0x8000000 for v in tags.get('FLAGS_1',[])) or 'INTERP' in kinds:
+        if any(v&0x8000000 for v in tags.get('FLAGS_1',[])):
             return 'PIE_EXECUTABLE'
-        if tags.get('SONAME') or header['entry']==0:return 'SHARED_LIBRARY'
+        if 'INTERP' in kinds:return 'UNCERTAIN' if tags.get('SONAME') else 'PIE_EXECUTABLE'
+        if tags.get('SONAME') or header['entry']==0 and ('DYNAMIC' in kinds or tags or dynsym):return 'SHARED_LIBRARY'
     return 'UNCERTAIN'
 
 
@@ -81,12 +88,15 @@ def decode_relr(entries,word_bytes,*,max_relocations=1000000):
 
 def section_category(name,kind,flags):
     special={'.tdata':'tls_data','.tbss':'tls_bss','.got':'got','.got.plt':'got_plt','.plt':'plt',
+             '.init':'init','.fini':'fini','.ctors':'init_array','.dtors':'fini_array',
              '.init_array':'init_array','.fini_array':'fini_array','.preinit_array':'preinit_array',
              '.ARM.exidx':'arm_exidx','.ARM.extab':'arm_extab','.eh_frame':'eh_frame',
              '.eh_frame_hdr':'eh_frame_hdr','.gcc_except_table':'gcc_except_table','.hash':'hash',
              '.gnu.hash':'gnu_hash','.relr.dyn':'relr','.gnu.prelink_undo':'prelink'}
     if name in special:return special[name]
-    for prefix,category in (('.text','text'),('.rodata','rodata'),('.data','data'),('.bss','bss'),
+    for prefix,category in (('.ctors.','init_array'),('.dtors.','fini_array'),
+                            ('.init_array.','init_array'),('.fini_array.','fini_array'),
+                            ('.preinit_array.','preinit_array'),('.relr','relr'),('.text','text'),('.rodata','rodata'),('.data','data'),('.bss','bss'),
                             ('.debug_','debug'),('.zdebug_','debug'),('.note.','note'),
                             ('.rela','rela'),('.rel','rel'),('.gnu.lto_','gcc_lto')):
         if name.startswith(prefix):return category
@@ -176,6 +186,7 @@ def _parse(reader,page_size):
     names=reader.read(rawsections[shstr][4],rawsections[shstr][5]) if shstr else b''
     decoded_names={}
     for i,s in enumerate(rawsections):
+        if not i%1024:reader.check()
         n,typ,sflags,addr,offset,size,link,info,align,entsize=s
         if names:
             if n not in decoded_names:
@@ -268,7 +279,7 @@ def _properties(reader,sections,programs,word,endian):
     return properties
 
 
-def read_structure(path,*,max_bytes=64*1024**2,max_entries=1000000,page_size=None):
+def read_structure(path,*,max_bytes=64*1024**2,max_entries=1000000,page_size=None,timeout_seconds=60):
     """Preserve parse failures as data; never grant symbol-collection credit."""
     reader=None
     try:
@@ -276,7 +287,7 @@ def read_structure(path,*,max_bytes=64*1024**2,max_entries=1000000,page_size=Non
         with os.fdopen(fd,'rb') as stream:
             before=os.fstat(stream.fileno())
             if not stat.S_ISREG(before.st_mode):raise ParseError('ELF_NOT_REGULAR')
-            reader=Reader(stream,before.st_size,max_bytes,max_entries)
+            reader=Reader(stream,before.st_size,max_bytes,max_entries,timeout_seconds)
             result=_parse(reader,page_size)
             after=os.fstat(stream.fileno())
             if (before.st_size,before.st_mtime_ns,before.st_ctime_ns)!=(after.st_size,after.st_mtime_ns,after.st_ctime_ns):

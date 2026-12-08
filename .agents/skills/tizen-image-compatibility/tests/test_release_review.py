@@ -163,8 +163,14 @@ class ReleaseReviewTests(Environment):
         fs+=absent;result=build_results(self.blank(),self.blank(),fs,[],[],self.config)
         generate(self.output,self.blank(),self.blank(),result,self.config)
         section=(self.output/'index.html').read_text().split('<h2>Missing interfaces',1)[1].split('<h2>',1)[0]
-        self.assertIn('Total: 1002; shown: 1000; hidden: 2',section)
-        self.assertIn(absent[0]['id'],section);self.assertIn(absent[999]['id'],section);self.assertNotIn(absent[1000]['id'],section)
+        self.assertIn('Total: 1002; shown: 0; hidden: 1002',section)
+        catalog=json.loads((self.output/'report-pages/catalog.json').read_text())
+        self.assertEqual(catalog['missing']['total'],1002)
+        shown=[]
+        for page in sorted((self.output/'report-pages').glob('missing-*.json')):
+            rows=json.loads(page.read_text())['rows'];self.assertLessEqual(len(rows),100)
+            shown.extend(row['id'] for row in rows)
+        self.assertEqual(shown,[f['id'] for f in absent])
         data=json.loads((self.output/'results.json').read_text());self.assertEqual(len(data['findings']),2002)
         with (self.output/'findings.csv').open() as f:rows=list(csv.DictReader(f))
         self.assertEqual([r['id'] for r in rows],[f['id'] for f in fs]);self.assertEqual(len(data['missing_interfaces']),1002)

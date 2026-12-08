@@ -200,6 +200,8 @@ def save_manifests(output, a, b, compressed=True, artifacts=None):
 def generate(output: Path, a: dict[str, Any], b: dict[str, Any], results: dict[str, Any], config: dict[str, Any],
              *, objective=None, reused=False, tools=None, checkpoint_manifests=None) -> None:
     report = config['report']
+    from . import report_paging
+    paged=bool(report['html'] and report_paging.required(results))
     artifacts = tools.artifact_integrity if tools is not None else None
     resource_detail = results.pop('_resource_detail',{})
     runtime_rows = results.pop('_runtime_rows',())
@@ -213,6 +215,9 @@ def generate(output: Path, a: dict[str, Any], b: dict[str, Any], results: dict[s
         if artifacts is not None:
             for name in results['resource_files']:
                 artifacts[name] = record_report_artifact(output/name)
+    if report['csv']:
+        from .structured_report import write_csvs
+        results['structure_files']=write_csvs(output,a,b,artifacts,findings=results['findings'])
     results['manifest_files'] = checkpoint_manifests or save_manifests(output, a, b, report['compress_manifests'], artifacts)
     results['symbol_differences_mode'] = report.get('symbol_differences', 'changes')
     from .review_priority import prioritize
@@ -365,6 +370,9 @@ def generate(output: Path, a: dict[str, Any], b: dict[str, Any], results: dict[s
                 lines += ['### '+heading,'','| '+' | '.join(columns)+' |','| '+' | '.join('---' for _ in columns)+' |']
                 lines += ['| '+' | '.join(markdown_text(value).replace('|','&#124;').replace('\n',' ') for value in row)+' |'
                           for row in rows]+['']
+        if results.get('structure_files'):
+            lines += ['## Structured ELF detail','',*('- ['+name+']('+name+') — '+str(count)+' records'
+                for name,count in sorted(results['structure_files'].items())),'']
         if linking:
             lines += ['## Linking UNKNOWN by reason', '',
                       '| Reason | Findings | Next action |', '| --- | ---: | --- |']
@@ -435,13 +443,19 @@ def generate(output: Path, a: dict[str, Any], b: dict[str, Any], results: dict[s
             lines += ['', '## Incomplete evidence reasons', '']
             lines += ['- '+kind+' / '+check+': '+code+' = '+str(count) for kind,check,code,count in gaps]
         (output / 'summary.md').write_text('\n'.join(lines) + '\n')
-    if report['html']:
+    if report['html'] and paged:
+        report_paging.index(output,results,report_paging.write(output,results))
+    if report['html'] and not paged:
         finding_preview = 100 if compact and results.get('repository') else 1000
         exports_for_html = {(scope, obj['path']): obj.get('exports', ())
                             for scope, manifest in (('runtime', a), ('sdk', a.get('sdk_package_manifest', {})))
                             for obj in manifest.get('elf_objects', [])}
         content = ('<p class="status">'+html_text(banner)+'</p>' if banner else '')
         content += '<h1>Tizen image compatibility</h1><h2>Executive summary</h2>'
+        if results.get('structure_files'):
+            content+='<h2>Structured ELF detail</h2><ul>'+''.join(
+                '<li><a href="'+html_text(name)+'">'+html_text(name)+'</a>: '+str(count)+' records</li>'
+                for name,count in sorted(results['structure_files'].items()))+'</ul>'
         if importer_note:content += '<p>'+html_text(importer_note)+'</p>'
         content += '<p class="status">' + html_text(results['status']) + '</p>'
         if review_notice:
@@ -552,4 +566,8 @@ def generate(output: Path, a: dict[str, Any], b: dict[str, Any], results: dict[s
         if handoff.get('checks'):
             content += '<h2>Requested work</h2><ul>'+''.join('<li>'+html_text(name.replace('_',' ')+': '+row['status']+' — '+row['reason'])+'</li>'
                 for name,row in handoff['checks'].items())+'</ul>'
-        (output / 'index.html').write_text(template.replace('{{CONTENT}}', content))
+        page=template.replace('{{CONTENT}}', content)
+        if len(page.encode())>report_paging.INDEX_LIMIT:
+            report_paging.index(output,results,report_paging.write(output,results))
+        else:
+            (output / 'index.html').write_text(page)

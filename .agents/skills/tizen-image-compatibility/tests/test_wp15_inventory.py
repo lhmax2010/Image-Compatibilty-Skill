@@ -116,7 +116,7 @@ class NativeInventoryTests(Environment):
                 obj=collect_elf(self.binary,'/fixture',self.tools,'static')
             self.assertTrue(obj['export_inventory_complete'])
             self.assertEqual(obj['arch_attributes_status'],'NOT_VERIFIED')
-            self.assertEqual(len(calls),4 if both else 3)  # Optional attempts plus ARM relocation capture.
+            self.assertEqual(len(calls),5 if both else 4)  # Optional attempts + ARM relocation + separate internal inventory.
             if both:self.assertEqual(obj['notes_status'],'NOT_VERIFIED')
         obj=self.collect(text,stderr='readelf: Warning: unexpected diagnostic',code=1)
         self.assertFalse(obj['export_inventory_complete'])
@@ -133,7 +133,7 @@ class NativeInventoryTests(Environment):
             with patch.object(self.tools,'path',return_value='readelf'),patch.object(self.tools,'run',side_effect=failed_retry):
                 obj=collect_elf(self.binary,'/fixture',self.tools,'static')
             self.assertFalse(obj['export_inventory_complete'])
-            self.assertEqual(len(calls),3)
+            self.assertEqual(len(calls),4)  # Two interface attempts, ARM relocations, internal symbols.
             if problem=='timeout':self.assertEqual(obj['export_inventory_reason_code'],'TOOL_TIMEOUT')
 
     def malformed(self,valid=False):

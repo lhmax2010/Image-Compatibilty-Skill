@@ -37,13 +37,14 @@ DEFAULTS: dict[str, Any] = {
     'analysis': {'modes': list(DIMENSIONS), 'header_checks':False, 'ignore_build_ids': True,
                  'ignore_timestamps': True, 'normalize_build_paths': True,
                  'workers': 4, 'timeout_seconds': 60, 'max_text_bytes': 4194304,
-                 'extract_timeout_seconds': 3600, 'rpmdb_timeout_seconds': 900, 'abi_timeout_seconds': 1800,
+                 'structure_timeout_seconds':60, 'extract_timeout_seconds': 3600, 'rpmdb_timeout_seconds': 900, 'abi_timeout_seconds': 1800,
                  'max_readelf_bytes': 512 * 1024**2,
                  'max_tar_long_header_bytes':65536, 'max_tar_pax_header_bytes':1048576,
                  'max_extract_bytes': 107374182400, 'max_extract_files': 2000000, 'input_scope': {}, 'source_snapshots': {}},
     'snapshot': {'allowed_hosts':['download.tizen.org'], 'allow_http_loopback':False, 'max_profiles':256,
                  'timeout_seconds':30, 'download_timeout_seconds':3600, 'retries':2, 'backoff_seconds':1, 'max_metadata_bytes':8*1024**2},
     'tools': {},
+    'target':{'page_size':None,'glibc':None,'isa':{}},
     'rpm_payload': {'mode': 'payload', 'max_bytes': 1073741824, 'max_elf_bytes': 268435456,
                     'max_files': 100000, 'max_packages': 100000, 'timeout_seconds': 3600,
                     'max_metadata_bytes': 128 * 1024**2},
@@ -164,12 +165,18 @@ def validate_config(c: dict[str, Any]) -> None:
     for section, defaults in DEFAULTS.items():
         for key, default in defaults.items():
             value = c[section][key]
+            if section=='target' and key in ('page_size','glibc'):continue
             require(type(value) is type(default) or
                     (type(default) is int and type(value) is float), f'Invalid type: {section}.{key}')
             if type(default) is int:
                 require(value >= (0 if key in ('header_limit', 'tolerance_percent', 'retries', 'backoff_seconds') else 1),
                         f'Invalid range: {section}.{key}')
     require(all(x in DIMENSIONS for x in c['analysis']['modes']), 'Unknown analysis dimension')
+    page=c['target']['page_size'];version=c['target']['glibc']
+    require(page is None or type(page) is int and 0<page<=1048576 and not page&(page-1),
+            'target.page_size must be null or a positive base-page power of two up to 1048576')
+    require(version is None or isinstance(version,str) and re.fullmatch(r'\d+\.\d+(?:\.\d+)?',version),
+            'target.glibc must be null or a numeric glibc release')
     budgets = c['resource']['budgets']
     require(set(budgets) <= {'object_growth_percent', 'package_growth_percent', 'total_growth_percent',
                              'load_mem_growth_percent'}
@@ -178,7 +185,7 @@ def validate_config(c: dict[str, Any]) -> None:
     require(type(c['resource']['top_n']) is int and 1 <= c['resource']['top_n'] <= 1000,
             'resource.top_n must be an integer between 1 and 1000')
     require(type(c['resource']['min_delta_bytes']) is int, 'resource.min_delta_bytes must be an integer')
-    for key in ('extract_timeout_seconds', 'rpmdb_timeout_seconds', 'abi_timeout_seconds'):
+    for key in ('structure_timeout_seconds','extract_timeout_seconds', 'rpmdb_timeout_seconds', 'abi_timeout_seconds'):
         value = c['analysis'][key]
         require(type(value) is int and 1 <= value <= 86400,
                 f'analysis.{key} must be an integer between 1 and 86400')

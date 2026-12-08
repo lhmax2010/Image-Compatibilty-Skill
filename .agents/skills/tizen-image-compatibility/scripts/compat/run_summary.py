@@ -5,6 +5,7 @@ import json
 
 from .artifacts import ArtifactIntegrityError
 from .core import atomic_output,REPORT_SCHEMA
+from .structured_report import counts as analysis_counts,runtime_symbols
 from .elf import dynamic_exports,classified_malformed
 
 
@@ -68,6 +69,12 @@ def completion_checks(a,b,result,config):
     add('export_inventory','abi' in modes and bool(objects),
         all(o.get('export_inventory_complete') is True for o in objects),
         'Applicable dynamic-export inventories must be complete.')
+    extended=[o for m in manifests for o in m['elf_objects'] if o.get('elf_runtime_role')!='DEBUG_ONLY'
+              and not classified_malformed(o)]
+    for name,key in (('elf_structure','structure'),('relocation_inventory','relocations')):
+        requested=bool(modes&{'elf','abi','linking'}) and any(key in o for o in extended)
+        add(name,requested,bool(extended) and all(o.get(key,{}).get('status') in ('COMPLETE','NOT_APPLICABLE') for o in extended),
+            'Independently collected detail; absent legacy fields do not grant verification credit.')
     header_targets = any(m.get('public_headers') or any(
         '/include/' in f.get('path','') and f.get('path','').lower().endswith(('.h','.hpp','.hh','.hxx'))
         and f.get('type') in (None,'file','symlink') for f in m.get('filesystem',[])) for m in manifests)
@@ -126,6 +133,14 @@ def partial_reasons(checks,a,b,result):
                 for tool,receipt in collectors.items():
                     if receipt.get('applicable') is False or receipt.get('status')=='COMPLETE':continue
                     counts.update(collector_reasons(receipt,result,side,tool))
+        elif name in ('elf_structure','relocation_inventory'):
+            key={'elf_structure':'structure','relocation_inventory':'relocations'}[name]
+            for m in (a,b):
+                for obj in m['elf_objects']:
+                    if obj.get('elf_runtime_role')=='DEBUG_ONLY' or classified_malformed(obj):continue
+                    row=obj.get(key,{})
+                    if row.get('status') not in ('COMPLETE','NOT_APPLICABLE'):
+                        counts.update(row.get('reason_codes') or ['ANALYSIS_RECEIPT_MISSING'])
         elif name=='export_inventory':
             counts.update(o.get('export_inventory_reason_code') or codes[name] for m in (a,b)
                           for o in m['elf_objects'] if o.get('elf_runtime_role')!='DEBUG_ONLY'
@@ -254,6 +269,7 @@ def make_summary(a, b, result, config, objective=None, reused=False):
         paths['linking-details.csv'] = 'linking-details.csv'
     paths.update({name:name for name in result.get('manifest_files', {}).values()})
     paths.update({name:name for name in result.get('resource_files', ())})
+    paths.update({name:name for name in result.get('structure_files',{})})
     if filename := result.get('compiler_runtime_file'):
         paths[filename] = filename
     if detail_file := result.get('coverage_details_file'):
@@ -265,6 +281,31 @@ def make_summary(a, b, result, config, objective=None, reused=False):
                 'by_status':dict(Counter(o.get('structure',{}).get('status','NOT_EXECUTED') for o in manifest['elf_objects'])),
                 'by_reason':dict(Counter(reason for o in manifest['elf_objects']
                     for reason in o.get('structure',{}).get('reason_codes',[])))}
+                for side,manifest in (('baseline',a),('candidate',b))},
+            'symtab':{side:{'objects':len(manifest['elf_objects']),
+                'by_status':dict(Counter(o.get('symtab',{}).get('status','NOT_EXECUTED') for o in manifest['elf_objects'])),
+                'symbols':sum(o.get('symtab',{}).get('counts',{}).get('symbols',0) for o in manifest['elf_objects']),
+                'by_reason':dict(Counter(reason for o in manifest['elf_objects']
+                    for reason in o.get('symtab',{}).get('reason_codes',[])))}
+                for side,manifest in (('baseline',a),('candidate',b))},
+            'relocations':{side:{'objects':len(manifest['elf_objects']),
+                'by_status':dict(Counter(o.get('relocations',{}).get('status','NOT_EXECUTED') for o in manifest['elf_objects'])),
+                'total':sum(o.get('relocations',{}).get('counts',{}).get('total',0) for o in manifest['elf_objects']),
+                'relr_encoded_entries':sum(o.get('relocations',{}).get('counts',{}).get('relr_encoded_entries',0) for o in manifest['elf_objects']),
+                'relr_decoded_relocations':sum(o.get('relocations',{}).get('counts',{}).get('relr_decoded_relocations',0) for o in manifest['elf_objects']),
+                'by_reason':dict(Counter(reason for o in manifest['elf_objects']
+                    for reason in o.get('relocations',{}).get('reason_codes',[])))}
+                for side,manifest in (('baseline',a),('candidate',b))},
+            'relocation_totals':{side:analysis_counts(m,'relocations')
+                for side,m in (('baseline',a),('candidate',b))},
+            'runtime_symbol_observations':{side:runtime_symbols(m)
+                for side,m in (('baseline',a),('candidate',b))},
+            'object_formats':{side:{'containers':len(manifest.get('object_formats',[])),
+                'by_format':dict(Counter(o['format'] for o in manifest.get('object_formats',[]))),
+                'by_status':dict(Counter(o['status'] for o in manifest.get('object_formats',[]))),
+                'gcc_lto_elf_objects':sum(o.get('type','').startswith('REL') and o.get('structure',{}).get('gcc_lto',False)
+                    for o in manifest['elf_objects']),
+                'by_reason':dict(Counter(reason for o in manifest.get('object_formats',[]) for reason in o['reason_codes']))}
                 for side,manifest in (('baseline',a),('candidate',b))},
             'execution_status':execution, 'compatibility_status':result['status'], 'coverage_status':coverage,
             'ci_gate_status':result['quality_gate']['status'], 'source_evidence': 'MANIFEST_REUSE' if reused else 'COLLECTED',

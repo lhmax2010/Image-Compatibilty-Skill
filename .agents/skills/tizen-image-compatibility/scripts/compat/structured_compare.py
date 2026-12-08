@@ -1,0 +1,196 @@
+"""Additive structure/loader observations, never rewriting existing findings."""
+from collections import defaultdict
+import re
+
+from .analysis_detail import read_detail
+from .core import canonical,digest,finding
+from .relocations import loader_support
+from .resources import paired_objects
+
+
+def target_glibc(manifest,config):
+    declared=config.get('target',{}).get('glibc')
+    if declared:return declared,'CONFIGURED'
+    observed=[]
+    for obj in manifest['elf_objects']:
+        if obj.get('soname')!='libc.so.6' or obj.get('export_inventory_complete') is not True:continue
+        for row in obj.get('version_definitions',[]):
+            if not isinstance(row,dict) or 'BASE' in row.get('flags',[]):continue
+            match=re.fullmatch(r'GLIBC_(\d+)\.(\d+)(?:\.(\d+))?',row.get('name',''))
+            if match:observed.append(tuple(int(v or 0) for v in match.groups()))
+    if not observed:return None,'UNKNOWN'
+    version=max(observed)
+    return '.'.join(map(str,version[:2]+(version[2:] if version[2] else ()))),'VERSION_DEFINITION_LOWER_BOUND'
+
+
+def structure(obj,output):
+    summary=(obj or {}).get('structure',{})
+    if not isinstance(summary,dict):raise ValueError('Invalid structured summary')
+    if not summary.get('detail_file'):return None
+    value=read_detail(output,summary['detail_file'])
+    if not value.get('header'):
+        if value.get('status')=='COMPLETE':raise ValueError('Complete structure needs an ELF header')
+        return value
+    if not isinstance(value.get('program_headers'),list) or not isinstance(value.get('sections'),list):
+        raise ValueError('Invalid structured ELF tables')
+    for row in value['program_headers']:
+        if not isinstance(row,dict) or not isinstance(row.get('type'),str) or any(
+                type(row.get(key)) is not int or row[key]<0
+                for key in ('index','offset','vaddr','filesz','memsz','flags','align')):
+            raise ValueError('Invalid structured program header')
+    header=value['header']
+    if not isinstance(header,dict) or type(header.get('machine')) is not int or header.get('type') not in (
+            'NONE','REL','EXEC','DYN','CORE'):
+        raise ValueError('Invalid structured ELF identity')
+    dynamic=value.get('dynamic',{})
+    if not isinstance(dynamic,dict) or not isinstance(dynamic.get('tags'),dict):
+        raise ValueError('Invalid dynamic table')
+    if any(not isinstance(name,str) or not isinstance(values,list) or any(type(v) is not int or v<0 for v in values)
+           for name,values in dynamic['tags'].items()):
+        raise ValueError('Invalid dynamic tag values')
+    return value
+
+
+def observed_structure(obj,output):
+    try:return structure(obj,output)
+    except (ValueError,TypeError,KeyError) as exc:
+        return {'status':'PARTIAL','reason_codes':['STRUCTURE_METADATA_INVALID'],'error_class':type(exc).__name__}
+
+
+def descriptor(obj,detail):
+    return {'source_sha256':(obj or {}).get('sha256'),
+            'detail_file':(obj or {}).get('structure',{}).get('detail_file') if isinstance((obj or {}).get('structure',{}),dict) else None,
+            'status':(detail or {}).get('status','NOT_EXECUTED')}
+
+
+def flags(tags):
+    return {name:tags[name] for name in ('FLAGS','FLAGS_1','BIND_NOW') if name in tags}
+
+
+def initializers(tags):
+    return {name:tags[name] for name in ('INIT','FINI','INIT_ARRAY','INIT_ARRAYSZ','FINI_ARRAY',
+                                       'FINI_ARRAYSZ','PREINIT_ARRAY','PREINIT_ARRAYSZ') if name in tags}
+
+
+def textrel(tags):
+    return 'TEXTREL' in tags or any(value&4 for value in tags.get('FLAGS',[]))
+
+
+def compare_structured(a,b,config,output,*,repository=None,test_scope=None):
+    rows=[];page=config.get('target',{}).get('page_size');glibc,glibc_source=target_glibc(b,config)
+    package_owners={}
+    if repository:
+        for pair in repository['elf_pairs']:
+            owners=sorted({pair[key] for key in ('baseline_package_id','candidate_package_id') if pair.get(key)})
+            for suffix in ('','/baseline','/candidate'):package_owners[pair['component']+suffix]=owners
+    for component,old,new in paired_objects(a,b,repository):
+        if test_scope and test_scope.register(component,(old or new).get('package_path') or component) and test_scope.mode=='exclude':continue
+        left,right=observed_structure(old,output),observed_structure(new,output)
+        if not left and not right:continue  # Legacy reports stay readable.
+        refs=[descriptor(obj,value) for obj,value in ((old,left),(new,right))]
+        evidence=sorted(set((old or {}).get('evidence',[])+(new or {}).get('evidence',[])))
+        def emit(reason,interface,before,after,*,severity='INFO',status='UNKNOWN',dimension='elf'):
+            row=finding(dimension,component,interface,before,after,status,severity,
+                method='bounded ELF structure and explicit target contract',evidence=evidence,
+                reason_code=reason,impact='Observed static structure; runtime behavior is not established.')
+            row.update(analysis_origin='structured_analysis_v1_4',analysis_details=refs)
+            if repository:
+                row['package_ids']=package_owners.get(component,[])
+            rows.append(row)
+        if not left or not right or any(d.get('status')!='COMPLETE' for d in (left,right)):
+            emit('STRUCTURE_EVIDENCE_INCOMPLETE','structured collection coverage',refs[0],refs[1])
+        if right and right.get('status')=='COMPLETE' and right.get('header',{}).get('type') in ('DYN','EXEC'):
+            loads=[p for p in right['program_headers'] if p['type']=='LOAD']
+            bad=[p for p in loads if p['align'] and page and p['align']<page]
+            if bad:
+                emit('PT_LOAD_PAGE_SIZE_UNSUPPORTED','PT_LOAD base-page alignment',{'target_page_size':page},
+                     {'count':len(bad),'minimum_alignment':min(p['align'] for p in bad)},severity='HIGH',status='INCOMPATIBLE')
+            relr=right.get('relr',{})
+            if relr.get('encoded_entries'):
+                capability=loader_support('RELR',right['header']['machine'],glibc)
+                # Symbol namespaces give a version lower bound, not proof that
+                # the actual loader lacks a later feature or a vendor backport.
+                if capability['status']=='UNSUPPORTED' and glibc_source!='CONFIGURED':
+                    capability=capability|{'status':'UNKNOWN','reason_code':'LOADER_VERSION_LOWER_BOUND_ONLY'}
+                if capability['status']!='SUPPORTED':
+                    emit('LOADER_RELOCATION_UNSUPPORTED' if capability['status']=='UNSUPPORTED' else 'LOADER_RELOCATION_CAPABILITY_UNKNOWN',
+                         'DT_RELR loader capability',{'glibc':glibc,'source':glibc_source},capability,
+                         severity='HIGH' if capability['status']=='UNSUPPORTED' else 'MEDIUM',
+                         status='INCOMPATIBLE' if capability['status']=='UNSUPPORTED' else 'UNKNOWN',dimension='linking')
+        if old and new:
+            for reason,key,before,after,status,severity in arm_changes(old,new):
+                emit(reason,'ARM '+key,before,after,status=status,severity=severity,dimension='abi')
+        if not left or not right:continue
+        if not all(d.get('header') for d in (left,right)):continue
+        # A fingerprint and source reference replace large per-section payloads
+        # in findings. The complete records stay in content-addressed details.
+        if left.get('sections')!=right.get('sections'):
+            emit('SECTION_LAYOUT_CHANGED','ELF section layout',
+                 {'count':len(left['sections']),'fingerprint':digest(canonical(left['sections']).encode())},
+                 {'count':len(right['sections']),'fingerprint':digest(canonical(right['sections']).encode())})
+        programs=[defaultdict(list),defaultdict(list)]
+        for table,detail in zip(programs,(left,right)):
+            for p in detail['program_headers']:table[p['type']].append(p)
+        for kind in sorted(programs[0].keys()|programs[1].keys()):
+            before,after=(p.get(kind,[]) for p in programs)
+            if before!=after:
+                emit('PROGRAM_HEADER_CHANGED','ELF program header '+kind,
+                    {'count':len(before),'fingerprint':digest(canonical(before).encode())},
+                    {'count':len(after),'fingerprint':digest(canonical(after).encode())},
+                    severity='MEDIUM' if kind in ('TLS','GNU_RELRO','GNU_STACK','DYNAMIC','GNU_PROPERTY') else 'INFO')
+        for label,detail in (('baseline',left),('candidate',right)):
+            if detail.get('load',{}).get('reason_codes'):
+                emit('ELF_LOAD_GEOMETRY_INVALID','PT_LOAD geometry '+label,
+                     None,detail['load']['reason_codes'],severity='MEDIUM')
+        tags=[d.get('dynamic',{}).get('tags',{}) for d in (left,right)]
+        if flags(tags[0])!=flags(tags[1]):
+            emit('DYNAMIC_FLAGS_CHANGED','ELF dynamic flags',flags(tags[0]),flags(tags[1]),severity='MEDIUM',dimension='linking')
+        if initializers(tags[0])!=initializers(tags[1]):
+            emit('INITIALIZATION_CHANGED','ELF initialization contract',initializers(tags[0]),initializers(tags[1]),severity='MEDIUM',dimension='linking')
+        if textrel(tags[1]) and not textrel(tags[0]):
+            emit('TEXTREL_ADDED','ELF text relocations',False,True,severity='HIGH',dimension='linking')
+        reloc=[(obj or {}).get('relocations',{}) for obj in (old,new)]
+        if all(r.get('status')=='COMPLETE' for r in reloc):
+            counts=[r.get('counts',{}) for r in reloc]
+            if counts[0].get('by_type')!=counts[1].get('by_type'):
+                emit('RELOCATION_COUNTS_CHANGED','ELF relocation counts',counts[0].get('by_type',{}),counts[1].get('by_type',{}),dimension='linking')
+            ir=[c.get('by_class',{}).get('IRELATIVE',0) for c in counts]
+            if ir[1]>ir[0]:emit('IRELATIVE_ADDED','ELF resolver relocations',ir[0],ir[1],severity='MEDIUM',dimension='linking')
+    return rows
+
+
+# Different CPU/FP instruction levels do not establish an incompatible PCS.
+# Only known, contradictory interface representations are confirmed here.
+ARM_EXACT={'Tag_ABI_enum_size':{'int':'int','small':'small'},
+           'Tag_ABI_PCS_wchar_t':{'2':'2','4':'4'}}
+ARM_OBSERVED=('Tag_ABI_align_needed','Tag_ABI_align_preserved','Tag_ABI_FP_denormal',
+              'Tag_ABI_FP_exceptions','Tag_ABI_FP_number_model','Tag_ABI_FP_rounding')
+
+
+def arm_changes(old,new):
+    if 'ARM' not in old.get('machine','') or 'ARM' not in new.get('machine',''):return
+    attrs=[o.get('arm_attributes',{}) if isinstance(o.get('arm_attributes',{}),dict) else {} for o in (old,new)]
+    for key in (*ARM_EXACT,*ARM_OBSERVED):
+        before,after=(a.get(key) for a in attrs)
+        if before==after:continue
+        reason='ARM_ATTRIBUTE_CHANGED';status='UNKNOWN';severity='MEDIUM'
+        if before is None or after is None:reason='ARM_ATTRIBUTE_EVIDENCE_INCOMPLETE'
+        elif key in ARM_EXACT and before in ARM_EXACT[key] and after in ARM_EXACT[key]:
+            reason='ARM_ABI_REPRESENTATION_CHANGED';status='INCOMPATIBLE';severity='HIGH'
+        yield reason,key,before,after,status,severity
+
+
+def reconcile_repository(repository,findings):
+    """Add new observations to existing ownership; never replace old relations."""
+    by_package=defaultdict(list)
+    for row in findings:
+        if row.get('analysis_origin')!='structured_analysis_v1_4':continue
+        for owner in row.get('package_ids',[]):by_package[owner].append(row)
+    for package in repository['packages']:
+        observed=by_package.get(package['id'],[])
+        existing=set(package['finding_ids'])
+        package['finding_ids'].extend(row['id'] for row in observed if row['id'] not in existing)
+        if any(row['status']=='INCOMPATIBLE' for row in observed):package['status']='INCOMPATIBLE'
+    incompatible={row['component'] for row in findings if row.get('analysis_origin')=='structured_analysis_v1_4' and row['status']=='INCOMPATIBLE'}
+    for pair in repository['elf_pairs']:
+        if pair['component'] in incompatible:pair['status']='INCOMPATIBLE'

@@ -96,6 +96,13 @@ class StructureIntegrationTests(Environment):
         self.assertAlmostEqual(info['analysis_rates']['P_over_D'],1/3)
         self.assertTrue(all(value is None for value in summarize([])['analysis_rates'].values()))
 
+    def test_a_confirmed_observation_counts_as_analysis_even_beside_a_missing_check(self):
+        from compat.core import finding
+        row=finding('abi','/fixture','proved contract','old',None,'INCOMPATIBLE')
+        info=summarize([obligation('/fixture',[check('other required evidence')],[row])])
+        self.assertEqual(info['analysis_counts'],{'D':1,'A':1,'P':0,'F':1})
+        self.assertLessEqual(info['confirmed_compatible']+info['confirmed_incompatible'],info['analysis_counts']['A'])
+
     def test_legacy_summary_status_readers_accept_additive_schema(self):
         from compat.core import REPORT_SCHEMA
         from compat.workflow_receipts import status
@@ -116,4 +123,42 @@ class StructureIntegrationTests(Environment):
             self.assertEqual(view['compatibility_status'],summary['compatibility_status'])
 
 
-if __name__=='__main__':unittest.main()
+
+
+    def test_time_budget_gives_partial_and_named_reason(self):
+        from compat.elf_struct import read_structure
+        with patch('compat.elf_struct.time.monotonic',side_effect=[0,2,2,2,2]):
+            facts=read_structure(self.path,timeout_seconds=1)
+        self.assertEqual(facts['status'],'PARTIAL')
+        self.assertIn('STRUCTURE_TIME_BUDGET_EXCEEDED',facts['reason_codes'])
+
+    def test_new_collectors_cannot_disappear_from_requested_work_status(self):
+        from compat.run_summary import completion_checks
+        from compat.report import build_results
+        from test_static_fixes import elf
+        obj=elf('/lib/synthetic.so')|{'structure':{'status':'PARTIAL','reason_codes':['STRUCTURE_BUDGET_EXCEEDED']},
+            'relocations':{'status':'NOT_EXECUTED','reason_codes':['TOOL_UNAVAILABLE']}}
+        a,b=(self.blank()|{'elf_objects':[obj]} for _ in range(2))
+        result=build_results(a,b,[],[],[],self.config)
+        checks=completion_checks(a,b,result,self.config)
+        self.assertEqual(checks['elf_structure']['status'],'PARTIAL')
+        self.assertEqual(checks['relocation_inventory']['status'],'PARTIAL')
+        # Older manifests cannot inherit collection credit.
+        for m in (a,b):m['elf_objects'][0]={k:v for k,v in obj.items() if k not in ('structure','relocations')}
+        checks=completion_checks(a,b,result,self.config)
+        self.assertEqual(checks['elf_structure']['status'],'NOT_REQUESTED')
+
+    def test_detail_budget_is_partial_preserves_evidence_and_never_publishes_unreadable_data(self):
+        from compat import analysis_detail
+        payload={'status':'COMPLETE','reason_codes':[],'counts':{'symbols':20},
+                 'evidence':['evidence/'+'a'*64+'.txt'],
+                 'symbols':[{'name':'synthetic_'+str(i)+'x'*200} for i in range(20)]}
+        with patch.object(analysis_detail,'MAX_DETAIL_BYTES',1024):
+            ref=analysis_detail.publish(self.tools,'symbols',payload)
+        self.assertEqual(payload['status'],'PARTIAL')
+        self.assertIn('ANALYSIS_DETAIL_BUDGET_EXCEEDED',payload['reason_codes'])
+        value=analysis_detail.read_detail(self.output,ref,limit=1024)
+        self.assertEqual(value['counts']['symbols'],20)
+        self.assertEqual(value['detail_omitted_counts']['symbols'],20)
+        self.assertEqual(value['evidence'],['evidence/'+'a'*64+'.txt'])
+        self.assertTrue(self.tools.artifact_integrity[ref]['crc_ok'])

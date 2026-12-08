@@ -97,7 +97,7 @@ def collect(image: Image, name: str, label: str, mode: str, tools: Tools,
         'image': {'name': name, 'source': str(image.source), 'format': image.format,
                   'toolchain': tools.config['comparison'][label + '_toolchain'], 'architecture': [], 'os_version': '', 'kernel_version': ''},
         'tools': tools.versions, 'collection_mode': mode,
-        'elf_objects': [], 'public_headers': [], 'packages': [], 'filesystem': [],
+        'elf_objects': [], 'object_formats':[],'public_headers': [], 'packages': [], 'filesystem': [],
         'configurations': [], 'services': [], 'commands': [], 'ipc': [],
         'security_interfaces': [], 'kernel': [], 'hardware': [], 'network': [],
         'development': [], 'runtime_libraries': [], 'capabilities': [], 'test_results': [], 'limitations': [],
@@ -174,6 +174,10 @@ def collect(image: Image, name: str, label: str, mode: str, tools: Tools,
                 magic = stream.read(4)
             if magic == b'\x7fELF':
                 elf_jobs.append((path, virtual))
+            else:
+                from .object_formats import SIGNATURES,collect_object_format
+                if magic in SIGNATURES and 'readelf' in collectors:
+                    m['object_formats'].append(collect_object_format(path,virtual,tools))
             if HARDWARE.search(virtual):
                 m['hardware'].append({'path': virtual})
             if NETWORK.search(virtual):
@@ -251,6 +255,7 @@ def collect(image: Image, name: str, label: str, mode: str, tools: Tools,
     def collect_content(path, virtual, before, content_sha256):
         cap = tools.config['analysis']['max_readelf_bytes']
         key = digest(canonical([VERSION, CACHE_REVISION, ELF_INVENTORY_REVISION, cap, mode, virtual, content_sha256,
+                                tools.config.get('target',{}).get('page_size'),tools.config['analysis']['structure_timeout_seconds'],
                                 tools.versions.get('readelf'), tools.versions.get('nm')]).encode())
         cache_file = cache / (key + '.json') if cache else None
         if cache_file:
@@ -271,10 +276,11 @@ def collect(image: Image, name: str, label: str, mode: str, tools: Tools,
                     tools.store_evidence(io.BytesIO(blob), Path(ref).stem)
                 if stamp(path) != before:
                     raise ValueError('ELF source changed during collection')
-                from .analysis_detail import collect_structure
-                # Restore derived detail into this run, rather than publishing a
-                # cache reference to a file that exists only in an older report.
-                return stored | {'sha256':content_sha256,'structure':collect_structure(path,tools)}
+                from .analysis_detail import cache_details
+                # Restore verified derived data without re-running collectors.
+                cache_details(stored,cache,tools,restore=True)
+                if stamp(path)!=before:raise ValueError('ELF source changed during cache restoration')
+                return stored | {'sha256':content_sha256}
             except (OSError, ValueError):
                 pass
         obj = collect_elf(path, virtual, tools, mode)
@@ -286,13 +292,15 @@ def collect(image: Image, name: str, label: str, mode: str, tools: Tools,
                        error='ELF source changed during collection')
         if cache_file and obj['complete']:
             try:
+                from .analysis_detail import cache_details
+                cache_details(obj,cache,tools)
                 for ref in obj.get('evidence', []):
                     with open_payload(evidence_path(tools.output, ref)) as source, atomic_output(cache / Path(ref).name) as output:
                         while block := source.read(1024 * 1024):
                             output.write(block)
                 with atomic_output(cache_file, 'w', encoding='utf-8') as output:
                     json.dump({'key': key, 'object': obj}, output, ensure_ascii=False, sort_keys=True)
-            except OSError:
+            except (OSError,ValueError):
                 # Caching is optional. Keep accepted analysis when publication fails.
                 pass
         return obj

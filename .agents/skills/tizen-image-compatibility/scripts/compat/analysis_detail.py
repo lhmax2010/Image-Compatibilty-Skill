@@ -1,16 +1,24 @@
 """Small manifest summaries backed by verified content-addressed detail files."""
 from collections import Counter
 from pathlib import Path
+import gzip
+import json
 import re
 import resource
 import time
+import hashlib
+import tempfile
 
 import os
 import shutil
+import zlib
 
 from .artifacts import write_gzip,verify_gzip,DETAIL_NAME,ArtifactIntegrityError
 from .core import canonical,digest,atomic_output
 from .elf_struct import read_structure
+from .packed_rows import encode_packed_rows
+
+MAX_DETAIL_BYTES=128*1024**2
 
 
 def _record(tools,stage,start,status):
@@ -60,21 +68,41 @@ def publish(tools,directory,detail):
     folder=tools.output/directory
     if folder.is_symlink():raise ValueError('Analysis detail directory cannot be a symlink')
     folder.mkdir(exist_ok=True)
-    payload=canonical(detail).encode();sha=digest(payload)
-    relative=directory+'/'+sha+'.json.gz';path=tools.output/relative
-    lock=tools.evidence_locks[int(sha[:2],16)%len(tools.evidence_locks)]
-    with lock:
-        if path.is_symlink():raise ValueError('Analysis detail file cannot be a symlink')
-        if relative not in tools.artifact_integrity:
-            write_gzip(path,lambda stream:stream.write(payload),records=tools.artifact_integrity,
-                       relative=relative,expected_payload=sha)
+    # Avoid materializing the entire JSON string alongside the parsed tables.
+    # Readers and writers share a hard ceiling. Oversized derived detail is a
+    # named PARTIAL observation; raw collector evidence remains intact.
+    with tempfile.TemporaryFile(dir=tools.raw) as payload:
+        def encode():
+            payload.seek(0);payload.truncate();size=0;sha=hashlib.sha256()
+            encoder=json.JSONEncoder(ensure_ascii=False,sort_keys=True,separators=(',',':'),default=encode_packed_rows)
+            for chunk in encoder.iterencode(detail):
+                data=chunk.encode();size+=len(data)
+                if size>MAX_DETAIL_BYTES:return None
+                payload.write(data);sha.update(data)
+            return sha.hexdigest()
+        sha=encode()
+        if sha is None:
+            retained={key:detail[key] for key in ('counts','evidence','format','source_sha256','tool_exit_code') if key in detail}
+            retained.update(status='PARTIAL',reason_codes=sorted(set(detail.get('reason_codes',[]))|{'ANALYSIS_DETAIL_BUDGET_EXCEEDED'}),
+                detail_omitted_counts={key:len(value) for key,value in detail.items() if isinstance(value,list) and key not in retained})
+            detail.clear();detail.update(retained);sha=encode()
+            if sha is None:raise ValueError('ANALYSIS_SUMMARY_BUDGET_EXCEEDED')
+        relative=directory+'/'+sha+'.json.gz';path=tools.output/relative
+        lock=tools.evidence_locks[int(sha[:2],16)%len(tools.evidence_locks)]
+        with lock:
+            if path.is_symlink():raise ValueError('Analysis detail file cannot be a symlink')
+            if relative not in tools.artifact_integrity:
+                def write(stream):
+                    payload.seek(0);shutil.copyfileobj(payload,stream,1024*1024)
+                write_gzip(path,write,records=tools.artifact_integrity,relative=relative,expected_payload=sha)
     return relative
 
 
 def collect_structure(path,tools,readelf_text=''):
     start=time.monotonic()
     detail=read_structure(path,max_bytes=tools.config['analysis']['max_readelf_bytes'],
-                          page_size=tools.config.get('target',{}).get('page_size'))
+                          page_size=tools.config.get('target',{}).get('page_size'),
+                          timeout_seconds=tools.config['analysis']['structure_timeout_seconds'])
     if detail.get('header'):
         counts={'section':len(detail['sections']),'program':len(detail['program_headers'])}
         for kind,n in counts.items():
@@ -106,7 +134,9 @@ def restore_details(manifest,source,tools):
     """Restore only fixed-family content hashes, never paths from image data."""
     for obj in manifest.get('elf_objects',[]):
         for key in ('structure','relocations','symtab','functions'):
-            ref=obj.get(key,{}).get('detail_file')
+            record=obj.get(key,{})
+            if not isinstance(record,dict):raise ValueError('Invalid analysis summary')
+            ref=record.get('detail_file')
             if ref is None:continue
             if not isinstance(ref,str) or not DETAIL_NAME.fullmatch(ref):
                 raise ValueError('Invalid analysis detail reference')
@@ -128,3 +158,83 @@ def restore_details(manifest,source,tools):
             tools.artifact_integrity[ref]=verify_gzip(folder/filename,payload_sha256=filename.removesuffix('.json.gz'))
     for nested in ('sdk_package_manifest',):
         if manifest.get(nested):restore_details(manifest[nested],source,tools)
+    for record in manifest.get('object_formats',[]):
+        if not isinstance(record,dict):raise ValueError('Invalid container summary')
+        restore_details({'elf_objects':[{'structure':record}]},source,tools)
+
+
+def read_detail(root,ref,*,limit=128*1024**2):
+    if not isinstance(ref,str) or not DETAIL_NAME.fullmatch(ref):raise ValueError('Invalid analysis detail reference')
+    path=root/ref
+    if path.parent.is_symlink() or path.is_symlink():raise ValueError('Invalid analysis detail path')
+    with gzip.open(path,'rb') as stream:payload=stream.read(limit+1)
+    if len(payload)>limit:raise ValueError('ANALYSIS_DETAIL_BUDGET_EXCEEDED')
+    if digest(payload)!=path.name.removesuffix('.json.gz'):raise ArtifactIntegrityError(path.parent.name,'payload hash mismatch')
+    try:value=json.loads(payload)
+    except RecursionError as exc:raise ValueError('Invalid analysis detail depth') from exc
+    if not isinstance(value,dict):raise ValueError('Invalid analysis detail payload')
+    return value
+
+
+def detail_references(obj):
+    for kind in ('structure','symtab','relocations','functions'):
+        record=obj.get(kind,{})
+        if not isinstance(record,dict):raise ValueError('Invalid analysis summary')
+        ref=record.get('detail_file')
+        if ref:
+            if not isinstance(ref,str) or not DETAIL_NAME.fullmatch(ref):raise ValueError('Invalid analysis detail reference')
+            yield kind,ref,record.get('evidence',[])
+
+
+def cache_details(obj,cache,tools,*,restore=False):
+    """Cache derived evidence independently; preserve the original ABI ID inputs."""
+    from .collect import read_cache_file,MAX_CACHE_OBJECT_BYTES
+    from .report_io import open_payload,evidence_path
+    import io,stat
+    for kind,ref,evidence in detail_references(obj):
+        start=time.monotonic()
+        folder=cache/ref.split('/')[0]
+        if not restore:folder.mkdir(exist_ok=True,mode=0o700)
+        info=folder.lstat()
+        if not stat.S_ISDIR(info.st_mode) or info.st_uid!=os.geteuid() or info.st_mode&0o022:
+            raise ValueError('Invalid analysis cache directory')
+        cached=folder/Path(ref).name
+        if restore:
+            blob=read_cache_file(cached,MAX_CACHE_OBJECT_BYTES)
+            try:
+                with gzip.GzipFile(fileobj=io.BytesIO(blob)) as stream:payload=stream.read(MAX_CACHE_OBJECT_BYTES+1)
+            except (OSError,EOFError,zlib.error) as exc:raise ValueError('Invalid analysis cache gzip') from exc
+            if len(payload)>MAX_CACHE_OBJECT_BYTES or digest(payload)!=cached.name.removesuffix('.json.gz'):
+                raise ValueError('Invalid analysis cache digest')
+            dest=tools.output/ref
+            if dest.parent.is_symlink() or dest.is_symlink():raise ValueError('Invalid analysis output')
+            dest.parent.mkdir(exist_ok=True)
+            with atomic_output(dest) as stream:stream.write(blob)
+            tools.artifact_integrity[ref]=verify_gzip(dest,payload_sha256=cached.name.removesuffix('.json.gz'))
+        else:
+            with (tools.output/ref).open('rb') as source,atomic_output(cached) as dest:
+                shutil.copyfileobj(source,dest,1024*1024)
+        for item in evidence:
+            if not isinstance(item,str) or not re.fullmatch(r'evidence/[a-f0-9]{64}\.txt',item):
+                raise ValueError('Invalid analysis evidence reference')
+            raw=cache/Path(item).name
+            if restore:
+                blob=read_cache_file(raw,max(MAX_CACHE_OBJECT_BYTES,tools.config['analysis']['max_readelf_bytes']))
+                if digest(blob)!=raw.stem:raise ValueError('Invalid analysis evidence digest')
+                tools.store_evidence(io.BytesIO(blob),raw.stem)
+            else:
+                with open_payload(evidence_path(tools.output,item)) as source,atomic_output(raw) as dest:
+                    shutil.copyfileobj(source,dest,1024*1024)
+        if restore:_record(tools,kind,start,'CACHE_HIT')
+
+
+def detail_files(root):
+    """Fixed content-addressed families only, shared by budgeting and immutability."""
+    for family in ('structure','relocations','functions','symbols'):
+        folder=root/family
+        if folder.is_symlink():raise ArtifactIntegrityError(family,'invalid detail directory')
+        if folder.is_dir():
+            for path in sorted(folder.iterdir()):
+                if not DETAIL_NAME.fullmatch(family+'/'+path.name):continue
+                if path.is_symlink() or not path.is_file():raise ArtifactIntegrityError(family,'invalid detail file')
+                yield path

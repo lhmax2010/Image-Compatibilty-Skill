@@ -1,0 +1,46 @@
+# Structured static observations
+
+The additive report schema is 1.4; existing manifest `schema_version` stays 1.2. ELF inventory revision 15 invalidates earlier collector caches. Earlier reports remain readable; absent detail is never treated as successful collection.
+
+## Collection and evidence
+
+Every observed ELF has independent `structure`, `symtab` and `relocations` summaries. Complete records are canonical JSON in content-addressed `structure/`, `symbols/` and `relocations/` gzip files. Publication uses the existing atomic write, CRC, length, SHA-256 and read-back contract; reuse and cache restoration verify them. Original ABI collector evidence remains separate so adding collectors cannot change old Finding IDs.
+
+Structure covers ELF32/ELF64, both byte orders, extended table counts, every section and program header, entry, LOAD geometry, section mappings, NOBITS file/memory separation, compressed-section flags, and PT_DYNAMIC with absent section headers. Geometry parsing does not establish export, loader or runtime completeness. Partial parsing retains independently observed records without granting completeness.
+
+`.symtab` is separate from dynamic interfaces. Stripped objects remain explicitly `ABSENT_STRIPPED`; missing tools or malformed tables remain unverified. Existing alias/clone and GNU-property observation helpers are retained as tested auxiliary observations, without equivalence or security claims. No new internal-symbol comparison is enabled.
+
+REL and RELA records cover all machine types accepted by readelf. Pure-byte RELR decoding separates encoded words from expanded relocation offsets. Sectionless readelf tables advertise bytes, which are reconciled against word size and REL/RELA format. COPY, TLS, IRELATIVE, PLT/GOT and relative classes are observations. Unrecognized or inconsistent rows remain PARTIAL.
+
+GNU/BSD static archives and LLVM bitcode/GCC IR signatures are classified separately. Member paths are never extracted or executed. Thin archives are not followed. A magic signature is not proof of a valid, interoperable IR module. Container members are not installed ELF providers.
+
+## Target contracts and finding changes
+
+- `target.page_size`: positive power-of-two base page up to 1 MiB, or null. Only complete candidate structure with a known target can confirm insufficient LOAD alignment.
+- `target.glibc`: explicit numeric target loader contract, or null. The maximum version namespace observed in a complete candidate C library is recorded as a **lower bound**. A low namespace alone cannot prove an old loader or absence of a vendor backport.
+- `target.isa`: reserved target-profile data for the next function-analysis stage; not an executed hardware test.
+- `analysis.structure_timeout_seconds`: 60 seconds by default; `analysis.max_readelf_bytes` also bounds byte parsing and tool output. Resource exhaustion produces a named PARTIAL observation.
+
+The initial loader capability table contains the upstream RELR baseline only. Other relocation types and unknown loader evidence remain UNKNOWN. Explicitly contradictory known enum/wide-character ABI representations may confirm a break; CPU instruction levels, FP behavior and alignment attribute changes remain observations when no contradictory interface contract is proved. Existing calling-convention checks are retained.
+
+Dynamic flags, initializers, changed segments/sections, new TEXTREL and IRELATIVE produce additional UNKNOWN observations with severity reflecting the risk. They do not establish runtime failure. New observations use `analysis_origin=structured_analysis_v1_4`, preserve the old records and reference full detail. Repository package associations are added to their existing IDs, without equating available packages to installed ownership. Test scope and configured dimension/severity filtering still apply.
+
+## Outputs
+
+With CSV enabled, bounded streaming projections are available without SQLite:
+
+- `structure-sections.csv.gz`, `structure-segments.csv.gz`, `structure-dynamic.csv.gz`;
+- `structure-relocations.csv.gz`, `structure-internal-symbols.csv.gz`, `structure-static-members.csv.gz`;
+- `structure-package-summary.csv.gz`, `structure-diff.csv.gz`.
+
+Each observation includes image side, scope, logical object path, source/detail identity and collection status. Package relocation totals distinguish observed objects, unique content and complete collections. They are inventory statistics, not runtime closure coverage.
+
+Optional enhancement stores full detail in `analysis_objects` and `analysis_records` with payload hashes and relational keys. Its disk budget includes uncompressed content-addressed input; existing resource limits are unchanged. Source immutability covers those nested files as well as the original top-level report files. Database construction can fail independently without removing the ordinary report or compressed CSVs.
+
+Large HTML reports use offline pages of 100 bounded navigation records. The index has a 2 MiB hard ceiling. Display clipping does not remove records from original JSON/CSV or evidence. No complete results JSON is fetched by a browser. Markdown links to complete compressed detail; enhanced serving retains its existing evidence-root restrictions.
+
+Stage measurements include active wall intervals, worker-seconds, object outcome counts and process RSS high-water marks. The RSS field is explicitly a process peak, not a per-stage allocation measurement. Timing stays outside deterministic manifests.
+
+## Validation boundary
+
+Synthetic controls prove parser behavior, resource and integrity failures, source immutability, CSV/SQLite projection and old-record retention. Native migration coverage and resource targets still need the matching authorized inputs and server. Function decoding, image-derived loader profiles, full RootFS hashing and finding-derived execution plans are subsequent demo-tier work; no target execution is implied by this collection stage.

@@ -640,6 +640,12 @@ def collect_elf(path: Path, virtual: str, tools: Tools, mode: str, *, bounded=Fa
                                               bool(tool and obj['complete'] and not result.get('stderr_truncated')))
     from .analysis_detail import collect_structure
     obj['structure']=collect_structure(path,tools,result['stdout'] if tool else '')
+    from .symtab import collect_symtab
+    # New internal-symbol evidence is not added to the historical ABI evidence
+    # list: doing so would change otherwise unchanged Finding identities.
+    obj['symtab']=collect_symtab(path,tools)
+    from .relocations import collect_relocations
+    obj['relocations']=collect_relocations(path,tools,obj['structure'],reply=relocations if tool else None)
     return obj
 
 

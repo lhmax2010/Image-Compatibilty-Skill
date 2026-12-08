@@ -117,6 +117,24 @@ class StructureTests(unittest.TestCase):
         self.assertEqual(kind('EXEC',segments=('DYNAMIC',)),'NON_PIE_EXECUTABLE')
         self.assertEqual(kind('EXEC',dynsym=True),'NON_PIE_EXECUTABLE')
 
+    def test_ambiguous_dyn_roles_do_not_become_proved_pie_or_shared_library(self):
+        self.assertEqual(classify_exec_kind({'type':'DYN','entry':0},[],{'tags':{}}),'UNCERTAIN')
+        self.assertEqual(classify_exec_kind({'type':'DYN','entry':0},[{'type':'INTERP'}],
+            {'tags':{'SONAME':[1]}}),'UNCERTAIN')
+
+    def test_existing_gnu_property_helper_and_truncated_note(self):
+        data=bytearray(256);data[:16]=b'\x7fELF'+bytes([2,1,1,0])+bytes(8)
+        struct.pack_into('<HHIQQQIHHHHHH',data,16,3,183,1,0,64,0,0,64,56,2,64,0,0)
+        struct.pack_into('<IIQQQQQQ',data,64,1,5,0,0x400000,0x400000,256,256,4096)
+        struct.pack_into('<IIQQQQQQ',data,120,4,4,176,0x4000b0,0x4000b0,32,32,8)
+        struct.pack_into('<III4sIII4x',data,176,4,16,5,b'GNU\0',0xc0000000,4,3)
+        self.assertEqual(self.parse(data)['gnu_properties'],{'aarch64_bti':True,'aarch64_pac':True})
+        struct.pack_into('<I',data,180,100)
+        result=self.parse(data)
+        self.assertEqual(result['status'],'PARSE_ERROR')
+        self.assertIn('ELF_NOTE_TRUNCATED',result['reason_codes'])
+        self.assertEqual(result['observed']['header']['machine'],183)
+
     def test_elf64_geometry(self):
         data=bytearray(128);data[:16]=b'\x7fELF'+bytes([2,1,1,0])+bytes(8)
         struct.pack_into('<HHIQQQIHHHHHH',data,16,2,183,1,0x400000,64,0,0,64,56,1,64,0,0)

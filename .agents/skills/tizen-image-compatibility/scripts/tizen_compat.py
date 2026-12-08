@@ -296,7 +296,10 @@ def main(argv: list[str] | None = None) -> int:
                 findings.extend(observations)
             from compat.compiler_runtime import runtime_summary
             runtime, runtime_rows, runtime_findings = runtime_summary(a,b,config,repo,test_scope)
-            findings = finalize(findings + runtime_findings, config, test_scope)
+            from compat.structured_compare import compare_structured,reconcile_repository
+            new_observations=compare_structured(a,b,config,output,repository=repo,test_scope=test_scope)
+            findings = finalize(findings + runtime_findings + new_observations, config, test_scope)
+            if repo is not None:reconcile_repository(repo,findings)
             a['cross_matrix'] = b['cross_matrix'] = matrix
             stage = 'coverage'
             result = build_results(a, b, findings, tests, matrix, config, repository=repo, linking_details=linking_details, test_scope=test_scope)

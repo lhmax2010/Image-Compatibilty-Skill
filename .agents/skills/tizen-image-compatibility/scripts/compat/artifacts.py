@@ -14,6 +14,9 @@ import zlib
 CHUNK = 1024 * 1024
 GZIP_ERRORS = (gzip.BadGzipFile, EOFError, zlib.error)
 EVIDENCE_NAME = re.compile(r'[a-f0-9]{64}\.txt(?:\.gz)?\Z')
+STRUCTURE_CSV = ('structure-sections.csv.gz','structure-segments.csv.gz','structure-dynamic.csv.gz',
+                 'structure-relocations.csv.gz','structure-internal-symbols.csv.gz',
+                 'structure-package-summary.csv.gz','structure-diff.csv.gz','structure-static-members.csv.gz')
 FIXED_ARTIFACTS = ('baseline-manifest.json.gz', 'candidate-manifest.json.gz', 'coverage-details.json.gz')
 PLAIN_REPORT_ARTIFACTS = frozenset(('resource-summary.csv','resource-objects.csv','resource-packages.csv',
                                    'resource-partitions.csv','compiler-runtime.csv'))
@@ -56,6 +59,7 @@ def load_integrity(root, recorded):
 
 def artifact_kind(path):
     if DETAIL_NAME.fullmatch(path.parent.name+'/'+path.name):return path.parent.name
+    if path.name in STRUCTURE_CSV:return path.name.removesuffix('.csv.gz').replace('-','_')
     if path.name==INTEGRITY_FILE:return 'artifact_integrity'
     if path.name in PLAIN_REPORT_ARTIFACTS:
         return path.stem.replace('-','_')
@@ -228,11 +232,11 @@ def reuse_integrity(manifests):
         recorded = load_integrity(root, recorded)
 
         def recognized(name):
-            return DETAIL_NAME.fullmatch(name) or name in FIXED_ARTIFACTS or name in PLAIN_REPORT_ARTIFACTS or (name.startswith('evidence/') and name.endswith('.gz')
+            return DETAIL_NAME.fullmatch(name) or name in FIXED_ARTIFACTS or name in STRUCTURE_CSV or name in PLAIN_REPORT_ARTIFACTS or (name.startswith('evidence/') and name.endswith('.gz')
                                                and EVIDENCE_NAME.fullmatch(name.removeprefix('evidence/')))
 
         paths = {root / name for name in recorded if recognized(name)}
-        paths.update(root / name for name in FIXED_ARTIFACTS if (root / name).is_file())
+        paths.update(root / name for name in (*FIXED_ARTIFACTS,*STRUCTURE_CSV) if (root / name).is_file())
         evidence = root / 'evidence'
         if evidence.is_dir() and not evidence.is_symlink():
             paths.update(path for path in evidence.iterdir() if path.is_file()

@@ -80,7 +80,7 @@ class ImageTests(ReplayFixture):
                 self.tools,'run', return_value=failed) as tool_run:
             m = collect(image,'fixture','baseline','quick',self.tools,self.workspace)
         self.assertEqual(extract.call_count,1)
-        self.assertEqual(tool_run.call_count,1)
+        self.assertEqual(tool_run.call_count,3)  # Primary ELF, internal symbols and relocations: once per content.
         a,b = m['elf_objects']
         self.assertEqual([a['path'],b['path']],['/one','/two'])
         self.assertEqual(a['evidence'],b['evidence'])
@@ -106,7 +106,8 @@ class ImageTests(ReplayFixture):
         self.assertTrue(result['complete'])
         self.assertEqual(result['notes_status'],'NOT_VERIFIED')
         self.assertEqual(result['arch_attributes_status'],'NOT_VERIFIED')
-        self.assertEqual(run.call_count,3)
+        self.assertEqual(len([c for c in run.call_args_list if '-h' in c.args[0]]),3)
+        self.assertEqual(run.call_count,5)  # Three interface attempts plus separate internal and relocation inventories.
         self.assertNotIn('-n',run.call_args.args[0])
 
     def test_t_version_header(self):

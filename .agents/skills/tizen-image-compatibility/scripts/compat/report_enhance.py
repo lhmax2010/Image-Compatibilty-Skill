@@ -234,6 +234,22 @@ def assets(output, data):
         'Null values serialize as UNKNOWN. SQLite keeps nulls and exact original payloads. CSV values are spreadsheet-formula escaped.\n')
 
 
+
+def indexed_input_bytes(source,inputs):
+    from .analysis_detail import detail_files
+    total=0
+    for path in [*inputs,*detail_files(source)]:
+        if path.suffix=='.gz':
+            with open_payload(path) as stream:
+                total+=sum(len(block) for block in iter(lambda:stream.read(1024**2),b''))
+        else:total+=path.stat().st_size
+    return total
+
+
+def source_artifacts(source):
+    from .analysis_detail import detail_files
+    return [p for p in source.iterdir() if p.is_file()]+list(detail_files(source))
+
 def build(source, output, guard_factory=ResourceGuard):
     source, output = Path(source).resolve(), Path(output).resolve()
     if source == output or source in output.parents or output in source.parents:
@@ -248,13 +264,7 @@ def build(source, output, guard_factory=ResourceGuard):
     # A prior real report allocated 6.58 GiB for a report of this general scale.
     # Budget twice the indexed input bytes plus 1 GiB for indexes/journals, and
     # enforce an additional 1 GiB free-space reserve throughout the build.
-    input_bytes = 0
-    for path in inputs:
-        if path.suffix == '.gz':
-            with open_payload(path) as stream:
-                input_bytes += sum(len(block) for block in iter(lambda: stream.read(1024**2), b''))
-        else:
-            input_bytes += path.stat().st_size
+    input_bytes = indexed_input_bytes(source,inputs)
     budget = 2 * input_bytes + 1024**3
     guard = ResourceGuard(output, disk_budget=budget) if guard_factory is ResourceGuard else guard_factory(output)
     store = None
@@ -265,8 +275,8 @@ def build(source, output, guard_factory=ResourceGuard):
     try:
         guard.check(force=True)
         store = Store(output, source, guard.check)
-        source_files = {p.name: {'bytes': p.stat().st_size, 'sha256': hash_file(p, guard.check)}
-                        for p in source.iterdir() if p.is_file()}
+        source_files = {str(p.relative_to(source)): {'bytes': p.stat().st_size, 'sha256': hash_file(p, guard.check)}
+                        for p in source_artifacts(source)}
         write_json(output / 'source-before.json', source_files)
         stages = []
         def run(name, action):
@@ -294,8 +304,8 @@ def build(source, output, guard_factory=ResourceGuard):
         write_json(output / 'overview.json', data)
         assets(output, data)
         stage = 'source immutability'
-        after = {p.name: {'bytes': p.stat().st_size, 'sha256': hash_file(p, guard.check)}
-                 for p in source.iterdir() if p.is_file()}
+        after = {str(p.relative_to(source)): {'bytes': p.stat().st_size, 'sha256': hash_file(p, guard.check)}
+                 for p in source_artifacts(source)}
         write_json(output / 'source-after.json', after)
         if source_files != after or any(source_files[n]['sha256'] != sha for n, sha in store.source_hashes.items()):
             raise ValueError('Source report changed during enhancement')

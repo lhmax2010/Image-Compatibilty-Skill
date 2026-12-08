@@ -1,0 +1,231 @@
+{
+  "baseline": "6c17cc4ec7d2578a37722e8c72fc0aa805020d85",
+  "parent": "062459d27291bb48c93cbcc9a294cc9559064c27",
+  "files": [
+    {
+      "path": ".agents/skills/tizen-image-compatibility/config.yaml",
+      "sha256": "ec4c68b745bcc08692f079c6e1b8540ea90b4fed6e9a564b67bc58ab4663ff6c",
+      "bytes": 5097
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/references/report_schema.md",
+      "sha256": "49e6732034c5b9b56c8a2272a69801defdaa30e4d53e455a1c4bab194b8138a8",
+      "bytes": 22288
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/references/loader_capabilities.json",
+      "sha256": "4240b90822f7b9973a8470d60a95af26e9b84c423e140a83a658c8a4b0102a99",
+      "bytes": 494
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/references/mandatory_v1.1_matrix.md",
+      "sha256": "6dd4d33f395f8603f9f5769d3c130cb619f562bea84a8b44e94595b4e17d479c",
+      "bytes": 17640
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/references/structured_analysis.md",
+      "sha256": "9b150167c68c4d3e0dc6d0c26d3726b879cf3ff2e61356679a51d192545e77c7",
+      "bytes": 5960
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/scripts/compat/analysis_detail.py",
+      "sha256": "7526c4ae2f44870dba52658a9e5577950d80c5c96a32eb4f77949501d29957cd",
+      "bytes": 13146
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/scripts/compat/artifacts.py",
+      "sha256": "94f4b3f68671b2ad2a5c53fc73ee52196537edbe54c3f7a52bb3db9857456a20",
+      "bytes": 12435
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/scripts/compat/collect.py",
+      "sha256": "5dc448b96e992fcc2bb0e0d26f451dc18fe592c05fba01582036e486a426e449",
+      "bytes": 27258
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/scripts/compat/core.py",
+      "sha256": "2a5eeb8c1c4d5000081642c017efe40c8804185bb083126d22e3f90c81780502",
+      "bytes": 55672
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/scripts/compat/coverage.py",
+      "sha256": "2c8993b5448b4a0369025a8c468fabf78457453f1227d3d3b1cea1c534f40802",
+      "bytes": 21577
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/scripts/compat/elf.py",
+      "sha256": "3218e3e2e229520d63f40bf9739cfbb39ae00393c2eb2cf229b38d31e00c1173",
+      "bytes": 49123
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/scripts/compat/elf_struct.py",
+      "sha256": "b71666875efe8576a18dcb4aa769241590637058264d15b292aa5df3d6011b0e",
+      "bytes": 17449
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/scripts/compat/layer_summary.py",
+      "sha256": "c84611ea3a1623dbead1ca97669b2a6c3c8b4816db25ea505cb5b77e244cbc71",
+      "bytes": 2635
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/scripts/compat/object_formats.py",
+      "sha256": "565a1c53c70b5e80c2447b209a2835ba480e330501e397127451b114c28a6538",
+      "bytes": 7503
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/scripts/compat/relocations.py",
+      "sha256": "ad2251eb78d75669d9020780f7297a30c654c09ebf5fa3969fd5a3343dcfeccf",
+      "bytes": 7047
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/scripts/compat/report.py",
+      "sha256": "e0d68ae3b725e73ebf3e930f9ce0869726ac713aa5cfc3d4a275ebc102ef7e4f",
+      "bytes": 46645
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/scripts/compat/report_enhance.py",
+      "sha256": "0f73a01363d752abb683fd5ca1d458fd741453b5650fdd95a4324a20b4e1f3cd",
+      "bytes": 21384
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/scripts/compat/report_paging.py",
+      "sha256": "c6bf19b3165981a55bc1fc56a49305a82f2f0cdc273d94aacb81cba403e0b808",
+      "bytes": 7092
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/scripts/compat/report_store.py",
+      "sha256": "b540344dac6d1249423768f6cf922a9f1e95731737374e753aeb3d8d2130b9eb",
+      "bytes": 23183
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/scripts/compat/rpm_payload.py",
+      "sha256": "1c9cec08bcb702ff4da790d73f73d3c2a8b709ad138c4f7704afea69e181fc1b",
+      "bytes": 19140
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/scripts/compat/run_summary.py",
+      "sha256": "64592c422e27d3a05680f39512aee8db093e7d6f7be76ef7ef6657673d5351af",
+      "bytes": 32842
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/scripts/compat/structured_compare.py",
+      "sha256": "c715708476e022fac91c9b69a50e4c09406d6d96450c1283e119bcdba542f576",
+      "bytes": 12138
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/scripts/compat/structured_report.py",
+      "sha256": "62dc933d3527e84861fb6ccbf71eadfe9d49e3001dc4e42eebc8192abc47ed12",
+      "bytes": 8989
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/scripts/compat/symtab.py",
+      "sha256": "3a3e0381ce7d9f65e0b4a4aa52c31b08d5d6f32fcb1fbb7081cfeafaf1bc3649",
+      "bytes": 5584
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/scripts/tizen_compat.py",
+      "sha256": "748e1266047d13fbeb1b239b2ce055bfe5298a11073dff83bcf7f26440047a2a",
+      "bytes": 25470
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/scripts/analysis_summary.py",
+      "sha256": "9894d53392883e45b74b28d22b642dc22f1c160d9dab7c920f24eac28d996f18",
+      "bytes": 610
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/tests/test_elf_structure.py",
+      "sha256": "e8c3a3b6c70e6171c7cfc53994830a5723db928a58a67a09917ddc0a73aa74eb",
+      "bytes": 7612
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/tests/test_layer_summary.py",
+      "sha256": "646caf203b5ee8e23a002709c0f1d1382a5ddb844fa26f56f47a2709aaa5f51a",
+      "bytes": 1438
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/tests/test_mandatory_matrix.py",
+      "sha256": "84eb77f93ea00df1023fd1d88b7d5489cbc16e0fad7908e2cd86de383b7c0bda",
+      "bytes": 2062
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/tests/test_object_formats.py",
+      "sha256": "e088e2a35826540d8f3ba80e6be904009c4c4e3772b26f2fd5300cabcc59786a",
+      "bytes": 8307
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/tests/test_relocations.py",
+      "sha256": "15ded37604b213cae1f76d7b56f2515d6ce3d923664da4e51c5c46ba21c89a72",
+      "bytes": 5238
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/tests/test_report_paging.py",
+      "sha256": "2faf5e89f332aa57658821c2973ff3fc251191073dcadb501b777cc8d52144f5",
+      "bytes": 2012
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/tests/test_release_review.py",
+      "sha256": "b7457315ba13be5e316f75a75a916aa1ea7968f32ed78cc687a68026dd00fe16",
+      "bytes": 13569
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/tests/test_structure_integration.py",
+      "sha256": "6ee8be342a91eecbdebbc5afedd517aa2aa47ece098a205affac979d50698fa9",
+      "bytes": 9333
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/tests/test_structure_export.py",
+      "sha256": "108167e8acd960b58bc3872016bf728a56c3dbf4422f7e1d59b51fcd0e8006a3",
+      "bytes": 8589
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/tests/test_structured_compare.py",
+      "sha256": "b51b416acaed4433a2c17d556a327c7d12a5b727924d840b57613e00ba3b9d3d",
+      "bytes": 7843
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/tests/test_symtab.py",
+      "sha256": "2672e17ddb7d83d46b2a7eb5909cd3b4cef1d77b5ea646e9a64091b65d73778e",
+      "bytes": 5869
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/tests/test_wp10.py",
+      "sha256": "dcb6cf594c3940af5a39d028d6e78f162c62f685bc539e58d440ae5042a1c386",
+      "bytes": 8437
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/tests/test_wp15_inventory.py",
+      "sha256": "353d2db703f2cccea7de6f6df5c1aff398f6d2d442ee8530293745c5363d798a",
+      "bytes": 12688
+    },
+    {
+      "path": "docs/pm/clinesr/wp16_validate.sh",
+      "sha256": "a6d90b70e3fed8561d8ab4e67f5ce56d368c906dddca295e28b650044c17cb13",
+      "bytes": 714
+    },
+    {
+      "path": "docs/pm/work-packages/WP-16/ADDENDUM_A_STATUS.md",
+      "sha256": "2727efbe9cf50014486e5219abbccb1714a9f5f0611d227d964002339350f5b5",
+      "bytes": 4106
+    },
+    {
+      "path": "docs/pm/work-packages/WP-16/RC1_IMPLEMENTATION.md",
+      "sha256": "aa2e542ff28104fad4f7c110c467fde8568387fb64086e68cfb3de87efd20434",
+      "bytes": 5522
+    }
+  ],
+  "validation": {
+    "source_run": 688,
+    "source_failures": 0,
+    "source_errors": 0,
+    "source_skips": 13,
+    "minimal_run": 688,
+    "minimal_failures": 0,
+    "minimal_errors": 0,
+    "minimal_skips": 19,
+    "same_input_replays": 8,
+    "original_finding_id_status_reason_retained": true,
+    "synthetic_additional_unknown": 1,
+    "target_programs_executed": 0,
+    "publication": "HELD_UNTIL_FINAL_BASELINE"
+  }
+}

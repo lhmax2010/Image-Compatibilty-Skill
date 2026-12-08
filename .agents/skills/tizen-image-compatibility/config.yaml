@@ -12,6 +12,7 @@ analysis:
   normalize_build_paths: true
   workers: 4
   timeout_seconds: 60 # Short collector operations.
+  structure_timeout_seconds: 60 # Bounded pure-byte structure parsing per object.
   extract_timeout_seconds: 3600 # SquashFS, rpm2cpio and EROFS extraction.
   rpmdb_timeout_seconds: 900 # Installed RPM database queries on the scratch copy.
   abi_timeout_seconds: 1800 # abidiff per ELF pair.
@@ -20,6 +21,10 @@ analysis:
   max_extract_bytes: 107374182400
   max_extract_files: 2000000
   input_scope: {} # Example: {baseline: {ramdisk: false, xattrs: false, hardlinks: false}}
+target:
+  page_size: null # Explicit target base page; unknown means no confirmed page-size failure.
+  glibc: null # Explicit target loader contract; namespace maxima alone are lower bounds.
+  isa: {} # Optional target profile; no hardware capability is inferred from export counts.
 tools: {} # Example: {readelf: /opt/bin/aarch64-linux-gnu-readelf, abidiff: false}
 rpm_payload:
   mode: payload # metadata omits decompression and ELF collection.

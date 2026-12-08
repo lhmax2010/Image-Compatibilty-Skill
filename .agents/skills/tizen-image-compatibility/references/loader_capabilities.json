@@ -1,0 +1,11 @@
+{
+  "schema": "tizen-loader-capabilities/1",
+  "source": "Normative maintenance design: upstream glibc DT_RELR baseline 2.36",
+  "machines": {
+    "3": {"RELR": {"minimum_glibc": "2.36"}},
+    "40": {"RELR": {"minimum_glibc": "2.36"}},
+    "62": {"RELR": {"minimum_glibc": "2.36"}},
+    "183": {"RELR": {"minimum_glibc": "2.36"}}
+  },
+  "limitations": ["Unlisted relocation types and machines remain UNKNOWN.", "Version inference cannot establish vendor backports or another loader family."]
+}
