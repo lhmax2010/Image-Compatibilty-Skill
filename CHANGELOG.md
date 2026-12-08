@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.9.0-rc1
+
+Add bounded ELF sections/segments, sectionless dynamic facts, all-machine relocation inventories, separate internal/static-container observations and conservative explicit target contracts. Preserve original findings while appending attributed structural observations. Stream detailed CSVs independently of enhanced indexing, retain full SQLite projections, bound HTML navigation and detail publication, measure collection stages, and expose additive report schema 1.4 and analysis ratios. Function/ISA, image loader/content and finding-derived device plans remain subsequent candidate scope; no target execution or final release is claimed.
+
 ## 1.8.0
 
 Seal the validated system-only release with isolated debuginfod subprocess settings and explicit feature/metadata limitations. Native system evidence is count-only; product-data VDFS and final remote publication remain gated. Compatibility grading is unchanged.

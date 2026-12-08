@@ -1,10 +1,6 @@
-# 1.8.0
+# Tizen Image Compatibility Skill v1.9.0-rc1
 
-Locally seal the accepted system-only static release. Offline tool subprocesses cannot inherit debuginfod endpoints or a shared cache. State the planned later analysis layers and Preview VDFS metadata boundaries explicitly. Publication requires separate PM push approval.
-
-# Tizen Image Compatibility Skill v1.8.0-rc4
-
-Current release family: 1.8.0. See VERSION in the Skill for the exact release identifier.
+Current release family: 1.9.0. See VERSION in the Skill for the exact release identifier.
 
 **Internal Developer Release**
 
@@ -49,3 +45,12 @@ Export-derived losses and attribute changes cannot be confirmed from an incomple
 ## 1.8.0-rc4 coverage and execution follow-up
 
 Distribute the PM-accepted R17/R18 corrections without changing compatibility findings: actual coverage reasons, unit/check reconciliation and informational unrequested RPM database absence. Matched trusted EROFS system extraction is validated on the real VD images. VDFS data extraction remains Preview and FAILED on the reported inputs; the native kit retains a separate system-only result while full assembly stays incomplete. No R16 rule or final release is included.
+
+## 1.9.0-rc1 structured static evidence
+
+Initial demo-tier collection adds bounded section/segment/dynamic and relocation records, explicit target contracts, separate internal symbols and static containers, complete compressed detail CSVs and optional hashed SQLite projection. Large HTML uses offline pages. Earlier finding identities and outcomes remain intact; new observations are attributed separately. Native scale, minimal function/ISA analysis, image-derived loader facts, full content and finding-derived authorized verification follow in later candidates. This local candidate is held until the prior final release baseline is published.
+
+## 1.8.0 final (historical scope only)
+
+Locally seal the accepted system-only static release. Offline tool subprocesses cannot inherit debuginfod endpoints or a shared cache. State the planned later analysis layers and Preview VDFS metadata boundaries explicitly. Publication requires separate PM push approval.
+

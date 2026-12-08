@@ -108,6 +108,9 @@ Run the installed unit suite and retain the skip reasons for optional toolchains
 python3 -m unittest discover -s tizen-image-compatibility/tests -v
 ```
 
+## 10. Structured static observations
+
+See [structured analysis](tizen-image-compatibility/references/structured_analysis.md). Sections, segments, dynamic tags, relocations and separate internal/container inventories have compressed detailed CSVs independently of enhanced SQLite. Unknown target contracts stay unverified; only specified, complete evidence can establish a new incompatibility. Large reports use bounded offline pages without fetching complete results JSON. Function/ISA and finding-derived device validation remain later candidate scope.
 
 ## 1.8.0 scope limitations
 
