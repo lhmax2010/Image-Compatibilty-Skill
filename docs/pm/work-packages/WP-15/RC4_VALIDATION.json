@@ -1,0 +1,127 @@
+{
+  "schema": "native-rc4-distribution-acceptance/1",
+  "accepted_baseline": "c5575f391ae634eecfa19382dbd9cbe59cfe5692",
+  "scope_commit": "1aabd6f2e5f0282a39ca03d77d953bc45ea02e5e",
+  "build_commit": "981dd457af4726ea5fc043849efca4ceb6421d57",
+  "version": "1.8.0-rc4",
+  "package": {
+    "sha256": "e0a2f9232b6e25232723909b41881cdae85a882545e1c7073906ac43347b51eb",
+    "bytes": 570717,
+    "files": 192,
+    "checksums": 191,
+    "scripts": 87,
+    "build_commit": "981dd457af4726ea5fc043849efca4ceb6421d57",
+    "builds_byte_identical": true,
+    "script_byte_equality": true,
+    "readme_and_user_guide_feature_status": true
+  },
+  "kit_sha256": "eac983ecdc97ee32f38fea15bd4e550d40a76d3ff039dec640ffc6ed482c573d",
+  "counts": {
+    "source": [
+      {
+        "run": 606,
+        "pass": 593,
+        "skip": 13,
+        "failures": 0,
+        "errors": 0,
+        "seconds": 53.224
+      }
+    ],
+    "hq1": [
+      {
+        "run": 591,
+        "pass": 578,
+        "skip": 13,
+        "failures": 0,
+        "errors": 0,
+        "seconds": 54.647
+      },
+      {
+        "run": 591,
+        "pass": 572,
+        "skip": 19,
+        "failures": 0,
+        "errors": 0,
+        "seconds": 49.772
+      }
+    ],
+    "hq2": [
+      {
+        "run": 591,
+        "pass": 578,
+        "skip": 13,
+        "failures": 0,
+        "errors": 0,
+        "seconds": 54.635
+      },
+      {
+        "run": 591,
+        "pass": 572,
+        "skip": 19,
+        "failures": 0,
+        "errors": 0,
+        "seconds": 49.67
+      }
+    ],
+    "with_real_host_llvm": [
+      {
+        "run": 591,
+        "pass": 578,
+        "skip": 13,
+        "failures": 0,
+        "errors": 0,
+        "seconds": 54.986
+      }
+    ],
+    "builder": [
+      {
+        "run": 10,
+        "pass": 10,
+        "skip": 0,
+        "failures": 0,
+        "errors": 0,
+        "seconds": 16.068
+      }
+    ]
+  },
+  "verification": {
+    "checksums": true,
+    "archive_crc": true,
+    "scripts_equal_build_commit": true,
+    "readme_and_guide_status_checked_in_archive": true,
+    "demo_scenarios": 9,
+    "markdown_clean_reports": 10,
+    "disclosure_guards": true,
+    "anchors": true,
+    "copied_source_files_unchanged": 627,
+    "older_tracked_archives_unchanged": 11,
+    "package_test_overlays": 0,
+    "compileall": true,
+    "shell_syntax": true,
+    "git_whitespace": true,
+    "target_binaries_executed": 0
+  },
+  "source_python": "3.12.3",
+  "pm_acceptance": {
+    "r17_r18": true,
+    "without_bwrap_suite_failures": 0,
+    "source": "OWNER_MESSAGE"
+  },
+  "scope": {
+    "trusted_vendor_erofs_system": "AVAILABLE_PM_NATIVE_VALIDATED",
+    "vdfs_data": "PREVIEW_NATIVE_FAILED",
+    "fallback": "INDEPENDENT_SYSTEM_ONLY_REPORT_ASSEMBLED_SCOPE_INCOMPLETE",
+    "r16": "DEFERRED_TO_FINAL_PENDING_NATIVE_DIAGNOSIS",
+    "classifier_changed": false,
+    "detectors_changed": false,
+    "wrapper_executable_logic_changed": false,
+    "final_1_8_0_authorized": false
+  },
+  "log_sha256": {
+    "source-suite.log": "17039f4308496ea01bcb0e8090d30ae51dbbfee375d741fbc5e7d0ee1d45b009",
+    "hq1.log": "20487195fd5c4a33a634c8d6cac245ddf771b67ac179059c425ef19f11979697",
+    "hq2.log": "0410437ce82a0e2fa10052ce179f384ef346e879f65af34dd5dae2cdc26e6c6c",
+    "with-tools.log": "31a191ec7a5324e178980d70eff27efdcef980230b11825c760b603902156f29",
+    "builder-tests.log": "429b84891d092e1bc85de33f6a807c74b7fe22dcc1287c5402de77f4132103b8"
+  }
+}
