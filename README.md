@@ -106,3 +106,5 @@ Batch status: exit 3 means an empty plan, blocked/failed pair, or incomplete req
 The HQ archive's internal SHA256SUMS is authoritative; obsolete root-level package inventories are retired. Personal-path publication checks are run locally with `python3 tools/check_publication.py`. Historical Git content is retained and must be protected by repository access controls.
 
 The local [structured-analysis candidate](docs/pm/hq-package/v1.9.0-rc1/) is reproducible; SHA-256 `15672c63e8baf31cbb0ebb67b1c2ebbe062ee7bcb843b052636fc144d699f598`. Its publication is held; later Tier 1 work remains in progress.
+
+The local [second analysis candidate](docs/pm/hq-package/v1.9.0-rc2/) includes image byte hashes, loader facts and bounded static function evidence. SHA-256 `30903c0fe544bd98d70589936ae18535ef7b8bf53ae5b11e575008b0a6624cd9`. Its independent installed acceptance passed; native/device acceptance and subsequent demo scope are pending. Publication remains held.

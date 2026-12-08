@@ -1,0 +1,126 @@
+{
+  "status": "PASS_LOCAL_RC2",
+  "build_commit": "cb0d492eb7096d7cc5eae83cc36ae80e4cd04c1a",
+  "archive": "tizen-image-compatibility-1.9.0-rc2.tar.gz",
+  "archive_sha256": "30903c0fe544bd98d70589936ae18535ef7b8bf53ae5b11e575008b0a6624cd9",
+  "archive_bytes": 654099,
+  "files": 226,
+  "builds_byte_identical": true,
+  "script_byte_equality": {
+    "files": 101,
+    "passed": true
+  },
+  "checksums": true,
+  "disclosure_guard": true,
+  "anchors": true,
+  "source": {
+    "run": 740,
+    "pass": 727,
+    "failures": 0,
+    "errors": 0,
+    "skips": 13,
+    "wall_seconds": 69.63,
+    "peak_rss_kib": 313200
+  },
+  "source_minimal": {
+    "run": 740,
+    "pass": 721,
+    "failures": 0,
+    "errors": 0,
+    "skips": 19,
+    "wall_seconds": 62.85,
+    "peak_rss_kib": 313800
+  },
+  "package": {
+    "run": 725,
+    "pass": 712,
+    "failures": 0,
+    "errors": 0,
+    "skips": 13
+  },
+  "package_minimal": {
+    "run": 725,
+    "pass": 706,
+    "failures": 0,
+    "errors": 0,
+    "skips": 19
+  },
+  "demos_per_build": 9,
+  "markdown_reports_clean_per_build": 10,
+  "original_record_reconciliation": {
+    "status": "PASS",
+    "replays": [
+      {
+        "case": "static",
+        "finding_count": 54,
+        "identities_status_reasons_equal": true,
+        "exit": 1
+      },
+      {
+        "case": "workflow",
+        "finding_count": 54,
+        "identities_status_reasons_equal": true,
+        "exit": 1
+      },
+      {
+        "case": "pending",
+        "finding_count": 52,
+        "identities_status_reasons_equal": true,
+        "exit": 1
+      },
+      {
+        "case": "reviewed",
+        "finding_count": 52,
+        "identities_status_reasons_equal": true,
+        "exit": 1
+      },
+      {
+        "case": "policy-report",
+        "finding_count": 45,
+        "identities_status_reasons_equal": true,
+        "exit": 0
+      },
+      {
+        "case": "resources",
+        "finding_count": 41,
+        "identities_status_reasons_equal": true,
+        "exit": 0
+      },
+      {
+        "case": "requirements",
+        "finding_count": 44,
+        "identities_status_reasons_equal": true,
+        "exit": 1
+      },
+      {
+        "case": "modules-report",
+        "finding_count": 42,
+        "identities_status_reasons_equal": true,
+        "exit": 0
+      }
+    ],
+    "same_input_original_ids_status_reasons_preserved": true,
+    "added_observations": 7,
+    "demo_scenarios_passed_each_version": 9,
+    "markdown_reports_clean_each_version": 10
+  },
+  "real_host_decoder": {
+    "scope": "FROZEN_SYNTHETIC_THUMB_BYTES_ONLY",
+    "functions": 2,
+    "decoded_bytes": 14,
+    "decode_failed_bytes": 0,
+    "unattributed_bytes": 48,
+    "status": "PARTIAL",
+    "target_executed": false
+  },
+  "target_executions": 0,
+  "publication": "HELD_UNTIL_FINAL_BASELINE",
+  "whole_demo_scope_complete": false,
+  "known_limitations": [
+    "Native whole-image scale and stage budgets are not accepted locally.",
+    "Device verification and three new scenarios remain next-candidate scope.",
+    "Image loader facts cannot establish process namespaces, credentials or HWCAP; original linking unknowns are retained.",
+    "Missing optional LLVM decoder gives NOT_EXECUTED; static observations do not establish runtime compatibility.",
+    "Earlier local candidate is retained as historical evidence; ARM completeness and page-congruence corrections are in this candidate."
+  ]
+}
