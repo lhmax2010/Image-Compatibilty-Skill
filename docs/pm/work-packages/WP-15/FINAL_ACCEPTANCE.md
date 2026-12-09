@@ -15,3 +15,9 @@ The PM accepted the native candidate as a SYSTEM_ONLY basis. The evidence below 
 This task isolates inherited debuginfod configuration and exposes the version-scoped feature limitations in all normal reports. It does not backport the later feature layers or R16 extraction policy. Existing detector grading is unchanged. Package and regression results follow after local sealing. No device contact or target execution occurred.
 
 Remote publication is HELD until the owner relays PUSH 1.8.0 APPROVED. No push, fetch, pull, rebase, tag, release or workflow operation is performed by this task.
+
+## Local sealed package
+
+Build source `ef71f7f85320048faeaf6af42aa2d51f711a264c`; archive SHA-256 `703edad20d89c532b199793cf62bcf994d6f54641866c1c1a19ca419e021ba57`, 572376 bytes. Two builds are byte-identical, with 88 scripts matching Git. Source: 608 tests / 13 skips / zero failures or errors. Each installed normal suite: 593 / 13 skips; each minimal-PATH suite: 593 / 19 skips; all executable tests pass. Each build runs the nine scenarios twice and validates ten clean Markdown surfaces. Checksums, anchors and disclosure guards pass. Detailed named skips and results are in the package ACCEPTANCE.json. Kit unchanged, SHA-256 `eac983ecdc97ee32f38fea15bd4e550d40a76d3ff039dec640ffc6ed482c573d`.
+
+Local backups were verified. Owner inputs remain untouched and untracked. No remote action, rebase or publication is performed. The separately sealed later-version candidates must be re-sealed after the future approved rebase.
