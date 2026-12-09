@@ -1,0 +1,7 @@
+# Installed same-input and historical replay acceptance
+
+The fixed fourth-candidate package replays eight existing reports through the prior and current engines. Original ID/status/reason tuples and finding histograms are identical for every replay; sixteen summary/status reads succeed. Source report file hashes remain unchanged. Ordinary report names are synthetic case labels, not native component identities.
+
+A fresh comparison of the exact existing synthetic fixture retains every original core tuple. Seven previously added ordinary UNKNOWN records now occur only in the observation sidecar, with zero extra risk findings in that fixture. DAY2_SYNTHETIC_DELTA.json gives their original IDs, synthetic object paths and new location. The removed fixture command is not an actual ELF and has no package ownership, so it is correctly an observation. Positive controls separately keep ELF/package-owned removals as risks, as well as the closed dynamic-risk sub-kinds and existing confirmed contracts.
+
+The native cheap-manifest checkpoint independently shows complete relocations on both sides (2135/2203 objects), complete structure except two genuine parse errors per side (2133/2201 complete), and complete or confirmed stripped static-symbol inventories (3 complete and 2132/2200 stripped). No stage-timeout loss remains at that checkpoint. Phase-two function coverage, final native tuples and resource measurements are separate final-delivery evidence; this document does not assume their completion.

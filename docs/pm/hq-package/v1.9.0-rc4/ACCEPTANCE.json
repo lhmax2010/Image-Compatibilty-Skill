@@ -1,0 +1,130 @@
+{
+  "version": "1.9.0-rc4",
+  "scope": "LOCAL_CODE_PACKAGE_ACCEPTED",
+  "build_commit": "50c380f74c178c3d440371c33b61d4619985b66a",
+  "archive_sha256": "5f84a15c03c83c9931c604272b5eede0eeafd198424af3b39affb3fb936e2175",
+  "archive_bytes": 716630,
+  "file_count": 250,
+  "scripts": 112,
+  "byte_identical_builds": true,
+  "source_suites": [
+    {
+      "run": 799,
+      "seconds": 64.214,
+      "skip": 13,
+      "failures": 0,
+      "errors": 0
+    },
+    {
+      "run": 799,
+      "seconds": 59.994,
+      "skip": 19,
+      "failures": 0,
+      "errors": 0
+    }
+  ],
+  "source_skips": {
+    "normal": [
+      "test_real_abidiff_embedded_and_split_layout_break (test_correctness.ExplicitToolIntegrationTests.test_real_abidiff_embedded_and_split_layout_break) ... skipped 'Set COMPAT_TEST_ABIDIFF to run real libabigail integration'",
+      "test_real_clang_ast_and_arm (test_correctness.ExplicitToolIntegrationTests.test_real_clang_ast_and_arm) ... skipped 'Set COMPAT_TEST_CLANG to run real Clang semantic/ARM integration'",
+      "test_explicit_probes_exact_matrix_ids_with_simulated_receipts (test_release_review.ReleaseReviewTests.test_explicit_probes_exact_matrix_ids_with_simulated_receipts) ... skipped 'Needs real GCC/Clang compile tools'",
+      "test_real_arm_v6_v7_and_vfp_fixtures (test_release_review.ReleaseReviewTests.test_real_arm_v6_v7_and_vfp_fixtures) ... skipped 'Needs actual Clang ARM compiler'",
+      "test_real_erofs_images_extract_and_collect_elf (test_rpm_payload.ErofsTests.test_real_erofs_images_extract_and_collect_elf) ... skipped 'Standard EROFS extraction requires local mkfs.erofs and fsck.erofs'",
+      "test_real_hard_softfp_and_soft_pcs (test_v12.TargetAbiTests.test_real_hard_softfp_and_soft_pcs) ... skipped 'Needs real Clang'",
+      "test_negative_llvm_marker_and_relocation_failure (test_wp1.WorkPackageTests.test_negative_llvm_marker_and_relocation_failure) ... skipped 'BLOCKED: missing llvm-readelf (WP1_LLVM_READELF)'",
+      "test_t01_t03_and_cli_clang_x86 (test_wp1.WorkPackageTests.test_t01_t03_and_cli_clang_x86) ... skipped 'BLOCKED: missing clang (WP1_CLANG)'",
+      "test_t01_t03_and_cli_sr_arm (test_wp1.WorkPackageTests.test_t01_t03_and_cli_sr_arm) (family='GCC') ... skipped 'BLOCKED: missing SR ARM GCC fixture wrapper (WP1_ARM_GCC)'",
+      "test_t01_t03_and_cli_sr_arm (test_wp1.WorkPackageTests.test_t01_t03_and_cli_sr_arm) (family='CLANG') ... skipped 'BLOCKED: missing SR ARM CLANG fixture wrapper (WP1_ARM_CLANG)'",
+      "test_t06_package_split_sr_arm (test_wp2.RepositoryFixtures.test_t06_package_split_sr_arm) ... skipped 'BLOCKED: missing SR ARMv7 GCC fixture wrapper'",
+      "test_t08_clang_asan_confound_and_plain_control (test_wp2.RepositoryFixtures.test_t08_clang_asan_confound_and_plain_control) ... skipped 'BLOCKED: missing Clang'",
+      "test_t08r_real_asan_and_minority_case (test_wp3.WP3Tests.test_t08r_real_asan_and_minority_case) ... skipped 'clang unavailable'"
+    ],
+    "minimal": [
+      "test_real_abidiff_embedded_and_split_layout_break (test_correctness.ExplicitToolIntegrationTests.test_real_abidiff_embedded_and_split_layout_break) ... skipped 'Set COMPAT_TEST_ABIDIFF to run real libabigail integration'",
+      "test_real_clang_ast_and_arm (test_correctness.ExplicitToolIntegrationTests.test_real_clang_ast_and_arm) ... skipped 'Set COMPAT_TEST_CLANG to run real Clang semantic/ARM integration'",
+      "test_extractor_failure_log_has_sanitized_stderr_stage_and_receipt (test_native_validation.NativeKitTests.test_extractor_failure_log_has_sanitized_stderr_stage_and_receipt) ... skipped 'Host-only kit integration needs GCC, bubblewrap and readelf'",
+      "test_outside_and_symlink_work_are_refused_before_any_output (test_native_validation.NativeKitTests.test_outside_and_symlink_work_are_refused_before_any_output) ... skipped 'Host-only kit integration needs GCC, bubblewrap and readelf'",
+      "test_real_host_extractor_kit_two_scopes_and_hash_checked_resume (test_native_validation.NativeKitTests.test_real_host_extractor_kit_two_scopes_and_hash_checked_resume) ... skipped 'Host-only kit integration needs GCC, bubblewrap and readelf'",
+      "test_real_host_vdfs_metadata_loss_preserves_listing_and_scope (test_native_validation.NativeKitTests.test_real_host_vdfs_metadata_loss_preserves_listing_and_scope) ... skipped 'Host-only kit integration needs GCC, bubblewrap and readelf'",
+      "test_two_partition_bootstrap_without_tmp_and_unavailable_reference (test_native_validation.NativeKitTests.test_two_partition_bootstrap_without_tmp_and_unavailable_reference) ... skipped 'Host-only kit integration needs GCC, bubblewrap and readelf'",
+      "test_explicit_probes_exact_matrix_ids_with_simulated_receipts (test_release_review.ReleaseReviewTests.test_explicit_probes_exact_matrix_ids_with_simulated_receipts) ... skipped 'Needs real GCC/Clang compile tools'",
+      "test_real_arm_v6_v7_and_vfp_fixtures (test_release_review.ReleaseReviewTests.test_real_arm_v6_v7_and_vfp_fixtures) ... skipped 'Needs actual Clang ARM compiler'",
+      "test_confined_extractor_command_and_evidence_with_host_tool_fixture (test_rpm_payload.ErofsTests.test_confined_extractor_command_and_evidence_with_host_tool_fixture) ... skipped 'Requires bwrap and tar for command fixture'",
+      "test_real_erofs_images_extract_and_collect_elf (test_rpm_payload.ErofsTests.test_real_erofs_images_extract_and_collect_elf) ... skipped 'Standard EROFS extraction requires local mkfs.erofs and fsck.erofs'",
+      "test_real_hard_softfp_and_soft_pcs (test_v12.TargetAbiTests.test_real_hard_softfp_and_soft_pcs) ... skipped 'Needs real Clang'",
+      "test_negative_llvm_marker_and_relocation_failure (test_wp1.WorkPackageTests.test_negative_llvm_marker_and_relocation_failure) ... skipped 'BLOCKED: missing llvm-readelf (WP1_LLVM_READELF)'",
+      "test_t01_t03_and_cli_clang_x86 (test_wp1.WorkPackageTests.test_t01_t03_and_cli_clang_x86) ... skipped 'BLOCKED: missing clang (WP1_CLANG)'",
+      "test_t01_t03_and_cli_sr_arm (test_wp1.WorkPackageTests.test_t01_t03_and_cli_sr_arm) (family='GCC') ... skipped 'BLOCKED: missing SR ARM GCC fixture wrapper (WP1_ARM_GCC)'",
+      "test_t01_t03_and_cli_sr_arm (test_wp1.WorkPackageTests.test_t01_t03_and_cli_sr_arm) (family='CLANG') ... skipped 'BLOCKED: missing SR ARM CLANG fixture wrapper (WP1_ARM_CLANG)'",
+      "test_t06_package_split_sr_arm (test_wp2.RepositoryFixtures.test_t06_package_split_sr_arm) ... skipped 'BLOCKED: missing SR ARMv7 GCC fixture wrapper'",
+      "test_t08_clang_asan_confound_and_plain_control (test_wp2.RepositoryFixtures.test_t08_clang_asan_confound_and_plain_control) ... skipped 'BLOCKED: missing Clang'",
+      "test_t08r_real_asan_and_minority_case (test_wp3.WP3Tests.test_t08r_real_asan_and_minority_case) ... skipped 'clang unavailable'"
+    ]
+  },
+  "source_unchanged": true,
+  "builds": {
+    "a": {
+      "suites": [
+        {
+          "run": 784,
+          "seconds": 64.921,
+          "skip": 13,
+          "failures": 0,
+          "errors": 0
+        },
+        {
+          "run": 784,
+          "seconds": 60.678,
+          "skip": 19,
+          "failures": 0,
+          "errors": 0
+        }
+      ],
+      "demo_invocations": 2,
+      "scenarios_each": 12,
+      "clean_markdown_surfaces_each": 16,
+      "checksums": "PASS",
+      "anchors": "PASS",
+      "guards": "PASS",
+      "script_byte_equality": "PASS",
+      "archive_sha256": "5f84a15c03c83c9931c604272b5eede0eeafd198424af3b39affb3fb936e2175"
+    },
+    "b": {
+      "suites": [
+        {
+          "run": 784,
+          "seconds": 64.168,
+          "skip": 13,
+          "failures": 0,
+          "errors": 0
+        },
+        {
+          "run": 784,
+          "seconds": 59.94,
+          "skip": 19,
+          "failures": 0,
+          "errors": 0
+        }
+      ],
+      "demo_invocations": 2,
+      "scenarios_each": 12,
+      "clean_markdown_surfaces_each": 16,
+      "checksums": "PASS",
+      "anchors": "PASS",
+      "guards": "PASS",
+      "script_byte_equality": "PASS",
+      "archive_sha256": "5f84a15c03c83c9931c604272b5eede0eeafd198424af3b39affb3fb936e2175"
+    }
+  },
+  "source_only_tests": 15,
+  "compileall": "PASS",
+  "git_diff_check": "PASS",
+  "kit_revision": 4,
+  "kit_sha256": "e6c562ca3ccbfe3d34bc54df61d9d5f7e1015a645bf8cf98c1f4a4ef3a89f879",
+  "device_contacts": 0,
+  "target_executions": 0,
+  "image_default_refinement": "NOT_EXECUTED",
+  "native_acceptance": "SEPARATE_DAY2_REPORT",
+  "formal_compatibility": "UNKNOWN",
+  "publication": "HELD"
+}

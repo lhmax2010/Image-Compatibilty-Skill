@@ -1,0 +1,57 @@
+{
+  "scope": "SYNTHETIC_SAME_INPUT_ONLY",
+  "old_additions": 7,
+  "current_additions": 0,
+  "observation_count": 7,
+  "changes": [
+    {
+      "id": "TC-1bbfc4c713609cbf",
+      "component": "/usr/share/dbus-1/interfaces/synthetic.xml",
+      "status": "UNKNOWN",
+      "reason_code": "ROOTFS_CONTENT_CHANGED",
+      "current_location": "OBSERVATION"
+    },
+    {
+      "id": "TC-1c5bfa853d2db35e",
+      "component": "/usr/lib/libsynthetic.so.1",
+      "status": "UNKNOWN",
+      "reason_code": "SECTION_LAYOUT_CHANGED",
+      "current_location": "OBSERVATION"
+    },
+    {
+      "id": "TC-23f7bfd962740552",
+      "component": "/etc/synthetic.conf",
+      "status": "UNKNOWN",
+      "reason_code": "ROOTFS_CONTENT_CHANGED",
+      "current_location": "OBSERVATION"
+    },
+    {
+      "id": "TC-4a0c08c5118cc603",
+      "component": "/usr/lib/systemd/system/synthetic.service",
+      "status": "UNKNOWN",
+      "reason_code": "ROOTFS_CONTENT_CHANGED",
+      "current_location": "OBSERVATION"
+    },
+    {
+      "id": "TC-76f86d6e83bf2928",
+      "component": "/usr/lib/libsynthetic.so.1",
+      "status": "UNKNOWN",
+      "reason_code": "ROOTFS_CONTENT_CHANGED",
+      "current_location": "OBSERVATION"
+    },
+    {
+      "id": "TC-86e08715db47e91d",
+      "component": "/usr/include/synthetic.h",
+      "status": "UNKNOWN",
+      "reason_code": "ROOTFS_CONTENT_CHANGED",
+      "current_location": "OBSERVATION"
+    },
+    {
+      "id": "TC-ec3bd83de4b51f58",
+      "component": "/usr/bin/synthetic",
+      "status": "UNKNOWN",
+      "reason_code": "ROOTFS_ENTRY_REMOVED",
+      "current_location": "OBSERVATION"
+    }
+  ]
+}
