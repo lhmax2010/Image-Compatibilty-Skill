@@ -3,7 +3,7 @@ from .sdb_protocol import SESSION,BIND
 
 ADMIT=SESSION+r'''
 arch=$1; source=$2; build=$3; loader=$4
-[ "$(uname -m)" = "$arch" ]
+printf 'KERNEL=%s\n' "$(uname -m)"
 seen=0
 for f in /etc/os-release /etc/tizen-release; do
  [ -r "$f" ] || continue
@@ -14,17 +14,18 @@ done
 [ "$seen" = 1 ]
 case "$source" in
  CPUINFO_SERIAL) value=$(awk -F: '/^Serial[[:space:]]*:/ {gsub(/[[:space:]]/,"",$2);print $2;exit}' /proc/cpuinfo);;
- MACHINE_ID) value=$(cat /etc/machine-id);;
+ MACHINE_ID) [ -r /etc/machine-id ] || { printf 'ADMISSION_REASON=MACHINE_ID_UNAVAILABLE\n'; exit 1; }; value=$(cat /etc/machine-id);;
  SDB_SERIAL) value='';;
  *) exit 1;;
 esac
 if [ "$source" != SDB_SERIAL ]; then
  [ -n "$value" ]; x=$(printf %s "$value" | sha256sum); printf 'DEVICE=%s\n' "${x%% *}"
 fi
+printf 'LOADER_ELF=%s\n' "$(od -An -v -tu1 -N20 "$loader")"
 x=$(sha256sum "$loader")
 printf 'ARCH=%s\nBUILD=%s\nLOADER=%s\n' "$arch" "$build" "${x%% *}"
 printf 'CAPS=%s\n' "$(awk '/^CapEff:/ {print $2}' /proc/self/status)"
-for tool in find stat sha256sum base64 od timeout readlink; do command -v "$tool" >/dev/null; done
+for tool in find stat sha256sum base64 od timeout readlink env; do command -v "$tool" >/dev/null; done
 '''
 
 INVENTORY=BIND+r'''
@@ -33,10 +34,10 @@ root=$(readlink -f -- "$root")
 [ -d "$root" ] || exit 0
 exec timeout -k 2 "$duration" find "$root" -xdev -type f -size "${size}c" -exec sh -c '
  for p do
-  [ -r "$p" ] && [ ! -L "$p" ] || exit 1
-  x=$(sha256sum "$p") || exit 1
-  n=$(stat -c %s "$p") || exit 1
-  q=$(printf %s "$p" | base64 -w0) || exit 1
+  [ -r "$p" ] && [ ! -L "$p" ] || { printf "UNREADABLE=1\n"; continue; }
+  x=$(sha256sum "$p") || { printf "UNREADABLE=1\n"; continue; }
+  n=$(stat -c %s "$p") || { printf "UNREADABLE=1\n"; continue; }
+  q=$(printf %s "$p" | base64 -w0) || { printf "UNREADABLE=1\n"; continue; }
   printf "ENTRY|%s|%s|%s\n" "${x%% *}" "$n" "$q"
  done
 ' sh {} +
@@ -57,7 +58,26 @@ printf 'AUXV=%s\n' "$(od -An -v -tu$width /proc/self/auxv | base64 -w0)"
 '''
 
 
+# The loader is pinned at admission. No target-selected interpreter, preload,
+# audit hook or writable working directory enters either operation.
+LOADER_LIST=BIND+r'''
+loader=$1; target=$2; duration=$3
+unset LD_PRELOAD LD_AUDIT LD_LIBRARY_PATH LD_BIND_NOW LD_WARN LD_TRACE_LOADED_OBJECTS
+cd /
+[ ! -w . ]
+exec timeout -k 2 "$duration" "$loader" --list "$target" 2>&1
+'''
+
+LOADER_RELOCATE=BIND+r'''
+loader=$1; target=$2; duration=$3
+unset LD_PRELOAD LD_AUDIT LD_LIBRARY_PATH LD_BIND_NOW LD_WARN LD_TRACE_LOADED_OBJECTS
+cd /
+[ ! -w . ]
+exec timeout -k 2 "$duration" env LD_TRACE_LOADED_OBJECTS=1 LD_BIND_NOW=1 LD_WARN=1 "$loader" "$target" 2>&1
+'''
+
+
 def name(value):
-    for key in ('ADMIT','INVENTORY','IDENTITY','CPU'):
+    for key in ('ADMIT','INVENTORY','IDENTITY','CPU','LOADER_LIST','LOADER_RELOCATE'):
         if globals()[key]==value:return key
     return 'UNRECOGNIZED'

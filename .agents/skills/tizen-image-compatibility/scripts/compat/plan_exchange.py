@@ -10,16 +10,19 @@ HASH=re.compile(r'[a-f0-9]{64}\Z')
 PLAN_ID=re.compile(r'[a-f0-9]{24}\Z')
 STATUSES={'REPRODUCED','NOT_REPRODUCED','NOT_EXECUTED','INCONCLUSIVE'}
 FEATURES={'IDIV','NEON','VFPV4','CRYPTO','CRC'}
-TYPES={'CPU_FEATURES','FILE_IDENTITY','LOADER_RESOLVE'}
-RULES={'FILE_IDENTITY_REQUIRED':'FILE_IDENTITY','UNSUPPORTED_ISA_CANDIDATE':'CPU_FEATURES','EXPORT_REMOVED':'LOADER_RESOLVE',
- 'DEFAULT_VERSION_LOOKUP_LOST':'LOADER_RESOLVE','VERSION_DEFINITION_REMOVED':'LOADER_RESOLVE',
- 'LOADER_RELOCATION_UNSUPPORTED':'LOADER_RESOLVE','LOADER_RELOCATION_CAPABILITY_UNKNOWN':'LOADER_RESOLVE',
- 'TEXTREL_ADDED':'LOADER_RESOLVE','IRELATIVE_ADDED':'LOADER_RESOLVE','COPY_RELOC_SIZE_CHANGED':'LOADER_RESOLVE',
- 'PT_LOAD_PAGE_SIZE_UNSUPPORTED':'LOADER_RESOLVE'}
+TYPES={'CPU_FEATURES','FILE_IDENTITY','LOADER_RESOLVE','LOADER_LIST','LOADER_RELOCATE'}
+RULES={'FILE_IDENTITY_REQUIRED':'FILE_IDENTITY','UNSUPPORTED_ISA_CANDIDATE':'CPU_FEATURES',
+ 'EXPORT_REMOVED':'LOADER_RELOCATE','DEFAULT_VERSION_LOOKUP_LOST':'LOADER_LIST','VERSION_DEFINITION_REMOVED':'LOADER_LIST',
+ 'LOADER_RELOCATION_UNSUPPORTED':'LOADER_RELOCATE','LOADER_RELOCATION_CAPABILITY_UNKNOWN':'LOADER_LIST',
+ 'RELR_ADDED_LOADER_CAPABILITY_UNKNOWN':'LOADER_LIST','TEXTREL_ADDED':'LOADER_RELOCATE','IRELATIVE_ADDED':'LOADER_RELOCATE',
+ 'COPY_RELOC_SIZE_CHANGED':'LOADER_RELOCATE','COPY_RELOCATION_SIZE_CHANGED':'LOADER_RELOCATE',
+ 'PT_LOAD_PAGE_SIZE_UNSUPPORTED':'LOADER_LIST'}
 ORACLES={'CPU_FEATURES':{'FEATURE_PRESENT','FEATURE_ABSENT','UNCLASSIFIED','TIMEOUT'},
  'FILE_IDENTITY':{'IDENTITY_MATCH','IDENTITY_MISMATCH','UNCLASSIFIED','TIMEOUT'},
  'LOADER_RESOLVE':{'RESOLVED_ALL','UNDEFINED_SYMBOL','VERSION_NOT_FOUND','LIB_NOT_FOUND','LOADER_REJECTED','TIMEOUT','UNCLASSIFIED'}}
-REASONS={'ADMISSION_ONLY','AUTHORIZED_OBSERVATION','AUTHORIZATION_MISSING','AUTHORIZATION_INVALID','AUTHORIZATION_EXPIRED',
+ORACLES['LOADER_LIST']={'RESOLVED_ALL','VERSION_NOT_FOUND','LIB_NOT_FOUND','TIMEOUT','UNCLASSIFIED'}
+ORACLES['LOADER_RELOCATE']=set(ORACLES['LOADER_RESOLVE'])
+REASONS={'MACHINE_ID_UNAVAILABLE','TARGET_INVENTORY_INCOMPLETE','LOADER_EVIDENCE_INCOMPLETE','ADMISSION_ONLY','AUTHORIZED_OBSERVATION','AUTHORIZATION_MISSING','AUTHORIZATION_INVALID','AUTHORIZATION_EXPIRED',
  'AUTHORIZATION_PLAN_MISMATCH','IMAGE_MISMATCH','TARGET_NOT_ON_DEVICE','TARGET_CHANGED','TARGET_CODE_NONEXECUTION_UNPROVEN',
  'REQUIRED_FEATURES_UNAVAILABLE','CPU_EVIDENCE_INCOMPLETE','TRANSPORT_TIMEOUT','TRANSPORT_ERROR','TOTAL_TIME_BUDGET',
  'TEST_TYPE_NOT_AUTHORIZED','IDENTITY_UNAVAILABLE','BASELINE_OBSERVATION_ONLY','OBSERVATION_ONLY'}
@@ -62,7 +65,8 @@ def validate_plan(p):
         require(item['target_sha256'] is None or is_hash(item['target_sha256']))
         require(item['target_size'] is None or type(item['target_size']) is int and 0<=item['target_size']<=2**50)
         require(item['side'] in ('CANDIDATE','BASELINE'))
-        require(item['test_type']==RULES[item['rule_code']])
+        require(item['test_type']==RULES[item['rule_code']] or
+                item['test_type']=='LOADER_RESOLVE' and RULES[item['rule_code']].startswith('LOADER_'))
         fields(item['expected'],('oracles','required_features'))
         for key,allowed in (('oracles',ORACLES[item['test_type']]),('required_features',FEATURES)):
             values=item['expected'][key]
@@ -125,12 +129,19 @@ def create_exchange(a,b,rows,*,created=None,report_run_id=None):
 
 def validate_results(value,plan):
     validate_plan(plan)
-    fields(value,('schema','plan_sha256','exchange_sha256','device_fingerprint_sha256','build_id_sha256','side','phase',
+    optional={'attestation','kernel_machine','unreadable_files'}
+    fields({k:v for k,v in value.items() if k not in optional},('schema','plan_sha256','exchange_sha256','device_fingerprint_sha256','build_id_sha256','side','phase',
         'evidence_source','items','totals','reason_counts','multiple_matches'))
     require(value['schema']=='device-results/1' and value['plan_sha256']==plan['plan_sha256']
             and value['exchange_sha256']==block_sha(plan))
     require(value['side'] in ('CANDIDATE','BASELINE','UNKNOWN') and value['phase'] in ('ADMIT','EXECUTE'))
     require(value['evidence_source'] in ('SYNTHETIC','SDB_OBSERVATION_UNATTESTED','NOT_CONTACTED'))
+    label=value.get('attestation','NOT_ATTESTED')
+    require(label in ('NOT_ATTESTED','SYNTHETIC_ONLY','OWNER_AUTHORIZED_UNSIGNED'))
+    if value['evidence_source']=='SYNTHETIC':require(label in ('NOT_ATTESTED','SYNTHETIC_ONLY'))
+    if label=='OWNER_AUTHORIZED_UNSIGNED':require(value['evidence_source']=='SDB_OBSERVATION_UNATTESTED')
+    require(value.get('kernel_machine','UNKNOWN') in ('armv7l','armv8l','aarch64','OTHER','UNKNOWN'))
+    require(type(value.get('unreadable_files',0)) is int and 0<=value.get('unreadable_files',0)<=2**40)
     require(all(v is None or is_hash(v) for v in (value['device_fingerprint_sha256'],value['build_id_sha256'])))
     require(type(value['multiple_matches']) is int and value['multiple_matches']>=0)
     require(isinstance(value['items'],list) and len(value['items'])<=40)
@@ -171,7 +182,10 @@ def ingest_exchange(plan,results,rows,previous=None):
         item=wanted[ref];r=records[item['plan_id']]
         require(row.get('reason_code')==item['rule_code'],'EXCHANGE_FINDING_RULE_MISMATCH')
         state=r['status'];evidence='SYNTHETIC_ONLY' if results['evidence_source']=='SYNTHETIC' else 'UNATTESTED_DEVICE_OBSERVATION'
-        # No receipt authenticates itself, and no observation changes a verdict.
+        # The explicit owner authorization is the accepted unsigned trust root.
+        # Imported JSON is not cryptographic attestation; verdicts stay unchanged.
+        if results.get('attestation')=='OWNER_AUTHORIZED_UNSIGNED' and results['evidence_source']!='SYNTHETIC':
+            evidence={'REPRODUCED':'DEVICE_REPRODUCED','NOT_REPRODUCED':'DEVICE_NOT_REPRODUCED'}.get(state,'UNATTESTED_DEVICE_OBSERVATION')
         history=list(old.get(ref,{}).get('history',[]))
         require(len(history)<100,'VERIFICATION_HISTORY_BUDGET_EXCEEDED')
         if ref in old:history.append({k:v for k,v in old[ref].items() if k!='history'})
@@ -181,6 +195,7 @@ def ingest_exchange(plan,results,rows,previous=None):
     require({r['finding_ref'] for r in findings}==set(wanted),'EXCHANGE_FINDING_NOT_FOUND')
     return {'schema':'validation-summary/1','plan_sha256':plan['plan_sha256'],'exchange_sha256':block_sha(plan),
         'results_sha256':block_sha(results),'evidence_source':results['evidence_source'],
+        'attestation':results.get('attestation','NOT_ATTESTED'),
         'findings':findings,'totals':dict(Counter(r['verification_status'] for r in findings)),
         'original_findings_unchanged':True,'formal_compatibility':'UNKNOWN'}
 
@@ -223,7 +238,7 @@ def save_validation(output,state):
     output=Path(output);write_json(output/'validation-summary.json',state)
     write_json(output/'verification-status.json',{'schema':state['schema'],'findings':state['findings']})
     text='; '.join(key+': '+str(value) for key,value in sorted(state['totals'].items())) or 'No eligible observations'
-    warning='Evidence scope: '+state['evidence_source']+'. Observation sidecar only; original static findings and compatibility verdicts are unchanged. Formal compatibility: UNKNOWN.'
+    warning='Evidence scope: '+state['evidence_source']+'; attestation: '+state.get('attestation','NOT_ATTESTED')+'. Observation sidecar only; original static findings and compatibility verdicts are unchanged. Formal compatibility: UNKNOWN.'
     (output/'summary.md').write_text('# Verification observations\n\n'+text+'\n\n'+warning+'\n')
     table=''.join('<tr>'+''.join('<td>'+html.escape(str(row.get(k,'')))+'</td>' for k in ('finding_id','static_status','verification_status','evidence_level'))+'</tr>' for row in state['findings'])
     (output/'index.html').write_text('<!doctype html><meta charset="utf-8"><title>Verification observations</title><h1>Verification observations</h1><p>'+html.escape(text)+'</p><p>'+html.escape(warning)+'</p><table><tr><th>Finding</th><th>Static status</th><th>Observation</th><th>Evidence scope</th></tr>'+table+'</table>')

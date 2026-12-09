@@ -6,8 +6,12 @@
   "build_id": "<EXACT_OWNER_APPROVED_BUILD_VALUE>",
   "plan_sha256": "<ITEM_LIST_64_HEX_DIGEST>",
   "exchange_sha256": "<COMPLETE_CANONICAL_BLOCK_64_HEX_DIGEST>",
-  "allowed_test_types": ["<OWNER_APPROVED_READ_ONLY_TYPE>"],
-  "device_root_allowlist": ["<OWNER_APPROVED_ABSOLUTE_SCAN_DIRECTORY>"],
+  "allowed_test_types": [
+    "<CPU_FEATURES_FILE_IDENTITY_LOADER_LIST_OR_LOADER_RELOCATE>"
+  ],
+  "device_root_allowlist": [
+    "<OWNER_APPROVED_ABSOLUTE_SCAN_DIRECTORY>"
+  ],
   "loader_path": "<OWNER_APPROVED_ABSOLUTE_LOADER_PATH>",
   "per_test_timeout_seconds": 10,
   "total_timeout_minutes": 30,
@@ -21,12 +25,14 @@
     "build_id": "Exact observed release value; must hash to one side of the exchange.",
     "plan_sha256": "Canonical item-list hash from the plan header.",
     "exchange_sha256": "Canonical complete plan block hash printed by export; also binds header and image pins.",
-    "allowed_test_types": "Explicit subset of CPU_FEATURES, FILE_IDENTITY, LOADER_RESOLVE; loader execution remains safety-blocked.",
+    "allowed_test_types": "Explicit subset of CPU_FEATURES, FILE_IDENTITY, LOADER_LIST, LOADER_RELOCATE. No default execution authorization.",
     "device_root_allowlist": "Only these absolute directories may be scanned; no root-wide scan.",
-    "loader_path": "Readonly loader hashing only; no direct loader invocation.",
+    "loader_path": "Image loader pinned by admission SHA256; this is the only permitted loader executable.",
     "per_test_timeout_seconds": "Positive integer, maximum sixty; remote inventory and local transport bounded.",
     "total_timeout_minutes": "Positive integer, maximum thirty; no unlimited scan.",
     "expires_utc": "Timezone-aware UTC timestamp; expired files cannot contact the device.",
-    "signed_by": "Owner role after manual approval, not a cryptographic signature. Existing conversation consent is separately mandatory."
-  }
+    "signed_by": "Owner role after manual approval, not a cryptographic signature. Existing conversation consent is separately mandatory.",
+    "allow_target_resolver_code": "LOADER_RELOCATE additionally requires true: eager relocations may execute IFUNC or IRELATIVE code. LOADER_LIST does not use eager relocation."
+  },
+  "allow_target_resolver_code": false
 }

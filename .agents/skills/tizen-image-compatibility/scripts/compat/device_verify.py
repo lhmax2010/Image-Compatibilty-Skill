@@ -1,4 +1,4 @@
-"""Owner-gated read-only evidence. No discovery, deployment, or target execution."""
+"""Owner-gated evidence: no discovery/deployment; explicit device-only loader tests."""
 import base64,datetime as dt,json,os,re,time
 from collections import Counter
 from pathlib import Path
@@ -21,7 +21,8 @@ def authorize(plan,pin,auth,now=None):
     require(isinstance(auth.get('build_id'),str) and re.fullmatch(r'[A-Za-z0-9._+-]{1,512}',auth['build_id']),'AUTHORIZATION_INVALID')
     require(auth.get('fingerprint_source','CPUINFO_SERIAL') in ('CPUINFO_SERIAL','MACHINE_ID','SDB_SERIAL'),'AUTHORIZATION_INVALID')
     allowed=auth.get('allowed_test_types')
-    require(isinstance(allowed,list) and allowed and set(allowed)<={'CPU_FEATURES','FILE_IDENTITY','LOADER_RESOLVE'},'AUTHORIZATION_INVALID')
+    require(isinstance(allowed,list) and allowed and set(allowed)<={'CPU_FEATURES','FILE_IDENTITY','LOADER_RESOLVE','LOADER_LIST','LOADER_RELOCATE'},'AUTHORIZATION_INVALID')
+    require(type(auth.get('allow_target_resolver_code',False)) is bool,'AUTHORIZATION_INVALID')
     for key,default,high in (('per_test_timeout_seconds',10,60),('total_timeout_minutes',30,30)):
         require(type(auth.get(key,default)) is int and 1<=auth.get(key,default)<=high,'AUTHORIZATION_INVALID')
     roots=auth.get('device_root_allowlist',['/usr/lib','/lib','/usr/bin','/usr/apps','/opt/usr/lib'])
@@ -44,7 +45,7 @@ def private_write(path,value):
 
 
 def classify_loader(text,returncode):
-    """Classify recorded/fake trace only; production never invokes a target loader."""
+    """Classify bounded loader output; unknown text never proves resolution."""
     if returncode in (124,137,143):return 'TIMEOUT','INCONCLUSIVE'
     lower=text.lower()
     if 'undefined symbol' in lower:return 'UNDEFINED_SYMBOL','REPRODUCED'
@@ -87,6 +88,7 @@ def run_device(plan,pin,authorization,output,*,phase,transport=None,factory=None
     value={'schema':'device-results/1','plan_sha256':plan['plan_sha256'],'exchange_sha256':block_sha(plan),
         'device_fingerprint_sha256':None,'build_id_sha256':None,'side':'UNKNOWN','phase':phase.upper(),
         'evidence_source':'NOT_CONTACTED','items':[],'totals':{},'reason_counts':{},'multiple_matches':0}
+    value.update(attestation='NOT_ATTESTED',kernel_machine='UNKNOWN',unreadable_files=0)
     start=time.monotonic();capture=0;binding=None;resolved={};reason=None
     def call(op,*args):
         nonlocal capture
@@ -99,8 +101,11 @@ def run_device(plan,pin,authorization,output,*,phase,transport=None,factory=None
             private_write(record,{'operation':wire.name(op),'exception_class':type(exc).__name__,'message':str(exc)[:3000]})
             raise
         private_write(record,{'operation':wire.name(op),'returncode':response.returncode,'text':response.text})
-        require(response.returncode==0,'TRANSPORT_TIMEOUT' if response.returncode in (124,137,143) else 'TRANSPORT_ERROR')
         fields=section_values(response.text)
+        require(fields.get('ADMISSION_REASON')!='MACHINE_ID_UNAVAILABLE','MACHINE_ID_UNAVAILABLE')
+        if op not in (wire.LOADER_LIST,wire.LOADER_RELOCATE):
+            require(response.returncode==0,'TRANSPORT_TIMEOUT' if response.returncode in (124,137,143) else 'TRANSPORT_ERROR')
+        fields['_returncode']=response.returncode
         if binding:require((fields.get('BOOT'),fields.get('UID'))==binding,'IMAGE_MISMATCH')
         return response.text,fields
     try:
@@ -108,12 +113,19 @@ def run_device(plan,pin,authorization,output,*,phase,transport=None,factory=None
         if transport is None:
             require(factory is not None,'TRANSPORT_ERROR');transport=factory(authorization,raw)
         value['evidence_source']='SYNTHETIC' if getattr(transport,'synthetic',False) else 'SDB_OBSERVATION_UNATTESTED'
+        value['attestation']='SYNTHETIC_ONLY' if getattr(transport,'synthetic',False) else 'OWNER_AUTHORIZED_UNSIGNED'
         auth=authorization;fingerprint_source=auth.get('fingerprint_source','CPUINFO_SERIAL')
         loader=auth.get('loader_path','/lib/ld-linux.so.3' if plan['target_arch']=='armv7l' else '/lib/ld-linux-aarch64.so.1')
         require(safe_path(loader),'AUTHORIZATION_INVALID')
         _,fields=call(wire.ADMIT,plan['target_arch'],fingerprint_source,auth['build_id'],loader)
         actual=digest(auth['sdb_serial'].encode()) if fingerprint_source=='SDB_SERIAL' else fields.get('DEVICE')
-        require(fields.get('ARCH')==plan['target_arch'] and fields.get('BUILD')==auth['build_id']
+        header=bytes(int(x) for x in fields.get('LOADER_ELF','').split())
+        require(len(header)==20 and header[:4]==b'\x7fELF' and header[5] in (1,2),'IMAGE_MISMATCH')
+        machine=int.from_bytes(header[18:20],'little' if header[5]==1 else 'big')
+        expected=(1,40) if plan['target_arch']=='armv7l' else (2,183)
+        require((header[4],machine)==expected,'IMAGE_MISMATCH')
+        kernel=fields.get('KERNEL','UNKNOWN');value['kernel_machine']=kernel if kernel in ('armv7l','armv8l','aarch64') else 'OTHER'
+        require(fields.get('BUILD')==auth['build_id']
             and actual==auth['device_fingerprint_sha256']
             and fields.get('LOADER')==plan['image_binding'][side.lower()+'_loader_sha256']
             and re.fullmatch(r'[1-9][0-9]*',fields.get('UID',''))
@@ -126,6 +138,8 @@ def run_device(plan,pin,authorization,output,*,phase,transport=None,factory=None
             for size in sorted(sizes):
                 text,_=call(wire.INVENTORY,*binding,root,size,auth.get('per_test_timeout_seconds',10))
                 for line in text.splitlines():
+                    if line.startswith('UNREADABLE='):
+                        require(line=='UNREADABLE=1','TRANSPORT_ERROR');value['unreadable_files']+=1;continue
                     if not line.startswith('ENTRY|'):continue
                     _,sha,number,encoded=line.split('|',3)
                     path=base64.b64decode(encoded,validate=True).decode()
@@ -147,7 +161,7 @@ def run_device(plan,pin,authorization,output,*,phase,transport=None,factory=None
                 raise ValueError('BASELINE_OBSERVATION_ONLY')
             if item['test_type'] not in authorization['allowed_test_types']:raise ValueError('TEST_TYPE_NOT_AUTHORIZED')
             path=resolved.get(item['target_sha256'])
-            if path is None:raise ValueError('TARGET_NOT_ON_DEVICE')
+            if path is None:raise ValueError('TARGET_INVENTORY_INCOMPLETE' if value['unreadable_files'] else 'TARGET_NOT_ON_DEVICE')
             if phase=='admit':raise ValueError('ADMISSION_ONLY')
             _,fields=call(wire.IDENTITY,*binding,path)
             require(fields.get('SHA')==item['target_sha256'] and fields.get('SIZE')==str(item['target_size']),'TARGET_CHANGED')
@@ -157,9 +171,17 @@ def run_device(plan,pin,authorization,output,*,phase,transport=None,factory=None
                 oracle,state=cpu_features(text,plan['target_arch'],item['expected']['required_features'])
                 why='CPU_EVIDENCE_INCOMPLETE' if state=='INCONCLUSIVE' else 'AUTHORIZED_OBSERVATION'
             else:
-                # LD_TRACE with eager relocation can execute IFUNC/IRELATIVE or
-                # audit/dependency code. No unreviewed loader is ever invoked.
-                raise ValueError('TARGET_CODE_NONEXECUTION_UNPROVEN')
+                kind=item['test_type']
+                if kind in ('LOADER_RELOCATE','LOADER_RESOLVE') and not authorization.get('allow_target_resolver_code',False):
+                    raise ValueError('TARGET_CODE_NONEXECUTION_UNPROVEN')
+                operation=wire.LOADER_LIST if kind=='LOADER_LIST' else wire.LOADER_RELOCATE
+                text,fields=call(operation,*binding,loader,path,auth.get('per_test_timeout_seconds',10))
+                # Admission fields are protocol framing, not loader observations.
+                trace='\n'.join(line for line in text.splitlines() if not line.startswith(('BOOT=','UID=')))
+                oracle,state=classify_loader(trace,fields['_returncode'])
+                from .plan_exchange import ORACLES
+                if oracle not in ORACLES[kind]:oracle,state='UNCLASSIFIED','INCONCLUSIVE'
+                why='AUTHORIZED_OBSERVATION' if state in ('REPRODUCED','NOT_REPRODUCED') else 'LOADER_EVIDENCE_INCOMPLETE'
         except (ValueError,SdbRuntimeError,OSError,KeyError,TypeError,UnicodeError) as exc:
             code=getattr(exc,'code',str(exc));why=code if code in REASONS else 'TRANSPORT_ERROR'
             if why in ('TRANSPORT_TIMEOUT','TRANSPORT_ERROR','TOTAL_TIME_BUDGET'):

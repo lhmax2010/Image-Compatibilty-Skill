@@ -226,7 +226,8 @@ class FakeTransport:
         values=['UID=1000','BOOT=12345678-1234-1234-1234-123456789abc']
         if operation==wire.ADMIT:
             values+=['ARCH='+self.arch,'BUILD='+('wrong-build' if self.mode=='image' else 'synthetic-build'),
-                     'DEVICE='+self.fingerprint,'LOADER='+('b'*64),'CAPS=0000000000000000']
+                     'DEVICE='+self.fingerprint,'LOADER='+('b'*64),'CAPS=0000000000000000',
+                     'KERNEL='+self.arch,'LOADER_ELF='+' '.join(str(x) for x in (b'\x7fELF'+bytes([1 if self.arch=='armv7l' else 2,1])+bytes(12)+bytes([40 if self.arch=='armv7l' else 183,0])))]
         elif operation==wire.INVENTORY:
             if self.mode!='missing':
                 paths=['/usr/bin/fixture','/usr/bin/second'] if self.mode=='duplicate' else ['/usr/bin/fixture']
