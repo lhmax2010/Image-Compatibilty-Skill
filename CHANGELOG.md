@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.8.0
+
+Seal the validated system-only release with isolated debuginfod subprocess settings and explicit feature/metadata limitations. Native system evidence is count-only; product-data VDFS and final remote publication remain gated. Compatibility grading is unchanged.
+
 ## 1.8.0-rc4
 
 Package the PM-accepted R17/R18 fixes: report actual unknown coverage reasons, reserve export-inventory guard counts for guarded observations, retain unit-level causes, and classify proved unrequested rootfs RPM database absence as informational. Keep actual database queries and failure gates. Document real validated trusted EROFS system extraction separately from Preview VDFS; retain system-only scope on required partition failure. R16 and final 1.8.0 remain pending.

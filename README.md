@@ -2,7 +2,7 @@
 
 Internal Developer Release for Linux. Compare the public interfaces required by applications built for a baseline Tizen image against a candidate image. The default Python CLI runs offline and records findings, coverage and reviewable evidence. The same directory works as an Agent Skill in Cline.
 
-Current `main` development candidate is v1.8.0-rc4; final 1.8.0 awaits PM authorization. The [rc4 candidate archive and checksum](docs/pm/hq-package/v1.8.0-rc4/) are available for native validation; SHA-256 `e0a2f9232b6e25232723909b41881cdae85a882545e1c7073906ac43347b51eb`. Prior candidate archives remain unchanged. Accepted v1.7.0 remains the fallback; its [HQ archive and checksum](docs/pm/hq-package/v1.7.0/) retain SHA-256 `8fcabdbab18a069ac348a5c537fb97775837ee47fc5678a0f19ae0f4379be61e`.
+Current local release is v1.8.0. The final package is being sealed under [HQ archive and checksum](docs/pm/hq-package/v1.8.0/). Publication is held pending explicit PM push approval. Earlier candidate archives remain unchanged.
 
 ## Test scope and owner review
 
@@ -31,7 +31,7 @@ Recommend `llvm-cxxfilt` for current constrained-template encodings. Discovery p
 
 ## Start here
 
-1. Get the [v1.7.0 archive and checksum](docs/pm/hq-package/v1.7.0/). Verify SHA-256 `8fcabdbab18a069ac348a5c537fb97775837ee47fc5678a0f19ae0f4379be61e` against `SHA256SUMS`, then extract the complete `tizen-image-compatibility` directory.
+1. Get the [v1.8.0 archive and checksum](docs/pm/hq-package/v1.8.0/). Verify the archive against its accompanying `SHA256SUMS`, then extract the complete `tizen-image-compatibility` directory. Remote publication remains gated separately.
 2. Use the [Quick Start](QUICK_START.md) for your first static comparison. Python 3.10+ on Linux is required. Use Linux, WSL or a remote Linux shell with Cline.
 3. Use the [User Guide](USER_GUIDE.md) for project/user Cline installation, report navigation, SDKs and authorized Runtime. See the [release notes](RELEASE_NOTES.md) and [verification record](RELEASE_ACCEPTANCE.md).
 
@@ -96,3 +96,10 @@ Configuration uses the `snapshot` section, including `allowed_hosts`, request an
 Batch status: exit 3 means an empty plan, blocked/failed pair, or incomplete requested work/report; otherwise exit 1 means an INCOMPATIBLE observation, and exit 0 means no such observation. Unpaired snapshot profiles count as incomplete. Use --profiles to select only pairable profiles when appropriate. STATIC_REPORT completion does not require unconfigured Runtime, loader or SDK work; these checks are listed as NOT_REQUESTED, while broad compatibility coverage can remain partial. Explicit strict and minimum-coverage requirements still apply.
 
 The HQ archive's internal SHA256SUMS is authoritative; obsolete root-level package inventories are retired. Personal-path publication checks are run locally with `python3 tools/check_publication.py`. Historical Git content is retained and must be protected by repository access controls.
+
+
+## 1.8.0 scope limitations
+
+Code generation / disassembly analysis (C12), relocation-type loader-capability checks, segment/RELRO/section structure comparison, image loader-profile use and device-targeted verification are **not implemented in 1.8.0**. They are planned for 1.9.0.
+
+The VD `/opt` VDFS trusted extractor remains **Preview**. Native extraction fails during extended-attribute restoration: per side 11,760 `security.SMACK64` EPERM errors and one `system.*` EINVAL. Version-probe exit 122 is informational. SYSTEM_PRODUCT_DATA is NOT_EXECUTED; the validated VD scope is SYSTEM_ONLY. Security-label and ACL fidelity are not established.

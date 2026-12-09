@@ -1,3 +1,7 @@
+# 1.8.0
+
+Locally seal the accepted system-only static release. Offline tool subprocesses cannot inherit debuginfod endpoints or a shared cache. State the planned later analysis layers and Preview VDFS metadata boundaries explicitly. Publication requires separate PM push approval.
+
 # Tizen Image Compatibility Skill v1.8.0-rc4
 
 Current release family: 1.8.0. See VERSION in the Skill for the exact release identifier.

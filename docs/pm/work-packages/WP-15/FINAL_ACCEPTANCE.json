@@ -1,0 +1,58 @@
+{
+  "scope": "SYSTEM_ONLY",
+  "evidence_source": "PM_RELAYED_NATIVE_COUNTS_NOT_LOCAL_RERUN",
+  "source_candidate_commit": "6c17cc4ec7d2578a37722e8c72fc0aa805020d85",
+  "system_extraction": {
+    "baseline_files": 81327,
+    "candidate_files": 81317,
+    "status": "EXTRACTED"
+  },
+  "incompatible": {
+    "total": 5227,
+    "EXPORT_REMOVED": 4122,
+    "DEFAULT_VERSION_LOOKUP_LOST": 1104,
+    "VERSION_DEFINITION_REMOVED": 1
+  },
+  "failed_requirements": 0,
+  "unique_content_export_coverage_percent": {
+    "baseline": 100.0,
+    "candidate": 100.0
+  },
+  "reference_attribution": {
+    "status": "VERIFIED",
+    "no_longer_incompatible": 96,
+    "new": 0
+  },
+  "r17": {
+    "guarded_export_incomplete_lines": 0,
+    "incomplete_dimensions_with_counted_reasons": 17
+  },
+  "r18": {
+    "missing_rpm_database": "INFORMATIONAL_ONLY",
+    "execution": "COMPLETE"
+  },
+  "validator": {
+    "exit": 3,
+    "end_state": "PARTIAL",
+    "reason_code": "ROOTFS_INCOMPLETE",
+    "SYSTEM_PRODUCT_DATA": "NOT_EXECUTED"
+  },
+  "wall_seconds": 899,
+  "peak_rss_gib": 5.4,
+  "validation_summary_sha256": "377968c759bb05bef76f2850cdffdea501b849828cd413ecd4129dc79fc717da",
+  "requirements": {
+    "old_checked": 571639,
+    "old_unknown": 15924,
+    "current_checked": 583953,
+    "current_unknown": 16412,
+    "difference_attribution": "PM_READ_ONLY_CHECK_PENDING"
+  },
+  "vdfs_per_side": {
+    "security_xattr_eperm": 11760,
+    "system_xattr_einval": 1,
+    "version_probe_exit": 122,
+    "status": "PREVIEW"
+  },
+  "publication": "HELD_PENDING_PUSH_1_8_0_APPROVED",
+  "target_executions_this_task": 0
+}

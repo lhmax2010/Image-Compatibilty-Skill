@@ -3,7 +3,7 @@ name: tizen-image-compatibility
 description: Compare two local Tizen root filesystems, flashing images, RPM repositories or existing manifests for ELF exports, ABI changes and package risks. Summarize evidence and verification gaps without running image binaries.
 ---
 
-# Tizen Image Compatibility v1.8.0-rc4
+# Tizen Image Compatibility v1.8.0
 
 Resolve scripts relative to this file. The baseline is the existing build and the candidate is the proposed build. Ask only for missing input locations or the direction if unclear.
 
@@ -54,3 +54,10 @@ Snapshot CLI examples, after setting OLD and NEW to explicitly supplied snapshot
     python3 "$SKILL/scripts/compat_workflow.py" plan --baseline-snapshot "$OLD" --work snapshot-inventory
     python3 "$SKILL/scripts/compat_workflow.py" plan --baseline-snapshot "$OLD" --candidate-snapshot "$NEW" --work snapshot-work
     python3 "$SKILL/scripts/compat_workflow.py" batch --baseline-snapshot "$OLD" --candidate-snapshot "$NEW" --work snapshot-work --resume
+
+
+## 1.8.0 scope limitations
+
+Code generation / disassembly analysis (C12), relocation-type loader-capability checks, segment/RELRO/section structure comparison, image loader-profile use and device-targeted verification are **not implemented in 1.8.0**. They are planned for 1.9.0.
+
+The VD `/opt` VDFS trusted extractor remains **Preview**. Native extraction fails during extended-attribute restoration: per side 11,760 `security.SMACK64` EPERM errors and one `system.*` EINVAL. Version-probe exit 122 is informational. SYSTEM_PRODUCT_DATA is NOT_EXECUTED; the validated VD scope is SYSTEM_ONLY. Security-label and ACL fidelity are not established.

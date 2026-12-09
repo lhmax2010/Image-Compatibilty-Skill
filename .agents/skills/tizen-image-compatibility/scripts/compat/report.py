@@ -1,6 +1,7 @@
 """Machine-readable and escaped, self-contained human reports."""
 from __future__ import annotations
 
+from .release_limits import declarations as release_declarations
 from collections import Counter
 from itertools import islice
 import csv
@@ -170,7 +171,7 @@ def build_results(a: dict[str, Any], b: dict[str, Any], findings: list[dict[str,
             'failed_tests': test_counts['INCOMPATIBLE'], 'unknown_tests': test_counts['UNKNOWN']},
         'dimensions': {d: dict(Counter(f['status'] for f in findings if f['dimension'] == d)) for d in DIMENSIONS},
         'findings': findings, 'tests': tests, 'matrix': matrix,
-        'limitations': a['limitations'] + b['limitations'],
+        'limitations': a['limitations'] + b['limitations'] + release_declarations(),
         'excluded_dimensions': sorted(set(DIMENSIONS) - set(config['analysis']['modes'])),
         'normalized_differences': [f['id'] for f in findings if f['status'] == 'COMPATIBLE'],
         'missing_interfaces': [f['id'] for f in findings if f['candidate'] is None and f['baseline'] is not None],
