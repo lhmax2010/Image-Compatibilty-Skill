@@ -42,11 +42,11 @@ class MatrixTests(unittest.TestCase):
                'C04-02','C04-03','C04-04','C05-04','C05-05','C07-01','C07-03','C07-05','C07-06','C07-07',
                'C08-01','C08-07','C09-04','C09-05','C09-06','C11-06','C12-04','C12-05','C12-06',
                'C14-01','C14-06','C15-05','X01-01','X01-02','X01-03','X01-06','X02-03','X02-05')
-        implemented={'X01-01','X01-02','X01-03','C02-01','C02-04','C09-04'}
+        implemented={'X01-01','X01-02','X01-03','C02-01','C02-04','C09-04','C12-04','C12-05','C12-06'}
         for ident in tier2:
             if ident in implemented:
                 self.assertIn('| PARTIAL |',rows[ident],ident)
-                self.assertIn('tests/test_wp17_groups.py' if ident.startswith('X01-') else 'tests/test_wp17_packages.py',rows[ident],ident)
+                self.assertIn('tests/test_wp17_groups.py' if ident.startswith('X01-') else 'tests/test_wp17_functions.py' if ident.startswith('C12-') else 'tests/test_wp17_packages.py',rows[ident],ident)
             else:self.assertIn('DEFERRED_POST_DEMO',rows[ident],ident)
         for ident in ('C15-01','C15-03','C15-04','C15-07','C15-08','C15-09','X02-06'):
             self.assertIn('tests/test_plan_exchange.py',rows[ident])

@@ -13,7 +13,7 @@ TABLES={'structure':(('sections','sections'),('segments','program_headers'),('dy
         'relocations':(('relocations','records'),),'symtab':(('internal-symbols','symbols'),),
         'build_evidence':(('build-evidence','records'),),
         'loader_profile':(('loader-cache','cache.entries'),('loader-config','config.files')),
-        'functions':(('functions','functions'),('function-ranges','ranges'),('isa-observations','feature_observations')),
+        'functions':(('functions','functions'),('function-ranges','ranges'),('isa-observations','feature_observations'),('function-statistics','function_statistics'),('same-address-alias-groups','same_address_alias_groups')),
         'rootfs_content':(('rootfs-files','records'),)}
 COLUMNS=('side','scope','object_path','package_id','source_sha256','detail_file','collection_status','index','record')
 

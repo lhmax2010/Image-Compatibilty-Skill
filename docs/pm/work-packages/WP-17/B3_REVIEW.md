@@ -1,0 +1,11 @@
+# Bounded per-function code-generation observations
+
+The existing disassembler stream is reused: no second decoder pass is introduced. Per object, at most 10,000 function records and 10,000 instruction observations are retained. Unmeasured functions and instructions are counted. Statistics cover lexical mnemonic classes with an explicit OTHER bucket; this is not a complete ISA semantics engine. Clone/outline suffixes and same-address alias groups are hints only, and cannot prove optimizer decisions or identical-code folding.
+
+Stack-protector-reference comparisons require complete one-to-one observed bodies on both sides. Missing or budget-truncated bodies never prove reference absence. An observed change is UNKNOWN/LOW, not evidence of missing protection or exploitability. Configured unsupported instruction classes are additional function-scoped UNKNOWN/LOW candidates. Existing decode counts, findings and grading rules are unchanged. The original 1800-second stage budget and all resource/durability guards are retained.
+
+Red controls failed before implementation. Five new tests cover aliases, suffixes, ARM-shaped decode text, per-function/per-instruction bounds, partial/overlapping bodies, byte accounting and reference comparisons. Full isolated suite: 858 run, 844 pass, 14 skips, zero failures/errors. The optional PATH-based ARM/Thumb integration test is explicitly skipped when Clang/LLVM tools are absent.
+
+Separately, the already verified SDK host compiler and decoder ran real synthetic ARM and Thumb assembly fixtures: two host compilation operations and two real host decode operations, both complete; no target execution, and compiled fixture bytes remained unchanged. The approved read-only SDK projection was required; the ordinary script-wrapper configuration was correctly rejected by the host-ELF tool gate and is not counted as execution evidence.
+
+A new same-input full SR timing comparison is queued after the frozen-engine Track A run. Its required maximum five-percent wall-time change is NOT_VERIFIED until both receipts are independently compared. No SR wall-time pass is inferred from synthetic fixtures. Original saved reports are read-only and all detailed output remains private. This implementation is development-only and is neither packaged nor pushed.

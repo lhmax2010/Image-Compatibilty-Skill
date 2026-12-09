@@ -89,9 +89,10 @@ def instruction_features(mnemonic,operands):
 
 class DisassemblySink:
     """Capture only hashes, counts and bounded candidate rows, not disassembly."""
-    def __init__(self,ranges,profile,*,line_limit=65536,candidate_limit=10000):
+    def __init__(self,ranges,profile,*,line_limit=65536,candidate_limit=10000,function_observer=None):
         self.ranges=sorted(ranges,key=lambda row:row['start']);self.starts=[r['start'] for r in self.ranges]
         self.profile=profile;self.line_limit=line_limit;self.candidate_limit=candidate_limit
+        self.function_observer=function_observer if function_observer is not None and function_observer.remaining else None
         self.pending=b'';self.discard=False;self.size=0;self.sha=hashlib.sha256()
         self.counts=Counter();self.candidates=[];self.feature_observations=[];self.reason_codes=set();self.last={}
 
@@ -147,8 +148,12 @@ class DisassemblySink:
         unknown=mnemonic.startswith(('<unknown>','.word','.short','.byte','.inst'))
         self.counts['decode_failed_bytes' if unknown else 'decoded_bytes']+=width
         self.counts['instructions']+=1
+        features=[] if unknown else instruction_features(mnemonic,operands)
+        if self.function_observer is not None:
+            self.function_observer.feed(interval.get('section'),address,width,mnemonic,operands,not unknown,features)
+            if not self.function_observer.remaining:self.function_observer=None
         if unknown:self.reason_codes.add('CODEGEN_DECODE_FAILED');return
-        for feature in instruction_features(mnemonic,operands):
+        for feature in features:
             if len(self.feature_observations)<self.candidate_limit:
                 self.feature_observations.append({'address':address,'feature':feature,'mnemonic':mnemonic})
             else:self.reason_codes.add('CODEGEN_FEATURE_LIMIT')
@@ -294,6 +299,8 @@ def _collect_functions(path,obj,tools,*,debug=None):
     if value['counts']['exec_bytes']>settings['max_text_bytes_per_object']:
         reasons.add('CODEGEN_BUDGET_EXCEEDED');ranges=[]
     else:ranges=value['ranges']
+    from .function_observations import Observer
+    function_observer=Observer(value['functions'])
     sections={str(s['index']):s['name'] for s in geometry.get('sections',[])}
     for index,interval in enumerate(ranges):
         from .analysis_budget import gate,remaining as stage_remaining
@@ -314,7 +321,7 @@ def _collect_functions(path,obj,tools,*,debug=None):
         if interval['mode'] in ('ARM','THUMB'):argv+=['--mcpu=cortex-a53','--mattr=+crypto,+crc']
         elif interval['mode']=='AARCH64':argv+=['--mattr=+crypto,+crc']
         if interval['section'] in sections:argv.append('--section='+sections[interval['section']])
-        argv.append(str(path));sink=DisassemblySink([interval],{})
+        argv.append(str(path));sink=DisassemblySink([interval],{},function_observer=function_observer)
         reply=stream_disassembly(tools,argv,sink,timeout=remaining,limit=budget)
         counter.update(sink.counts);counter['stdout_bytes']+=reply['stdout_bytes']
         reasons.update(sink.reason_codes)
@@ -335,6 +342,7 @@ def _collect_functions(path,obj,tools,*,debug=None):
         'feature_observations':observations,'machine':geometry['header']['machine'],
         'decoder_profile_scope':'DECODING_ONLY_NOT_TARGET_CAPABILITY',
         'evidence':sorted({r['stderr_evidence'] for r in runs}|set((debug or {}).get('evidence',[])))}
+    detail.update(function_observer.finish(decoder_complete=bool(runs) and all(r['returncode']==0 and not r.get('error') and not r.get('stderr_bytes') for r in runs),total_instructions=counts['instructions']))
     ref=publish(tools,'functions',detail)
     summary={key:detail[key] for key in ('status','reason_codes','counts')}
     summary.update(detail_file=ref,tool=tool)
@@ -360,13 +368,14 @@ def function_pairs(a,b,output,repository=None):
     from .resources import paired_objects
     from .symtab import clone_base
     for component,left,right in paired_objects(a,b,repository):
-        maps=[]
+        maps=[];statistics=[]
         for obj in (left,right):
             grouped=defaultdict(list);ref=(obj or {}).get('functions',{}).get('detail_file')
             detail=read_detail(output,ref) if ref else {}
             for row in detail.get('functions',[]):
                 if row.get('name'):grouped[clone_base(row['name'])].append(row)
             maps.append(grouped)
+            statistics.append({name:row for row in detail.get('function_statistics',[]) for name in row['names']})
         for key in sorted(maps[0].keys()|maps[1].keys()):
             before,after=(table.get(key,[]) for table in maps)
             match=('UNMATCHED' if not before or not after else 'MATCHED' if len(before)==len(after)==1 else
@@ -374,7 +383,9 @@ def function_pairs(a,b,output,repository=None):
             yield {'component':component,'function_key':key,'match':match,'baseline':before,'candidate':after,
                    'size_delta':after[0]['size']-before[0]['size'] if match=='MATCHED' else None,
                    'baseline_detail':(left or {}).get('functions',{}).get('detail_file'),
-                   'candidate_detail':(right or {}).get('functions',{}).get('detail_file')}
+                   'candidate_detail':(right or {}).get('functions',{}).get('detail_file'),
+                   'baseline_statistics':statistics[0].get(before[0]['name']) if len(before)==1 else None,
+                   'candidate_statistics':statistics[1].get(after[0]['name']) if len(after)==1 else None}
 
 
 def compare_codegen(a,b,config,output,repository=None):
@@ -387,7 +398,7 @@ def compare_codegen(a,b,config,output,repository=None):
             for side in ('baseline','candidate'):
                 if pair.get(side+'_object'):ownership[side,pair[side+'_object']]=(pair['component'],owners)
     for side,manifest in (('baseline',a),('candidate',b)):
-        counts=Counter();states=Counter();reasons=Counter();sources=Counter();fixtures=0;features=Counter()
+        counts=Counter();states=Counter();reasons=Counter();sources=Counter();fixtures=0;features=Counter();extensions=Counter();instruction_classes=Counter();clone_tags=Counter()
         for obj in manifest.get('elf_objects',[]):
             observation=obj.get('functions',{});states[observation.get('status','NOT_EXECUTED')]+=1
             fixtures+=observation.get('source')=='REVIEWED_SYNTHETIC_DECODER_FIXTURE'
@@ -396,6 +407,13 @@ def compare_codegen(a,b,config,output,repository=None):
             reasons.update(observation.get('reason_codes',[]))
             if not observation.get('detail_file'):continue
             detail=read_detail(output,observation['detail_file'])
+            extensions['measured_functions']+=len(detail.get('function_statistics',[]))
+            extensions['deferred_functions']+=detail.get('deferred_functions',0)
+            extensions['deferred_instructions']+=detail.get('deferred_instructions',0)
+            extensions['same_address_alias_groups']+=len(detail.get('same_address_alias_groups',[]))
+            for stat in detail.get('function_statistics',[]):
+                instruction_classes.update(stat['instruction_classes'])
+                for labels in stat['clone_tags'].values():clone_tags.update(labels)
             if detail.get('machine') not in (40,183):continue
             for item in detail.get('feature_observations',[]):
                 features[item['feature']]+=1
@@ -412,10 +430,21 @@ def compare_codegen(a,b,config,output,repository=None):
                            analysis_details=[{'detail_file':observation['detail_file'],'source_sha256':obj.get('sha256')}])
                 if repository:row['package_ids']=owners
                 findings.append(row)
-        summary[side]={'by_status':dict(states),'counts':dict(counts)|{'by_source':dict(sources)},
+        summary[side]={'instruction_observations':dict(extensions)|{'instruction_classes':dict(instruction_classes),'clone_tags':dict(clone_tags)},'by_status':dict(states),'counts':dict(counts)|{'by_source':dict(sources)},
                        'by_reason':dict(reasons),'synthetic_fixture_objects':fixtures,'observed_features':dict(features)}
     summary['isa_candidates']=len(findings)
-    matches=Counter(row['match'] for row in function_pairs(a,b,output,repository))
+    from .function_observations import risk
+    matches=Counter();extension_risks=[];risk_deferred=0
+    for pair in function_pairs(a,b,output,repository):
+        matches[pair['match']]+=1
+        if item:=risk(pair['function_key'],pair.get('baseline_statistics') or {},pair.get('candidate_statistics') or {}):
+            if len(extension_risks)<10000:extension_risks.append(item|{'component':pair['component']})
+            else:risk_deferred+=1
+        for feature,count in (pair.get('candidate_statistics') or {}).get('features',{}).items():
+            if profile['features'].get(feature) is False:
+                if len(extension_risks)<10000:extension_risks.append(dict(component=pair['component'],function=pair['function_key'],feature=feature,instructions=count,status='UNKNOWN',severity='LOW',reason_code='FUNCTION_ISA_PROFILE_CANDIDATE',limitation='Static instruction occurrence; reachability and target behavior are not verified.'))
+                else:risk_deferred+=1
+    summary['function_observations']={'risk_candidates':extension_risks,'deferred_risk_records':risk_deferred,'scope':'UNKNOWN_LOW_OBSERVATIONS_ONLY','budget_seconds_unchanged':config['codegen']['budget_seconds']}
     observed=[obj.get('functions',{}) for obj in a.get('elf_objects',[])]
     known=all(type(row.get('counts',{}).get('functions')) is int for row in observed)
     measured=summary['baseline']['counts'].get('functions',0);defined=measured if known else None;attempted=matches['MATCHED']

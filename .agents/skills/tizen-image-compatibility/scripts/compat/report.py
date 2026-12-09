@@ -239,6 +239,8 @@ def generate(output: Path, a: dict[str, Any], b: dict[str, Any], results: dict[s
     review_groups = weak_review.export(output, results['findings'], tools, write_csv=report['csv'], predecoded=True)
     review_classes = Counter(row['cxx_class'] for rows in review_groups.values() for row in rows)
     review_libraries = sorted(review_groups, key=lambda key: (review_groups[key][0].get('priority_tier',3),-len(review_groups[key]),key))
+    if report['csv'] and results.get('functions',{}).get('function_observations'):
+        csv_rows(output/'function-risk-observations.csv',('component','function','feature','instructions','reason_code','status','severity','limitation'),results['functions']['function_observations']['risk_candidates'])
     from . import package_attribution
     package_attribution.enrich(results,a,b)
     if report['csv']:
