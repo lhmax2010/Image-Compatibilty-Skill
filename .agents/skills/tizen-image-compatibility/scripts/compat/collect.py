@@ -24,7 +24,7 @@ RUNTIMES = re.compile(r'lib(c\+\+|stdc\+\+|gcc|clang_rt|unwind|omp|gomp|atomic|a
 HARDWARE = re.compile(r'(lib(EGL|GLES|GL\.|vulkan|drm|wayland|asound|avcodec|avformat|swscale|v4l|va\.)|gstreamer|camera|/dri/|/vulkan/|/alsa/)')
 NETWORK = re.compile(r'(lib(ssl|crypto|gnutls|nss|curl|nghttp2)|/ssl/|/NetworkManager/|/connman/|/resolv\.conf$|/hosts$|/bluetooth/|/systemd/network/|/include/(net|netinet|arpa)/)')
 SECURITY = re.compile(r'(selinux|smack|apparmor|seccomp|/security/|/polkit|/sudoers|/passwd$|/group$|/dbus-1/system.d/)')
-CACHE_REVISION = 5
+CACHE_REVISION = 6
 MAX_CACHE_OBJECT_BYTES = 128 * 1024 * 1024
 
 
@@ -255,8 +255,8 @@ def collect(image: Image, name: str, label: str, mode: str, tools: Tools,
     def collect_content(path, virtual, before, content_sha256):
         cap = tools.config['analysis']['max_readelf_bytes']
         from .codegen import llvm_tool
-        decoder=llvm_tool(tools) if mode!='quick' and tools.config['codegen']['enabled'] else None
-        key = digest(canonical([VERSION, CACHE_REVISION, ELF_INVENTORY_REVISION, cap, mode, virtual, content_sha256,
+        decoder=llvm_tool(tools) if mode!='quick' and tools.config['codegen']['enabled'] and not getattr(tools,'defer_codegen',False) else None
+        key = digest(canonical([VERSION, CACHE_REVISION, ELF_INVENTORY_REVISION, cap, mode, virtual, content_sha256,getattr(tools,'defer_codegen',False),
                                 tools.config.get('target',{}).get('page_size'),tools.config['analysis']['stage_timeout_seconds'],tools.config['analysis']['max_rss_bytes'],tools.config['analysis']['structure_timeout_seconds'],tools.config['analysis']['max_text_bytes'],
                                 tools.config['codegen'],decoder,
                                 tools.versions.get('readelf'), tools.versions.get('nm')]).encode())
@@ -348,7 +348,7 @@ def collect(image: Image, name: str, label: str, mode: str, tools: Tools,
         if RUNTIMES.search(Path(obj['path']).name):
             m['runtime_libraries'].append({'path': obj['path'], 'soname': obj.get('soname')})
     m['image']['architecture'] = sorted({obj.get('machine', str(obj.get('machine_id', 'unknown'))) for obj in m['elf_objects']})
-    if mode!='quick':
+    if mode!='quick' and not getattr(tools,'defer_codegen',False):
         from .codegen import augment_debug
         augment_debug(image,m,tools,label)
     release = image.resolve('/etc/os-release')

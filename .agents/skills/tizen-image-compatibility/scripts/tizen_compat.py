@@ -226,8 +226,12 @@ def main(argv: list[str] | None = None) -> int:
                             runtime_source = identity(image.source, config)['sha256']
                         if runtime_source != sdk_sources[label]:
                             raise InputError(f'ROOTSTRAP_SOURCE_MISMATCH: {label} Rootstrap belongs to a different source image')
-                a, b = (collect(image, config['comparison'][label + '_name'], label, args.mode, tools, workspace, args.cache)
-                        for image, label in zip(roots, ('baseline', 'candidate')))
+                from compat.analysis_budget import phase
+                tools.defer_codegen=True
+                with phase(tools,'PHASE1_CHEAP'):
+                    a, b = (collect(image, config['comparison'][label + '_name'], label, args.mode, tools, workspace, args.cache)
+                            for image, label in zip(roots, ('baseline', 'candidate')))
+                tools.defer_codegen=False
                 if fallback_reason:
                     for manifest in (a,b):
                         manifest['image']['fallback_reason'] = fallback_reason
@@ -304,6 +308,10 @@ def main(argv: list[str] | None = None) -> int:
             from compat.rootfs_content import compare_manifests as compare_content_manifests
             content_observations,content_findings=compare_content_manifests(a,b,output)
             new_observations.extend(content_findings)
+            if roots and not args.baseline_manifest:
+                from compat.analysis_pipeline import run_codegen_phase,priority_paths
+                run_codegen_phase((a,b),roots,tools,args.mode,priorities=priority_paths(findings+new_observations))
+                checkpoint_manifests=save_manifests(output,a,b,artifacts=tools.artifact_integrity)
             from compat.codegen import compare_codegen
             function_observations,function_findings=compare_codegen(a,b,config,output,repo)
             new_observations.extend(function_findings)
@@ -352,6 +360,7 @@ def main(argv: list[str] | None = None) -> int:
                 sources[side] = {'kind':kind,'sha256':hash_file(path)}
             result['provenance'] = provenance(started,sources,config,tools)
             result['measurements']=getattr(tools,'image_measurements',{})
+            result['analysis_phases']=getattr(tools,'phase_measurements',{})
             from compat.analysis_detail import stage_measurements
             if metric:=stage_measurements(tools).get('verification_plans'):
                 result['measurements']['postprocessing']={'verification_plans':metric}

@@ -649,12 +649,14 @@ def collect_elf(path: Path, virtual: str, tools: Tools, mode: str, *, bounded=Fa
     from .symtab import collect_symtab
     # New internal-symbol evidence is not added to the historical ABI evidence
     # list: doing so would change otherwise unchanged Finding identities.
-    obj['symtab']=collect_symtab(path,tools)
+    obj['symtab']=collect_symtab(path,tools,obj['structure'])
     from .relocations import collect_relocations
     obj['relocations']=collect_relocations(path,tools,obj['structure'],reply=relocations if tool else None)
     from .build_evidence import collect_object
     obj['build_evidence']=collect_object(path,tools,obj)
-    if mode!='quick':
+    if getattr(tools,'defer_codegen',False) and mode!='quick' and tools.config['codegen']['enabled']:
+        obj['functions']={'status':'NOT_EXECUTED','reason_codes':['CODEGEN_PHASE_PENDING'],'counts':{}}
+    elif mode!='quick':
         from .codegen import collect_functions
         obj['functions']=collect_functions(path,obj,tools)
     else:

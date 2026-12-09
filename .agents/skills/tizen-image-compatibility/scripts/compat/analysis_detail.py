@@ -50,7 +50,7 @@ def stage_measurements(tools,*,since=None):
             'worker_seconds':round(sum(end-start for start,end,_,_ in rows),6),
             'process_peak_rss_bytes':max(row[2] for row in rows),
             'rss_scope':'Process high-water mark, not stage-attributed allocation.',
-            'budget_limit_seconds':tools.config['analysis'].get('stage_timeout_seconds',3600),
+            'budget_limit_seconds':getattr(tools,'analysis_stage_limits',{}).get('codegen' if key=='functions' else key,tools.config['analysis']['stage_timeout_seconds']),
             'rss_limit_bytes':tools.config['analysis'].get('max_rss_bytes',8_000_000_000),
             'budget_reason_counts':dict(getattr(tools,'analysis_budget_reasons',{}).get(key,{})),
             'status_counts':dict(Counter(row[3] for row in rows))}

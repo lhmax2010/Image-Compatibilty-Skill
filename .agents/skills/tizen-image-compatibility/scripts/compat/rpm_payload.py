@@ -71,7 +71,7 @@ def exact(stream, size):
     return data
 
 
-def file_content(stream, length, elf_path, tools, mode, path, scan_elf):
+def file_content(stream, length, elf_path, tools, mode, path, scan_elf, observer=None):
     checksum = hashlib.sha256()
     crc = 0
     prefix = exact(stream, min(length,4))
@@ -103,9 +103,10 @@ def file_content(stream, length, elf_path, tools, mode, path, scan_elf):
         if target:
             target.close()
             if is_elf:
-                result = collect_elf(elf_path,path,tools,mode,bounded=True)
-                pack_symbol_inventory(result)
-            else:
+                if observer is None:
+                    result = collect_elf(elf_path,path,tools,mode,bounded=True);pack_symbol_inventory(result)
+                else:result=observer(elf_path,path)
+            elif observer is None:
                 result={'_object_format':collect_object_format(elf_path,path,tools,source_sha256=checksum.hexdigest())}
     finally:
         if target:
@@ -114,7 +115,7 @@ def file_content(stream, length, elf_path, tools, mode, path, scan_elf):
     return checksum.hexdigest(), crc & 0xffffffff, result, is_elf
 
 
-def scan_cpio(stream, scratch, tools, mode, scan_elf, deadline):
+def scan_cpio(stream, scratch, tools, mode, scan_elf, deadline, observer=None):
     entries, objects, groups = {}, {}, {}
     limit = tools.config['rpm_payload']['max_files']
     count = elf_magic = 0
@@ -148,7 +149,7 @@ def scan_cpio(stream, scratch, tools, mode, scan_elf, deadline):
         actual = 0
         if kind == stat.S_IFREG and path != '/':
             entry['type'] = 'file'
-            sha, actual, elf, magic = file_content(stream,size,scratch/'elf',tools,mode,path,scan_elf)
+            sha, actual, elf, magic = file_content(stream,size,scratch/'elf',tools,mode,path,scan_elf,observer)
             entry['sha256'] = sha
             if elf and '_object_format' in elf:
                 entry['object_format']=elf['_object_format'];elf=None
@@ -192,7 +193,7 @@ def scan_cpio(stream, scratch, tools, mode, scan_elf, deadline):
     return sorted(entries.values(),key=lambda x:x['path']), [objects[k] for k in sorted(objects)], elf_magic
 
 
-def extraction(rpm, record, tools, workspace, mode, scan_elf):
+def extraction(rpm, record, tools, workspace, mode, scan_elf, *, observer=None, timeout_override=None):
     program = tools.path('rpm2cpio')
     if not program:
         raise ValueError('rpm2cpio unavailable; use metadata mode or configure a trusted host rpm2cpio')
@@ -211,6 +212,7 @@ def extraction(rpm, record, tools, workspace, mode, scan_elf):
         timeout = tools.config['analysis']['extract_timeout_seconds']
         if legacy != 3600:
             timeout = min(legacy, timeout)
+        if timeout_override is not None:timeout=min(timeout,timeout_override)
         deadline = time.monotonic() + timeout
         with output.open('x+b') as stdout, tempfile.TemporaryFile(dir=scratch) as stderr:
             code,error,cleanup = Tools.capture_bounded(argv,env,stdout,stderr,timeout,limit,scratch)
@@ -227,7 +229,7 @@ def extraction(rpm, record, tools, workspace, mode, scan_elf):
             if code or error:
                 raise ValueError('rpm2cpio failed: '+(error or diagnostic.decode('utf-8','replace').strip()[:400] or str(code)))
             stdout.seek(0)
-            return scan_cpio(stdout,scratch,tools,mode,scan_elf,deadline)
+            return scan_cpio(stdout,scratch,tools,mode,scan_elf,deadline,observer)
 
 
 def stamp(path):

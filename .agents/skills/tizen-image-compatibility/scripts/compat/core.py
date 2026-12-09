@@ -37,7 +37,7 @@ DEFAULTS: dict[str, Any] = {
     'analysis': {'modes': list(DIMENSIONS), 'header_checks':False, 'ignore_build_ids': True,
                  'ignore_timestamps': True, 'normalize_build_paths': True,
                  'workers': 4, 'timeout_seconds': 60, 'max_text_bytes': 4194304,
-                 'stage_timeout_seconds':3600, 'max_rss_bytes':8_000_000_000, 'structure_timeout_seconds':60, 'extract_timeout_seconds': 3600, 'rpmdb_timeout_seconds': 900, 'abi_timeout_seconds': 1800,
+                 'stage_timeout_seconds':3600, 'phase1_budget_seconds':1200, 'max_rss_bytes':8_000_000_000, 'structure_timeout_seconds':60, 'extract_timeout_seconds': 3600, 'rpmdb_timeout_seconds': 900, 'abi_timeout_seconds': 1800,
                  'max_readelf_bytes': 512 * 1024**2,
                  'max_tar_long_header_bytes':65536, 'max_tar_pax_header_bytes':1048576,
                  'max_extract_bytes': 107374182400, 'max_extract_files': 2000000, 'input_scope': {}, 'source_snapshots': {}},
@@ -46,7 +46,7 @@ DEFAULTS: dict[str, Any] = {
     'tools': {},
     'target':{'page_size':None,'glibc':None,'isa':{}},
     'rootfs_content':{'hash_all_files':True,'max_hash_bytes':107374182400},
-    'codegen':{'enabled':True,'max_text_bytes_per_object':268435456,'timeout_seconds':600,'workers':0},
+    'codegen':{'enabled':True,'budget_seconds':1800,'max_text_bytes_per_object':268435456,'timeout_seconds':600,'workers':0},
     'rpm_payload': {'mode': 'payload', 'max_bytes': 1073741824, 'max_elf_bytes': 268435456,
                     'max_files': 100000, 'max_packages': 100000, 'timeout_seconds': 3600,
                     'max_metadata_bytes': 128 * 1024**2},
@@ -175,6 +175,8 @@ def validate_config(c: dict[str, Any]) -> None:
                                  or (section=='codegen' and key=='workers') else 1),
                         f'Invalid range: {section}.{key}')
     require(all(x in DIMENSIONS for x in c['analysis']['modes']), 'Unknown analysis dimension')
+    require(c['analysis']['phase1_budget_seconds']<=3600 and c['codegen']['budget_seconds']<=3600,
+            'Phase budgets cannot exceed the release ceiling')
     page=c['target']['page_size'];version=c['target']['glibc']
     require(page is None or type(page) is int and 0<page<=1048576 and not page&(page-1),
             'target.page_size must be null or a positive base-page power of two up to 1048576')

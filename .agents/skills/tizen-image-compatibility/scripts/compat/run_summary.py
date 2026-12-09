@@ -277,6 +277,7 @@ def make_summary(a, b, result, config, objective=None, reused=False):
     paths.update({'run-summary.json':'run-summary.json','evidence':'evidence/'})
     summary = {'schema':SCHEMA, 'report_schema':REPORT_SCHEMA,'scope':scope, 'requested_objective':objective, 'objective_completion':completion,
             'measurements':result.get('measurements',{}),
+            'analysis_phases':result.get('analysis_phases',{}),
             'build_evidence':result.get('build_evidence',{}),
             'rootfs_content':result.get('rootfs_content',{}),
             'loader_profile':result.get('loader_profile',{}),

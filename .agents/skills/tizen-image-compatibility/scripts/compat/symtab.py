@@ -74,10 +74,18 @@ def parse_symtab(text,*,complete=True):
     return result
 
 
-def collect_symtab(path,tools):
+def collect_symtab(path,tools,geometry=None):
     from .analysis_budget import blocked
     if value:=blocked(tools,'symtab'):return value
     start=time.monotonic();tool=tools.path('readelf');evidence=[]
+    if tool and geometry and geometry.get('status')=='COMPLETE' and geometry.get('detail_file'):
+        from .analysis_detail import read_detail
+        parsed=read_detail(tools.output,geometry['detail_file'])
+        if parsed.get('status')=='COMPLETE' and parsed.get('header') and isinstance(parsed.get('sections'),list) and not any(s.get('name')=='.symtab' or s.get('type')=='SYMTAB' for s in parsed['sections']):
+            detail=parse_symtab('',complete=True);detail['collection_source']='PARSED_SECTION_HEADERS'
+            ref=publish(tools,'symbols',detail);_record(tools,'symtab',start,detail['status'])
+            return {k:detail[k] for k in ('status','reason_codes','counts')}|{'detail_file':ref,'evidence':[]}
+
     if not tool:
         detail={'status':'NOT_EXECUTED','reason_codes':['TOOL_UNAVAILABLE'],'counts':{'symbols':0}}
     else:
