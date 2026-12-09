@@ -16,7 +16,8 @@ class FakeDevice:
         from compat.sdb_runtime import Response
         session=['UID=1000','BOOT=12345678-1234-1234-1234-123456789abc']
         if operation==wire.ADMIT:
-            rows=session+['ARCH=armv7l','BUILD=synthetic-build','DEVICE='+'c'*64,'LOADER='+'b'*64,'CAPS=0000']
+            rows=session+['ARCH=armv7l','BUILD=synthetic-build','DEVICE='+'c'*64,'LOADER='+'b'*64,'CAPS=0000','KERNEL=aarch64',
+                'LOADER_ELF='+' '.join(str(x) for x in b'\x7fELF\x01\x01'+bytes(12)+bytes([40,0]))]
         elif operation==wire.INVENTORY:
             rows=session+['ENTRY|'+'a'*64+'|64|'+base64.b64encode(b'/usr/bin/fixture').decode()]
         elif operation==wire.IDENTITY:rows=session+['SHA='+'a'*64,'SIZE=64']
