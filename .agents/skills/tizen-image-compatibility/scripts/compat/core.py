@@ -55,6 +55,7 @@ DEFAULTS: dict[str, Any] = {
                     'erofs_scratch_mib': 1024, 'system_partition':'', 'partition_layout':{}, 'optional_partitions':[],
                     'partition_layout_sha256':'',
                     'trusted_extractor':{'enabled':False,'root':'','formats':{}}},
+    'waivers': {'entries': []},
     'policy': {'weak_cxx_export_removal': 'review', 'unique_cxx_export_removal': 'review',
                'executable_export_removal': 'review'},
     'scope': {'test_paths':list(TEST_PATH_PATTERNS), 'test_binaries':'report'},
@@ -175,6 +176,8 @@ def validate_config(c: dict[str, Any]) -> None:
                                  or (section=='codegen' and key=='workers') else 1),
                         f'Invalid range: {section}.{key}')
     require(all(x in DIMENSIONS for x in c['analysis']['modes']), 'Unknown analysis dimension')
+    from .waivers import validate as validate_waivers
+    validate_waivers(c['waivers']['entries'])
     require(c['analysis']['phase1_budget_seconds']<=3600 and c['codegen']['budget_seconds']<=3600,
             'Phase budgets cannot exceed the release ceiling')
     page=c['target']['page_size'];version=c['target']['glibc']

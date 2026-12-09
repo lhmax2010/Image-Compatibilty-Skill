@@ -115,3 +115,7 @@ ci:
   fail_on_collector_failure: true
   minimum_coverage: {} # e.g. {abi: 90, linking: 95, runtime: 100}; percentages of applicable contracts
 severity_overrides: {} # Example: {performance: MEDIUM}
+
+# Optional scoped owner annotations; compatibility and CI grading remain unchanged.
+waivers:
+  entries: []

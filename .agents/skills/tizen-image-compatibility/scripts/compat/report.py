@@ -241,6 +241,10 @@ def generate(output: Path, a: dict[str, Any], b: dict[str, Any], results: dict[s
     review_libraries = sorted(review_groups, key=lambda key: (review_groups[key][0].get('priority_tier',3),-len(review_groups[key]),key))
     if report['csv'] and results.get('functions',{}).get('function_observations'):
         csv_rows(output/'function-risk-observations.csv',('component','function','feature','instructions','reason_code','status','severity','limitation'),results['functions']['function_observations']['risk_candidates'])
+    from . import waivers
+    waivers.apply(results,config['waivers']['entries'])
+    if report['csv']:
+        waivers.write(output,results)
     from . import package_attribution
     package_attribution.enrich(results,a,b)
     if report['csv']:
@@ -382,6 +386,7 @@ def generate(output: Path, a: dict[str, Any], b: dict[str, Any], results: dict[s
             lines += [f'- **{label}** {markdown_text(handoff[key])}' for label, key in headline] + ['']
             lines += ['See `run-summary.json` for the compact machine-readable handoff.', '']
         lines += root_cause.markdown(results['root_cause_groups'])
+        lines += [waivers.note(results['waivers']),'']
         linking = results.get('linking_summary', {})
         if package_note:
             lines += [package_note,'']
@@ -482,6 +487,7 @@ def generate(output: Path, a: dict[str, Any], b: dict[str, Any], results: dict[s
                             for obj in manifest.get('elf_objects', [])}
         content = ('<p class="status">'+html_text(banner)+'</p>' if banner else '')
         content += '<h1>Tizen image compatibility</h1><h2>Executive summary</h2>'
+        content += '<p>'+html_text(waivers.note(results['waivers']))+'</p>'
         if build_rows:content+='<h2>Build evidence and comparability</h2>'+table(build_rows,['Observation','Value'])
         if image_rows:content+='<h2>Image byte inventory and loader facts</h2>'+table(image_rows,['Observation','Value'])
         if results.get('structure_files'):
