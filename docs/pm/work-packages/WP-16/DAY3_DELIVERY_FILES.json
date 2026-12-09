@@ -1,7 +1,7 @@
 {
   "review_base": "34169cb08d06981d833d33950822812a94979481",
   "scope": "EXACT_CHANGED_PATH_LIST_FOR_LOCAL_DAY3_DELIVERY",
-  "file_count": 84,
+  "file_count": 91,
   "paths": [
     ".agents/skills/tizen-image-compatibility/SKILL.md",
     ".agents/skills/tizen-image-compatibility/VERSION",
@@ -9,6 +9,7 @@
     ".agents/skills/tizen-image-compatibility/references/QUICK_START.md",
     ".agents/skills/tizen-image-compatibility/references/USER_GUIDE.md",
     ".agents/skills/tizen-image-compatibility/references/device_runbook.md",
+    ".agents/skills/tizen-image-compatibility/references/structured_analysis.md",
     ".agents/skills/tizen-image-compatibility/references/verification_plans.md",
     ".agents/skills/tizen-image-compatibility/scripts/compat/assembly.py",
     ".agents/skills/tizen-image-compatibility/scripts/compat/codegen.py",
@@ -20,6 +21,7 @@
     ".agents/skills/tizen-image-compatibility/scripts/compat/observations.py",
     ".agents/skills/tizen-image-compatibility/scripts/compat/plan_exchange.py",
     ".agents/skills/tizen-image-compatibility/scripts/compat/plan_selection.py",
+    ".agents/skills/tizen-image-compatibility/scripts/compat/report.py",
     ".agents/skills/tizen-image-compatibility/scripts/compat/risk_precision.py",
     ".agents/skills/tizen-image-compatibility/scripts/compat/run_summary.py",
     ".agents/skills/tizen-image-compatibility/scripts/compat/structured_compare.py",
@@ -31,6 +33,7 @@
     ".agents/skills/tizen-image-compatibility/scripts/verification_plan.py",
     ".agents/skills/tizen-image-compatibility/tests/test_build_evidence.py",
     ".agents/skills/tizen-image-compatibility/tests/test_codegen_collection.py",
+    ".agents/skills/tizen-image-compatibility/tests/test_d1_note.py",
     ".agents/skills/tizen-image-compatibility/tests/test_day2_device.py",
     ".agents/skills/tizen-image-compatibility/tests/test_day3_budget.py",
     ".agents/skills/tizen-image-compatibility/tests/test_day3_plans.py",
@@ -72,6 +75,10 @@
     "docs/pm/hq-package/v1.9.0-rc5/tizen-image-compatibility-1.9.0-rc5.tar.gz",
     "docs/pm/work-packages/WP-16/DAY3.md",
     "docs/pm/work-packages/WP-16/DAY3_CHECKPOINT_REPLAY.json",
+    "docs/pm/work-packages/WP-16/DAY3_D1_NOTE.md",
+    "docs/pm/work-packages/WP-16/DAY3_D1_PLAN_COUNTS.json",
+    "docs/pm/work-packages/WP-16/DAY3_D1_SEAL.json",
+    "docs/pm/work-packages/WP-16/DAY3_D1_VALIDATION.json",
     "docs/pm/work-packages/WP-16/DAY3_DELIVERY_FILES.json",
     "docs/pm/work-packages/WP-16/DAY3_FRESH_ATTEMPT.json",
     "docs/pm/work-packages/WP-16/DAY3_KIT.md",
@@ -87,6 +94,5 @@
     "docs/pm/work-packages/WP-16/DAY3_SR_COUNTS.json",
     "docs/pm/work-packages/WP-16/DAY3_TEST_TIMEOUTS.md",
     "docs/pm/work-packages/WP-16/DEVICE_RUNBOOK.md"
-  ],
-  "publication": "HELD"
+  ]
 }

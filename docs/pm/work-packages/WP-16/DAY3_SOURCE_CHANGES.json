@@ -1,10 +1,9 @@
 {
   "scope": "PRODUCTION_TEST_AND_DOCUMENTATION_SOURCE_EXCLUDING_GENERATED_DELIVERABLES",
   "base_commit": "34169cb08d06981d833d33950822812a94979481",
-  "build_commit": "e1d0bf9bced28e877d261aab5021a80035555fa5",
+  "build_commit": "a63dbff66b2bf6938294e0f4a77e94f5ae0720b8",
   "collector_commit": "3fdccdba6d754756ae300603887208a2e1a6573a",
-  "script_test_version_equivalence": "PASS",
-  "file_count": 71,
+  "file_count": 76,
   "files": [
     {
       "path": ".agents/skills/tizen-image-compatibility/SKILL.md",
@@ -39,8 +38,14 @@
     {
       "path": ".agents/skills/tizen-image-compatibility/references/device_runbook.md",
       "change": "A",
-      "bytes": 10079,
-      "sha256": "c90d68dadc8647fa18e273943c137ebf0117a50ad99ad04e28b077a26bcde68a"
+      "bytes": 11533,
+      "sha256": "81c2fe08e62ecfc51298ba52cf323a3b9ddd974ceeab09ac620d6d289f69b51f"
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/references/structured_analysis.md",
+      "change": "M",
+      "bytes": 8887,
+      "sha256": "029987949a1a75e7be0a15ae5f965e0a9aa74a12d5fed3b60e8da8441b0b38e5"
     },
     {
       "path": ".agents/skills/tizen-image-compatibility/references/verification_plans.md",
@@ -87,8 +92,8 @@
     {
       "path": ".agents/skills/tizen-image-compatibility/scripts/compat/layer_summary.py",
       "change": "M",
-      "bytes": 14944,
-      "sha256": "59f386e563e792b0cfed17ffc9d6ec7846002af787645350a959cd8209555cef"
+      "bytes": 15161,
+      "sha256": "2511f10dbf27818f9b4ffd779bf52aae64c6ddbcad95f21ddfe747c709ebe3db"
     },
     {
       "path": ".agents/skills/tizen-image-compatibility/scripts/compat/observations.py",
@@ -105,8 +110,14 @@
     {
       "path": ".agents/skills/tizen-image-compatibility/scripts/compat/plan_selection.py",
       "change": "A",
-      "bytes": 14982,
-      "sha256": "eb460f353f6b5cc4795fabffe135fce755c2fe3d146df93928f7e30594471d3d"
+      "bytes": 17532,
+      "sha256": "4a433e8308afd3338be47223caeee77047438b176e974e77022c9988b7d9b9eb"
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/scripts/compat/report.py",
+      "change": "M",
+      "bytes": 48445,
+      "sha256": "69d37946043fe3fd51c7ddd6d71fc9aaa36e9ffb7bfea6791d35423f17630606"
     },
     {
       "path": ".agents/skills/tizen-image-compatibility/scripts/compat/risk_precision.py",
@@ -117,8 +128,8 @@
     {
       "path": ".agents/skills/tizen-image-compatibility/scripts/compat/run_summary.py",
       "change": "M",
-      "bytes": 34629,
-      "sha256": "1277b7a361706ecfedf626ab32f574a81864b6196785d249de5e21016ee41837"
+      "bytes": 34785,
+      "sha256": "bbfe3dfa005c21745208a19dc92456f08ef2e4f8ad4bc935cb509a43f10d43a2"
     },
     {
       "path": ".agents/skills/tizen-image-compatibility/scripts/compat/structured_compare.py",
@@ -173,6 +184,12 @@
       "change": "M",
       "bytes": 10911,
       "sha256": "39cce773a995a883f235266b95e2a7ec1785f596fb904b2c49acaf81b3443d81"
+    },
+    {
+      "path": ".agents/skills/tizen-image-compatibility/tests/test_d1_note.py",
+      "change": "A",
+      "bytes": 5380,
+      "sha256": "12aeb9134b2fab044eb4f383b1a3e23655c36b4d7a1c45132bbbfb88a31f7730"
     },
     {
       "path": ".agents/skills/tizen-image-compatibility/tests/test_day2_device.py",
@@ -352,7 +369,7 @@
       "path": "README.md",
       "change": "M",
       "bytes": 12641,
-      "sha256": "02781da991f233921ba1e9f21910ae38e0bb5d6c6a2ee649d7d4f9eb4cc303c1"
+      "sha256": "0a4e17da8c0511f47758905ed38213930d9fe04296fef2a711036d88fea7817a"
     },
     {
       "path": "RELEASE_NOTES.md",
@@ -363,8 +380,8 @@
     {
       "path": "docs/pm/DECISIONS.md",
       "change": "M",
-      "bytes": 89364,
-      "sha256": "571fd077bd07351d4eca78714258e9f89007380b3683a2328d994cf39949a3bb"
+      "bytes": 90185,
+      "sha256": "66230d4ddbfd850c84f7b9cdd718c1a7e6b26e75fcbe157e4d30fb9213363dc1"
     },
     {
       "path": "docs/pm/clinesr/wp15_vd_validate.sh",
@@ -375,8 +392,8 @@
     {
       "path": "docs/pm/clinesr/wp16_validate.sh",
       "change": "M",
-      "bytes": 902,
-      "sha256": "7c1b49015996acdfdb586a025c09588d6fbb6492efecbd0a41192b78a039b7d0"
+      "bytes": 894,
+      "sha256": "a2c4c339091956eb75b0b030dd0aa1f2cb85172bbe938957d26a51482ae34433"
     },
     {
       "path": "docs/pm/hq-package/README.template.md",
@@ -391,10 +408,16 @@
       "sha256": "a768cff3482840d62d9a3f26d987730ac71b8463fc3d6eda0a50c53fd359ec5f"
     },
     {
+      "path": "docs/pm/work-packages/WP-16/DAY3_D1_NOTE.md",
+      "change": "A",
+      "bytes": 2759,
+      "sha256": "e043e1abd6afdf0788590f28cb9932b7c2ccf578f8a7b7de597d3f231c8f132a"
+    },
+    {
       "path": "docs/pm/work-packages/WP-16/DAY3_KIT.md",
       "change": "A",
-      "bytes": 996,
-      "sha256": "8f1f709ca8df204fc7278ffbc24e46421bf76e86fe59e6cff81c673568294a44"
+      "bytes": 1080,
+      "sha256": "8d3c23eca6d974249ce1282e173ded1abdeb21f876a8d61f936c68b27c6a8fef"
     },
     {
       "path": "docs/pm/work-packages/WP-16/DAY3_NATIVE_BUDGET_FIX.md",
@@ -405,8 +428,8 @@
     {
       "path": "docs/pm/work-packages/WP-16/DAY3_PLANS.md",
       "change": "A",
-      "bytes": 3525,
-      "sha256": "2f9222345267f30f41293a3f875a9615c51a1f57303f536954ee1d714574d6a1"
+      "bytes": 3944,
+      "sha256": "f612e35fca9121fc72a5547a049cef8fb5cbb48a9888138667ffc0d6f5d711d4"
     },
     {
       "path": "docs/pm/work-packages/WP-16/DAY3_PRECISION.md",
@@ -421,6 +444,12 @@
       "sha256": "65eaa86abe5e317c04b921f4c22cf9cd4beabdf4a109bccb61a53773461203ea"
     },
     {
+      "path": "docs/pm/work-packages/WP-16/DAY3_REPORT.md",
+      "change": "A",
+      "bytes": 13834,
+      "sha256": "689c974e92fa981bec496f4f0ede55a1958c9b1b0aa41c1beaa0c4a1978970c3"
+    },
+    {
       "path": "docs/pm/work-packages/WP-16/DAY3_TEST_TIMEOUTS.md",
       "change": "A",
       "bytes": 872,
@@ -429,9 +458,10 @@
     {
       "path": "docs/pm/work-packages/WP-16/DEVICE_RUNBOOK.md",
       "change": "A",
-      "bytes": 10041,
-      "sha256": "09ba3941e5ed81831ff515743e66c1597f15afd8ec619b7d62d96987797d7644"
+      "bytes": 11495,
+      "sha256": "a284b061f2dc71e444b2fa0a56a3d696270d4a5fae865e0745efc2357884f291"
     }
   ],
-  "publication": "HELD"
+  "publication": "HELD",
+  "current_native_validation": "READ_ONLY_PLAN_REGENERATION_NO_NEW_STATIC_RUN"
 }

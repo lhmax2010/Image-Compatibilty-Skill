@@ -129,7 +129,7 @@ R16 仅接受 security.* EPERM 或 system.* EINVAL/EOPNOTSUPP，且无 OTHER、l
 
 1. 先由 owner 转达精确的 PUSH 1.8.0 APPROVED。获批后才普通推送主检出，在开发克隆按授权同步/重基、完整回归并重新封存，之后才能发布当前候选。此前封存的 SHA 不能冒充重基后的 SHA。
 2. D3 按上述实际结果决定后续优化优先级；没有批准更改资源或完整性保护。共享环境的等待证据不等于已确定根因。
-3. B3 继续等待 VD 原因分布决定，未擅自开始。
+3. 按后续 owner 决策，B3 本轮取消，不再等待原因分布决定；历史决策语境见原提交。
 4. R16 需要内网同构建 listing/提取/metadata-loss/SYSTEM_PRODUCT_DATA 真实复核，成功前 VDFS不改Available。
 5. 实际设备观察需要新的 owner 外部授权、精确计划摘要及安全准入。基线消费者探针为后续 Tier 2；普通 loader 结果不替代它。
 6. 1.8.0 原生统计中较早与最新 requirement totals 的差别仍由 PM 归因，本轮没有编造解释。
@@ -139,3 +139,5 @@ R16 仅接受 security.* EPERM 或 system.* EINVAL/EOPNOTSUPP，且无 OTHER、l
 ## Superseding D1 owner note
 
 The later DAY3_D1_NOTE.md supersedes this sealed-run snapshot's B3 pending/deferred statement and alphabetic unknown-reason rotation. B3 is CANCELLED FOR THIS RELEASE. Full VD unknowns are 16,057 / 16,412 baseline-preexisting (97.84%, approximately 98%), with 327 closure-symbol gaps; these owner-relayed counts are distinct from the local SR population above. Updated device selection prioritizes closure/inventory gaps and permits at most five baseline-preexisting samples. The historical run and package evidence above remain unchanged; the D1 follow-up validation and any replacement local seal are recorded separately.
+
+D1 replacement seal: build `a63dbff66b2bf6938294e0f4a77e94f5ae0720b8`; archive SHA256 `68df15d7a2b7ccb52a5ff1db8ebfc177fd4d7163bf67dfe92b7a830004ae34c7`, 741390 bytes. Two accepted builds are byte-identical. Source 836 tests; installed 821 per suite with 13 normal / 19 restricted-PATH skips and zero failures/errors. Each build repeats twelve demos twice and sixteen clean Markdown surfaces. See DAY3_D1_SEAL.json. No new native static collection or device execution; prior D3 PARTIAL and product UNKNOWN remain unchanged.

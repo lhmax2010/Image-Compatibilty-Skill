@@ -1,44 +1,45 @@
 {
   "version": "1.9.0-rc5",
   "scope": "LOCAL_CODE_PACKAGE_ACCEPTED_NATIVE_ACCEPTANCE_SEPARATE",
-  "build_commit": "e1d0bf9bced28e877d261aab5021a80035555fa5",
-  "archive_sha256": "488ece7e3ae3be585fe31d5cd11ac786fffbc6094e50ee46092094d7c5f147cb",
-  "archive_bytes": 738607,
-  "file_count": 262,
+  "build_commit": "a63dbff66b2bf6938294e0f4a77e94f5ae0720b8",
+  "archive_sha256": "68df15d7a2b7ccb52a5ff1db8ebfc177fd4d7163bf67dfe92b7a830004ae34c7",
+  "archive_bytes": 741390,
+  "file_count": 263,
   "scripts": 115,
   "byte_identical_builds": true,
   "source_suites": [
     {
-      "run": 831,
-      "seconds": 67.887,
+      "run": 836,
       "skip": 13,
       "failures": 0,
-      "errors": 0
+      "errors": 0,
+      "seconds": 535.659
     },
     {
-      "run": 831,
-      "seconds": 64.789,
+      "run": 836,
       "skip": 19,
       "failures": 0,
-      "errors": 0
+      "errors": 0,
+      "seconds": 62.7
     }
   ],
   "source_snapshot": {
-    "files": 770,
-    "source_unchanged": true
+    "files": 783,
+    "source_unchanged": true,
+    "script_test_equivalent_files": 242
   },
   "installed_suites": {
     "a": [
       {
-        "run": 816,
-        "seconds": 71.69,
+        "run": 821,
+        "seconds": 66.128,
         "skip": 13,
         "failures": 0,
         "errors": 0
       },
       {
-        "run": 816,
-        "seconds": 68.848,
+        "run": 821,
+        "seconds": 61.538,
         "skip": 19,
         "failures": 0,
         "errors": 0
@@ -46,15 +47,15 @@
     ],
     "b": [
       {
-        "run": 816,
-        "seconds": 100.273,
+        "run": 821,
+        "seconds": 78.419,
         "skip": 13,
         "failures": 0,
         "errors": 0
       },
       {
-        "run": 816,
-        "seconds": 68.439,
+        "run": 821,
+        "seconds": 66.089,
         "skip": 19,
         "failures": 0,
         "errors": 0
@@ -152,7 +153,7 @@
   "first_native_attempt": "FAILED_PRESERVED_AND_FIXED",
   "device_contacts": 0,
   "target_executions": 0,
-  "source_suite_commit": "3fdccdba6d754756ae300603887208a2e1a6573a",
+  "source_suite_commit": "a63dbff66b2bf6938294e0f4a77e94f5ae0720b8",
   "collector_commit": "3fdccdba6d754756ae300603887208a2e1a6573a",
   "source_script_test_version_equivalence": "PASS",
   "source_suite_equivalence_scope": [
@@ -160,6 +161,12 @@
     "tests",
     "VERSION"
   ],
-  "native_fresh_status": "COMPLETE_INDEPENDENTLY_RECONCILED",
-  "D3": "PARTIAL"
+  "native_fresh_status": "HISTORICAL_COMPLETE_COLLECTORS_UNCHANGED_NO_NEW_STATIC_RUN",
+  "D3": "PARTIAL",
+  "supersedes_archive_sha256": "488ece7e3ae3be585fe31d5cd11ac786fffbc6094e50ee46092094d7c5f147cb",
+  "current_source_native_plan_regeneration": "PASS_SOURCE_HASHES_AND_RECORD_IDENTITY_UNCHANGED",
+  "D1_priority": "CLOSURE_AND_INVENTORY_THEN_OTHERS_THEN_AT_MOST_FIVE_BASELINE_PREEXISTING",
+  "B3": "CANCELLED_FOR_RELEASE",
+  "kit_revision": 6,
+  "kit_sha256": "a2c4c339091956eb75b0b030dd0aa1f2cb85172bbe938957d26a51482ae34433"
 }

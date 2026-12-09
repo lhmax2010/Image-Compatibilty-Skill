@@ -1,0 +1,75 @@
+{
+  "version": "1.9.0-rc5",
+  "build_commit": "a63dbff66b2bf6938294e0f4a77e94f5ae0720b8",
+  "archive_sha256": "68df15d7a2b7ccb52a5ff1db8ebfc177fd4d7163bf67dfe92b7a830004ae34c7",
+  "archive_bytes": 741390,
+  "file_count": 263,
+  "scripts": 115,
+  "byte_identical_builds": true,
+  "source_suites": [
+    {
+      "run": 836,
+      "skip": 13,
+      "failures": 0,
+      "errors": 0,
+      "seconds": 535.659
+    },
+    {
+      "run": 836,
+      "skip": 19,
+      "failures": 0,
+      "errors": 0,
+      "seconds": 62.7
+    }
+  ],
+  "installed_suites": {
+    "a": [
+      {
+        "run": 821,
+        "seconds": 66.128,
+        "skip": 13,
+        "failures": 0,
+        "errors": 0
+      },
+      {
+        "run": 821,
+        "seconds": 61.538,
+        "skip": 19,
+        "failures": 0,
+        "errors": 0
+      }
+    ],
+    "b": [
+      {
+        "run": 821,
+        "seconds": 78.419,
+        "skip": 13,
+        "failures": 0,
+        "errors": 0
+      },
+      {
+        "run": 821,
+        "seconds": 66.089,
+        "skip": 19,
+        "failures": 0,
+        "errors": 0
+      }
+    ]
+  },
+  "demo_scenarios": 12,
+  "demo_executions_per_build": 2,
+  "clean_markdown_surfaces_per_execution": 16,
+  "script_git_byte_equality": "PASS",
+  "checksums": "PASS",
+  "disclosure_guards": "PASS",
+  "B3": "CANCELLED_FOR_RELEASE",
+  "kit_revision": 6,
+  "kit_sha256": "a2c4c339091956eb75b0b030dd0aa1f2cb85172bbe938957d26a51482ae34433",
+  "publication": "HELD_PENDING_APPROVAL_AND_BASELINE_RESEAL",
+  "device_contacts": 0,
+  "target_executions": 0,
+  "supersedes_archive_sha256": "488ece7e3ae3be585fe31d5cd11ac786fffbc6094e50ee46092094d7c5f147cb",
+  "native_reanalysis": false,
+  "native_plan_regeneration": "DAY3_D1_PLAN_COUNTS.json",
+  "D3": "PARTIAL_UNCHANGED_HISTORICAL_MEASUREMENT"
+}
