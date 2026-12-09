@@ -43,6 +43,7 @@ def main(argv=None):
     parser.add_argument('--exchange',type=Path)
     parser.add_argument('--results',type=Path)
     parser.add_argument('--previous',type=Path)
+    parser.add_argument('--regenerate-exchange',action='store_true',help='Create a new bounded plan from immutable existing evidence')
     parser.add_argument('--review',type=Path)
     parser.add_argument('--output',type=Path)
     flag=parser.add_mutually_exclusive_group()
@@ -61,10 +62,10 @@ def main(argv=None):
                     raise InputError('Exchange output overlaps input')
             output.mkdir(parents=True,exist_ok=False,mode=0o700)
             if args.phase=='export-exchange':
-                value=export_report(root);save_block(output/'plan-exchange.json',value);print_block(value);return 0
+                value=export_report(root,regenerate=args.regenerate_exchange);save_block(output/'plan-exchange.json',value);print_block(value);return 0
             if args.exchange is None or args.results is None:raise InputError('Exchange and results required')
             plan=load_document(args.exchange);results=load_document(args.results)
-            expected=export_report(root)
+            expected=export_report(root,created=plan.get('created_utc'),regenerate=args.regenerate_exchange)
             if any(plan.get(key)!=expected.get(key) for key in ('plan_sha256','report_run_id','image_binding','target_arch','deferred_items')):
                 raise InputError('Exchange does not belong to this report')
             previous=load_document(args.previous,limit=16*1024**2) if args.previous else None

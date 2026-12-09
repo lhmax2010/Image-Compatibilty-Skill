@@ -11,7 +11,7 @@ def pin(value):return digest(value.encode())
 
 class ExchangeTests(Environment):
     def plan(self):
-        from compat.plan_exchange import create_exchange
+        from compat.plan_exchange import legacy_create_exchange as create_exchange
         obj={'path':'/usr/bin/fixture','sha256':'a'*64,'size':64,'machine':'ARM','interpreter':'/lib/fixture-loader'}
         loader={'path':'/lib/fixture-loader','sha256':'b'*64,'size':128,'machine':'ARM'}
         image={'name':'synthetic','architecture':['ARM'],'os_version':{'BUILD_ID':['synthetic-build']}}
@@ -30,7 +30,7 @@ class ExchangeTests(Environment):
             'expires_utc':'2099-01-01T00:00:00Z','signed_by':'OWNER'}
 
     def test_export_is_hash_only_bounded_stable_and_prioritized(self):
-        from compat.plan_exchange import validate_plan,block_sha,create_exchange
+        from compat.plan_exchange import validate_plan,block_sha,legacy_create_exchange as create_exchange
         p,rows=self.plan();validate_plan(p)
         self.assertEqual(p['items'][0]['finding_ref'],pin('TC-fixture'))
         self.assertEqual(p['target_arch'],'armv7l')
@@ -169,7 +169,7 @@ class ExchangeTests(Environment):
         self.assertEqual(hashlib.sha256(raw).hexdigest(),lines[1].split()[1])
         self.assertEqual(json.loads(lines[0]),json.loads(raw))
         self.assertNotIn('private',stdout.getvalue());self.assertNotIn('/usr/',stdout.getvalue())
-        from compat.plan_exchange import create_exchange
+        from compat.plan_exchange import legacy_create_exchange as create_exchange
         empty=create_exchange({'elf_objects':[]},{'elf_objects':[]},[],created='2026-12-08T00:00:00Z')
         empty_file=self.base/'empty-plan.json';save_block(empty_file,empty)
         with patch('device_verify.make_transport') as factory,contextlib.redirect_stdout(io.StringIO()):

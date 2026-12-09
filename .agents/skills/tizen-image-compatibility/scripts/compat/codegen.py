@@ -346,7 +346,7 @@ def compare_codegen(a,b,config,output,repository=None):
             for side in ('baseline','candidate'):
                 if pair.get(side+'_object'):ownership[side,pair[side+'_object']]=(pair['component'],owners)
     for side,manifest in (('baseline',a),('candidate',b)):
-        counts=Counter();states=Counter();reasons=Counter();sources=Counter();fixtures=0
+        counts=Counter();states=Counter();reasons=Counter();sources=Counter();fixtures=0;features=Counter()
         for obj in manifest.get('elf_objects',[]):
             observation=obj.get('functions',{});states[observation.get('status','NOT_EXECUTED')]+=1
             fixtures+=observation.get('source')=='REVIEWED_SYNTHETIC_DECODER_FIXTURE'
@@ -357,6 +357,7 @@ def compare_codegen(a,b,config,output,repository=None):
             detail=read_detail(output,observation['detail_file'])
             if detail.get('machine') not in (40,183):continue
             for item in detail.get('feature_observations',[]):
+                features[item['feature']]+=1
                 if profile['features'].get(item['feature']) is not False:continue
                 component,owners=ownership.get((side,obj['path']),(obj['path'],[]))
                 row=finding('elf',component,'ISA feature '+item['feature']+' at '+str(item['address']),
@@ -371,7 +372,7 @@ def compare_codegen(a,b,config,output,repository=None):
                 if repository:row['package_ids']=owners
                 findings.append(row)
         summary[side]={'by_status':dict(states),'counts':dict(counts)|{'by_source':dict(sources)},
-                       'by_reason':dict(reasons),'synthetic_fixture_objects':fixtures}
+                       'by_reason':dict(reasons),'synthetic_fixture_objects':fixtures,'observed_features':dict(features)}
     summary['isa_candidates']=len(findings)
     matches=Counter(row['match'] for row in function_pairs(a,b,output,repository))
     observed=[obj.get('functions',{}) for obj in a.get('elf_objects',[])]

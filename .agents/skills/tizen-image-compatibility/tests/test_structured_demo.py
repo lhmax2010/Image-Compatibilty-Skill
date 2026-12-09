@@ -27,7 +27,7 @@ class StructuredDemoTests(Environment):
             writer=csv.DictWriter(stream,fieldnames=('id','reason_code','status','severity'))
             writer.writeheader();writer.writerow({'id':'TC-fixture','reason_code':'UNSUPPORTED_ISA_CANDIDATE','status':'UNKNOWN','severity':'HIGH'})
         before=path.read_bytes();summary=create(self.output,self.base/'exchange-demo')
-        self.assertEqual(summary['totals'],{'REPRODUCED':1});self.assertEqual(summary['evidence_source'],'SYNTHETIC')
+        self.assertEqual(summary['totals'],{'REPRODUCED':1,'NOT_REPRODUCED':1});self.assertEqual(summary['evidence_source'],'SYNTHETIC')
         self.assertEqual(path.read_bytes(),before)
         self.assertIn('SYNTHETIC',(self.base/'exchange-demo/observed/index.html').read_text())
         for name in ('plan-block.txt','results-block.txt','validation-block.txt'):

@@ -23,6 +23,7 @@ def main(argv=None):
     parser.add_argument('--plan-sha256',required=True)
     parser.add_argument('--authorization',type=Path)
     parser.add_argument('--output',required=True,type=Path)
+    parser.add_argument('--dry-run',action='store_true',help='Use only an in-process synthetic transport; never contact SDB')
     args=parser.parse_args(argv)
     try:
         plan=validate_plan(load_document(args.plan));auth=None
@@ -32,7 +33,11 @@ def main(argv=None):
             source=path.resolve()
             if output==source or output in source.parents:raise ValueError('OUTPUT_OVERLAP')
         # No factory is called until the external owner file and both plan pins pass.
-        value=run_device(plan,args.plan_sha256,auth,output,phase=args.phase,factory=make_transport)
+        if args.dry_run:
+            from compat.device_rehearsal import FakeTransport
+            factory=lambda authorization,raw:FakeTransport(plan,authorization)
+        else:factory=make_transport
+        value=run_device(plan,args.plan_sha256,auth,output,phase=args.phase,factory=factory)
         print_block(value)
         return 3 if value['evidence_source']=='NOT_CONTACTED' or value['side']=='UNKNOWN' or any(i['status'] in ('NOT_EXECUTED','INCONCLUSIVE') for i in value['items']) else 0
     except (OSError,ValueError,KeyError,TypeError):

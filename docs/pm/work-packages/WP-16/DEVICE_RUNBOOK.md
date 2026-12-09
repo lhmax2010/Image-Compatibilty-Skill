@@ -1,0 +1,96 @@
+# Owner work-machine device runbook
+
+These instructions are for an owner-approved attempt. No device was contacted during development. Static findings, headed/headless scope and product Runtime verdicts remain unchanged. Never execute the target on the analysis host.
+
+## 1. Prerequisites and input pins
+
+For a real attempt, install/provide trusted `sdb` on PATH, select exactly the owner-authorized connection, and independently confirm that the board is visible and `sdb -s "$SERIAL" shell` works as a non-root user. Do not discover other boards. No root, deployment, mount-policy changes or writable product directories are needed by this protocol. The device must provide the fixed read-only tools checked by admission, including `od`, `sha256sum`, `timeout`, `find`, `stat`, `base64` and `env`.
+
+Save the canonical PLAN_EXCHANGE_BEGIN block locally as `plan-exchange.json`. Preserve its exact bytes and the printed complete-block SHA256. Inspect image pins, architecture, categories, allowed test types and every expected feature. `plan_sha256` hashes the items; the separately printed block SHA256 also binds the header. They are different pins. A regenerated plan requires a newly approved owner authorization; never reuse mismatched pins.
+
+## 2. Owner authorization fields
+
+Copy DEVICE_AUTHORIZATION_TEMPLATE.json into a private local file. It is a placeholder, not authorization. Only the owner fills it after separate conversation consent; an agent must not authorize itself. Keep it owned by the current account, mode 0600, regular, with one hard link and no symlink. Do not upload it or raw device evidence.
+
+| Field | Owner-supplied value and source |
+| --- | --- |
+| schema | Exact `device-authorization/1` identifier. |
+| sdb_serial | Exact already-approved connection selector, from the owner's inventory. Never paste it into shared logs. |
+| device_fingerprint_sha256 | SHA256 of the exact fingerprint value under the selected source, without a newline. The owner independently verifies it. |
+| fingerprint_source | CPUINFO_SERIAL uses the trimmed CPU serial; MACHINE_ID reads the existing machine-id; SDB_SERIAL hashes the exact local selector. Missing machine-id is refusal, not permission to invent one. |
+| build_id | Exact observed release value from the image release metadata. Its digest must equal one side of the plan. |
+| plan_sha256 | The item-list digest in the plan. |
+| exchange_sha256 | SHA256 of the entire canonical block, printed by export. |
+| allowed_test_types | Explicit subset of CPU_FEATURES, FILE_IDENTITY, LOADER_LIST, LOADER_RELOCATE. Do not enable unrelated types. |
+| allow_target_resolver_code | Boolean, default false. LOADER_RELOCATE may execute IFUNC/IRELATIVE resolvers in target/dependency code and additionally requires true. LOADER_LIST does not request eager relocation. |
+| device_root_allowlist | Narrow absolute directories that the owner approves for read-only size/hash inventory. No whole-root scan. Include the actual consumer/library locations. |
+| loader_path | Actual image loader path, independently hashed and bound to the plan. Never substitute the target's own PT_INTERP or another loader. |
+| per_test_timeout_seconds | Integer 1–60, covering each inventory/test operation. Termination escalates after two seconds. |
+| total_timeout_minutes | Integer 1–30. Remaining tasks become unexecuted when exhausted. |
+| expires_utc | Owner-selected timezone-aware UTC expiry; no long-lived default authorization. |
+| signed_by | Exact OWNER role after owner approval. This is an accepted unsigned authorization ledger, not cryptographic attestation. |
+| _field_help | Optional template explanations; no execution authority. |
+
+The bound loader ELF class/machine establishes userland architecture. Kernel `uname` is recorded separately. Device, build, loader, UID and boot identity are rechecked by the protocol. No hash alone proves conversation consent, actual effective permissions or formal process supervision.
+
+## 3. Admission and execution commands
+
+Set SKILL to the extracted skill directory; use new private output directories. Replace placeholders locally, never commit their values.
+
+```bash
+chmod 600 owner.private.json
+python3 "$SKILL/scripts/device_verify.py" admit \
+  --plan plan-exchange.json --plan-sha256 COMPLETE_CANONICAL_BLOCK_SHA256 \
+  --authorization owner.private.json --output NEW_PRIVATE_ADMISSION
+python3 "$SKILL/scripts/device_verify.py" execute \
+  --plan plan-exchange.json --plan-sha256 COMPLETE_CANONICAL_BLOCK_SHA256 \
+  --authorization owner.private.json --output NEW_PRIVATE_OBSERVATION
+```
+
+Do not run execute until the owner has approved its exact types, resolver-code flag, target identity and scope. Loader operations clear LD_PRELOAD/LD_AUDIT/search variables, run as the bound non-root account from a non-writable working directory, and have a bounded timeout. No main/constructor execution is requested, but relocation resolvers remain code execution and need the extra approval.
+
+## 4. Outcomes and return codes
+
+Stdout is one canonical `device-results/1` block plus its SHA256; raw outputs, resolved paths and item evidence stay private. Exit 0 means all scheduled observations were obtained, including reproduced failures; it does not mean product compatibility. Exit 3 means blocked, not executed, inconclusive or an input/transport failure. Argument syntax errors use 2. Admission-only results intentionally retain NOT_EXECUTED items and therefore exit 3. When input validation fails before a result exists, stderr reports DEVICE_VERIFICATION_BLOCKED; do not fabricate a result file.
+
+FEATURE_PRESENT/ABSENT apply to observed instruction classes, not undecoded code or reachability. IDENTITY_MATCH confirms only the sampled candidate bytes. Export-loss verdicts concern EXTERNAL_BASELINE_CONSUMERS; reproducing them needs a baseline-built consumer probe (Tier 2, DEFERRED_POST_DEMO). RESOLVED_ALL on unknown requirements is a scoped device non-reproduction; it never changes the static UNKNOWN. New-risk loader observations do not prove RELRO protection, TLS behavior or compiler correctness. Unrecognized text, unavailable auxv evidence, unsupported lazy behavior and timeouts stay inconclusive.
+
+## 5. Return results to ClineSR
+
+Copy only the canonical result block and its SHA256, or transfer its hash-verified small JSON file. Do not paste raw private logs, selectors, addresses, release values, paths or symbols. On the static host, retain the original report and use a new derived directory:
+
+```bash
+python3 "$SKILL/scripts/verification_plan.py" ingest-exchange \
+  --report ORIGINAL_REPORT --exchange plan-exchange.json \
+  --results device-results.json --output NEW_OBSERVATION_REPORT
+```
+
+If the plan was regenerated from an older report, add `--regenerate-exchange` on both export and ingestion. Keep the old report and block unchanged. Inspect unknown-requirement sampled/resolved/failed/inconclusive counts, per-feature CPU outcomes, static-precondition labels and the evidence trust label. Formal compatibility remains UNKNOWN. A repeated ingestion must preserve history and uses the existing 100-entry refusal boundary.
+
+## 6. Rehearse without a board
+
+Use the installed demo's synthetic exchange catalog and `authorization.synthetic.json`. Those are fake identities and cannot attest a product image. The full CLI rehearsal never constructs SDB, looks up its executable, invokes a shell or contacts a device:
+
+```bash
+python3 "$SKILL/scripts/device_verify.py" execute --dry-run \
+  --plan SYNTHETIC_PLAN_JSON --plan-sha256 SYNTHETIC_BLOCK_SHA256 \
+  --authorization SYNTHETIC_AUTHORIZATION_JSON --output NEW_REHEARSAL_DIRECTORY
+```
+
+The dry-run flag is essential. Results must say SYNTHETIC and SYNTHETIC_ONLY. The simulator exercises schema, pins, admission framing, inventory, oracles, private evidence and ingestion; it proves nothing about a real board. Do not use its authorization or receipts for a real attempt.
+
+## 7. Troubleshooting
+
+| Reason or symptom | Safe response |
+| --- | --- |
+| IMAGE_MISMATCH | Stop; independently verify device fingerprint, release, loader SHA/class/machine, boot, non-root UID and capability framing. Never substitute a profile or image. |
+| TARGET_NOT_ON_DEVICE | Check whether the exact analyzed consumer/library bytes are present in the approved directories. Do not deploy or change product files automatically. |
+| TARGET_INVENTORY_INCOMPLETE / UNREADABLE counts | Inventory was not complete. Missing hashes cannot prove absence. Request a legitimate readable scope or retain NOT_VERIFIED. |
+| TEST_TYPE_NOT_AUTHORIZED | Obtain a newly reviewed owner allowlist; do not edit authorization as an agent. |
+| AUTHORIZATION_EXPIRED | Stop and request fresh owner approval; do not extend the file yourself. |
+| AUTHORIZATION_PLAN_MISMATCH | Compare both pins with the exact new block; old authorization cannot cover a new plan. |
+| MACHINE_ID_UNAVAILABLE | Use an independently reviewed supported fingerprint source; never manufacture identity. |
+| Userland mismatch | Compare loader ELF class/machine with the plan; a 64-bit kernel can host a 32-bit userland. Do not use uname alone. |
+| TARGET_CODE_NONEXECUTION_UNPROVEN | Relocation may run resolvers. Keep NOT_EXECUTED unless the owner explicitly approves that code execution. |
+| CPU_EVIDENCE_INCOMPLETE | Confirm the auxv reader ABI and required feature evidence. Missing evidence is not FEATURE_ABSENT. |
+| TRANSPORT_TIMEOUT / TRANSPORT_ERROR / TOTAL_TIME_BUDGET | Stop expansion; preserve local evidence and item outcomes. Do not claim independent remote process cleanup from a controller response. |

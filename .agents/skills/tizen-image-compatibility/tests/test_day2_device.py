@@ -114,7 +114,7 @@ class Day2DeviceTests(Environment):
             self.assertLessEqual(len(request.encode()),1900)
 
     def test_generator_defaults_list_and_uses_relocate_only_when_needed(self):
-        from compat.plan_exchange import create_exchange
+        from compat.plan_exchange import legacy_create_exchange as create_exchange
         p,rows=self.plan();a={'elf_objects':[]}
         for reason,kind in (('DEFAULT_VERSION_LOOKUP_LOST','LOADER_LIST'),('EXPORT_REMOVED','LOADER_RELOCATE'),('TEXTREL_ADDED','LOADER_RELOCATE')):
             q=create_exchange(a,a,[rows[0]|{'reason_code':reason}]);self.assertEqual(q['items'][0]['test_type'],kind)

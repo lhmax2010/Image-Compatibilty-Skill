@@ -795,3 +795,7 @@ The native same-input run retains all 40934 original ID/status/reason/component 
 No real device, target program or network download was used in the accepted run. An earlier unqualified attempt inherited debug-network settings and was stopped; external requests remain UNKNOWN. Failed sandbox admissions and the publication-guard syntax failure are preserved as non-acceptance evidence. No guard was weakened. Hash-only fake-device observations never become independently trusted product evidence; loader dispatch remains blocked without proof of target-code nonexecution.
 
 Publication remains held: no push, final-version instruction, remote operation or target authorization is inferred. The root checkout and prior archives remain unchanged. Morning integration onto the separately authorized final baseline requires backup, review, fresh regression and a new fixed-commit package before any ordinary push.
+
+## Day-three protocol scope and local release separation
+
+The separately authorized final static release is locally sealed on the main checkout and held before push. The development clone is not pulled/rebased until explicit publication approval; every later candidate must be re-sealed after that eventual rebase. Day-three work preserves the original static tuples, adds bounded consumer-context/CPU/identity observations and a fake-only CLI rehearsal, and keeps B3 deferred. VDFS R16 is confined to the later candidate and stays Preview pending native acceptance. No device contact or remote operation is performed.

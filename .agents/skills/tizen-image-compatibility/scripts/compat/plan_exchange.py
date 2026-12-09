@@ -9,7 +9,7 @@ LIMIT=16*1024
 HASH=re.compile(r'[a-f0-9]{64}\Z')
 PLAN_ID=re.compile(r'[a-f0-9]{24}\Z')
 STATUSES={'REPRODUCED','NOT_REPRODUCED','NOT_EXECUTED','INCONCLUSIVE'}
-FEATURES={'IDIV','NEON','VFPV4','CRYPTO','CRC'}
+FEATURES={'IDIV','NEON','VFPV3','VFPV4','CRYPTO','CRC','FP16'}
 TYPES={'CPU_FEATURES','FILE_IDENTITY','LOADER_RESOLVE','LOADER_LIST','LOADER_RELOCATE'}
 RULES={'FILE_IDENTITY_REQUIRED':'FILE_IDENTITY','UNSUPPORTED_ISA_CANDIDATE':'CPU_FEATURES',
  'EXPORT_REMOVED':'LOADER_RELOCATE','DEFAULT_VERSION_LOOKUP_LOST':'LOADER_LIST','VERSION_DEFINITION_REMOVED':'LOADER_LIST',
@@ -47,8 +47,21 @@ def is_hash(v):return isinstance(v,str) and HASH.fullmatch(v) is not None
 def fields(value,keys):require(isinstance(value,dict) and set(value)==set(keys))
 
 
+def create_exchange(a,b,rows,*,created=None,report_run_id=None,candidate_features=None):
+    from .plan_selection import build
+    return build(a,b,rows,created=created,report_run_id=report_run_id,candidate_features=candidate_features)
+
+
 def validate_plan(p):
-    fields(p,('schema','plan_sha256','report_run_id','target_arch','image_binding','created_utc','deferred_items','items'))
+    modern=p.get('plan_revision')==2
+    if modern:
+        from .plan_selection import CATEGORIES
+        fields(p['selection'],('by_category','deferred_by_category','unknown_requirements_sampled'))
+        for field in ('by_category','deferred_by_category'):
+            require(isinstance(p['selection'][field],dict) and set(p['selection'][field])<=CATEGORIES)
+            require(all(type(n) is int and n>=0 for n in p['selection'][field].values()))
+        require(type(p['selection']['unknown_requirements_sampled']) is int and p['selection']['unknown_requirements_sampled']>=0)
+    fields({k:v for k,v in p.items() if not modern or k not in ('plan_revision','selection')},('schema','plan_sha256','report_run_id','target_arch','image_binding','created_utc','deferred_items','items'))
     require(p['schema']=='plan-exchange/1' and p['target_arch'] in ('armv7l','aarch64','UNKNOWN'))
     require(is_hash(p['plan_sha256']) and is_hash(p['report_run_id']))
     require(isinstance(p['created_utc'],str) and re.fullmatch(r'\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ',p['created_utc']))
@@ -58,22 +71,57 @@ def validate_plan(p):
     require(isinstance(p['items'],list) and len(p['items'])<=40)
     ids=set()
     for item in p['items']:
-        fields(item,('plan_id','finding_ref','rule_code','test_type','target_sha256','target_size','expected','side'))
+        fields({k:v for k,v in item.items() if not modern or k not in ('category','component_refs')},('plan_id','finding_ref','rule_code','test_type','target_sha256','target_size','expected','side'))
         require(isinstance(item['plan_id'],str) and PLAN_ID.fullmatch(item['plan_id']) and item['plan_id'] not in ids)
         ids.add(item['plan_id'])
-        require(is_hash(item['finding_ref']) and item['rule_code'] in RULES and item['test_type'] in TYPES)
+        require(is_hash(item['finding_ref']) and item['test_type'] in TYPES)
+        if not modern:require(item['rule_code'] in RULES)
         require(item['target_sha256'] is None or is_hash(item['target_sha256']))
         require(item['target_size'] is None or type(item['target_size']) is int and 0<=item['target_size']<=2**50)
         require(item['side'] in ('CANDIDATE','BASELINE'))
-        require(item['test_type']==RULES[item['rule_code']] or
-                item['test_type']=='LOADER_RESOLVE' and RULES[item['rule_code']].startswith('LOADER_'))
-        fields(item['expected'],('oracles','required_features'))
+        if not modern:
+            require(item['test_type']==RULES[item['rule_code']] or
+                    item['test_type']=='LOADER_RESOLVE' and RULES[item['rule_code']].startswith('LOADER_'))
+            fields(item['expected'],('oracles','required_features'))
+        else:validate_modern_item(item)
         for key,allowed in (('oracles',ORACLES[item['test_type']]),('required_features',FEATURES)):
             values=item['expected'][key]
             require(isinstance(values,list) and len(values)<=16 and all(isinstance(x,str) and x in allowed for x in values))
+    if modern:
+        require(p['selection']['by_category']==dict(Counter(i['category'] for i in p['items'])))
+        require(p['deferred_items']==sum(p['selection']['deferred_by_category'].values()))
     require(p['plan_sha256']==digest(compact(p['items'])))
     require(len(compact(p))<=LIMIT,'EXCHANGE_SIZE_EXCEEDED')
     return p
+
+
+
+def validate_modern_item(item):
+    from .plan_selection import CATEGORIES,EXPORT_RULES,RISK_TYPES,KINDS,UNKNOWN_REASONS
+    category=item['category'];require(category in CATEGORIES)
+    require(isinstance(item['component_refs'],list) and len(item['component_refs'])<=32 and all(is_hash(x) for x in item['component_refs']))
+    expected=item['expected'];extra=()
+    if category=='CPU_REQUIREMENTS':
+        require(item['rule_code']=='CANDIDATE_ISA_OBSERVED' and item['test_type']=='CPU_FEATURES' and item['target_sha256'] is None)
+        extra=('feature_row_counts',);require(isinstance(expected['feature_row_counts'],dict) and set(expected['feature_row_counts'])<=FEATURES)
+        require(all(type(n) is int and n>0 for n in expected['feature_row_counts'].values()))
+        require(set(expected['required_features'])==set(expected['feature_row_counts']))
+    elif category=='UNKNOWN_REQUIREMENTS':
+        extra=('unknown_reason','requirement_kind');require(item['rule_code']=='UNKNOWN_REQUIREMENT')
+        require(expected['unknown_reason'] in UNKNOWN_REASONS and expected['requirement_kind'] in KINDS)
+        require(item['test_type']==('LOADER_LIST' if expected['requirement_kind'] in ('DT_NEEDED','VERSION_NODE') else 'LOADER_RELOCATE'))
+    elif category=='NEW_RISKS':require(item['rule_code'] in RISK_TYPES and item['test_type']==RISK_TYPES[item['rule_code']])
+    else:
+        require(item['rule_code'] in EXPORT_RULES and item['test_type']=='FILE_IDENTITY')
+        extra=('static_verdict_scope','identity_targets','identity_sampled_objects','identity_total_objects')
+        require(expected['static_verdict_scope']=='EXTERNAL_BASELINE_CONSUMERS')
+        require(type(expected['identity_sampled_objects']) is int and type(expected['identity_total_objects']) is int
+                and 1<=expected['identity_sampled_objects']<=expected['identity_total_objects'])
+        require(isinstance(expected['identity_targets'],list) and 1<=len(expected['identity_targets'])<=32)
+        for target in expected['identity_targets']:
+            fields(target,('sha256','size'));require(is_hash(target['sha256']) and type(target['size']) is int and 0<=target['size']<=2**50)
+    fields(expected,('oracles','required_features','sample_count',*extra))
+    require(type(expected['sample_count']) is int and expected['sample_count']>=0)
 
 
 def build_value(image):
@@ -88,7 +136,7 @@ def build_value(image):
     return None
 
 
-def create_exchange(a,b,rows,*,created=None,report_run_id=None):
+def legacy_create_exchange(a,b,rows,*,created=None,report_run_id=None):
     selected=[];eligible=0;levels={'CRITICAL':0,'HIGH':1,'MEDIUM':2,'LOW':3,'INFO':4}
     for row in rows:
         if row.get('reason_code') not in RULES:continue
@@ -149,12 +197,20 @@ def validate_results(value,plan):
         require(value['build_id_sha256']==plan['image_binding'][value['side'].lower()+'_build_id_sha256'])
     expected={i['plan_id']:i for i in plan['items']};seen=set()
     for row in value['items']:
-        fields(row,('plan_id','status','oracle_code','reason_code','duration_ms','evidence_sha256'))
+        fields({k:v for k,v in row.items() if k!='feature_results'},('plan_id','status','oracle_code','reason_code','duration_ms','evidence_sha256'))
         require(row['plan_id'] in expected and row['plan_id'] not in seen);seen.add(row['plan_id'])
         require(row['status'] in STATUSES and row['reason_code'] in REASONS)
         require(row['oracle_code'] in ORACLES[expected[row['plan_id']]['test_type']]|{'NOT_EXECUTED'})
         require(type(row['duration_ms']) is int and 0<=row['duration_ms']<=3600000)
         require(is_hash(row['evidence_sha256']))
+        if plan.get('plan_revision')==2 and expected[row['plan_id']]['test_type']=='CPU_FEATURES' and row['oracle_code'] in ('FEATURE_PRESENT','FEATURE_ABSENT'):
+            require('feature_results' in row)
+        if 'feature_results' in row:
+            require(expected[row['plan_id']]['test_type']=='CPU_FEATURES')
+            facts=row['feature_results'];require(isinstance(facts,dict) and set(facts)==set(expected[row['plan_id']]['expected']['required_features']))
+            require(all(x in ('FEATURE_PRESENT','FEATURE_ABSENT','UNKNOWN') for x in facts.values()))
+            if row['oracle_code']=='FEATURE_PRESENT':require(all(x=='FEATURE_PRESENT' for x in facts.values()))
+            if row['oracle_code']=='FEATURE_ABSENT':require('FEATURE_ABSENT' in facts.values() and 'UNKNOWN' not in facts.values())
         expected_oracles={'REPRODUCED':{'FEATURE_ABSENT','UNDEFINED_SYMBOL','VERSION_NOT_FOUND','LIB_NOT_FOUND','LOADER_REJECTED'},
             'NOT_REPRODUCED':{'FEATURE_PRESENT','RESOLVED_ALL','IDENTITY_MATCH'},
             'NOT_EXECUTED':{'NOT_EXECUTED'},'INCONCLUSIVE':{'TIMEOUT','UNCLASSIFIED'}}
@@ -169,6 +225,9 @@ def validate_results(value,plan):
 
 def ingest_exchange(plan,results,rows,previous=None):
     validate_results(results,plan)
+    if plan.get('plan_revision')==2:
+        from .plan_selection import ingest
+        return ingest(plan,results,rows,previous)
     wanted={item['finding_ref']:item for item in plan['items']};records={r['plan_id']:r for r in results['items']}
     if previous is not None:
         require(previous.get('schema')=='validation-summary/1' and previous.get('plan_sha256')==plan['plan_sha256']
@@ -204,33 +263,29 @@ def print_block(value):
     print(canonical(value));print('SHA256 '+block_sha(value))
 
 
-def export_report(root,*,created=None):
+def export_report(root,*,created=None,regenerate=False):
     from .report_io import ReportStream,csv_reader,manifest_path
     root=Path(root)
-    if (root/'plan-exchange.json').exists():return validate_plan(load_document(root/'plan-exchange.json'))
-    with (root/'findings.csv').open(newline='') as stream:
-        # Use the bounded selector once before manifest streaming.
-        projected=create_exchange({'elf_objects':[]},{'elf_objects':[]},csv_reader(stream),created=created)
-    wanted={i['finding_ref'] for i in projected['items']};rows=[]
-    with (root/'findings.csv').open(newline='') as stream:
-        for row in csv_reader(stream):
-            if digest(row['id'].encode()) in wanted:
-                rows.append({k:row.get(k) for k in ('id','component','reason_code','severity','interface','observation_side')})
+    if not regenerate and (root/'plan-exchange.json').exists():return validate_plan(load_document(root/'plan-exchange.json'))
     names=('elf_objects','filesystem','packages','public_headers','configurations','commands','services','hardware','network',
         'security_interfaces','available_packages','kernel','ipc','runtime_libraries','development','test_results','expected_tests',
         'sdk_headers','limitations','capabilities')
-    arrays={(name,) for name in names}|{('sdk_package_manifest',name) for name in names};manifests=[]
+    arrays={(name,) for name in names}|{('sdk_package_manifest',name) for name in names};manifests=[];features=Counter()
     for side in ('baseline','candidate'):
         objects=[]
         def consume(parts,obj):
             if parts!=('elf_objects',):return
             require(len(objects)<200000,'EXCHANGE_INVENTORY_BUDGET')
             objects.append({k:obj.get(k) for k in ('path','sha256','size','machine','interpreter','aliases') if obj.get(k) is not None})
+            if side=='candidate' and (ref:=obj.get('functions',{}).get('detail_file')):
+                from .analysis_detail import read_detail
+                detail=read_detail(root,ref)
+                if detail.get('machine') in (40,183):
+                    features.update(str(row['feature']).upper() for row in detail.get('feature_observations',[]) if str(row.get('feature','')).upper() in FEATURES)
         metadata,_=ReportStream(manifest_path(root/(side+'-manifest.json')),arrays,{('sdk_package_manifest',)},consume).read()
         manifests.append({'image':metadata.get('image',{}),'elf_objects':objects})
-    value=create_exchange(*manifests,rows,created=created or projected['created_utc'])
-    value['deferred_items']=projected['deferred_items']+len(projected['items'])-len(value['items'])
-    validate_plan(value);return value
+    with (root/'findings.csv').open(newline='') as stream:
+        return create_exchange(*manifests,csv_reader(stream),created=created,candidate_features=dict(features))
 
 
 def save_validation(output,state):
@@ -239,9 +294,13 @@ def save_validation(output,state):
     write_json(output/'verification-status.json',{'schema':state['schema'],'findings':state['findings']})
     text='; '.join(key+': '+str(value) for key,value in sorted(state['totals'].items())) or 'No eligible observations'
     warning='Evidence scope: '+state['evidence_source']+'; attestation: '+state.get('attestation','NOT_ATTESTED')+'. Observation sidecar only; original static findings and compatibility verdicts are unchanged. Formal compatibility: UNKNOWN.'
+    if 'unknown_requirements' in state:
+        counts=state['unknown_requirements']
+        warning+=' Unknown requirement samples: '+str(counts['sampled'])+'; resolved '+str(counts['resolved'])+', failed '+str(counts['failed'])+', inconclusive '+str(counts['inconclusive'])+'.'
+        warning+=' File identity only confirms static preconditions for external baseline consumers. Baseline-built consumer probes are Tier 2, DEFERRED_POST_DEMO. Loader resolution does not disprove protection changes.'
     (output/'summary.md').write_text('# Verification observations\n\n'+text+'\n\n'+warning+'\n')
-    table=''.join('<tr>'+''.join('<td>'+html.escape(str(row.get(k,'')))+'</td>' for k in ('finding_id','static_status','verification_status','evidence_level'))+'</tr>' for row in state['findings'])
-    (output/'index.html').write_text('<!doctype html><meta charset="utf-8"><title>Verification observations</title><h1>Verification observations</h1><p>'+html.escape(text)+'</p><p>'+html.escape(warning)+'</p><table><tr><th>Finding</th><th>Static status</th><th>Observation</th><th>Evidence scope</th></tr>'+table+'</table>')
+    table=''.join('<tr>'+''.join('<td>'+html.escape(str(row.get(k,'')))+'</td>' for k in ('finding_id','static_status','verification_status','evidence_level','observation_meaning'))+'</tr>' for row in state['findings'])
+    (output/'index.html').write_text('<!doctype html><meta charset="utf-8"><title>Verification observations</title><h1>Verification observations</h1><p>'+html.escape(text)+'</p><p>'+html.escape(warning)+'</p><table><tr><th>Finding</th><th>Static status</th><th>Observation</th><th>Evidence scope</th><th>Evidence meaning</th></tr>'+table+'</table>')
 
 
 def load_document(path,*,limit=LIMIT,private=False):

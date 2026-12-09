@@ -347,7 +347,7 @@ def main(argv: list[str] | None = None) -> int:
             result['loader_profile']={side:m.get('loader_profile',{'status':'NOT_EXECUTED'})
                                       for side,m in (('baseline',a),('candidate',b))}
             from compat.plan_exchange import create_exchange,save_block
-            result['plan_exchange']=create_exchange(a,b,findings)
+            result['plan_exchange']=create_exchange(a,b,findings,candidate_features=function_observations.get('candidate',{}).get('observed_features',{}))
             save_block(output/'plan-exchange.json',result['plan_exchange'])
             result['review'] = review.summary(findings)
             result['compiler_runtime_summary'] = runtime

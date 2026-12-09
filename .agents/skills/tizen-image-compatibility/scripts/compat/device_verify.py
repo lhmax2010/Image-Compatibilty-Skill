@@ -59,7 +59,7 @@ def classify_loader(text,returncode):
     return 'UNCLASSIFIED','INCONCLUSIVE'
 
 
-def cpu_features(text,arch,required):
+def cpu_facts(text,arch):
     try:
         values=section_values(text);require(values.get('AUXV_ELF_CLASS')==('1' if arch=='armv7l' else '2'))
         cpu=base64.b64decode(values['CPUINFO'],validate=True).decode()
@@ -73,13 +73,18 @@ def cpu_features(text,arch,required):
         require(ended and 16 in aux)
         h,h2=aux[16],aux.get(26)
         if arch=='armv7l':
-            facts={'IDIV':bool(h&(1<<17)) and bool(h&(1<<18)), 'NEON':bool(h&(1<<12)), 'VFPV4':bool(h&(1<<16)),
+            facts={'IDIV':bool(h&(1<<17)) and bool(h&(1<<18)), 'NEON':bool(h&(1<<12)), 'VFPV3':bool(h&((1<<13)|(1<<14))), 'VFPV4':bool(h&(1<<16)), 'FP16':None,
                 'CRYPTO':None if h2 is None else bool(h2&1 and h2&(1<<2) and h2&(1<<3)),
                 'CRC':None if h2 is None else bool(h2&(1<<4))}
-        else:facts={'IDIV':True,'NEON':bool(h&2),'VFPV4':bool(h&1),'CRYPTO':bool(h&(1<<3) and h&(1<<5) and h&(1<<6)),'CRC':bool(h&(1<<7))}
-        require(required and all(facts.get(k) is not None for k in required))
-        return ('FEATURE_PRESENT','NOT_REPRODUCED') if all(facts[k] for k in required) else ('FEATURE_ABSENT','REPRODUCED')
-    except (ValueError,KeyError,UnicodeError):return 'UNCLASSIFIED','INCONCLUSIVE'
+        else:facts={'IDIV':True,'NEON':bool(h&2),'VFPV3':bool(h&1),'VFPV4':bool(h&1),'FP16':None if bool(h&(1<<9))!=bool(h&(1<<10)) else bool(h&(1<<9)),'CRYPTO':bool(h&(1<<3) and h&(1<<5) and h&(1<<6)),'CRC':bool(h&(1<<7))}
+        return facts
+    except (ValueError,KeyError,UnicodeError):return {}
+
+
+def cpu_features(text,arch,required):
+    facts=cpu_facts(text,arch)
+    if not required or any(facts.get(k) is None for k in required):return 'UNCLASSIFIED','INCONCLUSIVE'
+    return ('FEATURE_PRESENT','NOT_REPRODUCED') if all(facts[k] for k in required) else ('FEATURE_ABSENT','REPRODUCED')
 
 
 def run_device(plan,pin,authorization,output,*,phase,transport=None,factory=None):
@@ -133,8 +138,10 @@ def run_device(plan,pin,authorization,output,*,phase,transport=None,factory=None
             and re.fullmatch(r'[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}',fields.get('BOOT',''))
             and re.fullmatch(r'0+',fields.get('CAPS','')),'IMAGE_MISMATCH')
         binding=fields['BOOT'],fields['UID'];value['device_fingerprint_sha256']=actual;value['build_id_sha256']=digest(auth['build_id'].encode())
-        sizes={i['target_size'] for i in plan['items'] if type(i['target_size']) is int and i['target_sha256']}
-        targets={i['target_sha256'] for i in plan['items']};matches={}
+        identities=[{'sha256':i['target_sha256'],'size':i['target_size']} for i in plan['items'] if i['target_sha256']]
+        identities += [t for i in plan['items'] for t in i['expected'].get('identity_targets',[])]
+        sizes={i['size'] for i in identities if type(i['size']) is int}
+        targets={i['sha256'] for i in identities};matches={}
         for root in sorted(set(auth.get('device_root_allowlist',['/usr/lib','/lib','/usr/bin','/usr/apps','/opt/usr/lib']))):
             for size in sorted(sizes):
                 text,_=call(wire.INVENTORY,*binding,root,size,auth.get('per_test_timeout_seconds',10))
@@ -155,21 +162,31 @@ def run_device(plan,pin,authorization,output,*,phase,transport=None,factory=None
         reason=code if code in REASONS else 'TRANSPORT_TIMEOUT' if code=='TRANSPORT_TIMEOUT' else 'TRANSPORT_ERROR'
     private_write(output/'resolve.private.json',resolved)
     for item in plan['items']:
-        begin=time.monotonic();why=reason;state='NOT_EXECUTED';oracle='NOT_EXECUTED';first=capture
+        begin=time.monotonic();why=reason;state='NOT_EXECUTED';oracle='NOT_EXECUTED';first=capture;feature_results=None
         try:
             if why:raise ValueError(why)
             if item['side']!=value['side'] and plan['image_binding']['candidate_build_id_sha256']!=plan['image_binding']['baseline_build_id_sha256']:
                 raise ValueError('BASELINE_OBSERVATION_ONLY')
             if item['test_type'] not in authorization['allowed_test_types']:raise ValueError('TEST_TYPE_NOT_AUTHORIZED')
-            path=resolved.get(item['target_sha256'])
-            if path is None:raise ValueError('TARGET_INVENTORY_INCOMPLETE' if value['unreadable_files'] else 'TARGET_NOT_ON_DEVICE')
+            kind=item['test_type'];path=None
+            if kind!='CPU_FEATURES' or plan.get('plan_revision')!=2:
+                item_targets=item['expected'].get('identity_targets') or [{'sha256':item['target_sha256'],'size':item['target_size']}]
+                for target in item_targets:
+                    current=resolved.get(target['sha256'])
+                    if current is None:raise ValueError('TARGET_INVENTORY_INCOMPLETE' if value['unreadable_files'] else 'TARGET_NOT_ON_DEVICE')
+                    if phase!='admit':
+                        _,fields=call(wire.IDENTITY,*binding,current)
+                        require(fields.get('SHA')==target['sha256'] and fields.get('SIZE')==str(target['size']),'TARGET_CHANGED')
+                path=resolved.get(item['target_sha256'])
             if phase=='admit':raise ValueError('ADMISSION_ONLY')
-            _,fields=call(wire.IDENTITY,*binding,path)
-            require(fields.get('SHA')==item['target_sha256'] and fields.get('SIZE')==str(item['target_size']),'TARGET_CHANGED')
-            if item['test_type']=='FILE_IDENTITY':oracle,state='IDENTITY_MATCH','NOT_REPRODUCED';why='OBSERVATION_ONLY'
-            elif item['test_type']=='CPU_FEATURES':
+            if kind=='FILE_IDENTITY':oracle,state='IDENTITY_MATCH','NOT_REPRODUCED';why='OBSERVATION_ONLY'
+            elif kind=='CPU_FEATURES':
                 text,_=call(wire.CPU,*binding,plan['target_arch'])
-                oracle,state=cpu_features(text,plan['target_arch'],item['expected']['required_features'])
+                required=item['expected']['required_features']
+                oracle,state=cpu_features(text,plan['target_arch'],required)
+                if plan.get('plan_revision')==2:
+                    facts=cpu_facts(text,plan['target_arch'])
+                    feature_results={k:'UNKNOWN' if facts.get(k) is None else 'FEATURE_PRESENT' if facts[k] else 'FEATURE_ABSENT' for k in required}
                 why='CPU_EVIDENCE_INCOMPLETE' if state=='INCONCLUSIVE' else 'AUTHORIZED_OBSERVATION'
             else:
                 kind=item['test_type']
@@ -195,6 +212,7 @@ def run_device(plan,pin,authorization,output,*,phase,transport=None,factory=None
         value['items'].append({'plan_id':item['plan_id'],'status':state,'oracle_code':oracle,
             'reason_code':why or 'OBSERVATION_ONLY','duration_ms':min(3600000,int((time.monotonic()-begin)*1000)),
             'evidence_sha256':digest(evidence_file.read_bytes())})
+        if feature_results is not None:value['items'][-1]['feature_results']=feature_results
     value['totals']=dict(Counter(i['status'] for i in value['items']));value['reason_counts']=dict(Counter(i['reason_code'] for i in value['items']))
     validate_results(value,plan);save_block(output/'device-results.json',value)
     return value
