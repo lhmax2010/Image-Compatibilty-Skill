@@ -1,0 +1,161 @@
+{
+  "status": "PASS_AMENDED",
+  "ruling_date": "2026-12-09",
+  "scope": "EXISTING_SAVED_OUTPUTS_NO_RERUN",
+  "G4a": {
+    "status": "PASS",
+    "rc5_records": 38800,
+    "rc6_records": 38800,
+    "forward_missing_or_changed": 0,
+    "reverse_missing_or_changed": 0,
+    "incompatible_each": 231
+  },
+  "G4b": {
+    "status": "PASS",
+    "items": 25,
+    "compact_bytes": 16325,
+    "by_category": {
+      "CPU_REQUIREMENTS": 1,
+      "UNKNOWN_REQUIREMENTS": 12,
+      "NEW_RISKS": 11,
+      "EXPORT_IDENTITY": 1
+    },
+    "by_test_type": {
+      "CPU_FEATURES": 1,
+      "LOADER_RELOCATE": 14,
+      "LOADER_LIST": 9,
+      "FILE_IDENTITY": 1
+    },
+    "unknown_items_by_reason": {
+      "CONSUMER_INVENTORY_INCOMPLETE": 7,
+      "ALSO_UNSATISFIED_IN_BASELINE": 5
+    },
+    "selection": {
+      "by_category": {
+        "CPU_REQUIREMENTS": 1,
+        "EXPORT_IDENTITY": 1,
+        "NEW_RISKS": 11,
+        "UNKNOWN_REQUIREMENTS": 12
+      },
+      "deferred_by_category": {
+        "CPU_REQUIREMENTS": 0,
+        "EXPORT_IDENTITY": 0,
+        "NEW_RISKS": 137,
+        "UNKNOWN_REQUIREMENTS": 103
+      },
+      "identity_objects_deferred": 59,
+      "identity_objects_sampled": 27,
+      "unknown_requirements_sampled": 12
+    },
+    "independent_integrity": {
+      "legacy-rc5": {
+        "gzip_crc_sha_length_pass": 8530,
+        "plain_sha_pass": 5
+      },
+      "legacy-rc6": {
+        "gzip_crc_sha_length_pass": 8530,
+        "plain_sha_pass": 5
+      },
+      "fresh-rc6": {
+        "gzip_crc_sha_length_pass": 19877,
+        "plain_sha_pass": 5
+      }
+    },
+    "json_csv_rows": {
+      "legacy-rc5": 38800,
+      "legacy-rc6": 38800,
+      "fresh-rc6": 38994
+    },
+    "evidence": {
+      "legacy-rc5": {
+        "references_verified": 192703
+      },
+      "legacy-rc6": {
+        "references_verified": 192703
+      },
+      "fresh-rc6": {
+        "references_verified": 193439
+      }
+    },
+    "gzip_inventory": {
+      "legacy-rc5": {
+        "all_gzip_files": 8531,
+        "ledger_gzip_files": 8530,
+        "integrity_index_crc_sha_verified": true,
+        "unverified_gzip_files": 0
+      },
+      "legacy-rc6": {
+        "all_gzip_files": 8531,
+        "ledger_gzip_files": 8530,
+        "integrity_index_crc_sha_verified": true,
+        "unverified_gzip_files": 0
+      },
+      "fresh-rc6": {
+        "all_gzip_files": 19878,
+        "ledger_gzip_files": 19877,
+        "integrity_index_crc_sha_verified": true,
+        "unverified_gzip_files": 0
+      }
+    }
+  },
+  "saved_outputs_unchanged": true,
+  "output_file_sha256": {
+    "legacy-rc5": {
+      "findings.csv": "4fb0db6446c19f6bc9b219818cfa996c2f195d6f5173e561229dbf88094da150",
+      "results.json": "2621994d8b5614cad2e643b85af419df97abad0fb870abe51bc2d315fcf36c7c",
+      "run-summary.json": "937ddc68c64246c538fb93453172691ccc26ab750a648ce5d4e524e4e0912978",
+      "plan-exchange.json": "9b769b2357acb98013d1a0b29987651d2263bf289f89575fe0f96ebc26c238d7"
+    },
+    "legacy-rc6": {
+      "findings.csv": "4fb0db6446c19f6bc9b219818cfa996c2f195d6f5173e561229dbf88094da150",
+      "results.json": "5c84b2a09a76cd09740e9fc81650a4ab2fa412611cc5f426353e019185a88dcf",
+      "run-summary.json": "e187c647c1ca9f353b931c692c385c755b505c6a636a36db0f771d593a0d3a9c",
+      "plan-exchange.json": "df654941a489eec8feae489ac66dd03cb045b0bad5c408102b59b1ca65e2db7a"
+    },
+    "fresh-rc6": {
+      "findings.csv": "df0453e204797a2758e900e292f6848bc016608e58ed896f84789fa001d7b1ab",
+      "results.json": "243bc638a1dda1e04e0d7e4763dd75eabea6e753a5b813e97383f94295afc4ad",
+      "run-summary.json": "7e4db741a56a86e16121a9a5bd990823b6d2e591cb97c95f8e34a043789a1172",
+      "plan-exchange.json": "3c9e292e22899ee68fd62366ad904607a1a47913ec52187ff9834df7321bbf5c"
+    }
+  },
+  "by_status": {
+    "legacy-rc5": {
+      "INCOMPATIBLE": 231,
+      "UNKNOWN": 15183,
+      "IDENTICAL": 464,
+      "COMPATIBLE": 22920,
+      "NOT_APPLICABLE": 2
+    },
+    "legacy-rc6": {
+      "INCOMPATIBLE": 231,
+      "UNKNOWN": 15183,
+      "IDENTICAL": 464,
+      "COMPATIBLE": 22920,
+      "NOT_APPLICABLE": 2
+    },
+    "fresh-rc6": {
+      "INCOMPATIBLE": 231,
+      "UNKNOWN": 15377,
+      "IDENTICAL": 464,
+      "COMPATIBLE": 22920,
+      "NOT_APPLICABLE": 2
+    }
+  },
+  "original_gate": {
+    "status": "FAIL",
+    "reason_code": "G4_ORIGINAL_CORE_TUPLE_CHANGED",
+    "fresh_baselines": [
+      40934,
+      41128
+    ],
+    "missing_unknown_records": 2135,
+    "missing_reason_code": "DWARF_ABI_UNAVAILABLE"
+  },
+  "ruling": "The original gate compared fresh collection with manifest reuse. roots=None skips advanced_abi(); the 2135 per-object DWARF UNKNOWNs are not carried over under the existing reuse contract. Frozen rc5 behaves the same; these records are not resolved or compatible. Fresh collection is unaffected.",
+  "new_replays": 0,
+  "device_contacts": 0,
+  "target_executions": 0,
+  "wall_seconds": 185.081,
+  "verification_peak_rss_kib": 924468
+}

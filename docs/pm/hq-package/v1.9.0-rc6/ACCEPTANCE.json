@@ -1,0 +1,329 @@
+{
+  "version": "1.9.0-rc6",
+  "build_commit": "6574e4ab68192dc6646736c479c7c6eeb1fa5a61",
+  "archive_sha256": "8d347d7297f092d9422e9e14a4ffa7affcdbec1da4d94d5be200170c54513be4",
+  "archive_bytes": 744108,
+  "file_count": 266,
+  "script_count": 116,
+  "byte_identical_builds": true,
+  "frozen_code_tests_packaged_documents_unchanged": true,
+  "published_baseline": "3db5e5cfb7d4ec88ab517760304575ddca0fc51c",
+  "G1": {
+    "status": "PASS",
+    "suites": [
+      {
+        "run": 843,
+        "seconds": 78.002,
+        "skip": 13,
+        "failures": 0,
+        "errors": 0
+      },
+      {
+        "run": 843,
+        "seconds": 79.966,
+        "skip": 19,
+        "failures": 0,
+        "errors": 0
+      }
+    ],
+    "snapshot": {
+      "files": 795,
+      "source_unchanged": true
+    }
+  },
+  "G2": {
+    "status": "PASS",
+    "compileall": "PASS",
+    "shell_scripts": 12,
+    "shell_syntax": "PASS",
+    "diff_check": "PASS",
+    "staged_diff_check": "PASS",
+    "publication_guard": "PASS"
+  },
+  "G3": {
+    "status": "PASS",
+    "build_commit": "6574e4ab68192dc6646736c479c7c6eeb1fa5a61",
+    "archive_sha256": "8d347d7297f092d9422e9e14a4ffa7affcdbec1da4d94d5be200170c54513be4",
+    "archive_bytes": 744108,
+    "file_count": 266,
+    "script_count": 116,
+    "byte_identical_builds": true,
+    "builds": {
+      "a": {
+        "suites": [
+          {
+            "run": 828,
+            "seconds": 68.026,
+            "skip": 13,
+            "failures": 0,
+            "errors": 0
+          },
+          {
+            "run": 828,
+            "seconds": 64.993,
+            "skip": 19,
+            "failures": 0,
+            "errors": 0
+          }
+        ],
+        "skip_reasons": {
+          "normal": [
+            "test_real_abidiff_embedded_and_split_layout_break (test_correctness.ExplicitToolIntegrationTests.test_real_abidiff_embedded_and_split_layout_break) ... skipped 'Set COMPAT_TEST_ABIDIFF to run real libabigail integration'",
+            "test_real_clang_ast_and_arm (test_correctness.ExplicitToolIntegrationTests.test_real_clang_ast_and_arm) ... skipped 'Set COMPAT_TEST_CLANG to run real Clang semantic/ARM integration'",
+            "test_explicit_probes_exact_matrix_ids_with_simulated_receipts (test_release_review.ReleaseReviewTests.test_explicit_probes_exact_matrix_ids_with_simulated_receipts) ... skipped 'Needs real GCC/Clang compile tools'",
+            "test_real_arm_v6_v7_and_vfp_fixtures (test_release_review.ReleaseReviewTests.test_real_arm_v6_v7_and_vfp_fixtures) ... skipped 'Needs actual Clang ARM compiler'",
+            "test_real_erofs_images_extract_and_collect_elf (test_rpm_payload.ErofsTests.test_real_erofs_images_extract_and_collect_elf) ... skipped 'Standard EROFS extraction requires local mkfs.erofs and fsck.erofs'",
+            "test_real_hard_softfp_and_soft_pcs (test_v12.TargetAbiTests.test_real_hard_softfp_and_soft_pcs) ... skipped 'Needs real Clang'",
+            "test_negative_llvm_marker_and_relocation_failure (test_wp1.WorkPackageTests.test_negative_llvm_marker_and_relocation_failure) ... skipped 'BLOCKED: missing llvm-readelf (WP1_LLVM_READELF)'",
+            "test_t01_t03_and_cli_clang_x86 (test_wp1.WorkPackageTests.test_t01_t03_and_cli_clang_x86) ... skipped 'BLOCKED: missing clang (WP1_CLANG)'",
+            "  test_t01_t03_and_cli_sr_arm (test_wp1.WorkPackageTests.test_t01_t03_and_cli_sr_arm) (family='GCC') ... skipped 'BLOCKED: missing SR ARM GCC fixture wrapper (WP1_ARM_GCC)'",
+            "  test_t01_t03_and_cli_sr_arm (test_wp1.WorkPackageTests.test_t01_t03_and_cli_sr_arm) (family='CLANG') ... skipped 'BLOCKED: missing SR ARM CLANG fixture wrapper (WP1_ARM_CLANG)'",
+            "test_t06_package_split_sr_arm (test_wp2.RepositoryFixtures.test_t06_package_split_sr_arm) ... skipped 'BLOCKED: missing SR ARMv7 GCC fixture wrapper'",
+            "test_t08_clang_asan_confound_and_plain_control (test_wp2.RepositoryFixtures.test_t08_clang_asan_confound_and_plain_control) ... skipped 'BLOCKED: missing Clang'",
+            "test_t08r_real_asan_and_minority_case (test_wp3.WP3Tests.test_t08r_real_asan_and_minority_case) ... skipped 'clang unavailable'"
+          ],
+          "minimal": [
+            "test_real_abidiff_embedded_and_split_layout_break (test_correctness.ExplicitToolIntegrationTests.test_real_abidiff_embedded_and_split_layout_break) ... skipped 'Set COMPAT_TEST_ABIDIFF to run real libabigail integration'",
+            "test_real_clang_ast_and_arm (test_correctness.ExplicitToolIntegrationTests.test_real_clang_ast_and_arm) ... skipped 'Set COMPAT_TEST_CLANG to run real Clang semantic/ARM integration'",
+            "test_extractor_failure_log_has_sanitized_stderr_stage_and_receipt (test_native_validation.NativeKitTests.test_extractor_failure_log_has_sanitized_stderr_stage_and_receipt) ... skipped 'Host-only kit integration needs GCC, bubblewrap and readelf'",
+            "test_outside_and_symlink_work_are_refused_before_any_output (test_native_validation.NativeKitTests.test_outside_and_symlink_work_are_refused_before_any_output) ... skipped 'Host-only kit integration needs GCC, bubblewrap and readelf'",
+            "test_real_host_extractor_kit_two_scopes_and_hash_checked_resume (test_native_validation.NativeKitTests.test_real_host_extractor_kit_two_scopes_and_hash_checked_resume) ... skipped 'Host-only kit integration needs GCC, bubblewrap and readelf'",
+            "test_real_host_vdfs_metadata_loss_preserves_listing_and_scope (test_native_validation.NativeKitTests.test_real_host_vdfs_metadata_loss_preserves_listing_and_scope) ... skipped 'Host-only kit integration needs GCC, bubblewrap and readelf'",
+            "test_two_partition_bootstrap_without_tmp_and_unavailable_reference (test_native_validation.NativeKitTests.test_two_partition_bootstrap_without_tmp_and_unavailable_reference) ... skipped 'Host-only kit integration needs GCC, bubblewrap and readelf'",
+            "test_explicit_probes_exact_matrix_ids_with_simulated_receipts (test_release_review.ReleaseReviewTests.test_explicit_probes_exact_matrix_ids_with_simulated_receipts) ... skipped 'Needs real GCC/Clang compile tools'",
+            "test_real_arm_v6_v7_and_vfp_fixtures (test_release_review.ReleaseReviewTests.test_real_arm_v6_v7_and_vfp_fixtures) ... skipped 'Needs actual Clang ARM compiler'",
+            "test_confined_extractor_command_and_evidence_with_host_tool_fixture (test_rpm_payload.ErofsTests.test_confined_extractor_command_and_evidence_with_host_tool_fixture) ... skipped 'Requires bwrap and tar for command fixture'",
+            "test_real_erofs_images_extract_and_collect_elf (test_rpm_payload.ErofsTests.test_real_erofs_images_extract_and_collect_elf) ... skipped 'Standard EROFS extraction requires local mkfs.erofs and fsck.erofs'",
+            "test_real_hard_softfp_and_soft_pcs (test_v12.TargetAbiTests.test_real_hard_softfp_and_soft_pcs) ... skipped 'Needs real Clang'",
+            "test_negative_llvm_marker_and_relocation_failure (test_wp1.WorkPackageTests.test_negative_llvm_marker_and_relocation_failure) ... skipped 'BLOCKED: missing llvm-readelf (WP1_LLVM_READELF)'",
+            "test_t01_t03_and_cli_clang_x86 (test_wp1.WorkPackageTests.test_t01_t03_and_cli_clang_x86) ... skipped 'BLOCKED: missing clang (WP1_CLANG)'",
+            "  test_t01_t03_and_cli_sr_arm (test_wp1.WorkPackageTests.test_t01_t03_and_cli_sr_arm) (family='GCC') ... skipped 'BLOCKED: missing SR ARM GCC fixture wrapper (WP1_ARM_GCC)'",
+            "  test_t01_t03_and_cli_sr_arm (test_wp1.WorkPackageTests.test_t01_t03_and_cli_sr_arm) (family='CLANG') ... skipped 'BLOCKED: missing SR ARM CLANG fixture wrapper (WP1_ARM_CLANG)'",
+            "test_t06_package_split_sr_arm (test_wp2.RepositoryFixtures.test_t06_package_split_sr_arm) ... skipped 'BLOCKED: missing SR ARMv7 GCC fixture wrapper'",
+            "test_t08_clang_asan_confound_and_plain_control (test_wp2.RepositoryFixtures.test_t08_clang_asan_confound_and_plain_control) ... skipped 'BLOCKED: missing Clang'",
+            "test_t08r_real_asan_and_minority_case (test_wp3.WP3Tests.test_t08r_real_asan_and_minority_case) ... skipped 'clang unavailable'"
+          ]
+        }
+      },
+      "b": {
+        "suites": [
+          {
+            "run": 828,
+            "seconds": 68.331,
+            "skip": 13,
+            "failures": 0,
+            "errors": 0
+          },
+          {
+            "run": 828,
+            "seconds": 64.057,
+            "skip": 19,
+            "failures": 0,
+            "errors": 0
+          }
+        ],
+        "skip_reasons": {
+          "normal": [
+            "test_real_abidiff_embedded_and_split_layout_break (test_correctness.ExplicitToolIntegrationTests.test_real_abidiff_embedded_and_split_layout_break) ... skipped 'Set COMPAT_TEST_ABIDIFF to run real libabigail integration'",
+            "test_real_clang_ast_and_arm (test_correctness.ExplicitToolIntegrationTests.test_real_clang_ast_and_arm) ... skipped 'Set COMPAT_TEST_CLANG to run real Clang semantic/ARM integration'",
+            "test_explicit_probes_exact_matrix_ids_with_simulated_receipts (test_release_review.ReleaseReviewTests.test_explicit_probes_exact_matrix_ids_with_simulated_receipts) ... skipped 'Needs real GCC/Clang compile tools'",
+            "test_real_arm_v6_v7_and_vfp_fixtures (test_release_review.ReleaseReviewTests.test_real_arm_v6_v7_and_vfp_fixtures) ... skipped 'Needs actual Clang ARM compiler'",
+            "test_real_erofs_images_extract_and_collect_elf (test_rpm_payload.ErofsTests.test_real_erofs_images_extract_and_collect_elf) ... skipped 'Standard EROFS extraction requires local mkfs.erofs and fsck.erofs'",
+            "test_real_hard_softfp_and_soft_pcs (test_v12.TargetAbiTests.test_real_hard_softfp_and_soft_pcs) ... skipped 'Needs real Clang'",
+            "test_negative_llvm_marker_and_relocation_failure (test_wp1.WorkPackageTests.test_negative_llvm_marker_and_relocation_failure) ... skipped 'BLOCKED: missing llvm-readelf (WP1_LLVM_READELF)'",
+            "test_t01_t03_and_cli_clang_x86 (test_wp1.WorkPackageTests.test_t01_t03_and_cli_clang_x86) ... skipped 'BLOCKED: missing clang (WP1_CLANG)'",
+            "  test_t01_t03_and_cli_sr_arm (test_wp1.WorkPackageTests.test_t01_t03_and_cli_sr_arm) (family='GCC') ... skipped 'BLOCKED: missing SR ARM GCC fixture wrapper (WP1_ARM_GCC)'",
+            "  test_t01_t03_and_cli_sr_arm (test_wp1.WorkPackageTests.test_t01_t03_and_cli_sr_arm) (family='CLANG') ... skipped 'BLOCKED: missing SR ARM CLANG fixture wrapper (WP1_ARM_CLANG)'",
+            "test_t06_package_split_sr_arm (test_wp2.RepositoryFixtures.test_t06_package_split_sr_arm) ... skipped 'BLOCKED: missing SR ARMv7 GCC fixture wrapper'",
+            "test_t08_clang_asan_confound_and_plain_control (test_wp2.RepositoryFixtures.test_t08_clang_asan_confound_and_plain_control) ... skipped 'BLOCKED: missing Clang'",
+            "test_t08r_real_asan_and_minority_case (test_wp3.WP3Tests.test_t08r_real_asan_and_minority_case) ... skipped 'clang unavailable'"
+          ],
+          "minimal": [
+            "test_real_abidiff_embedded_and_split_layout_break (test_correctness.ExplicitToolIntegrationTests.test_real_abidiff_embedded_and_split_layout_break) ... skipped 'Set COMPAT_TEST_ABIDIFF to run real libabigail integration'",
+            "test_real_clang_ast_and_arm (test_correctness.ExplicitToolIntegrationTests.test_real_clang_ast_and_arm) ... skipped 'Set COMPAT_TEST_CLANG to run real Clang semantic/ARM integration'",
+            "test_extractor_failure_log_has_sanitized_stderr_stage_and_receipt (test_native_validation.NativeKitTests.test_extractor_failure_log_has_sanitized_stderr_stage_and_receipt) ... skipped 'Host-only kit integration needs GCC, bubblewrap and readelf'",
+            "test_outside_and_symlink_work_are_refused_before_any_output (test_native_validation.NativeKitTests.test_outside_and_symlink_work_are_refused_before_any_output) ... skipped 'Host-only kit integration needs GCC, bubblewrap and readelf'",
+            "test_real_host_extractor_kit_two_scopes_and_hash_checked_resume (test_native_validation.NativeKitTests.test_real_host_extractor_kit_two_scopes_and_hash_checked_resume) ... skipped 'Host-only kit integration needs GCC, bubblewrap and readelf'",
+            "test_real_host_vdfs_metadata_loss_preserves_listing_and_scope (test_native_validation.NativeKitTests.test_real_host_vdfs_metadata_loss_preserves_listing_and_scope) ... skipped 'Host-only kit integration needs GCC, bubblewrap and readelf'",
+            "test_two_partition_bootstrap_without_tmp_and_unavailable_reference (test_native_validation.NativeKitTests.test_two_partition_bootstrap_without_tmp_and_unavailable_reference) ... skipped 'Host-only kit integration needs GCC, bubblewrap and readelf'",
+            "test_explicit_probes_exact_matrix_ids_with_simulated_receipts (test_release_review.ReleaseReviewTests.test_explicit_probes_exact_matrix_ids_with_simulated_receipts) ... skipped 'Needs real GCC/Clang compile tools'",
+            "test_real_arm_v6_v7_and_vfp_fixtures (test_release_review.ReleaseReviewTests.test_real_arm_v6_v7_and_vfp_fixtures) ... skipped 'Needs actual Clang ARM compiler'",
+            "test_confined_extractor_command_and_evidence_with_host_tool_fixture (test_rpm_payload.ErofsTests.test_confined_extractor_command_and_evidence_with_host_tool_fixture) ... skipped 'Requires bwrap and tar for command fixture'",
+            "test_real_erofs_images_extract_and_collect_elf (test_rpm_payload.ErofsTests.test_real_erofs_images_extract_and_collect_elf) ... skipped 'Standard EROFS extraction requires local mkfs.erofs and fsck.erofs'",
+            "test_real_hard_softfp_and_soft_pcs (test_v12.TargetAbiTests.test_real_hard_softfp_and_soft_pcs) ... skipped 'Needs real Clang'",
+            "test_negative_llvm_marker_and_relocation_failure (test_wp1.WorkPackageTests.test_negative_llvm_marker_and_relocation_failure) ... skipped 'BLOCKED: missing llvm-readelf (WP1_LLVM_READELF)'",
+            "test_t01_t03_and_cli_clang_x86 (test_wp1.WorkPackageTests.test_t01_t03_and_cli_clang_x86) ... skipped 'BLOCKED: missing clang (WP1_CLANG)'",
+            "  test_t01_t03_and_cli_sr_arm (test_wp1.WorkPackageTests.test_t01_t03_and_cli_sr_arm) (family='GCC') ... skipped 'BLOCKED: missing SR ARM GCC fixture wrapper (WP1_ARM_GCC)'",
+            "  test_t01_t03_and_cli_sr_arm (test_wp1.WorkPackageTests.test_t01_t03_and_cli_sr_arm) (family='CLANG') ... skipped 'BLOCKED: missing SR ARM CLANG fixture wrapper (WP1_ARM_CLANG)'",
+            "test_t06_package_split_sr_arm (test_wp2.RepositoryFixtures.test_t06_package_split_sr_arm) ... skipped 'BLOCKED: missing SR ARMv7 GCC fixture wrapper'",
+            "test_t08_clang_asan_confound_and_plain_control (test_wp2.RepositoryFixtures.test_t08_clang_asan_confound_and_plain_control) ... skipped 'BLOCKED: missing Clang'",
+            "test_t08r_real_asan_and_minority_case (test_wp3.WP3Tests.test_t08r_real_asan_and_minority_case) ... skipped 'clang unavailable'"
+          ]
+        }
+      }
+    },
+    "demos_per_build": {
+      "scenarios": 12,
+      "executions": 2,
+      "clean_markdown_surfaces_each": 16
+    },
+    "checksums": "PASS",
+    "script_git_byte_equality": "PASS",
+    "anchors": "PASS",
+    "disclosure_guards": "PASS"
+  },
+  "G4": {
+    "status": "PASS",
+    "amended": true,
+    "ruling": {
+      "date": "2026-12-09",
+      "authority": "PM_R190_RC6_AMENDMENT",
+      "original_g4_wording": "- G4: the replay of the saved prior native reports reproduces the rc5 results: the 40934 rc4-engine record IDs/status/reason/component are unchanged, and the D1 plan counts are unchanged. Record any difference with its cause; differences are not allowed to pass silently.",
+      "original_result": "STOP_G4_ORIGINAL_CORE_TUPLE_CHANGED",
+      "original_fresh_collection_counts": [
+        40934,
+        41128
+      ],
+      "missing_unknown_count": 2135,
+      "missing_reason_code": "DWARF_ABI_UNAVAILABLE",
+      "exact_cause": "Manifest reuse sets roots=None and skips advanced_abi(); it does not carry prior per-object DWARF UNKNOWN findings. It reports manifest reuse / DIMENSION_NOT_EXECUTED instead.",
+      "frozen_rc5_same_existing_contract": true,
+      "records_resolved": false,
+      "records_proven_compatible": false,
+      "fresh_collection_affected": false,
+      "amended_G4a": "Identical full ID/status/reason/component sets on the same saved legacy inputs under frozen rc5 reuse and rc6 reuse.",
+      "amended_G4b": "D1 plan counts match the rc5 D1 seal, with independent CRC/SHA and JSON-CSV verification of saved replay outputs.",
+      "replays_rerun_for_amendment": 0
+    },
+    "G4a": {
+      "status": "PASS",
+      "rc5_records": 38800,
+      "rc6_records": 38800,
+      "forward_missing_or_changed": 0,
+      "reverse_missing_or_changed": 0,
+      "incompatible_each": 231
+    },
+    "G4b": {
+      "status": "PASS",
+      "items": 25,
+      "compact_bytes": 16325,
+      "by_category": {
+        "CPU_REQUIREMENTS": 1,
+        "UNKNOWN_REQUIREMENTS": 12,
+        "NEW_RISKS": 11,
+        "EXPORT_IDENTITY": 1
+      },
+      "by_test_type": {
+        "CPU_FEATURES": 1,
+        "LOADER_RELOCATE": 14,
+        "LOADER_LIST": 9,
+        "FILE_IDENTITY": 1
+      },
+      "unknown_items_by_reason": {
+        "CONSUMER_INVENTORY_INCOMPLETE": 7,
+        "ALSO_UNSATISFIED_IN_BASELINE": 5
+      },
+      "selection": {
+        "by_category": {
+          "CPU_REQUIREMENTS": 1,
+          "EXPORT_IDENTITY": 1,
+          "NEW_RISKS": 11,
+          "UNKNOWN_REQUIREMENTS": 12
+        },
+        "deferred_by_category": {
+          "CPU_REQUIREMENTS": 0,
+          "EXPORT_IDENTITY": 0,
+          "NEW_RISKS": 137,
+          "UNKNOWN_REQUIREMENTS": 103
+        },
+        "identity_objects_deferred": 59,
+        "identity_objects_sampled": 27,
+        "unknown_requirements_sampled": 12
+      },
+      "independent_integrity": {
+        "legacy-rc5": {
+          "gzip_crc_sha_length_pass": 8530,
+          "plain_sha_pass": 5
+        },
+        "legacy-rc6": {
+          "gzip_crc_sha_length_pass": 8530,
+          "plain_sha_pass": 5
+        },
+        "fresh-rc6": {
+          "gzip_crc_sha_length_pass": 19877,
+          "plain_sha_pass": 5
+        }
+      },
+      "json_csv_rows": {
+        "legacy-rc5": 38800,
+        "legacy-rc6": 38800,
+        "fresh-rc6": 38994
+      },
+      "evidence": {
+        "legacy-rc5": {
+          "references_verified": 192703
+        },
+        "legacy-rc6": {
+          "references_verified": 192703
+        },
+        "fresh-rc6": {
+          "references_verified": 193439
+        }
+      },
+      "gzip_inventory": {
+        "legacy-rc5": {
+          "all_gzip_files": 8531,
+          "ledger_gzip_files": 8530,
+          "integrity_index_crc_sha_verified": true,
+          "unverified_gzip_files": 0
+        },
+        "legacy-rc6": {
+          "all_gzip_files": 8531,
+          "ledger_gzip_files": 8530,
+          "integrity_index_crc_sha_verified": true,
+          "unverified_gzip_files": 0
+        },
+        "fresh-rc6": {
+          "all_gzip_files": 19878,
+          "ledger_gzip_files": 19877,
+          "integrity_index_crc_sha_verified": true,
+          "unverified_gzip_files": 0
+        }
+      }
+    },
+    "saved_outputs_unchanged": true
+  },
+  "G5": {
+    "status": "PASS",
+    "kit_revision": 7,
+    "kit_sha256": "b23657cfc99a2e151bc67b90c047b80a2a64665769e46397962b5370d0901b22",
+    "rehearsal_exit": 0,
+    "installed_tool": "FROZEN_RC6_ARCHIVE",
+    "saved_report": "fresh-rc6",
+    "counter_projection": "PASS",
+    "canonical_plan_block": "PASS",
+    "plan_items": 25,
+    "plan_bytes": 16325,
+    "new_replays": 0,
+    "device_contacts": 0,
+    "target_executions": 0
+  },
+  "known_limitations": [
+    "Manifest reuse does not re-run DWARF ABI analysis; prior per-object DWARF UNKNOWN findings are not carried over; DWARF is reported as DIMENSION_NOT_EXECUTED. Fresh collection is unaffected. To be documented in the user guide for 1.9.0 final.",
+    "VDFS remains Preview until same-build native listing equality, both metadata-loss classes, cleanup VERIFIED and SYSTEM_PRODUCT_DATA confirmation.",
+    "Device verification is a bounded demo plan; baseline-consumer device probes remain Tier 2 / deferred.",
+    "C12 Phase 2 keeps its 1800 s default budget and counted deferred objects; D3 PARTIAL is accepted without performance or guard changes.",
+    "Formal product Runtime compatibility remains UNKNOWN; full native SQLite acceptance remains NOT_VERIFIED."
+  ],
+  "D3": "PARTIAL_ACCEPTED",
+  "B3": "CANCELLED_FOR_RELEASE",
+  "R16": "PREVIEW",
+  "supersedes_rc5": {
+    "archive_sha256": "68df15d7a2b7ccb52a5ff1db8ebfc177fd4d7163bf67dfe92b7a830004ae34c7",
+    "directory_unchanged": true
+  },
+  "publication": "CONDITIONALLY_APPROVED_FOR_NORMAL_FAST_FORWARD_MAIN_PUSH",
+  "device_contacts": 0,
+  "target_executions": 0,
+  "force_push": false
+}
