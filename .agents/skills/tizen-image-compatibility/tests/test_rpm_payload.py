@@ -1,4 +1,5 @@
 """Synthetic RPM payload end-to-end coverage. The package scriptlets are never run."""
+from test_support import subprocess_timeout
 import copy
 from collections import Counter
 import csv
@@ -190,7 +191,7 @@ int mangled_contract(int x) {{ return x+1; }}
         flags = ['-fsanitize=address','-Wl,--no-as-needed','-lasan'] if changed and cls.asan_available else []
         subprocess.run(['g++','-shared','-nostdlib','-O0','-fPIC',str(code),*flags,
                         '-Wl,-soname,contract.so.1','-Wl,--version-script='+str(version),'-o',str(elf)],check=True,
-                        capture_output=True,timeout=30)
+                        capture_output=True,timeout=subprocess_timeout(30))
         return elf
 
     @classmethod
@@ -218,7 +219,7 @@ touch "{cls.root}/SCRIPTLET-RAN"
         target = ['--target',arch+'-linux'] if arch else []
         result = subprocess.run(['rpmbuild','-bb',*target,'--define','_topdir '+str(top),
                                 '--define','_tmppath '+str(cls.root),'--define','__os_install_post %{nil}',
-                                str(cls.spec)],capture_output=True,text=True,timeout=60)
+                                str(cls.spec)],capture_output=True,text=True,timeout=subprocess_timeout(60))
         if result.returncode:
             raise AssertionError(result.stderr)
         (built,) = list((top/'RPMS').rglob(f'{name}-{version}-1.*.rpm'))
@@ -228,7 +229,7 @@ touch "{cls.root}/SCRIPTLET-RAN"
     @classmethod
     def run_cli(cls,before,after,output,code,*flags):
         p = subprocess.run([sys.executable,str(SCRIPTS/'tizen_compat.py'),'--baseline',str(before),'--candidate',str(after),
-                            '--output',str(output),*flags],capture_output=True,text=True,timeout=90)
+                            '--output',str(output),*flags],capture_output=True,text=True,timeout=subprocess_timeout(90,cli=True))
         if p.returncode!=code or 'Traceback' in p.stderr:
             raise AssertionError((p.returncode,p.stdout,p.stderr))
 
@@ -322,7 +323,7 @@ touch "{cls.root}/SCRIPTLET-RAN"
         output = self.root/'replay-report'
         argv = [sys.executable,str(SCRIPTS/'tizen_compat.py'),'--baseline-manifest',str(baseline)]
         result = subprocess.run([*argv,'--candidate-manifest',str(candidate),'--output',str(output)],
-                                capture_output=True,text=True,timeout=30)
+                                capture_output=True,text=True,timeout=subprocess_timeout(30,cli=True))
         self.assertEqual(result.returncode,1,result.stderr)
         reused = json.loads((output/'results.json').read_text())
         self.assertEqual(reused['scope'],'RPM_REPOSITORY_PAYLOAD')
@@ -340,7 +341,7 @@ touch "{cls.root}/SCRIPTLET-RAN"
         all_output = self.root/'replay-all-report'
         replay_all = subprocess.run([*argv,'--candidate-manifest',str(candidate),'--output',str(all_output),
                                      '--config',str(self.root/'all-symbols.yaml')],
-                                    capture_output=True,text=True,timeout=30)
+                                    capture_output=True,text=True,timeout=subprocess_timeout(30,cli=True))
         self.assertEqual(replay_all.returncode,1,replay_all.stderr)
         self.assertEqual((all_output/'symbol-differences.csv').read_bytes(),(self.output/'symbol-differences.csv').read_bytes())
 
@@ -349,7 +350,7 @@ touch "{cls.root}/SCRIPTLET-RAN"
         malformed = self.root/'invalid-replay-manifest.json'
         malformed.write_text(json.dumps(data))
         result = subprocess.run([*argv,'--candidate-manifest',str(malformed),'--output',str(self.root/'invalid-replay')],
-                                capture_output=True,text=True,timeout=30)
+                                capture_output=True,text=True,timeout=subprocess_timeout(30,cli=True))
         self.assertEqual(result.returncode,2,result.stderr)
         self.assertIn('Invalid manifest',result.stderr)
         self.assertNotIn('Traceback',result.stderr)
@@ -430,7 +431,7 @@ touch "{cls.root}/SCRIPTLET-RAN"
         workflow.write_text(json.dumps({'baseline':str(image),'candidate':str(image),'output':'workflow-fallback',
             'baseline_rpm_fallback':str(before),'candidate_rpm_fallback':str(after),'same_build_confirmed':True}))
         run = subprocess.run([sys.executable,str(SCRIPTS/'compat_workflow.py'),'run','--config',str(workflow)],
-                             capture_output=True,text=True,timeout=45)
+                             capture_output=True,text=True,timeout=subprocess_timeout(45,cli=True))
         self.assertEqual(run.returncode,1,run.stdout+run.stderr)
         summary = json.loads((self.root/'workflow-fallback/run-summary.json').read_text())
         self.assertEqual(summary['scope'],'RPM_REPOSITORY_PAYLOAD')
@@ -499,11 +500,11 @@ class ErofsTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             root=Path(temp)
             fixture=root/'fixture'
-            subprocess.run([sys.executable,str(SCRIPTS/'make_synthetic_fixture.py'),str(fixture)],check=True,timeout=20)
+            subprocess.run([sys.executable,str(SCRIPTS/'make_synthetic_fixture.py'),str(fixture)],check=True,timeout=subprocess_timeout(20,cli=True))
             images=[]
             for side in ('baseline','candidate'):
                 image=root/(side+'.erofs')
-                subprocess.run(['mkfs.erofs',str(image),str(fixture/side)],check=True,capture_output=True,timeout=30)
+                subprocess.run(['mkfs.erofs',str(image),str(fixture/side)],check=True,capture_output=True,timeout=subprocess_timeout(30))
                 images.append(image)
             output=root/'report'
             RealRpmPayloadTests.run_cli(*images,output,1)

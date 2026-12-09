@@ -1,4 +1,5 @@
 """Public workflow entrypoints exercised with real local synthetic ELF."""
+from test_support import subprocess_timeout
 import csv
 import hashlib
 import json
@@ -23,7 +24,7 @@ class WorkflowTests(unittest.TestCase):
         cls.root = Path(temp.name)
         cls.inputs = cls.root/'two inputs 图'
         subprocess.run([sys.executable,str(SCRIPTS/'make_synthetic_fixture.py'),str(cls.inputs)],
-                       check=True,capture_output=True,timeout=30)
+                       check=True,capture_output=True,timeout=subprocess_timeout(30,cli=True))
         cls.command = [sys.executable,str(SCRIPTS/'compat_workflow.py')]
 
     def setUp(self):
@@ -39,7 +40,7 @@ class WorkflowTests(unittest.TestCase):
         return path
 
     def invoke(self, *argv, expected=0):
-        result = subprocess.run([*self.command,*map(str,argv)],cwd=self.root,capture_output=True,text=True,timeout=45)
+        result = subprocess.run([*self.command,*map(str,argv)],cwd=self.root,capture_output=True,text=True,timeout=subprocess_timeout(45))
         self.assertEqual(result.returncode,expected,result.stdout+result.stderr)
         return result.stdout
 
@@ -117,7 +118,7 @@ class WorkflowTests(unittest.TestCase):
         first = subprocess.Popen(argv,stdout=subprocess.PIPE,stderr=subprocess.PIPE)
         second = subprocess.Popen(argv,stdout=subprocess.PIPE,stderr=subprocess.PIPE)
         for process in (first,second):
-            process.communicate(timeout=45)
+            process.communicate(timeout=subprocess_timeout(45))
         self.assertEqual(sorted(p.returncode for p in (first,second)),[1,2])
         self.assertEqual(json.loads((self.job/'out/run-summary.json').read_text())['objective_completion'],'COMPLETE')
 

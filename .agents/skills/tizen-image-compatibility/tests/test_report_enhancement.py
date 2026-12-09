@@ -1,4 +1,5 @@
 """Report-only acceptance: source observations survive indexing and presentation."""
+from test_support import subprocess_timeout
 import copy
 import csv
 import hashlib
@@ -251,7 +252,7 @@ class EnhancementTests(unittest.TestCase):
         with ThreadingHTTPServer(('127.0.0.1', 0), self.browser.handler()) as incumbent:
             args = [sys.executable, str(script), 'serve', '--report', str(self.output),
                     '--port', str(incumbent.server_port)]
-            result = subprocess.run(args, capture_output=True, text=True, timeout=5)
+            result = subprocess.run(args, capture_output=True, text=True, timeout=subprocess_timeout(5))
             self.assertEqual(result.returncode, 2)
             self.assertIn('already in use', result.stderr)
             self.assertIn('--port 0', result.stderr)

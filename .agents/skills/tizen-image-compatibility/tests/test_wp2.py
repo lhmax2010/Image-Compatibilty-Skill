@@ -1,4 +1,5 @@
 """WP-2 real ELF/RPM scenarios and independently specified outcomes."""
+from test_support import subprocess_timeout
 import csv
 import json
 import os
@@ -18,7 +19,7 @@ from compat.requirements import Providers, check_available_set, classify
 
 
 def execute(*args, expected=0):
-    result = subprocess.run(list(map(str,args)),capture_output=True,text=True,timeout=120)
+    result = subprocess.run(list(map(str,args)),capture_output=True,text=True,timeout=subprocess_timeout(120))
     if result.returncode!=expected:
         raise AssertionError((args, result.returncode, result.stdout, result.stderr))
     return result
@@ -104,7 +105,7 @@ class RepositoryFixtures(unittest.TestCase):
             if old_cli := os.getenv('WP2_BASELINE_CLI'):
                 old_report = self.root/(label+'-old-report')
                 old = subprocess.run([sys.executable,old_cli,'--baseline',str(a),'--candidate',str(b),
-                                      '--output',str(old_report)],capture_output=True,text=True,timeout=60)
+                                      '--output',str(old_report)],capture_output=True,text=True,timeout=subprocess_timeout(60))
                 assert old.returncode in (0,1,3),old.stderr
                 record['baseline'] = {'exit':old.returncode,
                                       **assessment(json.loads((old_report/'results.json').read_text()))}

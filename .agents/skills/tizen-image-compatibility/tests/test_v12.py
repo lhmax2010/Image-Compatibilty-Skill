@@ -1,4 +1,5 @@
 """v1.2 synthetic correctness, ownership, stage and native-loader regressions."""
+from test_support import subprocess_timeout
 import copy
 import csv
 import json
@@ -86,7 +87,7 @@ class LookupHardeningTests(Environment):
             subprocess.run(['gcc',str(source),'-Wl,--no-as-needed',*[str(self.base/(n+'.so')) for n in order],'-Wl,-rpath,$ORIGIN','-o',str(executable)],check=True)
             elf=collect_elf(executable,'/app',self.tools,'static')
             if not elf.get('interpreter') or 'ld-linux' not in elf['interpreter']: self.skipTest('Native loader is not glibc ld-linux')
-            result=subprocess.run([elf['interpreter'],str(executable)],cwd=self.base,env={'PATH':'/usr/bin:/bin','LC_ALL':'C'},timeout=10,capture_output=True)
+            result=subprocess.run([elf['interpreter'],str(executable)],cwd=self.base,env={'PATH':'/usr/bin:/bin','LC_ALL':'C'},timeout=subprocess_timeout(10),capture_output=True)
             self.assertEqual(result.returncode,expected,result.stderr)
             c,a,b,m=self.setup_lookup([symbol('f',binding='WEAK')],[symbol('f')]);c['needed']=[n+'.so' for n in order]
             self.assertEqual(self.imported(c,m)['candidate']['provider'],'/lib/'+order[0]+'.so')
@@ -330,7 +331,7 @@ printf data > %{{buildroot}}/usr/share/v12-test/data
 %files
 /usr/share/v12-test/data
 """)
-            r=subprocess.run(['rpmbuild','--define','_topdir '+str(self.base/'rpmbuild'),'-bb',str(spec)],capture_output=True,text=True,timeout=60)
+            r=subprocess.run(['rpmbuild','--define','_topdir '+str(self.base/'rpmbuild'),'-bb',str(spec)],capture_output=True,text=True,timeout=subprocess_timeout(60))
             self.assertEqual(r.returncode,0,r.stderr)
             rpms.append(next((self.base/'rpmbuild/RPMS').rglob('*-'+ver+'-1.*.rpm')))
         root=self.base/'root';db=root/'var/lib/rpm';db.mkdir(parents=True)

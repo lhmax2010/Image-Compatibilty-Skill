@@ -1,4 +1,5 @@
 """Native-feedback reproductions from synthetic observations, not target execution."""
+from test_support import subprocess_timeout
 import copy
 import json
 from pathlib import Path
@@ -162,7 +163,7 @@ class RpmAbsenceTests(Environment):
         from compat.collect import collect
         from compat.core import hash_file
         root=self.base/'assembled';database=root/'opt/scoped-rpmdb';database.mkdir(parents=True)
-        subprocess.run(['rpm','--dbpath',str(database),'--initdb'],check=True,capture_output=True,timeout=30)
+        subprocess.run(['rpm','--dbpath',str(database),'--initdb'],check=True,capture_output=True,timeout=subprocess_timeout(30))
         (root/'var/lib').mkdir(parents=True);(root/'var/lib/rpm').symlink_to('/opt/scoped-rpmdb')
         (root/'usr/bin').mkdir(parents=True);shutil.copyfile('/bin/true',root/'usr/bin/fixture')  # Inspect bytes only.
         before={p.name:hash_file(p) for p in database.iterdir() if p.is_file()}

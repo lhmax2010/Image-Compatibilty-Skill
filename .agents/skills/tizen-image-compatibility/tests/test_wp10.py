@@ -1,3 +1,4 @@
+from test_support import subprocess_timeout
 import json
 from test_wp5 import ReplayFixture
 from test_static_fixes import elf, symbol
@@ -132,7 +133,7 @@ class ImageTests(ReplayFixture):
         source.write_text('extern int public_removed(void); int call(void){return public_removed();}')
         consumer = lib/'consumer'
         subprocess.run([compiler,'-shared','-fPIC','-nostdlib',str(source),'-L'+str(lib),
-                        '-lsynthetic','-o',str(consumer)],check=True,timeout=30)
+                        '-lsynthetic','-o',str(consumer)],check=True,timeout=subprocess_timeout(30))
         shutil.copyfile(consumer,roots/'candidate/usr/lib/consumer')
         config = self.base/'modes.json'
         config.write_text(json.dumps({'analysis':{'modes':['linking']}}))

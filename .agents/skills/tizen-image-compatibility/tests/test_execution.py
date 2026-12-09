@@ -1,5 +1,6 @@
 """Test real local tool calls using synthetic inputs; never execute image binaries."""
 from __future__ import annotations
+from test_support import subprocess_timeout
 import copy
 import json
 from pathlib import Path
@@ -107,9 +108,9 @@ print(json.dumps(dict(schema='tizen-compat-runner/v1', environment_id='SYNTHETIC
             artifact = self.root / ('probe-' + language)
             result = subprocess.run([shutil.which(compiler), '-Wall', '-Wextra', '-Werror', '-std=' + standard,
                 str(SKILL / 'assets/probes' / ('behavior.' + language)), '-pthread', '-ldl', '-lm', '-o', str(artifact)],
-                capture_output=True, text=True, timeout=60)
+                capture_output=True, text=True, timeout=subprocess_timeout(60))
             self.assertEqual(result.returncode, 0, result.stderr)
-            result = subprocess.run([str(artifact)], capture_output=True, text=True, timeout=10)
+            result = subprocess.run([str(artifact)], capture_output=True, text=True, timeout=subprocess_timeout(10))
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertTrue(json.loads(result.stdout)['ok'])
 
@@ -133,7 +134,7 @@ printf synthetic > %{buildroot}/usr/share/tizen-compat-synthetic/test
 /usr/share/tizen-compat-synthetic/test
 ''')
         result = subprocess.run(['rpmbuild', '--define', '_topdir ' + str(self.root / 'rpm-build'), '-bb', str(spec)],
-                                capture_output=True, text=True, timeout=60)
+                                capture_output=True, text=True, timeout=subprocess_timeout(60))
         self.assertEqual(result.returncode, 0, result.stderr)
         rpm = next((self.root / 'rpm-build/RPMS').rglob('*.rpm'))
         image = Image(rpm, self.workspace, self.tools, 'rpm')

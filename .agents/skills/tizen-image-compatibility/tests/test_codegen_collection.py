@@ -1,4 +1,5 @@
 """A fake host decoder controls collection; no target ELF is executed."""
+from test_support import subprocess_timeout
 import copy
 import sys
 from unittest.mock import patch
@@ -148,9 +149,9 @@ class CodegenCollectionTests(Environment):
         root=self.base/'root';(root/'lib').mkdir(parents=True);(root/'usr/lib/debug/lib').mkdir(parents=True)
         src=self.base/'fixture.c';src.write_text('int fixture_internal(void){return 7;}')
         binary=root/'lib/fixture.so';debug=root/'usr/lib/debug/lib/fixture.so.debug'
-        subprocess.run(['gcc','-g','-shared','-fPIC','-nostdlib','-Wl,--build-id',str(src),'-o',str(binary)],check=True,capture_output=True,timeout=30)
-        subprocess.run(['objcopy','--only-keep-debug',str(binary),str(debug)],check=True,capture_output=True,timeout=30)
-        subprocess.run(['objcopy','--strip-all',str(binary)],check=True,capture_output=True,timeout=30)
+        subprocess.run(['gcc','-g','-shared','-fPIC','-nostdlib','-Wl,--build-id',str(src),'-o',str(binary)],check=True,capture_output=True,timeout=subprocess_timeout(30))
+        subprocess.run(['objcopy','--only-keep-debug',str(binary),str(debug)],check=True,capture_output=True,timeout=subprocess_timeout(30))
+        subprocess.run(['objcopy','--strip-all',str(binary)],check=True,capture_output=True,timeout=subprocess_timeout(30))
         image=Image(root,self.workspace,self.tools,'baseline');obj=collect_elf(binary,'/lib/fixture.so',self.tools,'quick')
         aliases=dict(self.tools.aliases);before=debug.read_bytes();found=matched_debug(obj,image,self.tools,'baseline')
         self.assertIsNotNone(found);self.assertEqual(found['build_id'],obj['build_id'])

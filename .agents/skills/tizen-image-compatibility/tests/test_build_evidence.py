@@ -1,4 +1,5 @@
 """Compiler/linker declarations and observations never prove source identity."""
+from test_support import subprocess_timeout
 import unittest
 import test_framework  # Register the installed scripts path without tool discovery.
 
@@ -69,7 +70,7 @@ class BuildCollectionTests(test_framework.Environment):
         if not shutil.which('gcc') or not shutil.which('readelf'):self.skipTest('Build evidence integration needs host GCC and readelf')
         source=self.base/'fixture.c';source.write_text('int fixture(void){return 1;}')
         binary=self.base/'fixture.so'
-        subprocess.run(['gcc','-g','-shared','-fPIC','-nostdlib',str(source),'-o',str(binary)],check=True,capture_output=True,timeout=30)
+        subprocess.run(['gcc','-g','-shared','-fPIC','-nostdlib',str(source),'-o',str(binary)],check=True,capture_output=True,timeout=subprocess_timeout(30))
         obj=collect_elf(binary,'/lib/fixture.so',self.tools,'static');before=list(obj['evidence'])
         record=collect_object(binary,self.tools,obj)
         self.assertEqual(obj['evidence'],before)
@@ -99,7 +100,7 @@ class BuildCollectionTests(test_framework.Environment):
         root=self.base/'image';(root/'lib').mkdir(parents=True)
         (root/'toolchain_info.txt').write_text('Compiler: GCC 14.2.0\n')
         source=self.base/'fixture.c';source.write_text('int fixture(void){return 3;}')
-        subprocess.run(['gcc','-g','-shared','-nostdlib','-fPIC',str(source),'-o',str(root/'lib/fixture.so')],check=True,capture_output=True,timeout=30)
+        subprocess.run(['gcc','-g','-shared','-nostdlib','-fPIC',str(source),'-o',str(root/'lib/fixture.so')],check=True,capture_output=True,timeout=subprocess_timeout(30))
         self.config['analysis']['modes']=['elf'];cache=self.base/'cache'
         first=collect(Image(root,self.workspace,self.tools,'baseline'),'fixture','baseline','static',self.tools,self.workspace,cache)
         self.assertEqual(first['build_evidence']['declarations'][0]['status'],'DECLARED')

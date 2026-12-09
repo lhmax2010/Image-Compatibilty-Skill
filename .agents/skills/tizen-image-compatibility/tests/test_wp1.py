@@ -1,4 +1,5 @@
 """WP-1 ELF and input acceptance. Fixture binaries are never executed."""
+from test_support import subprocess_timeout
 from collections import Counter
 import copy
 import json
@@ -26,7 +27,7 @@ from tizen_compat import main
 
 
 def invoke(argv, timeout=90):
-    result = subprocess.run(argv, capture_output=True, text=True, timeout=timeout)
+    result = subprocess.run(argv, capture_output=True, text=True, timeout=subprocess_timeout(timeout))
     if result.returncode:
         raise AssertionError(f'{argv[0]} exited {result.returncode}: {result.stderr}')
     return result.stdout
@@ -176,7 +177,7 @@ class WorkPackageTests(unittest.TestCase):
             print('.section .note.GNU-stack,"",@progbits',file=out)
         elf = self.root/'large.so'
         invoke(['gcc','-shared','-nostdlib',str(asm),'-o',str(elf)])
-        relocating = subprocess.run(['readelf','-Wr',str(elf)],check=True,capture_output=True,timeout=90).stdout
+        relocating = subprocess.run(['readelf','-Wr',str(elf)],check=True,capture_output=True,timeout=subprocess_timeout(90)).stdout
         self.assertGreaterEqual(sum(b' R_X86_64_64 ' in line for line in relocating.splitlines()),200000)
         self.assertGreater(len(relocating),16*1024**2)
         obj = collect_elf(elf,'/large.so',self.tools,'static',bounded=True)

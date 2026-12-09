@@ -1,4 +1,5 @@
 """Real host-only sandbox/kit integration; no image or target program executes."""
+from test_support import subprocess_timeout
 import json
 import os
 from pathlib import Path
@@ -47,7 +48,7 @@ int main(int argc,char**argv){
 }
 ''')
         binary=bootstrap/'bin/extract-fixture'
-        compiled=subprocess.run(['gcc','-static',str(source),'-o',str(binary)],capture_output=True,timeout=60)
+        compiled=subprocess.run(['gcc','-static',str(source),'-o',str(binary)],capture_output=True,timeout=subprocess_timeout(60))
         if compiled.returncode:self.skipTest('Host static C runtime unavailable for isolated synthetic extractor')
         images=self.base/'images';images.mkdir();data=bytearray(8192);data[1024:1032]=b'VDFS0004';image=images/'system.img';image.write_bytes(data)
         before=hash_file(image)
@@ -97,13 +98,13 @@ int main(int argc,char**argv){
 }
 ''')
         binary=bootstrap/'bin/extract-fixture'
-        compiled=subprocess.run(['gcc','-static',str(source),'-o',str(binary)],capture_output=True,timeout=60)
+        compiled=subprocess.run(['gcc','-static',str(source),'-o',str(binary)],capture_output=True,timeout=subprocess_timeout(60))
         if compiled.returncode:self.skipTest('Host static C runtime unavailable for isolated synthetic extractor')
         # All compiled fixtures are host ELF. Only the reviewed extractor above is executed.
         provider=self.base/'provider.c';provider.write_text('int fixture_api(void){return 4;}')
         consumer=self.base/'consumer.c';consumer.write_text('extern int fixture_api(void);int fixture_client(void){return fixture_api();}')
-        subprocess.run(['gcc','-shared','-nostdlib','-Wl,-soname,provider.so',str(provider),'-o',str(bootstrap/'fixtures/provider.so')],check=True,capture_output=True,timeout=30)
-        subprocess.run(['gcc','-shared','-nostdlib','-Wl,-soname,consumer.so',str(consumer),'-L'+str(bootstrap/'fixtures'),'-Wl,--no-as-needed','-l:provider.so','-o',str(bootstrap/'fixtures/consumer.so')],check=True,capture_output=True,timeout=30)
+        subprocess.run(['gcc','-shared','-nostdlib','-Wl,-soname,provider.so',str(provider),'-o',str(bootstrap/'fixtures/provider.so')],check=True,capture_output=True,timeout=subprocess_timeout(30))
+        subprocess.run(['gcc','-shared','-nostdlib','-Wl,-soname,consumer.so',str(consumer),'-L'+str(bootstrap/'fixtures'),'-Wl,--no-as-needed','-l:provider.so','-o',str(bootstrap/'fixtures/consumer.so')],check=True,capture_output=True,timeout=subprocess_timeout(30))
         images=self.base/'images';images.mkdir()
         for name,marker in (('system.img',b's'),('product.img',b'p'),('data.img',b'd')):
             data=bytearray(8192);data[:1]=marker;data[1024:1032]=b'VDFS0004';(images/name).write_bytes(data)
@@ -116,7 +117,7 @@ int main(int argc,char**argv){
             '--workspace',str(workspace),'--work',str(work),'--gcc-bootstrap',str(bootstrap),
             '--llvm-bootstrap',str(bootstrap),'--gcc-images',str(images),'--llvm-images',str(images),
             '--system-partition','system.img','--preparation-config',str(config),*extra],
-            capture_output=True,text=True,timeout=180,env=os.environ|{'PYTHONDONTWRITEBYTECODE':'1'})
+            capture_output=True,text=True,timeout=subprocess_timeout(180),env=os.environ|{'PYTHONDONTWRITEBYTECODE':'1'})
 
     def test_real_host_extractor_kit_two_scopes_and_hash_checked_resume(self):
         workspace,bootstrap,images,config=self.fixture();work=workspace/'.local-work/native'

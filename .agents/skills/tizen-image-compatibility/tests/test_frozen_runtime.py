@@ -1,4 +1,5 @@
 """Host-only tests: the controller fabricates receipts and never runs fixture bytes."""
+from test_support import subprocess_timeout
 import hashlib
 import json
 import os
@@ -182,7 +183,7 @@ class FrozenRuntimeTests(unittest.TestCase):
                                                      enrollment=self.enrollment_path, execute=execute)
             result = SimpleNamespace(returncode=code, stderr='')
         else:
-            result = subprocess.run(cmd, capture_output=True, text=True, timeout=20)
+            result = subprocess.run(cmd, capture_output=True, text=True, timeout=subprocess_timeout(20))
         report = directory / 'runtime.json'
         return result, json.loads(report.read_text())['cases'] if report.exists() else [], directory
 

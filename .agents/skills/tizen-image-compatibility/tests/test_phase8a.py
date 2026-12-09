@@ -1,4 +1,5 @@
 """Regression tests for the real SR static acceptance findings."""
+from test_support import subprocess_timeout
 import copy
 import json
 import shutil
@@ -97,7 +98,7 @@ Version needs section '.gnu.version_r' contains 1 entry:
                               f'"{name}":\n.long 1\n.size "{name}",4\n')
             library = source.with_suffix('.so')
             subprocess.run(['gcc','-nostdlib','-shared',str(source),'-o',str(library)],
-                           check=True,capture_output=True,timeout=20)
+                           check=True,capture_output=True,timeout=subprocess_timeout(20))
             collected = collect_elf(library,'/lib/fixture.so',self.tools,'static')
             self.assertTrue(collected['export_inventory_complete'])
             self.assertEqual([(item['name'],item['version_index']) for item in collected['exports']],[(name,None)])

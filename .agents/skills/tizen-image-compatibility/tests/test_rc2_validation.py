@@ -1,4 +1,5 @@
 """Large synthetic CSVs and failure receipts; no image program is executed."""
+from test_support import subprocess_timeout
 import csv
 import io
 import json
@@ -22,7 +23,7 @@ class NativeValidationRecoveryTests(Environment):
         image=self.base/'fixture.squashfs'
         command=['mksquashfs',str(root),str(image),'-noappend','-processors','1','-all-root']
         for value in ('etc/none m 000 0 0','etc/write-only m 200 0 0','private m 000 0 0'):command.extend(['-p',value])
-        result=subprocess.run(command,capture_output=True,text=True,timeout=30);self.assertEqual(result.returncode,0,result.stderr)
+        result=subprocess.run(command,capture_output=True,text=True,timeout=subprocess_timeout(30));self.assertEqual(result.returncode,0,result.stderr)
         view=Image(image,self.workspace,self.tools,'squash')
         self.assertEqual((view.root/'etc/none').read_text(),'fixture')
         rows={v:m for v,p,m in view.walk()}

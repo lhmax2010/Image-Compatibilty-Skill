@@ -1,4 +1,5 @@
 """Image preparation regression and byte-structured synthetic flash fixtures."""
+from test_support import subprocess_timeout
 import io
 import json
 import lzma
@@ -200,7 +201,7 @@ receipt.write_text(json.dumps(dict(schema='tizen-vdfs-receipt/1', input_sha256=d
                 cli = Path(__file__).resolve().parents[1]/'scripts/tizen_compat.py'
                 result = subprocess.run([sys.executable, str(cli), '--baseline', str(unrelated), '--candidate', str(unrelated),
                                          '--baseline-sysroot', str(output), '--mode', 'full', '--output', str(self.base/'wrong-sdk')],
-                                        capture_output=True, text=True, timeout=30)
+                                        capture_output=True, text=True, timeout=subprocess_timeout(30))
                 self.assertEqual(result.returncode, 2, result.stderr)
                 self.assertIn('ROOTSTRAP_SOURCE_MISMATCH', result.stderr)
             else:
@@ -217,7 +218,7 @@ receipt.write_text(json.dumps(dict(schema='tizen-vdfs-receipt/1', input_sha256=d
         report = self.base/'blocked-report'
         cli = Path(__file__).resolve().parents[1]/'scripts/tizen_compat.py'
         run = subprocess.run([sys.executable, str(cli), '--baseline', str(source), '--candidate', str(root),
-                              '--output', str(report)], capture_output=True, text=True, timeout=30)
+                              '--output', str(report)], capture_output=True, text=True, timeout=subprocess_timeout(30))
         self.assertEqual(run.returncode, 2, run.stderr)
         self.assertIn('VDFS_EXTRACTOR_UNAVAILABLE', run.stderr)
         self.assertFalse((report/'results.json').exists())

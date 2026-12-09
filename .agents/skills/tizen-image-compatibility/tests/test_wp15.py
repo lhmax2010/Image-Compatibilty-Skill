@@ -1,4 +1,5 @@
 """Final-development regressions using only synthetic host tools and image data."""
+from test_support import subprocess_timeout
 import copy
 import json
 import os
@@ -234,7 +235,7 @@ class WorkflowReceiptTests(Environment):
         with (out/'run.log').open('wb') as log:
             process=subprocess.Popen([sys.executable,str(SKILL/'scripts/compat_workflow.py'),'run','--config',str(cfg)],
                                      stdin=subprocess.DEVNULL,stdout=log,stderr=subprocess.STDOUT,start_new_session=True)
-            code=process.wait(timeout=120)
+            code=process.wait(timeout=subprocess_timeout(120))
         self.assertIn(code,(0,1))
         receipt=json.loads((out/'run-receipt.json').read_text())
         self.assertEqual(receipt['exit']['code'],code)

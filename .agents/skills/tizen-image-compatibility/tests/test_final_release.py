@@ -1,4 +1,5 @@
 """Final release controls. Native executions are of sources shipped in this repository."""
+from test_support import subprocess_timeout
 import copy
 import json
 import os
@@ -139,8 +140,8 @@ class FinalReleaseTests(unittest.TestCase):
         env = os.environ | {'TMPDIR': str(self.root), 'LC_ALL':'C'}
         def compile_and_run(name, compiler, flags, code, text):
             output = self.root/name
-            subprocess.run([compiler,*map(str,flags),'-o',str(output)], cwd=self.root, env=env, check=True, timeout=20)
-            result = subprocess.run([str(output)], cwd=self.root, env=env, capture_output=True, text=True, timeout=10)
+            subprocess.run([compiler,*map(str,flags),'-o',str(output)], cwd=self.root, env=env, check=True, timeout=subprocess_timeout(20))
+            result = subprocess.run([str(output)], cwd=self.root, env=env, capture_output=True, text=True, timeout=subprocess_timeout(10))
             self.assertEqual(result.returncode,code,result.stderr)
             self.assertIn(text,result.stdout)
         compile_and_run('c', 'gcc', ['-std=c11',ASSETS/'behavior.c','-pthread','-ldl','-lm'],0,'c-behavior')
@@ -149,7 +150,7 @@ class FinalReleaseTests(unittest.TestCase):
             peer = self.root/('negative.so' if negative else 'positive.so')
             flags = ['-DCOMPAT_PROBE_NEGATIVE'] if negative else []
             subprocess.run(['g++','-shared','-fPIC','-std=c++17',*flags,str(ASSETS/'cross_dso_lib.cpp'),
-                            '-o',str(peer)], cwd=self.root, env=env, check=True, timeout=20)
+                            '-o',str(peer)], cwd=self.root, env=env, check=True, timeout=subprocess_timeout(20))
             compile_and_run('cross-' + str(negative), 'g++', ['-std=c++17',ASSETS/'cross_dso.cpp',peer,'-pthread'],
                             14 if negative else 0,'' if negative else 'rtti lifetime string exception unwind tls ok')
 
@@ -166,7 +167,7 @@ class FinalReleaseTests(unittest.TestCase):
             sysroots={'baseline':str(sdk),'candidate':str(sdk)},builds={'gcc':{'sdk':'baseline','reference_image':'baseline','provenance':'host fixture'}},
             probes=[{'language':'c','source':str(probe),'name':'link-fails','flags':['-lcompat_missing_8d7ab']}])
         object_file = self.root/'native.so'
-        subprocess.run(['gcc','-shared',str(probe),'-o',str(object_file)],check=True,timeout=20)
+        subprocess.run(['gcc','-shared',str(probe),'-o',str(object_file)],check=True,timeout=subprocess_timeout(20))
         obj = collect_elf(object_file,'/lib/native.so',self.tools,'quick')
         manifests = tuple(Environment().blank() | {'elf_objects':[obj]} for _ in range(2))
         tests, _, _ = run_matrix(manifests,tuple(roots),self.tools,'full')
