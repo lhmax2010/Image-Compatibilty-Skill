@@ -59,6 +59,10 @@ def classify_loader(text,returncode):
     return 'UNCLASSIFIED','INCONCLUSIVE'
 
 
+def feature_bundle(values):
+    return True if all(values) else False if not any(values) else None
+
+
 def cpu_facts(text,arch):
     try:
         values=section_values(text);require(values.get('AUXV_ELF_CLASS')==('1' if arch=='armv7l' else '2'))
@@ -73,10 +77,10 @@ def cpu_facts(text,arch):
         require(ended and 16 in aux)
         h,h2=aux[16],aux.get(26)
         if arch=='armv7l':
-            facts={'IDIV':bool(h&(1<<17)) and bool(h&(1<<18)), 'NEON':bool(h&(1<<12)), 'VFPV3':bool(h&((1<<13)|(1<<14))), 'VFPV4':bool(h&(1<<16)), 'FP16':None,
-                'CRYPTO':None if h2 is None else bool(h2&1 and h2&(1<<2) and h2&(1<<3)),
+            facts={'IDIV':feature_bundle([bool(h&(1<<17)),bool(h&(1<<18))]), 'NEON':bool(h&(1<<12)), 'VFPV3':bool(h&((1<<13)|(1<<14))), 'VFPV4':bool(h&(1<<16)), 'FP16':None,
+                'CRYPTO':None if h2 is None else feature_bundle([bool(h2&1),bool(h2&(1<<2)),bool(h2&(1<<3))]),
                 'CRC':None if h2 is None else bool(h2&(1<<4))}
-        else:facts={'IDIV':True,'NEON':bool(h&2),'VFPV3':bool(h&1),'VFPV4':bool(h&1),'FP16':None if bool(h&(1<<9))!=bool(h&(1<<10)) else bool(h&(1<<9)),'CRYPTO':bool(h&(1<<3) and h&(1<<5) and h&(1<<6)),'CRC':bool(h&(1<<7))}
+        else:facts={'IDIV':True,'NEON':bool(h&2),'VFPV3':bool(h&1),'VFPV4':bool(h&1),'FP16':None if bool(h&(1<<9))!=bool(h&(1<<10)) else bool(h&(1<<9)),'CRYPTO':feature_bundle([bool(h&(1<<3)),bool(h&(1<<5)),bool(h&(1<<6))]),'CRC':bool(h&(1<<7))}
         return facts
     except (ValueError,KeyError,UnicodeError):return {}
 

@@ -179,7 +179,7 @@ def compare_structured(a,b,config,output,*,repository=None,test_scope=None):
             if tls[0]!=tls[1]:
                 from .risk_precision import tls_models
                 row=emit('TLS_MODEL_CHANGED','ELF TLS relocation models',tls[0],tls[1],severity='MEDIUM',dimension='linking')
-                row['risk_details']={'tls_direction':('+'.join(tls_models(tls[0])) or 'NONE')+'__TO__'+('+'.join(tls_models(tls[1])) or 'NONE')}
+                row['risk_details']={'tls_direction':'TLS_DIRECTION_'+('_AND_'.join(tls_models(tls[0])) or 'NONE')+'_TO_'+('_AND_'.join(tls_models(tls[1])) or 'NONE')}
             if ir[1]>ir[0]:emit('IRELATIVE_ADDED','ELF resolver relocations',ir[0],ir[1],severity='MEDIUM',dimension='linking')
     return rows
 

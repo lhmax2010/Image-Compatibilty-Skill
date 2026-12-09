@@ -1,12 +1,13 @@
 """Bounded, count-only review of the small operator handoff, never raw reports."""
 import json
+import re
 import math
 import os
 import stat
 from pathlib import Path
 from .core import InputError
 
-LAYERS=('structure','symtab','relocations','relocation_totals','runtime_symbol_observations','object_formats',
+LAYERS=('risk_precision','extraction_metadata','structure','symtab','relocations','relocation_totals','runtime_symbol_observations','object_formats',
         'analysis_phases','observations_by_reason','image_default_refinement','plan_exchange','arm_attributes','additional_analysis','image_build_evidence','functions','rootfs_content','loader_profile','build_evidence','verification_plans')
 KEYS=set(('status baseline candidate counts observed by_type by_class by_format by_status by_reason status_counts '
     'objects symbols total containers observed_definitions gcc_lto_elf_objects relr_encoded_entries relr_decoded_relocations '
@@ -112,13 +113,24 @@ KEYS.update((
     'VERSION_DEFINITION_LOWER_BOUND X86_64 '
 ).split())
 KEYS.update(('PHASE1_CHEAP PHASE2_CODEGEN budget_seconds remaining_seconds process_rss_bytes_at_start process_rss_bytes_at_end by_test_type items LOADER_LIST LOADER_RELOCATE LOADER_RESOLVE CPU_FEATURES FILE_IDENTITY reason_counts IMAGE_DEFAULT_CONTEXT_REFINEMENT_DEFERRED BASELINE_CODEGEN_DEFERRED EXECSTACK_ADDED RELRO_REMOVED RELRO_REDUCED PT_LOAD_ALIGNMENT_DECREASED IRELATIVE_ADDED TLS_MODEL_CHANGED COPY_RELOCATION_SIZE_CHANGED DYNAMIC_FLAGS_RISK ARM_ATTRIBUTE_CHANGED HELPER_ABI_CHANGED LTO_IR_IN_SHIPPED_ARCHIVE').split())
+KEYS.update(('deferred_by_category unknown_requirements_sampled identity_objects_sampled identity_objects_deferred '
+    'CPU_REQUIREMENTS UNKNOWN_REQUIREMENTS NEW_RISKS EXPORT_IDENTITY observed_features idiv neon vfpv3 vfpv4 crypto crc fp16 '
+    'risk_precision by_subreason flag_directions tls_directions RELRO_ELIGIBLE_CONTENT_UNPROTECTED NO_RELRO_ELIGIBLE_CONTENT '
+    'RELRO_MERGED_OR_RESIZED EVIDENCE_INCOMPLETE OBJECT_PAIR_IDENTITY_UNPROVEN MOVED_OR_RENAMED '
+    'REMOVED_WITHOUT_SAME_SONAME_REPLACEMENT RELRO_CHANGED_OBSERVATION extraction_metadata metadata_loss '
+    'security_xattrs_unset system_xattrs_unset input_evidence_scope extraction_status_counts '
+    'EXTRACTED EXTRACTED_WITH_METADATA_LOSS READY NOT_PROVIDED paths file_contents uid_gid_mode xattrs acl smack '
+    'file_capabilities hardlinks ramdisk special_files').split())
+KEYS.update(name+'_'+direction for name in ('NODELETE','NOW','ORIGIN','INITFIRST','NOOPEN','GLOBAL') for direction in ('ADDED','REMOVED'))
+TLS_CODE=re.compile(r'TLS_DIRECTION_(?:NONE|GD|LD|IE|LE|DESC|OTHER)(?:_AND_(?:GD|LD|IE|LE|DESC|OTHER))*_TO_(?:NONE|GD|LD|IE|LE|DESC|OTHER)(?:_AND_(?:GD|LD|IE|LE|DESC|OTHER))*\Z')
+
 PREFIXES=('ANALYSIS_','ELF_','STRUCTURE_','RELR_','RELOCATION_','SYMTAB_','OBJECT_','AR_','ARCHIVE_','TOOL_',
           'THIN_','FUNCTION_','CODEGEN_','UNDECODED_','UNSUPPORTED_','INPUT_','LOADER_','BUILD_','ROOTFS_',
           'R_ARM_','R_AARCH64_','R_X86_64_','R_386_','aeabi_','cxx11_abi_','Tag_','TYPE_')
 
 
 STATUS_VALUES={'COMPLETE','PARTIAL','NOT_EXECUTED','NOT_REQUESTED','NOT_APPLICABLE','UNKNOWN',
-               'RISK_OBSERVED','NO_FAILURES_OBSERVED','OBSERVED_DIFFERENCE','MATCHED','FAILED','SUCCESS'}
+               'OBSERVABLE','ARCHIVE_METADATA','NOT_RESTORED','INCLUDED_DECLARED','NOT_PROVIDED','EXTRACTED','EXTRACTED_WITH_METADATA_LOSS','RISK_OBSERVED','NO_FAILURES_OBSERVED','OBSERVED_DIFFERENCE','MATCHED','FAILED','SUCCESS'}
 
 
 def numeric(value,depth=0):
@@ -128,7 +140,7 @@ def numeric(value,depth=0):
     result={}
     for key,item in value.items():
         if not isinstance(key,str) or len(key)>96:continue
-        if key not in KEYS and not key.startswith(PREFIXES):continue
+        if key not in KEYS and not key.startswith(PREFIXES) and not TLS_CODE.fullmatch(key):continue
         if any(c not in 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_' for c in key):continue
         observation=numeric(item,depth+1)
         if observation is not None or item is None:result[key]=observation

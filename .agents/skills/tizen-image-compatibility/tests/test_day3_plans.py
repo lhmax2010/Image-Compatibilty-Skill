@@ -111,3 +111,10 @@ class Day3Plans(Environment):
         result=self.execute(p,transport)
         self.assertEqual(result['reason_counts'],{'BASELINE_CONSUMER_PROBE_REQUIRED':1})
         self.assertNotIn('LOADER_RELOCATE',transport.calls)
+
+    def test_partial_composite_features_cannot_claim_instruction_failure(self):
+        import base64
+        from compat.device_verify import cpu_features
+        for feature,h,h2 in (('IDIV',1<<17,0),('CRYPTO',0,1)):
+            text='AUXV_ELF_CLASS=1\nCPUINFO='+base64.b64encode(b'Features : synthetic\n').decode()+'\nAUXV='+base64.b64encode(('16 '+str(h)+' 26 '+str(h2)+' 0 0\n').encode()).decode()
+            self.assertEqual(cpu_features(text,'armv7l',[feature]),('UNCLASSIFIED','INCONCLUSIVE'))

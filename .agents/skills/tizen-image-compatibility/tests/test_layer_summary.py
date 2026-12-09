@@ -81,3 +81,20 @@ class LayerSummaryTests(Environment):
         self.assertEqual(result['plan_exchange']['by_test_type'],{'LOADER_LIST':1,'LOADER_RELOCATE':1})
         self.assertEqual(result['image_default_refinement']['status'],'NOT_EXECUTED')
         self.assertNotIn('private-fixture',json.dumps(result))
+
+    def test_day3_plan_precision_and_metadata_are_count_only(self):
+        from compat.layer_summary import summarize
+        value={'plan_exchange':{'by_category':{'CPU_REQUIREMENTS':1,'UNKNOWN_REQUIREMENTS':2,'NEW_RISKS':3,'EXPORT_IDENTITY':1},
+            'deferred_by_category':{'NEW_RISKS':4},'identity_objects_sampled':2,'identity_objects_deferred':84,'unknown_requirements_sampled':3},
+            'risk_precision':{'by_subreason':{'RELRO_ELIGIBLE_CONTENT_UNPROTECTED':3},
+                'flag_directions':{'NOW_REMOVED':1},'tls_directions':{'TLS_DIRECTION_IE_TO_GD':1}},
+            'extraction_metadata':{'baseline':{'metadata_loss':{'security_xattrs_unset':2,'system_xattrs_unset':1,
+                'xattr_names':[{'name':'private-fixture','count':1}]},'input_evidence_scope':{'acl':'NOT_RESTORED'},
+                'extraction_status_counts':{'EXTRACTED_WITH_METADATA_LOSS':1}}}}
+        result=summarize(value)
+        self.assertEqual(result['plan_exchange']['by_category']['UNKNOWN_REQUIREMENTS'],2)
+        self.assertEqual(result['risk_precision']['flag_directions']['NOW_REMOVED'],1)
+        self.assertEqual(result['risk_precision']['tls_directions']['TLS_DIRECTION_IE_TO_GD'],1)
+        self.assertEqual(result['extraction_metadata']['baseline']['metadata_loss']['system_xattrs_unset'],1)
+        self.assertEqual(result['extraction_metadata']['baseline']['input_evidence_scope']['acl'],'NOT_RESTORED')
+        self.assertNotIn('private-fixture',json.dumps(result))

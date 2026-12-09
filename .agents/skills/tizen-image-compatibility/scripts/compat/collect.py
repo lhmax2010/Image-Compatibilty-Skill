@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from concurrent.futures import ThreadPoolExecutor
+from collections import Counter
 import copy
 import io
 import json
@@ -107,6 +108,9 @@ def collect(image: Image, name: str, label: str, mode: str, tools: Tools,
         prepared=json.loads(image.extraction_manifest.read_text())
         if prepared.get('layout_provenance'):m['image']['layout_provenance']=prepared['layout_provenance']
         if prepared.get('metadata_loss'):m['image']['extraction_metadata_loss']=prepared['metadata_loss']
+        m['image']['extraction_status_counts']=dict(Counter(p.get('status','UNKNOWN') for p in prepared.get('partitions',[])))
+        if not prepared.get('partitions') and prepared.get('extraction_status'):
+            m['image']['extraction_status_counts']={prepared['extraction_status']:1}
     active = set(tools.config['analysis']['modes'])
     collectors = expected_collectors(tools.config)
     input_scope = image.evidence_scope(tools.config['analysis'].get('input_scope', {}).get(label))

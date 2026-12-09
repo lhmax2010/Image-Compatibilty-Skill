@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Revision 4: independent phase budgets, observations and hash-only test-type counts.
+# Revision 5: consumer/CPU categories, risk precision, metadata loss and phase budgets.
 # Image-default refinement is explicitly deferred; no UNKNOWN is silently upgraded.
 # Read an existing small summary; no image access, collection or target execution.
 set -euo pipefail

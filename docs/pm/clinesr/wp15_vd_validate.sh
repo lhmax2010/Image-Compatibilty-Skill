@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Native rc4 wrapper: matching engine required for precise coverage reasons and scoped RPM applicability.
+# Native later-candidate wrapper: matching engine required for R16 metadata loss and both scoped comparisons.
 # All outputs are confined by the shipped validator.
 set -euo pipefail
 tool=''
