@@ -1,0 +1,108 @@
+{
+  "status": "PASS",
+  "scope": "TWO_DISTINCT_UNCHANGED_REQUIREMENT_POPULATIONS",
+  "before_after": {
+    "day2": {
+      "baseline_consumer_requirements": {
+        "scope": "BASELINE_CONSUMERS_IN_CANDIDATE_AVAILABLE_SET",
+        "totals": {
+          "satisfied": 273802,
+          "failed": 0,
+          "unknown": 1744
+        },
+        "by_kind": {
+          "CONSUMER_INVENTORY": {
+            "satisfied": 0,
+            "failed": 0,
+            "unknown": 7
+          },
+          "DT_NEEDED": {
+            "satisfied": 12853,
+            "failed": 0,
+            "unknown": 23
+          },
+          "UNVERSIONED_IMPORT": {
+            "satisfied": 81301,
+            "failed": 0,
+            "unknown": 1694
+          },
+          "VERSIONED_IMPORT": {
+            "satisfied": 162657,
+            "failed": 0,
+            "unknown": 20
+          },
+          "VERSION_NODE": {
+            "satisfied": 16991,
+            "failed": 0,
+            "unknown": 0
+          }
+        },
+        "by_reason": {
+          "ALSO_UNSATISFIED_IN_BASELINE": 1737,
+          "CONSUMER_INVENTORY_INCOMPLETE": 7
+        }
+      },
+      "candidate_self_consistency": {
+        "scope": "IMAGE_AVAILABLE_SET",
+        "coverage": "PARTIAL",
+        "satisfied": 278841,
+        "failed": 0,
+        "unknown": 1750,
+        "status": "UNKNOWN"
+      }
+    },
+    "fixed": {
+      "baseline_consumer_requirements": {
+        "scope": "BASELINE_CONSUMERS_IN_CANDIDATE_AVAILABLE_SET",
+        "totals": {
+          "satisfied": 273802,
+          "failed": 0,
+          "unknown": 1744
+        },
+        "by_kind": {
+          "CONSUMER_INVENTORY": {
+            "satisfied": 0,
+            "failed": 0,
+            "unknown": 7
+          },
+          "DT_NEEDED": {
+            "satisfied": 12853,
+            "failed": 0,
+            "unknown": 23
+          },
+          "UNVERSIONED_IMPORT": {
+            "satisfied": 81301,
+            "failed": 0,
+            "unknown": 1694
+          },
+          "VERSIONED_IMPORT": {
+            "satisfied": 162657,
+            "failed": 0,
+            "unknown": 20
+          },
+          "VERSION_NODE": {
+            "satisfied": 16991,
+            "failed": 0,
+            "unknown": 0
+          }
+        },
+        "by_reason": {
+          "ALSO_UNSATISFIED_IN_BASELINE": 1737,
+          "CONSUMER_INVENTORY_INCOMPLETE": 7
+        }
+      },
+      "candidate_self_consistency": {
+        "scope": "IMAGE_AVAILABLE_SET",
+        "coverage": "PARTIAL",
+        "satisfied": 278841,
+        "failed": 0,
+        "unknown": 1750,
+        "status": "UNKNOWN"
+      }
+    }
+  },
+  "population_note": "Baseline-consumer obligation comparison is distinct from candidate-own obligation evaluation; neither is a Linking Finding count.",
+  "no_requirement_grading_change": true,
+  "no_source_change_required": true,
+  "B3": "DEFERRED"
+}

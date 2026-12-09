@@ -1,0 +1,68 @@
+{
+  "scope": "SAME_CHECKPOINT_REUSE_TO_REUSE_NOT_A_FRESH_COLLECTION",
+  "build_commit": "3fdccdba6d754756ae300603887208a2e1a6573a",
+  "status": "PASS",
+  "runs": [
+    {
+      "phase": "baseline",
+      "exit": 1,
+      "wall_seconds": 734.303
+    },
+    {
+      "phase": "current",
+      "exit": 1,
+      "wall_seconds": 622.43
+    }
+  ],
+  "source_mode": "FAILED_FRESH_REUSABLE_MANIFEST_CHECKPOINT",
+  "original_rows": 38800,
+  "current_rows": 38846,
+  "original_id_status_reason_component_and_decoded_common_csv_payload_changes": 0,
+  "physical_text_ref_ordinal_changes": 92,
+  "physical_reference_change_explanation": "Local compact text dictionary ordinals shifted; all referenced values resolved and compared",
+  "additional_findings_by_reason": {
+    "ROOTFS_ENTRY_REMOVED": 46
+  },
+  "status_counts": {
+    "baseline": {
+      "INCOMPATIBLE": 231,
+      "UNKNOWN": 15183,
+      "IDENTICAL": 464,
+      "COMPATIBLE": 22920,
+      "NOT_APPLICABLE": 2
+    },
+    "current": {
+      "INCOMPATIBLE": 231,
+      "UNKNOWN": 15229,
+      "IDENTICAL": 464,
+      "COMPATIBLE": 22920,
+      "NOT_APPLICABLE": 2
+    }
+  },
+  "json_csv_ids_status_reason_component": "PASS",
+  "evidence_reference_errors": {},
+  "artifact_integrity": {
+    "GZIP_CRC_SHA_LENGTH_PASS": 9359,
+    "PLAIN_SHA_PASS": 5
+  },
+  "observation_records": 6564,
+  "observation_csv_detail_reconciliation": "PASS",
+  "risk_precision": {
+    "by_subreason": {
+      "REMOVED_WITHOUT_SAME_SONAME_REPLACEMENT": 46
+    },
+    "flag_directions": {},
+    "tls_directions": {}
+  },
+  "local_completion": {
+    "status": "PASS",
+    "tracked_remaining_processes": 0,
+    "peak_sampled_tree_rss_bytes": 1685028864,
+    "guard_stop": null,
+    "scope": "LOCAL_REPORT_REPLAY_PROCESSES_ONLY_NO_TARGET_EXECUTION"
+  },
+  "fresh_end_to_end_acceptance": "SEPARATE_PENDING_SECOND_ATTEMPT",
+  "device_contacts": 0,
+  "target_executions": 0,
+  "formal_compatibility": "UNKNOWN"
+}
