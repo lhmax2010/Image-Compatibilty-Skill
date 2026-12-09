@@ -308,16 +308,19 @@ def main(argv: list[str] | None = None) -> int:
             from compat.rootfs_content import compare_manifests as compare_content_manifests
             content_observations,content_findings=compare_content_manifests(a,b,output)
             new_observations.extend(content_findings)
+            from compat.observations import partition,persist as persist_observations
             if roots and not args.baseline_manifest:
                 from compat.analysis_pipeline import run_codegen_phase,priority_paths
-                run_codegen_phase((a,b),roots,tools,args.mode,priorities=priority_paths(findings+new_observations))
+                run_codegen_phase((a,b),roots,tools,args.mode,priorities=priority_paths(findings+partition(new_observations,a,b)[0]))
                 checkpoint_manifests=save_manifests(output,a,b,artifacts=tools.artifact_integrity)
             from compat.codegen import compare_codegen
             function_observations,function_findings=compare_codegen(a,b,config,output,repo)
             new_observations.extend(function_findings)
             from compat.verification_plan import dynamic_loading_observations,generate as generate_verification_plans
             new_observations.extend(dynamic_loading_observations(a,b,repo))
-            findings = finalize(findings + runtime_findings + new_observations, config, test_scope)
+            new_risks,observation_rows=partition(new_observations,a,b)
+            observation_summary=persist_observations(observation_rows,tools,csv=config['report']['csv'])
+            findings = finalize(findings + runtime_findings + new_risks, config, test_scope)
             if repo is not None:reconcile_repository(repo,findings)
             a['cross_matrix'] = b['cross_matrix'] = matrix
             stage = 'coverage'
@@ -326,7 +329,14 @@ def main(argv: list[str] | None = None) -> int:
                 result['kernel_modules'] = modules
             if image_reqs is not None:
                 result['image_requirements'] = image_reqs
+            result['observations']=observation_summary
+            result['observations_by_reason']=observation_summary['by_reason']
+            result['_observation_rows']=observation_rows
             result['build_evidence']=build_observations
+            content_observations['observations_by_reason']=dict(__import__('collections').Counter(
+                r['reason_code'] for r in observation_rows if r.get('analysis_origin')=='rootfs_content_v1_4'))
+            content_observations['findings_by_reason']=dict(__import__('collections').Counter(
+                r['reason_code'] for r in new_risks if r.get('analysis_origin')=='rootfs_content_v1_4'))
             result['rootfs_content']=content_observations
             result['functions']=function_observations
             result['verification_plans']=generate_verification_plans(a,b,findings,tools,repository=repo)

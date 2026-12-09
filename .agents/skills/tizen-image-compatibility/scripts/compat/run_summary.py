@@ -270,6 +270,7 @@ def make_summary(a, b, result, config, objective=None, reused=False):
     paths.update({name:name for name in result.get('manifest_files', {}).values()})
     paths.update({name:name for name in result.get('resource_files', ())})
     paths.update({name:name for name in result.get('structure_files',{})})
+    if config['report']['csv'] and result.get('observations') is not None:paths['observations.csv']='observations.csv'
     if filename := result.get('compiler_runtime_file'):
         paths[filename] = filename
     if detail_file := result.get('coverage_details_file'):
@@ -278,6 +279,8 @@ def make_summary(a, b, result, config, objective=None, reused=False):
     summary = {'schema':SCHEMA, 'report_schema':REPORT_SCHEMA,'scope':scope, 'requested_objective':objective, 'objective_completion':completion,
             'measurements':result.get('measurements',{}),
             'analysis_phases':result.get('analysis_phases',{}),
+            'observations_by_reason':result.get('observations_by_reason',{}),
+            'observations':{k:v for k,v in result.get('observations',{}).items() if k!='detail_files'},
             'build_evidence':result.get('build_evidence',{}),
             'rootfs_content':result.get('rootfs_content',{}),
             'loader_profile':result.get('loader_profile',{}),

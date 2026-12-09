@@ -61,6 +61,7 @@ class Store:
           FOREIGN KEY(side,scope,path,kind) REFERENCES analysis_objects(side,scope,path,kind));
         CREATE VIEW functions AS SELECT side,scope,path,n,payload,payload_hash
           FROM analysis_records WHERE kind='functions';
+        CREATE TABLE observations(id TEXT PRIMARY KEY,component TEXT,reason TEXT,payload BLOB,payload_hash TEXT);
         CREATE TABLE verification_plans(id TEXT PRIMARY KEY,payload BLOB,payload_hash TEXT);
         CREATE TABLE verification_plan_findings(plan_id TEXT,finding_id TEXT,
           PRIMARY KEY(plan_id,finding_id),FOREIGN KEY(plan_id) REFERENCES verification_plans(id),
@@ -359,6 +360,14 @@ class Store:
             self.check()
         metadata, sha = ReportStream(self.source / 'results.json', arrays, objects, record, self.check).read()
         self.metadata = metadata
+        if metadata.get('observations'):
+            from .analysis_detail import read_detail
+            totals=Counter()
+            for ref in metadata['observations'].get('detail_files',[]):
+                for row in read_detail(self.source,ref).get('records',[]):
+                    self.check();totals[row['reason_code']]+=1
+                    self.db.execute('INSERT INTO observations VALUES(?,?,?,?,?)',(row['observation_id'],row['component'],row['reason_code'],pack(row),digest(row)))
+            if sum(totals.values())!=metadata['observations']['count'] or dict(totals)!=metadata.get('observations_by_reason',{}):raise ValueError('Observation reconciliation mismatch')
         if metadata.get('verification_plans'):
             from .verification_plan import index_plans
             index_plans(self,metadata['verification_plans'])

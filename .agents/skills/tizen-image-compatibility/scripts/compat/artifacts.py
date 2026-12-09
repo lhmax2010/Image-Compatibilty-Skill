@@ -22,7 +22,7 @@ STRUCTURE_CSV+=('structure-functions.csv.gz','structure-function-ranges.csv.gz',
 ANALYSIS_EXPORTS=('functions/baseline.csv.gz','functions/candidate.csv.gz','codegen-diff.csv.gz','verification-plans.csv.gz')
 FIXED_ARTIFACTS = ('baseline-manifest.json.gz', 'candidate-manifest.json.gz', 'coverage-details.json.gz')
 PLAIN_REPORT_ARTIFACTS = frozenset(('resource-summary.csv','resource-objects.csv','resource-packages.csv',
-                                   'resource-partitions.csv','compiler-runtime.csv'))
+                                   'resource-partitions.csv','compiler-runtime.csv','observations.csv'))
 INTEGRITY_FILE = 'artifact-integrity.json.gz'
 DETAIL_NAME = re.compile(r'(structure|relocations|functions|symbols)/[a-f0-9]{64}\.json\.gz\Z')
 

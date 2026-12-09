@@ -199,6 +199,7 @@ def save_manifests(output, a, b, compressed=True, artifacts=None):
 
 def generate(output: Path, a: dict[str, Any], b: dict[str, Any], results: dict[str, Any], config: dict[str, Any],
              *, objective=None, reused=False, tools=None, checkpoint_manifests=None) -> None:
+    from itertools import chain
     report = config['report']
     from . import report_paging
     paged=bool(report['html'] and report_paging.required(results))
@@ -206,9 +207,12 @@ def generate(output: Path, a: dict[str, Any], b: dict[str, Any], results: dict[s
     build_rows=render_summary(results['build_evidence']) if results.get('build_evidence') else []
     from .structured_report import image_fact_rows
     image_rows=image_fact_rows(results)
+    if 'observations_by_reason' in results:
+        image_rows.append(('Non-risk observations',', '.join(k+'='+str(v) for k,v in sorted(results['observations_by_reason'].items()))+'; excluded from findings and compatibility gates.'))
     artifacts = tools.artifact_integrity if tools is not None else None
     resource_detail = results.pop('_resource_detail',{})
     runtime_rows = results.pop('_runtime_rows',())
+    observation_rows=results.pop('_observation_rows',())
     if report['csv'] and runtime_rows:
         write_runtime_csv(output,runtime_rows)
         results['compiler_runtime_file'] = COMPILER_RUNTIME_FILE
@@ -221,7 +225,7 @@ def generate(output: Path, a: dict[str, Any], b: dict[str, Any], results: dict[s
                 artifacts[name] = record_report_artifact(output/name)
     if report['csv']:
         from .structured_report import write_csvs
-        results['structure_files']=write_csvs(output,a,b,artifacts,findings=results['findings'],repository=results.get('repository'))
+        results['structure_files']=write_csvs(output,a,b,artifacts,findings=chain(results['findings'],observation_rows),repository=results.get('repository'))
         if results.get('verification_plans'):
             from .verification_plan import write_csv
             results['structure_files']['verification-plans.csv.gz']=write_csv(output,results['verification_plans'],artifacts)

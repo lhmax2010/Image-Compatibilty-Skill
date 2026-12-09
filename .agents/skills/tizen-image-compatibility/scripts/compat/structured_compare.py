@@ -120,7 +120,8 @@ def compare_structured(a,b,config,output,*,repository=None,test_scope=None):
                 if capability['status']=='UNSUPPORTED' and glibc_source!='CONFIGURED':
                     capability=capability|{'status':'UNKNOWN','reason_code':'LOADER_VERSION_LOWER_BOUND_ONLY'}
                 if capability['status']!='SUPPORTED':
-                    emit('LOADER_RELOCATION_UNSUPPORTED' if capability['status']=='UNSUPPORTED' else 'LOADER_RELOCATION_CAPABILITY_UNKNOWN',
+                    added=not (left or {}).get('relr',{}).get('encoded_entries')
+                    emit('LOADER_RELOCATION_UNSUPPORTED' if capability['status']=='UNSUPPORTED' else 'RELR_ADDED_LOADER_CAPABILITY_UNKNOWN' if added else 'LOADER_RELOCATION_CAPABILITY_UNKNOWN',
                          'DT_RELR loader capability',{'glibc':glibc,'source':glibc_source},capability,
                          severity='HIGH' if capability['status']=='UNSUPPORTED' else 'MEDIUM',
                          status='INCOMPATIBLE' if capability['status']=='UNSUPPORTED' else 'UNKNOWN',dimension='linking')
@@ -149,6 +150,9 @@ def compare_structured(a,b,config,output,*,repository=None,test_scope=None):
             if detail.get('load',{}).get('reason_codes'):
                 emit('ELF_LOAD_GEOMETRY_INVALID','PT_LOAD geometry '+label,
                      None,detail['load']['reason_codes'],severity='MEDIUM')
+        if all(d.get('status')=='COMPLETE' for d in (left,right)):
+            for code,before,after in dynamic_risks(left,right,page=page):
+                emit(code,'ELF risk '+code,before,after,severity='MEDIUM',dimension='linking')
         tags=[d.get('dynamic',{}).get('tags',{}) for d in (left,right)]
         if flags(tags[0])!=flags(tags[1]):
             emit('DYNAMIC_FLAGS_CHANGED','ELF dynamic flags',flags(tags[0]),flags(tags[1]),severity='MEDIUM',dimension='linking')
@@ -162,6 +166,8 @@ def compare_structured(a,b,config,output,*,repository=None,test_scope=None):
             if counts[0].get('by_type')!=counts[1].get('by_type'):
                 emit('RELOCATION_COUNTS_CHANGED','ELF relocation counts',counts[0].get('by_type',{}),counts[1].get('by_type',{}),dimension='linking')
             ir=[c.get('by_class',{}).get('IRELATIVE',0) for c in counts]
+            tls=[sorted(k for k,v in c.get('by_type',{}).items() if v and 'TLS' in k) for c in counts]
+            if tls[0]!=tls[1]:emit('TLS_MODEL_CHANGED','ELF TLS relocation models',tls[0],tls[1],severity='MEDIUM',dimension='linking')
             if ir[1]>ir[0]:emit('IRELATIVE_ADDED','ELF resolver relocations',ir[0],ir[1],severity='MEDIUM',dimension='linking')
     return rows
 
@@ -203,3 +209,27 @@ def reconcile_repository(repository,findings):
     incompatible={row['component'] for row in findings if row.get('analysis_origin')=='structured_analysis_v1_4' and row['status']=='INCOMPATIBLE'}
     for pair in repository['elf_pairs']:
         if pair['component'] in incompatible:pair['status']='INCOMPATIBLE'
+
+
+def dynamic_risks(left,right,*,page):
+    """Select explicit risky sub-kinds without treating layout movement as failure."""
+    before=defaultdict(list);after=defaultdict(list)
+    for table,data in ((before,left),(after,right)):
+        for record in data.get('program_headers',[]):table[record['type']].append(record)
+    x=lambda records:any(r.get('flags',0)&1 for r in records)
+    if after['GNU_STACK'] and x(after['GNU_STACK']) and not x(before['GNU_STACK']):
+        yield 'EXECSTACK_ADDED',False,True
+    sizes=[sum(p.get('memsz',0) for p in table['GNU_RELRO']) for table in (before,after)]
+    if sizes[0] and sizes[1]<sizes[0]:yield ('RELRO_REMOVED' if not after['GNU_RELRO'] else 'RELRO_REDUCED'),*sizes
+    aligns=[min((r.get('align',0) for r in table['LOAD'] if r.get('align',0)),default=0) for table in (before,after)]
+    if page is None and aligns[0] and aligns[1] and aligns[1]<aligns[0]:yield 'PT_LOAD_ALIGNMENT_DECREASED',*aligns
+    def risks(detail):
+        tags=detail.get('dynamic',{}).get('tags',{});one=0;zero=0
+        for value in tags.get('FLAGS_1',[]):one|=value
+        for value in tags.get('FLAGS',[]):zero|=value
+        values={name for name,bit in (('NOW',1),('GLOBAL',2),('NODELETE',8),('INITFIRST',32),('NOOPEN',64),('ORIGIN',128)) if one&bit}
+        if zero&1:values.add('ORIGIN')
+        if zero&8 or 'BIND_NOW' in tags:values.add('NOW')
+        return sorted(values)
+    values=[risks(d) for d in (left,right)]
+    if values[0]!=values[1]:yield 'DYNAMIC_FLAGS_RISK',*values
