@@ -331,6 +331,8 @@ def main(argv: list[str] | None = None) -> int:
                 result['image_requirements'] = image_reqs
             result['observations']=observation_summary
             result['observations_by_reason']=observation_summary['by_reason']
+            from compat.risk_precision import summarize as precision_summary
+            result['risk_precision']=precision_summary(new_risks+observation_rows)
             result['_observation_rows']=observation_rows
             result['build_evidence']=build_observations
             content_observations['observations_by_reason']=dict(__import__('collections').Counter(

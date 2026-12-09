@@ -280,6 +280,7 @@ def make_summary(a, b, result, config, objective=None, reused=False):
             'measurements':result.get('measurements',{}),
             'analysis_phases':result.get('analysis_phases',{}),
             'observations_by_reason':result.get('observations_by_reason',{}),
+            'risk_precision':result.get('risk_precision',{}),
             'observations':{k:v for k,v in result.get('observations',{}).items() if k!='detail_files'},
             'build_evidence':result.get('build_evidence',{}),
             'rootfs_content':result.get('rootfs_content',{}),

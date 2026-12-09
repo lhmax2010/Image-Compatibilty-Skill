@@ -25,6 +25,12 @@ def partition(rows,a,b):
         reason=row.get('reason_code');new=row.get('analysis_origin') in ORIGINS
         qualified_removed=(reason=='ROOTFS_ENTRY_REMOVED' and row.get('component') in owned
             and (not isinstance(row.get('baseline'),dict) or row['baseline'].get('type')!='directory'))
+        if new and qualified_removed:
+            from .risk_precision import removed_replacement
+            replacement=removed_replacement(row,a,b)
+            if replacement:
+                row=row|{'risk_details':replacement};qualified_removed=False
+            else:row=row|{'risk_details':{'subreason':'REMOVED_WITHOUT_SAME_SONAME_REPLACEMENT'}}
         if not new or reason in RISKS or qualified_removed:risks.append(row);continue
         value=row|{'status':'OBSERVED_DIFFERENCE','former_finding_status':row.get('status')}
         value['observation_id']='OBS-'+digest(canonical(value).encode())[:32]
@@ -46,7 +52,7 @@ def persist(rows,tools,*,csv=True):
         if detail.get('status')!='COMPLETE':raise ValueError('OBSERVATION_DETAIL_INCOMPLETE')
         pages.append(page)
     if csv:
-        columns=('observation_id','id','component','interface','status','reason_code','analysis_origin','baseline','candidate','analysis_details')
+        columns=('observation_id','id','component','interface','status','reason_code','analysis_origin','baseline','candidate','analysis_details','risk_details')
         path=tools.output/'observations.csv';csv_rows(path,columns,rows)
         tools.artifact_integrity[path.name]=record_report_artifact(path)
     return {'count':len(rows),'by_reason':dict(Counter(r['reason_code'] for r in rows)),'detail_files':pages}

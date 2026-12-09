@@ -97,6 +97,7 @@ def compare_structured(a,b,config,output,*,repository=None,test_scope=None):
             if repository:
                 row['package_ids']=package_owners.get(component,[])
             rows.append(row)
+            return row
         if not left or not right or any(d.get('status')!='COMPLETE' for d in (left,right)):
             emit('STRUCTURE_EVIDENCE_INCOMPLETE','structured collection coverage',refs[0],refs[1])
         if right and right.get('status')=='COMPLETE' and right.get('header',{}).get('type') in ('DYN','EXEC'):
@@ -152,7 +153,15 @@ def compare_structured(a,b,config,output,*,repository=None,test_scope=None):
                      None,detail['load']['reason_codes'],severity='MEDIUM')
         if all(d.get('status')=='COMPLETE' for d in (left,right)):
             for code,before,after in dynamic_risks(left,right,page=page):
-                emit(code,'ELF risk '+code,before,after,severity='MEDIUM',dimension='linking')
+                from .risk_precision import relro_classification,flag_directions
+                details={}
+                if code in ('RELRO_REMOVED','RELRO_REDUCED'):
+                    details=relro_classification(left,right,old,new)
+                    if details['subreason'] in ('NO_RELRO_ELIGIBLE_CONTENT','RELRO_MERGED_OR_RESIZED','OBJECT_PAIR_IDENTITY_UNPROVEN'):
+                        original=code;code='RELRO_CHANGED_OBSERVATION';details['original_reason']=original
+                if code=='DYNAMIC_FLAGS_RISK':details['flag_directions']=flag_directions(before,after)
+                row=emit(code,'ELF risk '+(details.get('original_reason') or code),before,after,severity='MEDIUM',dimension='linking')
+                if details:row['risk_details']=details
         tags=[d.get('dynamic',{}).get('tags',{}) for d in (left,right)]
         if flags(tags[0])!=flags(tags[1]):
             emit('DYNAMIC_FLAGS_CHANGED','ELF dynamic flags',flags(tags[0]),flags(tags[1]),severity='MEDIUM',dimension='linking')
@@ -167,7 +176,10 @@ def compare_structured(a,b,config,output,*,repository=None,test_scope=None):
                 emit('RELOCATION_COUNTS_CHANGED','ELF relocation counts',counts[0].get('by_type',{}),counts[1].get('by_type',{}),dimension='linking')
             ir=[c.get('by_class',{}).get('IRELATIVE',0) for c in counts]
             tls=[sorted(k for k,v in c.get('by_type',{}).items() if v and 'TLS' in k) for c in counts]
-            if tls[0]!=tls[1]:emit('TLS_MODEL_CHANGED','ELF TLS relocation models',tls[0],tls[1],severity='MEDIUM',dimension='linking')
+            if tls[0]!=tls[1]:
+                from .risk_precision import tls_models
+                row=emit('TLS_MODEL_CHANGED','ELF TLS relocation models',tls[0],tls[1],severity='MEDIUM',dimension='linking')
+                row['risk_details']={'tls_direction':('+'.join(tls_models(tls[0])) or 'NONE')+'__TO__'+('+'.join(tls_models(tls[1])) or 'NONE')}
             if ir[1]>ir[0]:emit('IRELATIVE_ADDED','ELF resolver relocations',ir[0],ir[1],severity='MEDIUM',dimension='linking')
     return rows
 

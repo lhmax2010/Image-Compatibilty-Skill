@@ -1,0 +1,7 @@
+# Day-three new-risk precision
+
+Six failing synthetic controls preceded the implementation; all six pass with the fix, alongside thirteen structure controls and the existing observation controls. Synthetic byte geometry covers eligible unprotected sections, absence of eligible content, resized/merged protection, missing section evidence, and unproved object identity. Same-ABI SONAME replacements become observations without asserting API equivalence; true absence remains a risk. Evidence-incomplete protection remains UNKNOWN. New flags and TLS model directions are counted separately.
+
+A read-only reclassification of the previous native pair retains all 194 risks: 125 removed and 6 reduced RELRO ranges have writable candidate eligible content outside the declared protection; 15 NOW removals; 46 file removals without same-ABI SONAME replacements; two TLS changes, NONE to GD and GD to NONE. This is a static declaration/geometry classification, not proof of runtime page protection or loader execution. The input reports are unchanged and full raw attribution remains private. A later fresh collection is reported independently.
+
+Only added-layer records receive the precision annotations. Original detector Finding IDs/status/reasons are not rewritten. Plain reclassification preserves records as observations, rather than deleting their evidence. Full suite and sealed-package acceptance follow in the final report.
