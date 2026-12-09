@@ -1,0 +1,39 @@
+{
+  "status": "PASS",
+  "revision": 4,
+  "kit_sha256": "e6c562ca3ccbfe3d34bc54df61d9d5f7e1015a645bf8cf98c1f4a4ef3a89f879",
+  "reports": {
+    "fresh": {
+      "phase_metrics_equal": true,
+      "observation_reasons": 11,
+      "observations_total": 19768,
+      "plan_items": 34,
+      "deferred_items": 197,
+      "plan_bytes": 16262,
+      "plan_counts_by_test_type": {
+        "LOADER_RESOLVE": 34
+      },
+      "outside_block_private_markers": 0,
+      "block_identity": "PASS",
+      "refinement_status": "NOT_EXECUTED",
+      "phase_metrics_available": true
+    },
+    "sealed_manifest_reuse": {
+      "phase_metrics_equal": true,
+      "observation_reasons": 11,
+      "observations_total": 19768,
+      "plan_items": 34,
+      "deferred_items": 197,
+      "plan_bytes": 16296,
+      "plan_counts_by_test_type": {
+        "LOADER_RELOCATE": 34
+      },
+      "outside_block_private_markers": 0,
+      "block_identity": "PASS",
+      "refinement_status": "NOT_EXECUTED",
+      "phase_metrics_available": false
+    }
+  },
+  "target_executions": 0,
+  "device_contacts": 0
+}
