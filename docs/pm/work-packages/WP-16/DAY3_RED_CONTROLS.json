@@ -1,0 +1,37 @@
+{
+  "precision": {
+    "run": 6,
+    "result": "failures=2, errors=4",
+    "log_sha256": "1fc1a8e0f0a3126e82ec3a0ac5af9589365a82d8165854388cbc2c23e6a18e03"
+  },
+  "r16": {
+    "run": 6,
+    "result": "failures=3, errors=4",
+    "log_sha256": "a6a87d33c80cf16f9cb9a83382f03c573ec7b2e5338c132bed8e0cdbefe2ce6a"
+  },
+  "plans": {
+    "run": 6,
+    "result": "failures=2, errors=4",
+    "log_sha256": "5aaa622ffaa25511a7e00a74f23271225a28053dfb7057dfc8a3ed4b8f70893a"
+  },
+  "rehearsal": {
+    "run": 1,
+    "result": "errors=1",
+    "log_sha256": "8bc051b4c94aeb82dc29d793b7e6797860079e2a1d7932671a17ce835e4f1fa8"
+  },
+  "timeouts": {
+    "run": 2,
+    "result": "errors=2",
+    "log_sha256": "32500b95573582a54c5b4df811ab11ca8ea16f791c17cfba478713dbb5578866"
+  },
+  "kit": {
+    "run": 6,
+    "result": "errors=1",
+    "log_sha256": "c72987337e1158af03fb300da32d46b91dd296b6cf643bd7bc231c23bd872a40"
+  },
+  "native_budget_handoff": {
+    "run": 3,
+    "result": "errors=4",
+    "log_sha256": "8e3d1742f92a1f4945ae3131d33e4c15fed7815a5b3b4b81438988fe4313e613"
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "scope": "READ_ONLY_RECLASSIFICATION_OF_PRIOR_VALIDATED_NATIVE_REPORT",
+  "plan_generator_commit": "83b72ad213ef34447d6277999e6f00ac7636d365",
+  "sealed_build_commit": "3fdccdba6d754756ae300603887208a2e1a6573a",
+  "generator_bytes_equal_to_sealed_build": {
+    "plan_exchange.py": "d9a595dbca48cbc322683df20b66da830758741039d8152594bfcc5295dc2c6c",
+    "plan_selection.py": "eb460f353f6b5cc4795fabffe135fce755c2fe3d146df93928f7e30594471d3d"
+  },
+  "plan": {
+    "items": 33,
+    "compact_bytes": 16330,
+    "deferred_items": 232,
+    "by_test_type": {
+      "CPU_FEATURES": 1,
+      "LOADER_RELOCATE": 21,
+      "LOADER_LIST": 10,
+      "FILE_IDENTITY": 1
+    },
+    "by_category": {
+      "CPU_REQUIREMENTS": 1,
+      "EXPORT_IDENTITY": 1,
+      "NEW_RISKS": 11,
+      "UNKNOWN_REQUIREMENTS": 20
+    },
+    "deferred_by_category": {
+      "CPU_REQUIREMENTS": 0,
+      "EXPORT_IDENTITY": 0,
+      "NEW_RISKS": 137,
+      "UNKNOWN_REQUIREMENTS": 95
+    },
+    "identity_objects_deferred": 84,
+    "identity_objects_sampled": 2,
+    "unknown_requirements_sampled": 21
+  },
+  "plan_validation": "PASS",
+  "kit_counts_and_exact_canonical_block": "PASS",
+  "kit_uses_no_manifest_or_full_results": "PASS",
+  "reclassified_risks": {
+    "RELRO_REMOVED": {
+      "RELRO_ELIGIBLE_CONTENT_UNPROTECTED": 125
+    },
+    "DYNAMIC_FLAGS_RISK": {
+      "NOW_REMOVED": 15
+    },
+    "RELRO_REDUCED": {
+      "RELRO_ELIGIBLE_CONTENT_UNPROTECTED": 6
+    },
+    "TLS_MODEL_CHANGED": {
+      "TLS_DIRECTION_NONE_TO_GD": 1,
+      "TLS_DIRECTION_GD_TO_NONE": 1
+    },
+    "ROOTFS_ENTRY_REMOVED": {
+      "REMOVED_WITHOUT_SAME_SONAME_REPLACEMENT": 46
+    }
+  },
+  "risks_before": 194,
+  "risks_after": 194,
+  "full_installed_cli_reexport_under_current_load": {
+    "status": "NOT_VERIFIED",
+    "reason_code": "SUPERVISOR_TIMEOUT",
+    "timeout_seconds": 180
+  },
+  "current_fresh_run": "SEPARATE_NOT_SUBSTITUTED",
+  "device_contacts": 0,
+  "target_executions": 0,
+  "formal_compatibility": "UNKNOWN",
+  "source_tuples_independently_rehashed": "PASS",
+  "source_finding_count": 41128
+}

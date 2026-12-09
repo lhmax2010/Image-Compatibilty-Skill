@@ -1,0 +1,107 @@
+{
+  "scope": "FIRST_FRESH_ATTEMPT_FAILED_PRESERVED",
+  "collector_commit": "f9f5f847e1bb7eee262c69e5de32ba9c8e2b60b0",
+  "fix_commit": "3fdccdba6d754756ae300603887208a2e1a6573a",
+  "run": {
+    "phase": "current",
+    "exit": 1,
+    "wall_seconds": 2312.109,
+    "peak_sampled_tree_rss_bytes": 1271934976,
+    "guard_stop": null
+  },
+  "stage": "COMPARISON_CODEGEN_DEBUG_HANDOFF",
+  "exception_class": "KeyError",
+  "missing_field": "detail_file",
+  "report_status": "INCOMPLETE",
+  "execution_status": "FAILED",
+  "fresh_end_to_end_acceptance": "NOT_VERIFIED",
+  "D3": "PARTIAL",
+  "phase1_seconds": null,
+  "phase1_time_status": "NOT_PERSISTED_BEFORE_FAILURE",
+  "phase2_seconds": null,
+  "input_unchanged": true,
+  "input_immutability_scope": "READABLE_CONTENT_AND_OBSERVED_METADATA",
+  "all_input_bytes_verified": false,
+  "unreadable_regular_files_per_side": 7,
+  "checkpoint": {
+    "baseline": {
+      "elf_objects": 2135,
+      "structure_by_status": {
+        "PARTIAL": 1733,
+        "COMPLETE": 402
+      },
+      "structure_by_reason": {
+        "ANALYSIS_STAGE_TIMEOUT": 1733
+      },
+      "missing_structure_detail": 1733,
+      "export_inventory_complete_counts": {
+        "True": 2126,
+        "False": 9
+      }
+    },
+    "candidate": {
+      "elf_objects": 2203,
+      "structure_by_status": {
+        "PARTIAL": 2203
+      },
+      "structure_by_reason": {
+        "ANALYSIS_STAGE_TIMEOUT": 2203
+      },
+      "missing_structure_detail": 2203,
+      "export_inventory_complete_counts": {
+        "True": 2194,
+        "False": 9
+      }
+    }
+  },
+  "checkpoint_artifact_integrity": {
+    "GZIP_CRC_SHA_LENGTH_PASS": 9293
+  },
+  "fixed_real_checkpoint_control": {
+    "status": "PASS",
+    "scope": "TWO_REAL_BUDGET_DEFERRED_CHECKPOINT_OBJECTS_ONLY",
+    "objects": 2,
+    "partial_functions": 2,
+    "reason_counts": {
+      "FUNCTION_GEOMETRY_UNAVAILABLE": 2
+    },
+    "matched_debug_claims": 0,
+    "target_executions": 0,
+    "device_contacts": 0,
+    "input_objects_unchanged": true,
+    "full_fresh_acceptance": "NOT_VERIFIED"
+  },
+  "small_profile": {
+    "objects": 12,
+    "wall_seconds": 4.098,
+    "fsync_calls": 54,
+    "fsync_seconds": 1.753,
+    "publish_seconds": 2.463,
+    "tool_calls": 26,
+    "tool_seconds": 1.136
+  },
+  "wait_observation": {
+    "sampled_worker_threads": 2,
+    "kernel_wait": "jbd2_log_wait_commit",
+    "full_run_io_attribution": "UNKNOWN"
+  },
+  "host_load_midrun": [
+    33.0,
+    32.560546875,
+    25.3115234375
+  ],
+  "budgets_unchanged_seconds": {
+    "PHASE1_CHEAP": 1200,
+    "PHASE2_CODEGEN": 1800,
+    "outer_supervisor": 3600
+  },
+  "headroom_target_seconds": {
+    "completed_full_run": 2700,
+    "phase1": 840
+  },
+  "device_contacts": 0,
+  "target_executions": 0,
+  "B3": "DEFERRED",
+  "VDFS": "PREVIEW_NATIVE_NOT_VERIFIED",
+  "formal_compatibility": "UNKNOWN"
+}
