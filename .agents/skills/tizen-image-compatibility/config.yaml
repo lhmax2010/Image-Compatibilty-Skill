@@ -12,7 +12,8 @@ analysis:
   normalize_build_paths: true
   workers: 4
   timeout_seconds: 60 # Short collector operations.
-  stage_timeout_seconds: 3600 # Shared per added stage across the run; exhaustion is PARTIAL.
+  stage_timeout_seconds: 3600 # Bounded standalone-stage fallback.
+  phase1_budget_seconds: 1200 # Cheap evidence on both sides before decoding.
   max_rss_bytes: 8000000000 # Cooperative main-process RSS ceiling for added work.
   structure_timeout_seconds: 60 # Bounded pure-byte structure parsing per object.
   extract_timeout_seconds: 3600 # SquashFS, rpm2cpio and EROFS extraction.
@@ -29,6 +30,7 @@ target:
   isa: {} # Optional target profile; no hardware capability is inferred from export counts.
 codegen:
   enabled: true # Needs a trusted host llvm-objdump >= 14; otherwise NOT_EXECUTED.
+  budget_seconds: 1800 # Independent candidate-first phase; baseline uses the remainder.
   max_text_bytes_per_object: 268435456 # Bounds executable bytes and streamed decoder output.
   timeout_seconds: 600 # All explicit-mode ranges of one object combined.
   workers: 0 # Inherit analysis.workers; a positive value adds a separate concurrency ceiling.

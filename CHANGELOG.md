@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.9.0-rc4
+
+Separate cheap pair collection from candidate-first bounded decoding. Preserve plain new-layer differences in lossless observation tables without inflating compatibility histograms. Split owner-authorized loader list/relocation contracts and bind userland architecture to loader bytes. Expose phase budgets and deferred image-default refinement explicitly. This local candidate does not claim device validation or product compatibility; publication remains held.
+
 ## 1.9.0-rc3
 
 Add finding-bound, default-off verification plans, separate reviewed observation import and checked SQLite plan relations. Add three reproducible synthetic demos and a complete 114-ID source/test or deferred mapping. Extend count-only layer summaries, bound loader/toolchain previews, preserve operator cache evidence and decode a broad ARM superset separately from target capability. Display confirmed structured contract failures without changing export populations or original findings. Device/native acceptance and final-baseline publication remain held.
