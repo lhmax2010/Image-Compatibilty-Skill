@@ -239,6 +239,10 @@ def generate(output: Path, a: dict[str, Any], b: dict[str, Any], results: dict[s
     review_groups = weak_review.export(output, results['findings'], tools, write_csv=report['csv'], predecoded=True)
     review_classes = Counter(row['cxx_class'] for rows in review_groups.values() for row in rows)
     review_libraries = sorted(review_groups, key=lambda key: (review_groups[key][0].get('priority_tier',3),-len(review_groups[key]),key))
+    from . import package_attribution
+    package_attribution.enrich(results,a,b)
+    if report['csv']:
+        package_attribution.write(output,results)
     from . import root_cause
     results['root_cause_groups'] = root_cause.group(results['findings'],a,b)
     if report['csv']:
@@ -272,7 +276,7 @@ def generate(output: Path, a: dict[str, Any], b: dict[str, Any], results: dict[s
                 values = [test.get(key, '') for key in test_columns]
                 writer.writerow(["'" + v if isinstance(v, str) and v.startswith(('=', '+', '-', '@', '\t', '\r'))
                                  else canonical(v) if isinstance(v, (dict, list)) else v for v in values])
-        package_columns = ['id', 'name', 'scope', 'arch', 'baseline_version', 'candidate_version', 'abi', 'api', 'linking', 'overall', 'verification', 'coverage_percent', 'finding_ids', 'limitations']
+        package_columns = ['id', 'name', 'scope', 'arch', 'baseline_version', 'candidate_version', 'abi', 'api', 'linking', 'overall', 'verification', 'coverage_percent', 'finding_ids', 'limitations', 'baseline_sourcerpm', 'candidate_sourcerpm']
         with (output / 'packages.csv').open('w', newline='') as stream:
             writer = csv.DictWriter(stream, fieldnames=package_columns); writer.writeheader()
             for package in results['package_results']:

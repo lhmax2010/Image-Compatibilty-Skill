@@ -1,0 +1,9 @@
+# Binary/source package observations
+
+The header collector retains SOURCERPM without guessing from a binary name. Reports add binary/source associations, preserving repository-available versus installed versus unverified metadata scope and SDK/runtime separation. Source header absence and multiple owners remain unknown. Existing finding IDs, status and reason codes are unchanged; only new association fields are added to JSON. Original finding CSV columns are unchanged. Packages CSV adds baseline/candidate source-RPM columns, and three additive CSVs retain associations, available-file conflicts and Requires/DT_NEEDED correlations.
+
+Conflicts require several available archives and different measured payload contents. Missing digests stay unknown. Requires correlations are low-confidence observations only: matching a SONAME declaration does not prove installed resolution; indirect named-package requirements can be sufficient. No grade is promoted or downgraded.
+
+Six synthetic controls cover source headers, missing metadata, scope ambiguity, conflicting and identical payloads, CSVs and a real host-ELF synthetic RPM end-to-end workflow. Red controls failed before implementation. Full source suite: 853 run, 840 pass, 13 skips, zero failures/errors.
+
+Real validation is deliberately a bounded subset from existing same-side SR SDK runtime RPM caches: two archives per side; two assessed package rows; three Requires/DT_NEEDED declaration observations. The report completed with exit 0, one compatible and seven unknown observations. It is not full-repository or installed-image acceptance. Independent frozen-rc6 replay on the same subset retains all eight original ID/status/reason/component tuples, with zero additions, removals or changes. Inputs are read-only and copies were SHA-256 verified. Raw sources, names and reports stay private.

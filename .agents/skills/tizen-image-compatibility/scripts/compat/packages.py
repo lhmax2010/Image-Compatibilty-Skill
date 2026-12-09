@@ -20,6 +20,7 @@ def parse_rpm_header(package):
         value = first(key)
         if value.isascii() and value.isdecimal():
             record[key] = int(value)
+    record['sourcerpm'] = first('sourcerpm') or None
     record.update(extended_fields(tags))
     for field, prefix in (('provides', 'provide'), ('requires', 'require'), ('conflicts', 'conflict'), ('obsoletes', 'obsolete')):
         names = tags.get(prefix + 'name', [])

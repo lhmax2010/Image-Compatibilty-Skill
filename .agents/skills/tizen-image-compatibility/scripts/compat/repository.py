@@ -401,7 +401,7 @@ def symbol_rows(pair,o,p,findings):
 
 PACKAGE_COLUMNS = ('id','name','arch','scope','inventory_status','status','baseline_nevra','candidate_nevra',
     'baseline_archives','candidate_archives','baseline_sha256','candidate_sha256','baseline_payload_status',
-    'candidate_payload_status','provides','requires','replacement_hints','finding_ids','evidence')
+    'candidate_payload_status','provides','requires','replacement_hints','finding_ids','evidence') + ('baseline_sourcerpm','candidate_sourcerpm')
 
 
 def symbol_differences(results, objects, mode='all'):
