@@ -2,7 +2,7 @@
 
 Internal Developer Release for Linux. Compare the public interfaces required by applications built for a baseline Tizen image against a candidate image. The default Python CLI runs offline and records findings, coverage and reviewable evidence. The same directory works as an Agent Skill in Cline.
 
-This local development clone prepares v1.9.0-rc4 structured static evidence. Publication is held until the separately authorized final 1.8.0 baseline. The root checkout and all earlier archives remain unchanged; this candidate is not final product compatibility certification.
+This local development clone prepares v1.9.0-rc5 structured static evidence. Publication is held until the separately authorized final 1.8.0 baseline. The root checkout independently holds the final 1.8.0 package before approved publication; all earlier archives remain unchanged; this candidate is not final product compatibility certification.
 
 Published baseline release is v1.8.0. The final package is locally sealed under [HQ archive and checksum](docs/pm/hq-package/v1.8.0/). The 1.8.0 final release was published to main after PM independent verification. Archive SHA-256 `703edad20d89c532b199793cf62bcf994d6f54641866c1c1a19ca419e021ba57`. Earlier candidate archives remain unchanged.
 

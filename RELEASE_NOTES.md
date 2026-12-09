@@ -1,4 +1,4 @@
-# Tizen Image Compatibility Skill v1.9.0-rc4
+# Tizen Image Compatibility Skill v1.9.0-rc5
 
 Current release family: 1.9.0. See VERSION in the Skill for the exact release identifier.
 

@@ -799,3 +799,8 @@ Publication remains held: no push, final-version instruction, remote operation o
 ## Day-three protocol scope and local release separation
 
 The separately authorized final static release is locally sealed on the main checkout and held before push. The development clone is not pulled/rebased until explicit publication approval; every later candidate must be re-sealed after that eventual rebase. Day-three work preserves the original static tuples, adds bounded consumer-context/CPU/identity observations and a fake-only CLI rehearsal, and keeps B3 deferred. VDFS R16 is confined to the later candidate and stays Preview pending native acceptance. No device contact or remote operation is performed.
+
+
+## Day-three local candidate scope
+
+Prepare 1.9.0-rc5 locally. The independent root 1.8.0 final remains held before publication; no remote operation is authorized until the owner relays the explicit approval. A future baseline rebase requires a new seal. D1/D2/D4 and R16 are in scope; B3 remains deferred. D3 may remain PARTIAL under the accepted fallback, with unchanged budgets and measured evidence rather than a weakened durability or resource gate. No device contact or target execution is authorized.

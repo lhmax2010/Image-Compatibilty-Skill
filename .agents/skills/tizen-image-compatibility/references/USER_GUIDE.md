@@ -1,10 +1,10 @@
-# Tizen Image Compatibility v1.9.0-rc4 User Guide
+# Tizen Image Compatibility v1.9.0-rc5 User Guide
 
 Current release family: 1.9.0. See VERSION in the Skill for the exact release identifier.
 
 ## Install for Cline or use the CLI
 
-Download the archive and `SHA256SUMS` from the internal v1.9.0-rc4 candidate distribution. Verify the archive digest with `sha256sum` before extracting. Keep the complete extracted directory with its original name. For independent CLI use, follow the [Quick Start](QUICK_START.md) and point `SKILL` to that directory. There is no dependency on an agent API.
+Download the archive and `SHA256SUMS` from the internal v1.9.0-rc5 candidate distribution. Verify the archive digest with `sha256sum` before extracting. Keep the complete extracted directory with its original name. For independent CLI use, follow the [Quick Start](QUICK_START.md) and point `SKILL` to that directory. There is no dependency on an agent API.
 
 For Cline, copy the complete directory into one of these locations in Cline's execution environment.
 

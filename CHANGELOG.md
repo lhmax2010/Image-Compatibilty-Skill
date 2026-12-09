@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.9.0-rc5
+
+Target bounded device plans at unknown-requirement consumers, aggregate observed ISA classes and confirm sampled export-loss library identities without treating library loading as consumer reproduction. Classify candidate RELRO protection, retain risk directions, and expose count-only selection and metadata-loss evidence. Ship an offline runbook, synthetic CLI rehearsal and scalable test deadlines. Accept only listing-reconciled trusted VDFS xattr loss with verified cleanup; native VDFS acceptance remains Preview. Runtime headroom is measured separately; image-default refinement stays deferred. This local candidate needs re-sealing after the authorized final-baseline rebase before publication.
+
 ## 1.9.0-rc4
 
 Separate cheap pair collection from candidate-first bounded decoding. Preserve plain new-layer differences in lossless observation tables without inflating compatibility histograms. Split owner-authorized loader list/relocation contracts and bind userland architecture to loader bytes. Expose phase budgets and deferred image-default refinement explicitly. This local candidate does not claim device validation or product compatibility; publication remains held.
