@@ -87,12 +87,12 @@ Unresolved cases remain UNKNOWN. Review applies to eligible weak C++ copies, uni
 | ELF, RPM payload and metadata, resource summaries, owner review, local images and resumable batches | Available |
 | Known standard EROFS layouts | Preview. Fixture-tested. Real-image validation is pending. Requires matching local extraction tools. |
 | VD flashing images: system partition (EROFS) via trusted extractor | Available, validated on the real VD images. |
-| /opt (VDFS) via trusted extractor | Preview: on these images unpack.vdfs reports errors that an unprivileged sandbox cannot avoid; such a partition is reported FAILED and the comparison falls back to the system partition, with the reason in the report. |
+| /opt (VDFS) via trusted extractor | Preview: listing-reconciled security/system xattr restore failures can be accepted with explicit metadata loss and verified cleanup. Native confirmation of this policy is pending. Other extraction failures retain the independent system-only fallback and recorded reason. |
 | Permission and security metadata fidelity in non-root batch extraction | Per-entry mode and input-bound original ownership when evidenced; unavailable fields stay explicit. Capabilities, ACL and security labels need independent evidence. |
 | HTTPS archive inputs | In development. Provide local verified inputs. |
 | Loader simulation and on-device runtime probes | Preview. Require matched loader evidence or separately authorized device execution. |
 
-The fallback is the native kit's independent system-only report, excluding /opt. Required partition failure still blocks the assembled-image comparison. R16 is pending for final 1.8.0; VDFS becomes Available only after native success. No vendor tools are shipped.
+The fallback is the native kit's independent system-only report, excluding /opt. Required partition failure still blocks the assembled-image comparison. The local 1.9.0 candidate implements the R16 admission policy, while VDFS remains Preview until native success. The separately frozen 1.8.0 scope remains system-only. No vendor tools are shipped.
 
 ## 8. Known limitations
 
