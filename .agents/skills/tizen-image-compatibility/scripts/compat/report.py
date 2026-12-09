@@ -239,6 +239,10 @@ def generate(output: Path, a: dict[str, Any], b: dict[str, Any], results: dict[s
     review_groups = weak_review.export(output, results['findings'], tools, write_csv=report['csv'], predecoded=True)
     review_classes = Counter(row['cxx_class'] for rows in review_groups.values() for row in rows)
     review_libraries = sorted(review_groups, key=lambda key: (review_groups[key][0].get('priority_tier',3),-len(review_groups[key]),key))
+    from . import root_cause
+    results['root_cause_groups'] = root_cause.group(results['findings'],a,b)
+    if report['csv']:
+        root_cause.write(output,results['root_cause_groups'])
     compact = report['json'] and not report['inline_finding_text']
     serialized = compact_findings(a, b, results) if report['json'] else []
     tables = report_compact.ReportTables()
@@ -371,6 +375,7 @@ def generate(output: Path, a: dict[str, Any], b: dict[str, Any], results: dict[s
             lines[2:2] = [line for label, answer in answers for line in (f"**{label}:** {answer}", '')]
             lines += [f'- **{label}** {markdown_text(handoff[key])}' for label, key in headline] + ['']
             lines += ['See `run-summary.json` for the compact machine-readable handoff.', '']
+        lines += root_cause.markdown(results['root_cause_groups'])
         linking = results.get('linking_summary', {})
         if package_note:
             lines += [package_note,'']

@@ -1,6 +1,6 @@
 # Local v1.9.0-rc2 candidate and historical release acceptance
 
-Current release family: 1.9.0. See VERSION in the Skill for the exact release identifier.
+Current release family: 1.10.0. See VERSION in the Skill for the exact release identifier.
 
 Current local structured-candidate evidence is [recorded with its package](docs/pm/hq-package/v1.9.0-rc1/ACCEPTANCE.json). This is not acceptance of subsequent demo scope or product compatibility; publication remains held. The following baseline evidence is historical.
 

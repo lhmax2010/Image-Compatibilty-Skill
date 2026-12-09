@@ -1,4 +1,4 @@
-# Tizen Image Compatibility Skill v1.9.0-rc6
+# Tizen Image Compatibility Skill v1.10.0-dev
 
 ## 1.9.0 validated scope and limitations
 
