@@ -52,6 +52,8 @@ printf 'SHA=%s\nSIZE=%s\n' "${x%% *}" "$(stat -c %s "$p")"
 
 CPU=BIND+r'''
 arch=$1
+reader=$(command -v od)
+printf 'AUXV_ELF_CLASS=%s\n' "$(od -An -v -tu1 -j4 -N1 "$reader" | tr -d '[:space:]')"
 printf 'CPUINFO=%s\n' "$(head -c 262144 /proc/cpuinfo | base64 -w0)"
 case "$arch" in armv7l) width=4;; aarch64) width=8;; *) exit 1;; esac
 printf 'AUXV=%s\n' "$(od -An -v -tu$width /proc/self/auxv | base64 -w0)"

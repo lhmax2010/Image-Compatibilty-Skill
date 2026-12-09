@@ -61,7 +61,8 @@ def classify_loader(text,returncode):
 
 def cpu_features(text,arch,required):
     try:
-        values=section_values(text);cpu=base64.b64decode(values['CPUINFO'],validate=True).decode()
+        values=section_values(text);require(values.get('AUXV_ELF_CLASS')==('1' if arch=='armv7l' else '2'))
+        cpu=base64.b64decode(values['CPUINFO'],validate=True).decode()
         data=base64.b64decode(values['AUXV'],validate=True).decode();words=[int(x) for x in data.split()]
         require(cpu and 2<=len(words)<=1024 and len(words)%2==0)
         aux={};ended=False

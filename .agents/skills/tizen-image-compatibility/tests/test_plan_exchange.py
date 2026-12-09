@@ -235,7 +235,7 @@ class FakeTransport:
         elif operation==wire.IDENTITY:values+=['SHA='+('d'*64 if self.mode=='changed' else 'a'*64),'SIZE=64']
         elif operation==wire.CPU:
             if self.mode=='timeout':raise SdbRuntimeError('synthetic timeout','TRANSPORT_TIMEOUT')
-            values+=['CPUINFO='+base64.b64encode(b'Features : vfp neon\n').decode(),
+            values+=['AUXV_ELF_CLASS='+('1' if self.arch=='armv7l' else '2'),'CPUINFO='+base64.b64encode(b'Features : vfp neon\n').decode(),
                      'AUXV='+base64.b64encode((b'' if self.mode=='cpu_gap' else b'16 0 26 0 0 0\n')).decode()]
         else:raise AssertionError('Unknown or disallowed remote operation')
         return Response('synthetic','\n'.join(values)+'\n',0,time.monotonic(),())

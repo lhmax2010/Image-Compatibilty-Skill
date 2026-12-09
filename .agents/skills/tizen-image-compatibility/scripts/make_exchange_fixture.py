@@ -22,7 +22,7 @@ class FakeDevice:
             rows=session+['ENTRY|'+'a'*64+'|64|'+base64.b64encode(b'/usr/bin/fixture').decode()]
         elif operation==wire.IDENTITY:rows=session+['SHA='+'a'*64,'SIZE=64']
         elif operation==wire.CPU:
-            rows=session+['CPUINFO='+base64.b64encode(b'Features : vfp\n').decode(),
+            rows=session+['AUXV_ELF_CLASS=1','CPUINFO='+base64.b64encode(b'Features : vfp\n').decode(),
                           'AUXV='+base64.b64encode(b'16 0 26 0 0 0\n').decode()]
         else:raise AssertionError('Fixture does not permit this operation')
         return Response('synthetic','\n'.join(rows)+'\n',0,1.0,())

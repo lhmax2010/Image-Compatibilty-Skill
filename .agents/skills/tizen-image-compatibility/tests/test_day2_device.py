@@ -118,3 +118,11 @@ class Day2DeviceTests(Environment):
         p,rows=self.plan();a={'elf_objects':[]}
         for reason,kind in (('DEFAULT_VERSION_LOOKUP_LOST','LOADER_LIST'),('EXPORT_REMOVED','LOADER_RELOCATE'),('TEXTREL_ADDED','LOADER_RELOCATE')):
             q=create_exchange(a,a,[rows[0]|{'reason_code':reason}]);self.assertEqual(q['items'][0]['test_type'],kind)
+
+    def test_auxv_reader_abi_must_match_loader_userland(self):
+        from compat.device_verify import cpu_features
+        import base64
+        text='CPUINFO='+base64.b64encode(b'Features : vfp neon\n').decode()+'\nAUXV='+base64.b64encode(b'16 0 26 0 0 0\n').decode()
+        self.assertEqual(cpu_features(text+'\nAUXV_ELF_CLASS=2','armv7l',['IDIV']),('UNCLASSIFIED','INCONCLUSIVE'))
+        self.assertEqual(cpu_features(text,'armv7l',['IDIV']),('UNCLASSIFIED','INCONCLUSIVE'))
+        self.assertEqual(cpu_features(text+'\nAUXV_ELF_CLASS=1','armv7l',['IDIV']),('FEATURE_ABSENT','REPRODUCED'))
