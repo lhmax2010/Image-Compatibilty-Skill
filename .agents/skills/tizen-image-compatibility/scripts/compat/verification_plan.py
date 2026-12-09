@@ -81,13 +81,32 @@ def generate(a,b,findings,tools,*,repository=None,max_plans=10000):
              'formal_compatibility':'UNKNOWN'}
         pending.append(plan);counts['plans']+=1;categories[category]+=1
         if len(pending)>=100:flush()
+    from .dlopen_hints import collect as dynamic_hints
+    hints=dynamic_hints(a,b,repository,limit=min(max_plans,10000));covered=0
+    existing_dynamic={(f['component'],f.get('observation_side','baseline')) for f in findings if f.get('reason_code')=='DYNAMIC_LOAD_INTERFACE_OBSERVED'}
+    for hint in hints['records']:
+        if hint['kind']=='DLOPEN_IMPORT_HINT' and (hint['component'],hint['side']) in existing_dynamic:
+            covered+=1;continue
+        if counts['plans']>=max_plans:counts['hint_plans_omitted']+=1;continue
+        basis={'schema':SCHEMA,'finding_ids':[],'category':'DYNAMIC_LOADING_HINT','source_reason':hint['kind'],
+               'target_image':image_identity(a if hint['side']=='baseline' else b),
+               'target_object':{'path':hint['component'],'sha256':hint['target_sha256']},'observation_side':hint['side'],'hint':hint}
+        pending.append(basis|{'plan_id':'VP-'+digest(canonical(basis).encode())[:24], 'mode':'PLAN_ONLY','state':'NOT_EXECUTED',
+            'risk_state':'UNVERIFIED_HINT','runtime_dispatch_allowed':False,
+            'missing_preconditions':['OWNER_EXECUTION_AUTHORIZATION','REVIEWED_FROZEN_DYNAMIC_LOADING_PROBE','ACTUAL_PROVIDER_AND_NAMESPACE'],
+            'required_environment':'OWNER_AUTHORIZED_DEVICE','oracle':{'status':'NOT_CONFIGURED'},'formal_compatibility':'UNKNOWN'})
+        if not hint['target_sha256']:pending[-1]['missing_preconditions'].append('TARGET_OBJECT_SHA256_UNAVAILABLE')
+        counts['plans']+=1;counts['hint_plans']+=1;categories['DYNAMIC_LOADING_HINT']+=1
+        if len(pending)>=100:flush()
     flush();reasons=[]
     if counts['omitted']:reasons.append('VERIFICATION_PLAN_BUDGET_EXCEEDED')
+    if hints['deferred'] or hints['oversized_configs'] or hints['unavailable_config_texts'] or counts['hint_plans_omitted']:reasons.append('DYNAMIC_LOADING_HINT_BUDGET_EXCEEDED')
     if counts['detail_pages_incomplete']:reasons.append('VERIFICATION_PLAN_DETAIL_INCOMPLETE')
     result={'schema':SCHEMA,'status':'PARTIAL' if reasons else 'COMPLETE' if counts['plans'] else 'NOT_APPLICABLE',
             'reason_codes':reasons,'mode':'PLAN_ONLY','detail_files':pages,
             'counts':dict(counts)|{'by_category':dict(categories),'by_state':{'NOT_EXECUTED':counts['plans']}},
-            'formal_compatibility':'UNKNOWN','target_executions':0}
+            'formal_compatibility':'UNKNOWN','target_executions':0,
+            'dynamic_loading_hints':{k:v for k,v in hints.items() if k!='records'}|{'covered_by_existing_plan':covered}}
     _record(tools,'verification_plans',start,result['status'])
     return result
 
@@ -124,6 +143,7 @@ def dispatch(plan,config,output,*,execute=False,admit=False):
     """No device access without explicit flags; F-18 still gates real dispatch."""
     if not execute and not admit:
         return {'plan_id':plan['plan_id'],'state':'NOT_EXECUTED','reason_code':'PLAN_ONLY','target_executions':0}
+    if plan.get('runtime_dispatch_allowed') is False:raise InputError('HINT_REQUIRES_REVIEWED_FROZEN_PROBE')
     binding=config.get('verification_plan_binding',{})
     if (binding.get('plan_id')!=plan['plan_id'] or not plan['target_object'].get('sha256')
             or binding.get('target_object_sha256')!=plan['target_object']['sha256']

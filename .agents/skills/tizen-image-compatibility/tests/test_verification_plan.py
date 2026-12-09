@@ -17,7 +17,9 @@ class VerificationPlanTests(Environment):
         from compat.verification_plan import generate,read_plans
         a,b,rows=self.fixtures();snapshot=copy.deepcopy((a,b,rows))
         summary=generate(a,b,rows,self.tools)
-        plans=list(read_plans(self.output,summary));self.assertEqual(len(plans),1)
+        all_plans=list(read_plans(self.output,summary));plans=[p for p in all_plans if p['finding_ids']]
+        self.assertEqual(len(plans),1);self.assertEqual(len(all_plans),3)
+        self.assertTrue(all(p['runtime_dispatch_allowed'] is False for p in all_plans if not p['finding_ids']))
         item=plans[0]
         self.assertEqual(item['state'],'NOT_EXECUTED');self.assertEqual(item['risk_state'],'POTENTIAL_RISK')
         self.assertEqual(item['target_object']['sha256'],'a'*64)
@@ -34,9 +36,10 @@ class VerificationPlanTests(Environment):
         a,b,_=self.fixtures();b['elf_objects'][0].pop('sha256')
         rows=[finding('linking','/lib/fixture.so',code,None,None,'UNKNOWN',reason_code=code) for code in RULES]
         summary=generate(a,b,rows,self.tools);plans=list(read_plans(self.output,summary))
-        self.assertEqual(len(plans),len(rows));self.assertTrue(all(p['state']=='NOT_EXECUTED' for p in plans))
+        self.assertEqual(len([p for p in plans if p['finding_ids']]),len(rows));self.assertEqual(len(plans),len(rows)+1)
+        self.assertTrue(all(p['state']=='NOT_EXECUTED' for p in plans))
         self.assertTrue(all('TARGET_OBJECT_SHA256_UNAVAILABLE' in p['missing_preconditions'] for p in plans))
-        self.assertEqual(summary['counts']['by_state'],{'NOT_EXECUTED':len(rows)})
+        self.assertEqual(summary['counts']['by_state'],{'NOT_EXECUTED':len(plans)})
 
     def test_budget_is_explicit_and_does_not_drop_original_findings(self):
         from compat.verification_plan import generate,read_plans
@@ -119,7 +122,7 @@ class VerificationPlanTests(Environment):
         self.assertEqual(result['state'],'POTENTIAL_RISK')
         self.assertEqual((out/'evidence/runtime-receipt.json').read_bytes(),receipt.read_bytes())
         self.assertEqual(before,{str(p.relative_to(self.output)):p.read_bytes() for p in self.output.rglob('*') if p.is_file()})
-        self.assertEqual(write_csv(self.output,summary,self.tools.artifact_integrity),1)
+        self.assertEqual(write_csv(self.output,summary,self.tools.artifact_integrity),3)
 
     def test_sqlite_plan_links_preserve_original_finding_identity(self):
         from compat.verification_plan import generate,index_plans
