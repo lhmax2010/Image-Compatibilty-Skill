@@ -18,7 +18,10 @@ class WaiverTests(Environment):
         for pattern in ('*','TC-*','TC-012*','TC-????????????????'):
             with self.subTest(pattern=pattern),self.assertRaises(InputError):validate([self.entry()|dict(finding_id_pattern=pattern)])
         with self.assertRaisesRegex(InputError,'WAIVER_EXPIRED'):validate([self.entry()|dict(expires_utc='2000-01-01T00:00:00Z')])
+        with self.assertRaisesRegex(InputError,'WAIVER_EXPIRY_INVALID'):validate([self.entry()|dict(expires_utc='2099-01-01T00:00:00')])
         with self.assertRaises(InputError):validate([self.entry()|dict(approver=' ')])
+        malformed=self.entry();malformed['image_scope']['baseline']['kind']=[]
+        with self.assertRaises(InputError):validate([malformed])
 
     def test_matching_waiver_adds_annotations_and_retains_every_original_core_field(self):
         from compat.waivers import apply

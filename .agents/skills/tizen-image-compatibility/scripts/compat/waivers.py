@@ -22,7 +22,7 @@ def validate(entries,now=None):
         scope=entry['image_scope']
         if not isinstance(scope,dict) or set(scope)!={'baseline','candidate'}:raise InputError('WAIVER_IMAGE_SCOPE_REQUIRED')
         for side,identity in scope.items():
-            if (not isinstance(identity,dict) or set(identity)!={'kind','sha256'} or identity['kind'] not in KINDS
+            if (not isinstance(identity,dict) or set(identity)!={'kind','sha256'} or not isinstance(identity['kind'],str) or identity['kind'] not in KINDS
                     or not isinstance(identity['sha256'],str) or not re.fullmatch('[a-f0-9]{64}',identity['sha256'])):raise InputError('WAIVER_IMAGE_SCOPE_REQUIRED')
         try:expiry=dt.datetime.fromisoformat(entry['expires_utc'].replace('Z','+00:00'))
         except (ValueError,TypeError,AttributeError):raise InputError('WAIVER_EXPIRY_INVALID')

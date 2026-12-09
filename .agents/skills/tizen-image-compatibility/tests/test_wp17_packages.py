@@ -75,3 +75,15 @@ class AttributionTests(Environment):
             from compat.report_io import csv_reader
             self.assertIn('baseline_sourcerpm',next(csv_reader(stream)))
         self.assertTrue((folder/'package-attribution.csv').is_file())
+
+    def test_source_header_extension_does_not_change_ambiguous_package_finding_identity(self):
+        from compat.compare import compare_packages
+        p=dict(name='sample',arch='armv7l',epoch='0',version='1',release='1',files=[])
+        a=dict(packages=[p,p|{'version':'2'}]);b=dict(packages=[p])
+        old=compare_packages(a,b)
+        extended=copy.deepcopy(a);extended['source_package_fields_version']=1
+        for row in extended['packages']:row['sourcerpm']='sample-source.src.rpm'
+        self.assertEqual(compare_packages(extended,b),old)
+        self.assertIn('sourcerpm',extended['packages'][0])
+        legacy=copy.deepcopy(extended);legacy.pop('source_package_fields_version')
+        self.assertIn('sourcerpm',compare_packages(legacy,b)[0]['baseline'][0])

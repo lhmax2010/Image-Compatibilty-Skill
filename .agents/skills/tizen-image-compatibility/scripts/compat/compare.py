@@ -268,8 +268,13 @@ def compare_api(a: dict[str, Any], b: dict[str, Any]) -> list[dict[str, Any]]:
 
 def compare_packages(a: dict[str, Any], b: dict[str, Any]) -> list[dict[str, Any]]:
     old = defaultdict(list); new = defaultdict(list)
-    for record in a['packages']: old[(record['name'], record['arch'])].append(record)
-    for record in b['packages']: new[(record['name'], record['arch'])].append(record)
+    # New collector metadata must not enter the legacy ambiguity finding identity.
+    # Untagged legacy/operator manifests retain their original payload contract.
+    for manifest,table in ((a,old),(b,new)):
+        for record in manifest['packages']:
+            view=({k:v for k,v in record.items() if k!='sourcerpm'}
+                  if manifest.get('source_package_fields_version')==1 else record)
+            table[(record['name'],record['arch'])].append(view)
     findings = []
     for key, packages in old.items():
         candidates = new.get(key, [])

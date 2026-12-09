@@ -370,6 +370,7 @@ def collect(image: Image, name: str, label: str, mode: str, tools: Tools,
     m['image']['kernel_version'] = sorted({Path(x['path']).name.removeprefix('config-') for x in m['kernel'] if x['path'].startswith('/boot/config-')})
     if 'rpm' in collectors:
         m['packages'], m['available_packages'], m['package_inventory'], limits = collect_package_inventory(image, tools, workspace)
+        m['source_package_fields_version'] = 1
         m['limitations'] += limits
     if not m['hardware']:
         m['capabilities'].append({'dimension': 'hardware', 'status': 'NOT_APPLICABLE', 'reason': 'No multimedia userspace interface detected; physical hardware presence is unknown.'})

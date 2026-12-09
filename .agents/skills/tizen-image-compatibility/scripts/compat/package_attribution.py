@@ -14,7 +14,7 @@ def identity(package):
 class Index:
     def __init__(self,manifest):
         self.repository='repository' in manifest;self.scope=('AVAILABLE_RPM_PAYLOAD' if self.repository else 'INSTALLED_RPMDB' if manifest.get('package_inventory',{}).get('source_kind')=='installed_rpmdb' else 'UNVERIFIED_RPM_METADATA')
-        self.by_path=defaultdict(list);self.by_archive={};self.objects={o['path']:o for o in manifest.get('elf_objects',[])}
+        self.by_path=defaultdict(list);self.by_package_component=defaultdict(list);self.by_archive={};self.objects={o['path']:o for o in manifest.get('elf_objects',[])}
         self.rows=manifest.get('repository',{}).get('archives',[]) if self.repository else []
         if self.repository:
             for row in self.rows:
@@ -23,6 +23,7 @@ class Index:
                     for path in row.get('objects',[]):self.by_path[path].append(row['package'])
         else:
             for package in manifest.get('packages',[]):
+                self.by_package_component[package['name']+':'+package.get('arch','')].append(package)
                 for path in package.get('files',[]):self.by_path[path].append(package)
         self.complete=self.repository or (self.scope=='INSTALLED_RPMDB' and manifest.get('package_inventory',{}).get('status')=='COMPLETE')
 
@@ -67,6 +68,9 @@ def enrich(result,a,b):
         for side,index in active.items():
             path=pairs.get(f['component'],{}).get(side+'_object',f['component'])
             current=index.owners(path)
+            if f.get('dimension')=='packages' and f['component'] in index.by_package_component:
+                records=index.by_package_component[f['component']]
+                current=dict(scope=index.scope,status='COMPLETE' if index.complete and len(records)==1 else 'UNKNOWN',packages=[identity(p) for p in records])
             if pair:=package_pairs.get(f['component']):
                 rows=[index.by_archive[k] for k in pair.get(side+'_archives',[]) if k in index.by_archive]
                 current=dict(scope=index.scope,status='COMPLETE' if len(rows)==1 else 'UNKNOWN',packages=[identity(p) for p in rows])
