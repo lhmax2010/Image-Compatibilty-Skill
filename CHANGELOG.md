@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.9.0-rc6
+
+Rebase onto the published, independently verified 1.8.0 baseline. Preserve existing detectors, offline tool isolation, bounded consumer-first verification plans and all rc5 artifacts. Publish accurate 1.9.0 report limitations with per-declaration rendering tests. Accept D3 PARTIAL without budget, durability or resource changes; cancel B3 and retain R16 Preview until native confirmation.
+
 ## 1.9.0-rc5
 
 Target bounded device plans at unknown-requirement consumers, aggregate observed ISA classes and confirm sampled export-loss library identities without treating library loading as consumer reproduction. Classify candidate RELRO protection, retain risk directions, and expose count-only selection and metadata-loss evidence. Ship an offline runbook, synthetic CLI rehearsal and scalable test deadlines. Accept only listing-reconciled trusted VDFS xattr loss with verified cleanup; native VDFS acceptance remains Preview. Runtime headroom is measured separately; image-default refinement stays deferred. This local candidate needs re-sealing after the authorized final-baseline rebase before publication.

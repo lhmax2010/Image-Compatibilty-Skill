@@ -107,3 +107,9 @@ python3 "$SKILL/scripts/verification_plan.py" export-exchange --report STATIC_RE
 ```
 
 Review and authorize the newly printed block hash. Later import observations with `ingest-exchange --regenerate-exchange`, the same static report and a separate new output directory. The flag regenerates only the bounded exchange from existing evidence; it does not collect ELF data or contact a device. Without the flag, export deliberately preserves a report's saved historical plan.
+
+## Accepted scheduling and release boundaries
+
+D3 PARTIAL is accepted for 1.9.0: historical SR wall time was 3033.6 s against a 2700 s target; C12 Phase 2 consumed its 1800 s budget by design. No performance work before the demonstration. A native VD run may take about 60–70 minutes; schedule accordingly, retain all existing budgets, durability and resource guards, and report a guard stop as PARTIAL rather than silently extending a limit. Deferred objects remain explicitly unverified.
+
+B3 is cancelled for this release. R16 remains Preview until an intranet native run confirms same-build listing equality, both metadata-loss classes, cleanup VERIFIED and SYSTEM_PRODUCT_DATA execution. Neither static content nor a synthetic result establishes these native conditions. No device contact or target execution is authorized by this candidate packaging task.

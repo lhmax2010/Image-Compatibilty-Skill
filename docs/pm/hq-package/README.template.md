@@ -110,7 +110,9 @@ Run the installed unit suite and retain the skip reasons for optional toolchains
 python3 -m unittest discover -s tizen-image-compatibility/tests -v
 ```
 
-## 1.8.0 scope limitations
+## 1.8.0 scope limitations (historical; applies only to 1.8.0)
+
+The following feature absences describe 1.8.0 only; they do not assert missing implementations in 1.9.0.
 
 Code generation / disassembly analysis (C12), relocation-type loader-capability checks, segment/RELRO/section structure comparison, image loader-profile use and device-targeted verification are **not implemented in 1.8.0**. They are planned for 1.9.0.
 

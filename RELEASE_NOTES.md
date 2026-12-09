@@ -1,4 +1,4 @@
-# Tizen Image Compatibility Skill v1.9.0-rc5
+# Tizen Image Compatibility Skill v1.9.0-rc6
 
 Current release family: 1.9.0. See VERSION in the Skill for the exact release identifier.
 
@@ -26,7 +26,7 @@ Opt-in snapshot-directory discovery, exact profile pairing, metadata-only plans,
 
 ## 1.8.0 final (historical scope only)
 
-Locally seal the accepted system-only static release. Offline tool subprocesses cannot inherit debuginfod endpoints or a shared cache. State the planned later analysis layers and Preview VDFS metadata boundaries explicitly. Publication requires separate PM push approval.
+Locally seal the accepted system-only static release. Offline tool subprocesses cannot inherit debuginfod endpoints or a shared cache. State the planned later analysis layers and Preview VDFS metadata boundaries explicitly. This historical 1.8.0 scope was independently verified and published before the 1.9.0 rebase.
 
 
 ## 1.8.0 candidate scope
@@ -58,3 +58,7 @@ Initial demo-tier collection adds bounded section/segment/dynamic and relocation
 ## 1.9.0-rc2 image and function evidence
 
 New RootFS content and target-only loader facts remain separate from original process environments. Compiler/linker observations do not certify provenance. A trusted host llvm-objdump at least version 14 is optional for bounded function/ISA analysis; missing tools remain NOT_EXECUTED, and unknown hardware or guarded code never becomes a confirmed ISA failure. Detailed files remain available without enhanced indexing. No target program was executed and no product compatibility certification is claimed.
+
+## 1.9.0-rc6 published-baseline candidate
+
+Rebase the unchanged maintenance layers onto the PM-verified 1.8.0 final. Keep a single offline DEBUGINFOD isolation and render version-specific evidence boundaries in reports. R16 remains Preview; device verification is a bounded demo plan; baseline-consumer probes are Tier 2 / deferred. C12 keeps the existing 1800-second default Phase 2 budget and counted deferrals. D3 PARTIAL is accepted; no performance changes or new features. B3 is cancelled for this release. A native VD run may require about 60–70 minutes of scheduling time without changing any guard.

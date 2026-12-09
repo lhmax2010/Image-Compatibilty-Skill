@@ -1,0 +1,39 @@
+{
+  "G1": {
+    "status": "PASS",
+    "suites": [
+      {
+        "run": 843,
+        "seconds": 78.002,
+        "skip": 13,
+        "failures": 0,
+        "errors": 0
+      },
+      {
+        "run": 843,
+        "seconds": 79.966,
+        "skip": 19,
+        "failures": 0,
+        "errors": 0
+      }
+    ],
+    "snapshot": {
+      "files": 795,
+      "source_unchanged": true
+    }
+  },
+  "G2": {
+    "status": "PASS",
+    "compileall": "PASS",
+    "shell_scripts": 12,
+    "shell_syntax": "PASS",
+    "diff_check": "PASS",
+    "staged_diff_check": "PASS",
+    "publication_guard": "PASS"
+  },
+  "G5": {
+    "status": "PENDING_REPORT_REHEARSAL",
+    "kit_revision": 7,
+    "kit_sha256": "b23657cfc99a2e151bc67b90c047b80a2a64665769e46397962b5370d0901b22"
+  }
+}

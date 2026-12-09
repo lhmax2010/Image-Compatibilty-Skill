@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Revision 6: prioritized consumer samples and full-population preexisting share.
+# Revision 7: rc6 published-baseline seal, prioritized samples and count-only scopes.
 # Image-default refinement is cancelled for this release; no UNKNOWN is upgraded.
 # Read an existing small summary; no image access, collection or target execution.
 set -euo pipefail

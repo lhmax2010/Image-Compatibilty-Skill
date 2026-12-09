@@ -2,11 +2,13 @@
 
 Internal Developer Release for Linux. Compare the public interfaces required by applications built for a baseline Tizen image against a candidate image. The default Python CLI runs offline and records findings, coverage and reviewable evidence. The same directory works as an Agent Skill in Cline.
 
-This local development clone prepares v1.9.0-rc5 structured static evidence. Publication is held until the separately authorized final 1.8.0 baseline. The root checkout independently holds the final 1.8.0 package before approved publication; all earlier archives remain unchanged; this candidate is not final product compatibility certification.
+Current candidate is v1.9.0-rc6 structured static evidence, rebased onto the published and PM-verified 1.8.0 baseline. Earlier packages remain unchanged. Candidate publication requires all rc6 gates; this is not product Runtime compatibility certification.
 
 Published baseline release is v1.8.0. The final package is locally sealed under [HQ archive and checksum](docs/pm/hq-package/v1.8.0/). The 1.8.0 final release was published to main after PM independent verification. Archive SHA-256 `703edad20d89c532b199793cf62bcf994d6f54641866c1c1a19ca419e021ba57`. Earlier candidate archives remain unchanged.
 
-## 1.8.0 scope limitations
+## 1.8.0 scope limitations (historical; applies only to 1.8.0)
+
+The following feature absences describe 1.8.0 only; they do not assert missing implementations in 1.9.0.
 
 Code generation / disassembly analysis (C12), relocation-type loader-capability checks, segment/RELRO/section structure comparison, image loader-profile use and device-targeted verification are **not implemented in 1.8.0**. They are planned for 1.9.0.
 

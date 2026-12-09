@@ -1,0 +1,329 @@
+{
+  "published_base": "3db5e5cfb7d4ec88ab517760304575ddca0fc51c",
+  "old_development_head": "fe15e404d12e83601d354bfc16997be1ade9aa21",
+  "rebased_head": "4d5fbdff10f881be87e1113603d754b9ebb91612",
+  "commit_count": 64,
+  "published_decision_preserved_in_every_rebased_commit": true,
+  "commits": [
+    {
+      "old": "637ca2ed0e87b62b1a56f3f6325059f269463afe",
+      "rebased": "7fcbb0eb12a13500a9352224db51cc73c367f032",
+      "subject": "docs: preserve maintenance design and execution scope"
+    },
+    {
+      "old": "7f6cfa3ec7f438dec2b9e0577bf0db7fd9798111",
+      "rebased": "23c6e9d431d4917d0245fe09c31e41be61fe1daf",
+      "subject": "feat: add bounded structural inventories and verified detail reuse"
+    },
+    {
+      "old": "535c1eb6178b936edf46ae76676910e16c5c27e2",
+      "rebased": "e2d5a41e181eb032ba76268dd7f161b5cb9c39f1",
+      "subject": "test: prove explicit Thumb decoding for stripped dynamic symbols"
+    },
+    {
+      "old": "cb1f6b0222add7b7737b6ce73be5e299f064337f",
+      "rebased": "8b812823edcfdc1dcbc18c3517f4176eb7a295f3",
+      "subject": "docs: preserve revised Friday demonstration priorities"
+    },
+    {
+      "old": "062459d27291bb48c93cbcc9a294cc9559064c27",
+      "rebased": "69d05380500437332164badd9e7ac31d49b3d389",
+      "subject": "docs: record demo tiers and additive finding decision"
+    },
+    {
+      "old": "524fb43e07baeb3381c47d9563470b95a71346b4",
+      "rebased": "4c015767367612e9e2f8612b6c35d42452019a1c",
+      "subject": "feat: add bounded structural and relocation report layers"
+    },
+    {
+      "old": "3ccd5b8f0b4b7a36a51573c694173ee8c986f9c7",
+      "rebased": "7558b512f3bcc5725c0898ca6764d5e3ff950cc3",
+      "subject": "chore: prepare local 1.9.0-rc1 structural candidate"
+    },
+    {
+      "old": "381bbd05d9d27fbe5a2f38a13bc33c109cc23314",
+      "rebased": "29c7e35dd608b8e17f8b3aee836d5cfdc8e943d9",
+      "subject": "test: avoid ambiguous address literal in matrix reference separator"
+    },
+    {
+      "old": "6a9d0c1be14e2de5b85f97f0820004ae9d57cb48",
+      "rebased": "8343950f5ff0cd12846ff59cd28204e4cb988fca",
+      "subject": "build: preserve reproducible local structural candidate and acceptance"
+    },
+    {
+      "old": "a590514e4c9d5115c5b480c59bfdbf4cc98a18c6",
+      "rebased": "80467e265e17d2f0600d5b6ab596b90ab8567e8d",
+      "subject": "docs: align root guide with local candidate version"
+    },
+    {
+      "old": "c755f99ea04af6b72e136de96e9e65108c945ce6",
+      "rebased": "b7278ff05ec93aeb3bdc2486a17e5de7ecd5161a",
+      "subject": "docs: qualify candidate and historical root acceptance"
+    },
+    {
+      "old": "5323bbfe750c976543a45df32ecc289346d04494",
+      "rebased": "5028c205d0d473ceade9df8bbd50026692c2a4f9",
+      "subject": "feat: add conservative build loader and function evidence prerequisites"
+    },
+    {
+      "old": "74d9988f880367723f74dabd758701b592c815c4",
+      "rebased": "b781f6e9d9d1b8e5d243d989190d8ace4a965bd9",
+      "subject": "feat: add bounded read-only rootfs content inventory prerequisite"
+    },
+    {
+      "old": "64ee2991fd21559c17ef8ff61af2d066215ac937",
+      "rebased": "99760d3d55d07208e0e1f482ec192a201bb21ca4",
+      "subject": "fix: require complete evidence for new ARM representation conflicts"
+    },
+    {
+      "old": "13373259a1f752b319d2847769f66ffe13d81401",
+      "rebased": "7c0d380ccb94d027f71a5809bb7103a634d233f3",
+      "subject": "feat: integrate observed build evidence and declared comparability"
+    },
+    {
+      "old": "d4bf725cb08d572d231712d5547df3c104e652aa",
+      "rebased": "ab279648641559cefe8edab4fa9b30cd08df4283",
+      "subject": "fix: validate target page congruence before confirming load failure"
+    },
+    {
+      "old": "009db5c0b6401da0293a976c3b45f7ecce57bfc9",
+      "rebased": "0024e15d9d3302ceb3564c2d97c593368e5a1c74",
+      "subject": "feat: integrate bounded image facts and static function evidence"
+    },
+    {
+      "old": "cb0d492eb7096d7cc5eae83cc36ae80e4cd04c1a",
+      "rebased": "8ab305e19d52a82674b60c289a4d1dd138b09211",
+      "subject": "docs: prepare local second candidate for image and function evidence"
+    },
+    {
+      "old": "19fa29ae27a02352430bfe319b84491e88fef157",
+      "rebased": "6101010ab294cb6fe1d62d97de430de9bb9eafb7",
+      "subject": "build: seal reproducible local image and function candidate"
+    },
+    {
+      "old": "03a483a21fd0dffa258f7a05173943fb66e2b3e4",
+      "rebased": "9da04564aa438459735351450bb7f934dc6c3b68",
+      "subject": "feat: add bounded finding verification plans and demo evidence"
+    },
+    {
+      "old": "b275fceafe7e050d67184dfd8edbc07560956aa5",
+      "rebased": "518f8592011ecafd69413aa5ac636e83d26c7f19",
+      "subject": "docs: prepare local third candidate for demo-tier validation"
+    },
+    {
+      "old": "c97b0f34602d053c0b7125675fe886e6847e1a8e",
+      "rebased": "44fce1d6318ec5dee979e118426b60e34c685c71",
+      "subject": "fix: include verdict populations in count-only layer handoff"
+    },
+    {
+      "old": "091c3d66be5691182b25ff49fc2cf89ff69fbd72",
+      "rebased": "92b8c16e6ffa89b2042b7d3bc18325cadac65380",
+      "subject": "build: seal reproducible local demo-tier verification candidate"
+    },
+    {
+      "old": "f411d18b38f2a67f34b1182279a22e73bad267cf",
+      "rebased": "f9c1aa5c2ddf731e66e0a1222854121d2c2ccee1",
+      "subject": "docs: preserve overnight scope and split-host verification specification"
+    },
+    {
+      "old": "966fca1e93a1205ddc6df5dccb0306480deed4f6",
+      "rebased": "4bd9f414a58063c9215b11721789332486c30318",
+      "subject": "docs: record clean overnight checkpoint and full source regression"
+    },
+    {
+      "old": "551c7b8f42007e6d52e87e9f784eb21bfe2b420f",
+      "rebased": "bfedec99ffc350d6ed6bbfc545ab5c5ea4c105e7",
+      "subject": "feat: add bounded hash-only split-host observation exchange"
+    },
+    {
+      "old": "b459af39f70fb89581ad827537c7f256de346041",
+      "rebased": "00b6582f9aa828aad0f396996251ec1c5659d0ae",
+      "subject": "test: demonstrate reproducible synthetic split-host observation chain"
+    },
+    {
+      "old": "869e41206233598ed88d6ab90e2650b8fbbc8487",
+      "rebased": "8291ec51da8435bf49ca98352bfe208d4fcbbc9c",
+      "subject": "feat: bound additional analysis stages and complete prioritized matrix"
+    },
+    {
+      "old": "851e7d502d58ce41e0a0c56008d6ec2c521b6cb1",
+      "rebased": "fcf8bb2944f0444a6002866f646ea5f2eeb86e94",
+      "subject": "fix: isolate host debug discovery before qualified native validation"
+    },
+    {
+      "old": "ef9bb1cb872b1a87361a2d407a844122a63aa0f0",
+      "rebased": "cd5b4557575c015919207ddc1fb5fc3771ccdb86",
+      "subject": "test: validate bounded native-scale static analysis and original tuple retention"
+    },
+    {
+      "old": "6b2c7cb196132533e27e2b47318103b322c5ba34",
+      "rebased": "aa2c7bb3bfb34d6b2581808dffbbc5610307d2b2",
+      "subject": "fix: complete count-only handoff and retain bounded verification evidence"
+    },
+    {
+      "old": "15f22c35b3db4b2d0e0ce036bfc21906abb85b5d",
+      "rebased": "139b67b1b5820fd411b6d55d6a3848167c2e414b",
+      "subject": "fix: preserve paired auxiliary parsing without address-shaped syntax"
+    },
+    {
+      "old": "413ec0bf3837fed5226bbe68c65fcd338a744a6d",
+      "rebased": "3469b9b6f1085870e985aece761a5b5a758598ab",
+      "subject": "build: seal reproducible overnight candidate with bounded native evidence"
+    },
+    {
+      "old": "3233e1563403e78d788e2c6001f116f248dc52b2",
+      "rebased": "3dab7af3e5cc206a4e02f6d0a03ef1e936518f45",
+      "subject": "docs: record overnight delivery and conservative acceptance boundaries"
+    },
+    {
+      "old": "faed3112b4fc31876260fc1177cb5a296429ae2c",
+      "rebased": "ad46d91a5c1fdbf6f7d39d8ccdcfd9d346b4499f",
+      "subject": "docs: finalize overnight report commit references and evidence scope"
+    },
+    {
+      "old": "77347c1a5739a275ea84459d98c9d21bc4fe05cc",
+      "rebased": "b397a0728fd2c92a6cfc4053029ef0fc0af8f25b",
+      "subject": "docs: preserve day-two decisions and local candidate scope"
+    },
+    {
+      "old": "6bc23f4b532857d2a46b6649542420cfafd2cc85",
+      "rebased": "83eb19156bcad14176645c03d983ce17c82c66e1",
+      "subject": "fix: schedule cheap pair evidence before candidate-first bounded codegen"
+    },
+    {
+      "old": "b3004cc397770bb36e0a879e52d37cfeccd7e154",
+      "rebased": "f9116d66e33f61b78841a33db4e1acdb54f58004",
+      "subject": "fix: preserve plain layer differences as reconciled observations"
+    },
+    {
+      "old": "dd5ddc0b6e7ae406f4098ad9af4b849fcfae41c3",
+      "rebased": "56cebb2c0408a602bb2d0fd91d20490af3581c84",
+      "subject": "fix: bind owner-gated loader operations to userland identity"
+    },
+    {
+      "old": "0a876f47a1364402d0c11a83a43349b8d7b86df3",
+      "rebased": "c7bdf162760c28dd4a6786fbfbcd3b78ff2fde0c",
+      "subject": "feat: expose phase budgets and explicit deferred refinement in bounded kit"
+    },
+    {
+      "old": "407b1a0ee1acec7b29af1dbfcc5d35a3cde9ced1",
+      "rebased": "c5794c207362c447c7cce69c70986e0d2b40d8cd",
+      "subject": "chore: prepare fourth local candidate with explicit evidence limits"
+    },
+    {
+      "old": "efc077e8cc726fabd31851ea51e16e65e8fb4499",
+      "rebased": "f5389459ba2a9d07e5f1f7f6972e4e9915d3fda2",
+      "subject": "test: bind synthetic exchange demonstration to loader ELF evidence"
+    },
+    {
+      "old": "50c380f74c178c3d440371c33b61d4619985b66a",
+      "rebased": "f6b0898579e9d063eec6d58267749ee3a6b7c2f8",
+      "subject": "fix: refuse auxiliary vector evidence from an unmatched userland reader"
+    },
+    {
+      "old": "20942467332adef12758a633c719db40cadb4806",
+      "rebased": "e8bf1ec70a2b684a23deb5596cb6930cf1823924",
+      "subject": "build: seal fourth local candidate with reproducible installed acceptance"
+    },
+    {
+      "old": "710ac5d23a5558c2d5562269d2e6f5b8b402f3ba",
+      "rebased": "d52e4797f262bc979efa356217ff54bed43f6815",
+      "subject": "test: reconcile prior added observations without recollection"
+    },
+    {
+      "old": "4fa3d79e60c1c40d82a8ad09a681ec87cf3b5a84",
+      "rebased": "a2bbf3ad168b888f457c4faae54879428bc4482c",
+      "subject": "test: verify fresh pair scheduling and original compatibility tuple retention"
+    },
+    {
+      "old": "40f39c0ffff772e7db5a448be12e74fffa9e37d3",
+      "rebased": "1bdc76eb9519937ee7d19feaf13877e7e3b16b6e",
+      "subject": "test: verify bounded kit against fresh and sealed native handoffs"
+    },
+    {
+      "old": "1a112caf8d755543bec7b8c27a446cd84ddd9e23",
+      "rebased": "ff251e47ebc0c8fd76a5422068a166b1c54de72b",
+      "subject": "test: reconcile final native observations artifacts and reuse scope"
+    },
+    {
+      "old": "34169cb08d06981d833d33950822812a94979481",
+      "rebased": "f0ede8ac2f4722ceb3755efb1e5b8264e11472ae",
+      "subject": "docs: close day-two local candidate with explicit deferred coverage"
+    },
+    {
+      "old": "2bb467402b35f683e449d852c7b5cf193374a333",
+      "rebased": "2738fff841e4da2fb57cdde768496e3875197a66",
+      "subject": "docs: preserve third-day local candidate requirements"
+    },
+    {
+      "old": "f819485099b074867ea129da06e1165b3910c2bd",
+      "rebased": "c31d413dfb54d181149f53e167d9ac8b93087459",
+      "subject": "fix: qualify added protection and replacement risks with candidate evidence"
+    },
+    {
+      "old": "91225b0747b74ae7256d0e201c65406f6442ab34",
+      "rebased": "11930f8b7d56505626a87e01da7ea2bf1cf762e4",
+      "subject": "fix: admit only reconciled known xattr loss with explicit security evidence gaps"
+    },
+    {
+      "old": "47b8eae5e5fd2caf74234c5c2014d3d5549d0150",
+      "rebased": "9403233446a06b1474622c2d3cbc6ca5115170fa",
+      "subject": "fix: bind bounded device observations to consumers and explicit static scope"
+    },
+    {
+      "old": "ff5dfbbc2c60c0d21910fa2481a34745c5cfaa26",
+      "rebased": "29856bf2edb7dae3e5adb23c1380f32aac2648c7",
+      "subject": "test: scale subprocess deadlines and protect whole CLI replays under load"
+    },
+    {
+      "old": "83b72ad213ef34447d6277999e6f00ac7636d365",
+      "rebased": "a50f71a501a93d53467ff2815a7d646e5255ea70",
+      "subject": "fix: bound plan retention and bind sampled observations to the complete source tuple set"
+    },
+    {
+      "old": "e57a6f87505179cccc3f7202ee42ab8f5d94bfb9",
+      "rebased": "dafdd1ebdbaabcdc076ba5952a0cc599780ca9c2",
+      "subject": "test: expose bounded plan and extraction counters with offline admission controls"
+    },
+    {
+      "old": "f9f5f847e1bb7eee262c69e5de32ba9c8e2b60b0",
+      "rebased": "53736b1d559017c77d9fcbe756bbdd75bdeb1846",
+      "subject": "chore: prepare fifth local candidate with explicit deferred and publication boundaries"
+    },
+    {
+      "old": "3fdccdba6d754756ae300603887208a2e1a6573a",
+      "rebased": "d25859441bf6701e1ea99db9a236a6f144b9b6f3",
+      "subject": "fix: preserve partial codegen when optional debug geometry was budget deferred"
+    },
+    {
+      "old": "a969adfc6c74cbd1c2ff1b726ba93b0499c2f9a7",
+      "rebased": "bda1aef008e3fe19c2cdc3ee2487a46cdc201025",
+      "subject": "build: seal fifth local candidate with explicit failed-native evidence and fixed budget handoff"
+    },
+    {
+      "old": "e1d0bf9bced28e877d261aab5021a80035555fa5",
+      "rebased": "6198b07f42b60b451c7902aa22e859e9bf5c4374",
+      "subject": "docs: synchronize candidate extraction scope with the verified metadata loss policy"
+    },
+    {
+      "old": "eda5cc6c3196bc20d8d3cc9854fcd4bd284d4f90",
+      "rebased": "bfd6b9ec1c1e1ab7884e9f702118e20fe9b568a3",
+      "subject": "build: synchronize the held candidate archive with accurate extraction documentation"
+    },
+    {
+      "old": "911f6e84055bef6d50404f0dc51d4b52d0daf3da",
+      "rebased": "b5c8d74e73a0353cdb512a1bbc6bc30c04a9578d",
+      "subject": "docs: reconcile fresh static results and seal local review with explicit headroom limits"
+    },
+    {
+      "old": "a63dbff66b2bf6938294e0f4a77e94f5ae0720b8",
+      "rebased": "eff0bf3e431b7c6b389388361455b129e3a5e4e1",
+      "subject": "fix: prioritize device evidence gaps and cancel deferred refinement for release"
+    },
+    {
+      "old": "fe15e404d12e83601d354bfc16997be1ade9aa21",
+      "rebased": "4d5fbdff10f881be87e1113603d754b9ebb91612",
+      "subject": "build: reseal local candidate with prioritized device evidence samples"
+    }
+  ]
+}
