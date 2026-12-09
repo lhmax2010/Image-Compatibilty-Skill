@@ -1,7 +1,10 @@
 {
+  "scope": "PRODUCTION_TEST_AND_DOCUMENTATION_SOURCE_EXCLUDING_GENERATED_DELIVERABLES",
   "base_commit": "34169cb08d06981d833d33950822812a94979481",
-  "build_commit": "3fdccdba6d754756ae300603887208a2e1a6573a",
-  "file_count": 70,
+  "build_commit": "e1d0bf9bced28e877d261aab5021a80035555fa5",
+  "collector_commit": "3fdccdba6d754756ae300603887208a2e1a6573a",
+  "script_test_version_equivalence": "PASS",
+  "file_count": 71,
   "files": [
     {
       "path": ".agents/skills/tizen-image-compatibility/SKILL.md",
@@ -30,8 +33,8 @@
     {
       "path": ".agents/skills/tizen-image-compatibility/references/USER_GUIDE.md",
       "change": "M",
-      "bytes": 22301,
-      "sha256": "c12197030715110879a1c49e65ab126fcfb7110d12b81bf18217e2459b861d71"
+      "bytes": 22710,
+      "sha256": "edc0531d8ec2518ba6ccef120e442eeb3af608fa47987f304b0857c13da1ad2f"
     },
     {
       "path": ".agents/skills/tizen-image-compatibility/references/device_runbook.md",
@@ -348,8 +351,8 @@
     {
       "path": "README.md",
       "change": "M",
-      "bytes": 12127,
-      "sha256": "d634a55102e88660667188995331a332e2b7d815e35049410df24f5ce6702776"
+      "bytes": 12641,
+      "sha256": "02781da991f233921ba1e9f21910ae38e0bb5d6c6a2ee649d7d4f9eb4cc303c1"
     },
     {
       "path": "RELEASE_NOTES.md",
@@ -374,6 +377,12 @@
       "change": "M",
       "bytes": 902,
       "sha256": "7c1b49015996acdfdb586a025c09588d6fbb6492efecbd0a41192b78a039b7d0"
+    },
+    {
+      "path": "docs/pm/hq-package/README.template.md",
+      "change": "M",
+      "bytes": 12592,
+      "sha256": "03e4573a84d385597e7f58be63b167a77120481add2b3fc6b233e598c14190d0"
     },
     {
       "path": "docs/pm/work-packages/WP-16/DAY3.md",
@@ -408,8 +417,8 @@
     {
       "path": "docs/pm/work-packages/WP-16/DAY3_R16.md",
       "change": "A",
-      "bytes": 1679,
-      "sha256": "23fd27cdcd4d45956a9187cc8fdb54c6880b2c960a3c9ef98d63b5b50ec57b6c"
+      "bytes": 2216,
+      "sha256": "65eaa86abe5e317c04b921f4c22cf9cd4beabdf4a109bccb61a53773461203ea"
     },
     {
       "path": "docs/pm/work-packages/WP-16/DAY3_TEST_TIMEOUTS.md",

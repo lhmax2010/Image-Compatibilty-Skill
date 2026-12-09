@@ -1,9 +1,9 @@
 {
   "version": "1.9.0-rc5",
   "scope": "LOCAL_CODE_PACKAGE_ACCEPTED_NATIVE_ACCEPTANCE_SEPARATE",
-  "build_commit": "3fdccdba6d754756ae300603887208a2e1a6573a",
-  "archive_sha256": "4544501bde00d4d8e9ffa5b721a4c4e4bb7e31ae2519fbbe55eafd1b62c3e4e3",
-  "archive_bytes": 738472,
+  "build_commit": "e1d0bf9bced28e877d261aab5021a80035555fa5",
+  "archive_sha256": "488ece7e3ae3be585fe31d5cd11ac786fffbc6094e50ee46092094d7c5f147cb",
+  "archive_bytes": 738607,
   "file_count": 262,
   "scripts": 115,
   "byte_identical_builds": true,
@@ -31,14 +31,14 @@
     "a": [
       {
         "run": 816,
-        "seconds": 76.084,
+        "seconds": 71.69,
         "skip": 13,
         "failures": 0,
         "errors": 0
       },
       {
         "run": 816,
-        "seconds": 64.828,
+        "seconds": 68.848,
         "skip": 19,
         "failures": 0,
         "errors": 0
@@ -47,14 +47,14 @@
     "b": [
       {
         "run": 816,
-        "seconds": 69.2,
+        "seconds": 100.273,
         "skip": 13,
         "failures": 0,
         "errors": 0
       },
       {
         "run": 816,
-        "seconds": 64.636,
+        "seconds": 68.439,
         "skip": 19,
         "failures": 0,
         "errors": 0
@@ -149,7 +149,17 @@
   "compileall": "PASS",
   "shell_syntax": "PASS",
   "publication": "HELD_PENDING_APPROVAL_AND_BASELINE_RESEAL",
-  "first_native_attempt": "FAILED_PRESERVED",
+  "first_native_attempt": "FAILED_PRESERVED_AND_FIXED",
   "device_contacts": 0,
-  "target_executions": 0
+  "target_executions": 0,
+  "source_suite_commit": "3fdccdba6d754756ae300603887208a2e1a6573a",
+  "collector_commit": "3fdccdba6d754756ae300603887208a2e1a6573a",
+  "source_script_test_version_equivalence": "PASS",
+  "source_suite_equivalence_scope": [
+    "scripts",
+    "tests",
+    "VERSION"
+  ],
+  "native_fresh_status": "COMPLETE_INDEPENDENTLY_RECONCILED",
+  "D3": "PARTIAL"
 }
