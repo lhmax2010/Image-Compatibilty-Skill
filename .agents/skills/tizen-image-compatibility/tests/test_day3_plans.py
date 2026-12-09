@@ -98,3 +98,16 @@ class Day3Plans(Environment):
         self.assertEqual(len(again['observations_history']),1)
         again['observations_history']=[{}]*100
         with self.assertRaisesRegex(ValueError,'VERIFICATION_HISTORY_BUDGET_EXCEEDED'):ingest_exchange(p,v,[],again)
+
+    def test_all_source_tuple_members_are_bound_without_redundant_item_hashes(self):
+        rows=[self.row(),self.row(id='TC-other')];p=self.generate(rows);v=self.execute(p)
+        self.assertNotIn('finding_ref',p['items'][0])
+        changed=copy.deepcopy(rows);changed[1]['id']='TC-changed'
+        with self.assertRaisesRegex(ValueError,'EXCHANGE_SOURCE_IDENTITY_MISMATCH'):ingest_exchange(p,v,changed)
+
+    def test_historical_library_loader_plan_is_readable_but_not_executed(self):
+        from compat.plan_exchange import legacy_create_exchange
+        m=self.manifests();p=legacy_create_exchange(m,m,[self.row()]);transport=Transport()
+        result=self.execute(p,transport)
+        self.assertEqual(result['reason_counts'],{'BASELINE_CONSUMER_PROBE_REQUIRED':1})
+        self.assertNotIn('LOADER_RELOCATE',transport.calls)

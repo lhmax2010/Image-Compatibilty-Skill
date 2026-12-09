@@ -53,7 +53,7 @@ Do not run execute until the owner has approved its exact types, resolver-code f
 
 Stdout is one canonical `device-results/1` block plus its SHA256; raw outputs, resolved paths and item evidence stay private. Exit 0 means all scheduled observations were obtained, including reproduced failures; it does not mean product compatibility. Exit 3 means blocked, not executed, inconclusive or an input/transport failure. Argument syntax errors use 2. Admission-only results intentionally retain NOT_EXECUTED items and therefore exit 3. When input validation fails before a result exists, stderr reports DEVICE_VERIFICATION_BLOCKED; do not fabricate a result file.
 
-FEATURE_PRESENT/ABSENT apply to observed instruction classes, not undecoded code or reachability. IDENTITY_MATCH confirms only the sampled candidate bytes. Export-loss verdicts concern EXTERNAL_BASELINE_CONSUMERS; reproducing them needs a baseline-built consumer probe (Tier 2, DEFERRED_POST_DEMO). RESOLVED_ALL on unknown requirements is a scoped device non-reproduction; it never changes the static UNKNOWN. New-risk loader observations do not prove RELRO protection, TLS behavior or compiler correctness. Unrecognized text, unavailable auxv evidence, unsupported lazy behavior and timeouts stay inconclusive.
+FEATURE_PRESENT/ABSENT apply to observed instruction classes, not undecoded code or reachability. IDENTITY_MATCH confirms only the sampled candidate bytes. Check identity_objects_sampled/deferred and each aggregate's sampled/total object counts; unsampled objects are not verified. Export-loss verdicts concern EXTERNAL_BASELINE_CONSUMERS; reproducing them needs a baseline-built consumer probe (Tier 2, DEFERRED_POST_DEMO). RESOLVED_ALL on unknown requirements is a scoped device non-reproduction; it never changes the static UNKNOWN. New-risk loader observations do not prove RELRO protection, TLS behavior or compiler correctness. Unrecognized text, unavailable auxv evidence, unsupported lazy behavior and timeouts stay inconclusive.
 
 ## 5. Return results to ClineSR
 
@@ -69,7 +69,7 @@ If the plan was regenerated from an older report, add `--regenerate-exchange` on
 
 ## 6. Rehearse without a board
 
-Use the installed demo's synthetic exchange catalog and `authorization.synthetic.json`. Those are fake identities and cannot attest a product image. The full CLI rehearsal never constructs SDB, looks up its executable, invokes a shell or contacts a device:
+First run the installed `demo/run_demo.sh NEW_DEMO_DIRECTORY`; then use its `exchange-demo/exported/plan-exchange.json`, printed plan-block digest and `exchange-demo/authorization.synthetic.json`. Those are fake identities and cannot attest a product image. The full CLI rehearsal never constructs SDB, looks up its executable, invokes a shell or contacts a device:
 
 ```bash
 python3 "$SKILL/scripts/device_verify.py" execute --dry-run \
@@ -87,6 +87,7 @@ The dry-run flag is essential. Results must say SYNTHETIC and SYNTHETIC_ONLY. Th
 | TARGET_NOT_ON_DEVICE | Check whether the exact analyzed consumer/library bytes are present in the approved directories. Do not deploy or change product files automatically. |
 | TARGET_INVENTORY_INCOMPLETE / UNREADABLE counts | Inventory was not complete. Missing hashes cannot prove absence. Request a legitimate readable scope or retain NOT_VERIFIED. |
 | TEST_TYPE_NOT_AUTHORIZED | Obtain a newly reviewed owner allowlist; do not edit authorization as an agent. |
+| BASELINE_CONSUMER_PROBE_REQUIRED | Historical export-loss library tests cannot reproduce an external-consumer risk. Regenerate the plan; a real baseline-built probe is deferred. |
 | AUTHORIZATION_EXPIRED | Stop and request fresh owner approval; do not extend the file yourself. |
 | AUTHORIZATION_PLAN_MISMATCH | Compare both pins with the exact new block; old authorization cannot cover a new plan. |
 | MACHINE_ID_UNAVAILABLE | Use an independently reviewed supported fingerprint source; never manufacture identity. |

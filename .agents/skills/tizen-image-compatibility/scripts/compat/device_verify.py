@@ -168,6 +168,8 @@ def run_device(plan,pin,authorization,output,*,phase,transport=None,factory=None
             if item['side']!=value['side'] and plan['image_binding']['candidate_build_id_sha256']!=plan['image_binding']['baseline_build_id_sha256']:
                 raise ValueError('BASELINE_OBSERVATION_ONLY')
             if item['test_type'] not in authorization['allowed_test_types']:raise ValueError('TEST_TYPE_NOT_AUTHORIZED')
+            if item['rule_code'] in ('EXPORT_REMOVED','DEFAULT_VERSION_LOOKUP_LOST','VERSION_DEFINITION_REMOVED') and item['test_type'].startswith('LOADER_'):
+                raise ValueError('BASELINE_CONSUMER_PROBE_REQUIRED')
             kind=item['test_type'];path=None
             if kind!='CPU_FEATURES' or plan.get('plan_revision')!=2:
                 item_targets=item['expected'].get('identity_targets') or [{'sha256':item['target_sha256'],'size':item['target_size']}]

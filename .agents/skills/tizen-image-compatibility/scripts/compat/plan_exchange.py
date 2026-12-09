@@ -22,7 +22,7 @@ ORACLES={'CPU_FEATURES':{'FEATURE_PRESENT','FEATURE_ABSENT','UNCLASSIFIED','TIME
  'LOADER_RESOLVE':{'RESOLVED_ALL','UNDEFINED_SYMBOL','VERSION_NOT_FOUND','LIB_NOT_FOUND','LOADER_REJECTED','TIMEOUT','UNCLASSIFIED'}}
 ORACLES['LOADER_LIST']={'RESOLVED_ALL','VERSION_NOT_FOUND','LIB_NOT_FOUND','TIMEOUT','UNCLASSIFIED'}
 ORACLES['LOADER_RELOCATE']=set(ORACLES['LOADER_RESOLVE'])
-REASONS={'MACHINE_ID_UNAVAILABLE','TARGET_INVENTORY_INCOMPLETE','LOADER_EVIDENCE_INCOMPLETE','ADMISSION_ONLY','AUTHORIZED_OBSERVATION','AUTHORIZATION_MISSING','AUTHORIZATION_INVALID','AUTHORIZATION_EXPIRED',
+REASONS={'BASELINE_CONSUMER_PROBE_REQUIRED','MACHINE_ID_UNAVAILABLE','TARGET_INVENTORY_INCOMPLETE','LOADER_EVIDENCE_INCOMPLETE','ADMISSION_ONLY','AUTHORIZED_OBSERVATION','AUTHORIZATION_MISSING','AUTHORIZATION_INVALID','AUTHORIZATION_EXPIRED',
  'AUTHORIZATION_PLAN_MISMATCH','IMAGE_MISMATCH','TARGET_NOT_ON_DEVICE','TARGET_CHANGED','TARGET_CODE_NONEXECUTION_UNPROVEN',
  'REQUIRED_FEATURES_UNAVAILABLE','CPU_EVIDENCE_INCOMPLETE','TRANSPORT_TIMEOUT','TRANSPORT_ERROR','TOTAL_TIME_BUDGET',
  'TEST_TYPE_NOT_AUTHORIZED','IDENTITY_UNAVAILABLE','BASELINE_OBSERVATION_ONLY','OBSERVATION_ONLY'}
@@ -56,7 +56,9 @@ def validate_plan(p):
     modern=p.get('plan_revision')==2
     if modern:
         from .plan_selection import CATEGORIES
-        fields(p['selection'],('by_category','deferred_by_category','unknown_requirements_sampled'))
+        fields({k:v for k,v in p['selection'].items() if k not in ('identity_objects_sampled','identity_objects_deferred')},('by_category','deferred_by_category','unknown_requirements_sampled'))
+        for field in ('identity_objects_sampled','identity_objects_deferred'):
+            require(type(p['selection'].get(field,0)) is int and p['selection'].get(field,0)>=0)
         for field in ('by_category','deferred_by_category'):
             require(isinstance(p['selection'][field],dict) and set(p['selection'][field])<=CATEGORIES)
             require(all(type(n) is int and n>=0 for n in p['selection'][field].values()))
@@ -71,10 +73,13 @@ def validate_plan(p):
     require(isinstance(p['items'],list) and len(p['items'])<=40)
     ids=set()
     for item in p['items']:
-        fields({k:v for k,v in item.items() if not modern or k not in ('category','component_refs')},('plan_id','finding_ref','rule_code','test_type','target_sha256','target_size','expected','side'))
+        keys=('plan_id','rule_code','test_type','target_sha256','target_size','expected','side')
+        if not modern:keys=(*keys,'finding_ref')
+        fields({k:v for k,v in item.items() if not modern or k not in ('category','component_refs','finding_ref')},keys)
         require(isinstance(item['plan_id'],str) and PLAN_ID.fullmatch(item['plan_id']) and item['plan_id'] not in ids)
         ids.add(item['plan_id'])
-        require(is_hash(item['finding_ref']) and item['test_type'] in TYPES)
+        require(item['test_type'] in TYPES)
+        if 'finding_ref' in item:require(is_hash(item['finding_ref']))
         if not modern:require(item['rule_code'] in RULES)
         require(item['target_sha256'] is None or is_hash(item['target_sha256']))
         require(item['target_size'] is None or type(item['target_size']) is int and 0<=item['target_size']<=2**50)

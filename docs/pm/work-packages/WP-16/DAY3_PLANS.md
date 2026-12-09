@@ -9,3 +9,9 @@ Export-loss groups never load the affected library as a reproduction test. They 
 Old manifests, plans and receipts keep their old validation and original IDs. New blocks require the matching runner. Ingestion uses a separate new report and preserves original rows and bounded row/aggregate histories. Existing unsigned trust-root and formal Runtime-supervisor boundaries remain unchanged. Real execution still needs explicit conversation approval plus an external owner ledger. The English device runbook gives exact commands, field sources, exit meanings and troubleshooting.
 
 The fixture demonstrates one aggregated CPU item plus one synthetic unknown-requirement consumer. It adds no native evidence. The immutable native report's regenerated category/type counts and the fresh benchmark are recorded later in DAY3_REPORT.md. B3 remains deferred.
+
+## Bounded native handoff refinement
+
+A read-only rebuild from the earlier native report fits all four categories: 33 items / 16330 bytes. It includes one CPU aggregate, twenty consumer groups covering twenty-one published unknown requirement rows, eleven new-risk items and one export-identity aggregate. Identity samples cover two of eighty-six objects; the remaining eighty-four are explicitly unobserved. This is a subset of published unknown requirement rows, not the complete unknown population. Full requirement totals stay independent and unchanged.
+
+The compact representation avoids a redundant per-item Finding hash: the header binds every source ID/status/reason tuple, and ingestion independently recomputes that identity before accepting associations. Old optional hashes remain readable. Selection retains counts and bounded object metadata instead of retaining full CSV rows. Historical export-loss library-loader plans remain readable/importable, but execution is refused with BASELINE_CONSUMER_PROBE_REQUIRED. No baseline-consumer proof is synthesized.

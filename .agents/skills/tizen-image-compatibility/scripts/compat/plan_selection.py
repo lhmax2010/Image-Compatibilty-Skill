@@ -50,26 +50,27 @@ def build(a,b,rows,*,created=None,report_run_id=None,candidate_features=None):
     groups={};risks=defaultdict(dict);exports=defaultdict(dict);preferred=set();features=Counter()
     for feature,n in (candidate_features or {}).items():
         if str(feature).upper() in FEATURES and type(n) is int and n>0:features[str(feature).upper()]+=n
-    isa=[];source_identity=hashlib.sha256()
+    isa_count=0;source_identity=hashlib.sha256()
     for row in rows:
         source_identity.update(canonical([row.get(k) or '' for k in ('id','status','reason_code')]).encode());source_identity.update(b'\n')
         component=row.get('component');rule=row.get('reason_code');req=requirement(row)
         if req:
             path,reason,kind=req;key=path,reason,kind
-            if key not in groups:groups[key]={'row':row,'count':0}
+            if key not in groups:
+                if len(groups)>=100000:raise ValueError('EXCHANGE_INVENTORY_BUDGET')
+                groups[key]={'count':0}
             groups[key]['count']+=1
-        else:preferred.add(component)
-        if rule in EXPORT_RULES:exports[rule].setdefault(component,[]).append(row)
-        if rule in RISK_TYPES:risks[rule].setdefault(component,[]).append(row)
+        elif component in objects:preferred.add(component)
+        if rule in EXPORT_RULES:exports[rule][component]=exports[rule].get(component,0)+1
+        if rule in RISK_TYPES:risks[rule][component]=risks[rule].get(component,0)+1
         if rule=='UNSUPPORTED_ISA_CANDIDATE' and observation_side(row)=='candidate':
             match=re.search(r'ISA feature (\w+)\b',row.get('interface') or '')
             if match and match[1].upper() in FEATURES:
                 if not candidate_features:features[match[1].upper()]+=1
-                isa.append(row)
+                isa_count+=1
     source=Counter();selected=[]
     def item(category,rule,kind,obj,records,expected=None,components=()):
-        basis={'finding_ref':ref(records[0]['id']) if records else ref('candidate-observed-isa'),
-            'rule_code':rule,'test_type':kind,'target_sha256':obj.get('sha256') if obj and is_hash(obj.get('sha256')) else None,
+        basis={'rule_code':rule,'test_type':kind,'target_sha256':obj.get('sha256') if obj and is_hash(obj.get('sha256')) else None,
             'target_size':obj.get('size') if obj else None,'side':'CANDIDATE','category':category,
             'component_refs':sorted({ref(c) for c in components}),
             'expected':{'oracles':[],'required_features':[],
@@ -77,7 +78,7 @@ def build(a,b,rows,*,created=None,report_run_id=None,candidate_features=None):
         basis['plan_id']=digest(compact(basis))[:24];return basis
     if features:
         source['CPU_REQUIREMENTS']=1
-        selected.append(item('CPU_REQUIREMENTS','CANDIDATE_ISA_OBSERVED','CPU_FEATURES',None,isa,
+        selected.append(item('CPU_REQUIREMENTS','CANDIDATE_ISA_OBSERVED','CPU_FEATURES',None,range(isa_count),
             {'required_features':sorted(features),'feature_row_counts':dict(sorted(features.items()))}))
     by_reason=defaultdict(list)
     for (path,reason,kind),group in groups.items():
@@ -92,31 +93,42 @@ def build(a,b,rows,*,created=None,report_run_id=None,candidate_features=None):
             if by_reason[reason]:chosen.append((reason,*by_reason[reason].pop(0)[1:]))
     for reason,path,kind,group in chosen:
         test='LOADER_LIST' if kind in ('DT_NEEDED','VERSION_NODE') else 'LOADER_RELOCATE'
-        selected.append(item('UNKNOWN_REQUIREMENTS','UNKNOWN_REQUIREMENT',test,objects[path],[group['row']],
+        selected.append(item('UNKNOWN_REQUIREMENTS','UNKNOWN_REQUIREMENT',test,objects[path],range(group['count']),
             {'unknown_reason':reason,'requirement_kind':kind,'sample_count':group['count']},[path]))
     for rule,components in sorted(risks.items()):
         source['NEW_RISKS']+=len(components)
         eligible=sorted((c for c in components if c in objects and is_hash(objects[c].get('sha256'))),key=ref)
-        for c in eligible[:3]:selected.append(item('NEW_RISKS',rule,RISK_TYPES[rule],objects[c],components[c],components=[c]))
+        for c in eligible[:3]:selected.append(item('NEW_RISKS',rule,RISK_TYPES[rule],objects[c],range(components[c]),components=[c]))
+    identity_groups=[]
     for rule,components in sorted(exports.items()):
         source['EXPORT_IDENTITY']+=1
         eligible=sorted((c for c in components if c in objects and is_hash(objects[c].get('sha256'))),key=ref)
-        if not eligible:continue
-        chosen=eligible[:32];targets={objects[c]['sha256']:objects[c].get('size') for c in chosen}
-        selected.append(item('EXPORT_IDENTITY',rule,'FILE_IDENTITY',objects[chosen[0]],
-            [r for c in chosen for r in components[c]],
-            {'static_verdict_scope':'EXTERNAL_BASELINE_CONSUMERS',
-             'identity_targets':[{'sha256':h,'size':n} for h,n in sorted(targets.items())],
-             'identity_sampled_objects':len(chosen),'identity_total_objects':len(components)},chosen))
-    if report_run_id is None:value['report_run_id']=digest(canonical({'images':value['image_binding'],'finding_tuples':source_identity.hexdigest()}).encode())
+        identity_groups.append((rule,components,eligible))
+    source_run_id=digest(canonical({'images':value['image_binding'],'finding_tuples':source_identity.hexdigest()}).encode())
+    if report_run_id is not None and report_run_id!=source_run_id:raise ValueError('EXCHANGE_SOURCE_IDENTITY_MISMATCH')
+    value['report_run_id']=source_run_id
     selected=selected[:40];value['items']=selected
     def finish():
         by=Counter(i['category'] for i in selected);deferred={k:source[k]-by[k] for k in sorted(CATEGORIES)}
         value['selection']={'by_category':dict(by),'deferred_by_category':deferred,
-            'unknown_requirements_sampled':sum(i['expected']['sample_count'] for i in selected if i['category']=='UNKNOWN_REQUIREMENTS')}
+            'unknown_requirements_sampled':sum(i['expected']['sample_count'] for i in selected if i['category']=='UNKNOWN_REQUIREMENTS'),
+            'identity_objects_sampled':sum(i['expected']['identity_sampled_objects'] for i in selected if i['category']=='EXPORT_IDENTITY'),
+            'identity_objects_deferred':sum(len(group[1]) for group in identity_groups)-sum(i['expected']['identity_sampled_objects'] for i in selected if i['category']=='EXPORT_IDENTITY')}
         value['deferred_items']=sum(deferred.values());value['plan_sha256']=digest(compact(selected))
     finish()
     while len(compact(value))>LIMIT and selected:selected.pop();finish()
+    for rule,components,eligible in identity_groups:
+        if len(selected)>=40:break
+        for count in range(min(32,len(eligible)),0,-1):
+            chosen=eligible[:count];targets={objects[c]['sha256']:objects[c].get('size') for c in chosen}
+            selected.append(item('EXPORT_IDENTITY',rule,'FILE_IDENTITY',objects[chosen[0]],
+                range(sum(components[c] for c in chosen)),
+                {'static_verdict_scope':'EXTERNAL_BASELINE_CONSUMERS',
+                 'identity_targets':[{'sha256':h,'size':n} for h,n in sorted(targets.items())],
+                 'identity_sampled_objects':len(chosen),'identity_total_objects':len(components)},chosen))
+            finish()
+            if len(compact(value))<=LIMIT:break
+            selected.pop();finish()
     return validate_plan(value)
 
 
@@ -139,7 +151,7 @@ def ingest(plan,results,rows,previous=None):
         require(previous.get('schema')=='validation-summary/1' and previous.get('plan_sha256')==plan['plan_sha256']
                 and previous.get('exchange_sha256')==block_sha(plan),'VERIFICATION_HISTORY_PLAN_MISMATCH')
     require(len(old)==len((previous or {}).get('findings',[])),'VERIFICATION_HISTORY_DUPLICATE')
-    findings=[];seen=set();matched=Counter();requirements=Counter();isa={}
+    findings=[];seen=set();matched=Counter();requirements=Counter();isa={};source_identity=hashlib.sha256()
     for item in plan['items']:
         record=records[item['plan_id']]
         if item['category']=='UNKNOWN_REQUIREMENTS':
@@ -154,6 +166,7 @@ def ingest(plan,results,rows,previous=None):
                     'verification_status':{'FEATURE_PRESENT':'NOT_REPRODUCED','FEATURE_ABSENT':'REPRODUCED'}.get(facts.get(k),'INCONCLUSIVE')}
                     for k,n in sorted(counts.items())]}
     for row in rows:
+        source_identity.update(canonical([row.get(k) or '' for k in ('id','status','reason_code')]).encode());source_identity.update(b'\n')
         for item in plan['items']:
             if not linked(item,row):continue
             matched[item['plan_id']]+=1;reference=ref(row['id'])
@@ -177,6 +190,7 @@ def ingest(plan,results,rows,previous=None):
                 'verification_status':state,'oracle_code':record['oracle_code'],'reason_code':record['reason_code'],
                 'observation_meaning':meaning,'evidence_level':evidence,'history':history,
                 'static_status':row.get('status'),'static_reason_code':row.get('reason_code'),'formal_compatibility':'UNKNOWN'})
+    require(plan['report_run_id']==digest(canonical({'images':plan['image_binding'],'finding_tuples':source_identity.hexdigest()}).encode()),'EXCHANGE_SOURCE_IDENTITY_MISMATCH')
     for item in plan['items']:
         if item['category']!='CPU_REQUIREMENTS':require(matched[item['plan_id']]==item['expected']['sample_count'],'EXCHANGE_FINDING_NOT_FOUND')
     history=list((previous or {}).get('observations_history',[]))

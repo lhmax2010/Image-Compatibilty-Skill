@@ -46,7 +46,7 @@ class Day2DeviceTests(Environment):
         return run_device(p,block_sha(p),a,self.base/('attempt-'+str(len(list(self.base.glob('attempt-*'))))),phase='execute',transport=t)
 
     def test_list_uses_pinned_loader_exact_argv_and_clean_environment(self):
-        p,_=self.loader_plan('LOADER_LIST','DEFAULT_VERSION_LOOKUP_LOST');t=Transport()
+        p,_=self.loader_plan('LOADER_LIST','LOADER_RELOCATION_CAPABILITY_UNKNOWN');t=Transport()
         v=self.run_case(p,t);self.assertEqual(v['totals'],{'NOT_REPRODUCED':1})
         op,args,_=next(row for row in t.argv if row[0]==wire.LOADER_LIST)
         self.assertEqual(args,('12345678-1234-1234-1234-123456789abc','1000','/lib/ld-linux.so.3','/usr/bin/fixture',10))
@@ -54,7 +54,7 @@ class Day2DeviceTests(Environment):
         self.assertIn('--list',op);self.assertNotIn('LD_BIND_NOW=1',op);self.assertIn('cd /',op);self.assertIn('! -w',op);self.assertIn('timeout -k 2',op)
 
     def test_relocate_needs_explicit_flag_even_with_type_authorized(self):
-        p,_=self.loader_plan('LOADER_RELOCATE','EXPORT_REMOVED');t=Transport()
+        p,_=self.loader_plan('LOADER_RELOCATE','TEXTREL_ADDED');t=Transport()
         v=self.run_case(p,t);self.assertEqual(v['reason_counts'],{'TARGET_CODE_NONEXECUTION_UNPROVEN':1});self.assertNotIn('LOADER_RELOCATE',t.calls)
         v=self.run_case(p,t,allow_target_resolver_code=True);self.assertEqual(v['totals'],{'NOT_REPRODUCED':1})
         op=next(op for op,args,timeout in t.argv if op==wire.LOADER_RELOCATE)
@@ -65,7 +65,7 @@ class Day2DeviceTests(Environment):
         samples={'RESOLVED_ALL':('fixture => /lib/fixture (0x1234)',0),'UNDEFINED_SYMBOL':('undefined symbol: fixture',1),
           'VERSION_NOT_FOUND':('version FIXTURE not found',1),'LIB_NOT_FOUND':('fixture => not found',1),
           'LOADER_REJECTED':('unsupported relocation',1),'TIMEOUT':('',124),'UNCLASSIFIED':('unexpected diagnostic',1)}
-        for kind,rule in (('LOADER_LIST','DEFAULT_VERSION_LOOKUP_LOST'),('LOADER_RELOCATE','EXPORT_REMOVED')):
+        for kind,rule in (('LOADER_LIST','LOADER_RELOCATION_CAPABILITY_UNKNOWN'),('LOADER_RELOCATE','TEXTREL_ADDED')):
             p,_=self.loader_plan(kind,rule)
             for oracle,(text,code) in samples.items():
                 v=self.run_case(p,Transport(text=text,code=code),allow_target_resolver_code=True)
