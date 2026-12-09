@@ -42,7 +42,7 @@ class VdfsMetadataLossTests(Environment):
     def test_xattr_only_nonzero_and_matching_regular_inventory_is_accepted(self):
         tree=self.run_extract('[VDFS-ERROR]: cannot set xattr security.SMACK64 for file /etc/config (err:1)\n',255)
         self.assertEqual(tree['extraction_status'],'EXTRACTED_WITH_METADATA_LOSS')
-        self.assertEqual(tree['metadata_loss'],{'security_xattrs_unset':1,'xattr_names':[{'name':'SMACK64','count':1}]})
+        self.assertEqual(tree['metadata_loss'],{'security_xattrs_unset':1,'system_xattrs_unset':0,'xattr_names':[{'name':'SMACK64','count':1}],'system_xattr_names':[]})
         self.assertEqual(tree['regular_files'],1);self.assertEqual(tree['bytes'],4)
         self.assertEqual(tree['files'],3)  # Includes directory and symlink; listing excludes both.
         self.assertTrue(tree['complete']);self.assertFalse((self.work/'in.img').exists())

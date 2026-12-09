@@ -315,12 +315,15 @@ def prepare_assembled(source,output,tools,*,inspect_only=False):
             scope['uid_gid_mode']='ARCHIVE_METADATA'
         losses=[item['metadata_loss'] for item in record['partitions'] if item.get('metadata_loss') and item.get('assembly_status')=='INCLUDED']
         if losses:
-            labels=Counter()
+            labels=Counter();system_labels=Counter()
             for loss in losses:
                 for label in loss['xattr_names']:labels[label['name']]+=label['count']
+                for label in loss.get('system_xattr_names',[]):system_labels[label['name']]+=label['count']
             record['metadata_loss']={'security_xattrs_unset':sum(loss['security_xattrs_unset'] for loss in losses),
-                'xattr_names':[{'name':name,'count':count} for name,count in sorted(labels.items())]}
-            scope.update(xattrs='NOT_RESTORED',smack='NOT_RESTORED',file_capabilities='NOT_RESTORED')
+                'system_xattrs_unset':sum(loss.get('system_xattrs_unset',0) for loss in losses),
+                'xattr_names':[{'name':name,'count':count} for name,count in sorted(labels.items())],
+                'system_xattr_names':[{'name':name,'count':count} for name,count in sorted(system_labels.items())]}
+            scope.update(xattrs='NOT_RESTORED',acl='NOT_RESTORED',smack='NOT_RESTORED',file_capabilities='NOT_RESTORED')
         record['coverage'].update(complete=complete,evidence_scope=scope,included_partitions=included,
                                   scope_note='Only the explicitly mapped partition set; excluded inputs are not product-wide proof')
         record['entry_failure_counts']=dict(Counter(e['reason_code'] for item in record['partitions'] for e in item.get('entry_errors',[])))

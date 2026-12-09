@@ -297,7 +297,7 @@ def execute(args):
                 'message':partition_message(part),'stage':part.get('extractor',{}).get('stage',part.get('failure_stage')),
                 'extractor_diagnostics':part.get('extractor',{}).get('diagnostics',[]),
                 'metadata_loss':part.get('metadata_loss'),
-                'metadata_availability':{k:part.get('evidence_scope',{}).get(k,'UNKNOWN') for k in ('uid_gid_mode','xattrs','smack')},
+                'metadata_availability':{k:part.get('evidence_scope',{}).get(k,'UNKNOWN') for k in ('uid_gid_mode','xattrs','acl','smack')},
                 'entry_failure_counts':dict(Counter(e['reason_code'] for e in part.get('entry_errors',[]))),
                 'layout_source':part.get('layout_source'),
                 'layout_file_sha256':part.get('layout_file_sha256')}),flush=True)

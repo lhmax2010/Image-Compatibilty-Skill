@@ -111,6 +111,13 @@ def collect(image: Image, name: str, label: str, mode: str, tools: Tools,
     collectors = expected_collectors(tools.config)
     input_scope = image.evidence_scope(tools.config['analysis'].get('input_scope', {}).get(label))
     m['image']['input_evidence_scope'] = input_scope
+    if m['image'].get('extraction_metadata_loss'):
+        lost=[k for k in ('smack','xattrs','acl') if input_scope.get(k)=='NOT_RESTORED']
+        if lost:
+            m['image']['security_metadata_status']={'status':'UNKNOWN',
+                'reason_code':'EXTRACTION_SECURITY_METADATA_NOT_RESTORED','fields':lost}
+            m['limitations'].append(limitation('security',
+                'EXTRACTION_SECURITY_METADATA_NOT_RESTORED: security labels, xattrs and ACLs are unavailable after extraction.'))
     if image.format == 'rpm-collection':
         from .rpm_payload import collect_repository
         result=collect_repository(image, m, tools, workspace, mode, collectors)

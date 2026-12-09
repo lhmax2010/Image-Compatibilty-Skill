@@ -207,7 +207,9 @@ def invoke(root,program,args,work,tools,source=None,guard=None):
                                                limit,work,keep_running=guard)
         values={}
         for key,stream in (('stdout',out),('stderr',err)):
-            stream.seek(0);data=stream.read(limit)
+            stream.seek(0);data=stream.read(limit+1)
+            values['capture_at_limit']=values.get('capture_at_limit',False) or len(data)>=limit
+            data=data[:limit]
             values[key]=data.decode('utf-8','replace')
             values[key+'_evidence']=tools.store_evidence(io.BytesIO(data),digest(data))
     return values|{'returncode':code,'error':error,'cleanup':cleanup,'argv':argv}
@@ -243,14 +245,15 @@ def listing_counts(text,parser):
     if parser=='json':
         value=json.loads(text);counts=(value['files'],value['bytes'])
     elif parser=='vdfs-info':
-        def number(pattern):
+        def number(pattern,optional=False):
             values={int(n) for n in re.findall(pattern,text,re.I|re.M)}
+            if not values and optional:return None
             if len(values)!=1:raise ValueError('Listing lacks an unambiguous complete count')
             return values.pop()
         # The vdfs-info counter contract is regular directory entries and their
         # logical file bytes, counting hardlinked paths, excluding dirs/symlinks.
         counts=(number(r'^\s*(?:regular files|files|file count|total files)\s*[:=]\s*(\d+)\s*$'),
-                number(r'^\s*(?:total regular file bytes|uncompressed bytes|file bytes|total file bytes)\s*[:=]\s*(\d+)\s*$'))
+                number(r'^\s*(?:total regular file bytes|uncompressed bytes|file bytes|total file bytes)\s*[:=]\s*(\d+)\s*$',optional=True))
     else:
         rows=[line for line in text.splitlines() if line.strip()]
         sizes=[]
@@ -259,21 +262,25 @@ def listing_counts(text,parser):
             if not match:raise ValueError('Unrecognized EROFS listing')
             sizes.append(int(match[1]) if line.startswith('-') else 0)
         counts=(len(rows),sum(sizes))
-    if any(type(n) is not int or n<0 for n in counts):raise ValueError('Invalid listing counters')
+    if any((n is None and not (parser=='vdfs-info' and i==1)) or (n is not None and (type(n) is not int or n<0)) for i,n in enumerate(counts)):raise ValueError('Invalid listing counters')
     return counts
 
 
 def vdfs_errors(stdout,stderr):
     """Classify bounded captured output; retain raw lines only in private evidence."""
-    counts=Counter();labels=Counter()
-    pattern=r'\[VDFS-ERROR\]\s*:\s*cannot set xattr security\.([A-Za-z0-9_][A-Za-z0-9_.-]*) for file .+ \(err:1\)'
+    counts=Counter();labels=Counter();system_labels=Counter()
+    pattern=r'\[VDFS-ERROR\]\s*:\s*cannot set xattr (security|system)\.([A-Za-z0-9_][A-Za-z0-9_.-]*) for file .+ \(err:(\d+)\)'
     for text in (stdout,stderr):
         for line in text.splitlines():
             if '[VDFS-ERROR]' not in line:continue
-            match=re.fullmatch(pattern,line.strip())
-            counts['XATTR_SECURITY_UNSET' if match else 'OTHER']+=1
-            if match:labels[match[1]]+=1
-    return {'by_reason':dict(counts),'xattr_names':[{'name':k,'count':v} for k,v in sorted(labels.items())]}
+            match=re.fullmatch(pattern,line.strip());code='OTHER'
+            if match and match[1]=='security' and match[3]=='1':
+                code='XATTR_SECURITY_UNSET';labels[match[2]]+=1
+            elif match and match[1]=='system' and match[3] in ('22','95'):
+                code='XATTR_SYSTEM_UNSET';system_labels[match[2]]+=1
+            counts[code]+=1
+    return {'by_reason':dict(counts),'xattr_names':[{'name':k,'count':v} for k,v in sorted(labels.items())],
+            'system_xattr_names':[{'name':k,'count':v} for k,v in sorted(system_labels.items())]}
 
 
 def source_metadata(spec,work,source_sha,tree,tools):
@@ -360,7 +367,7 @@ def extract(source,kind,work,tools,*,record=None):
         result=invoke(root,listing['program'],args(listing['args']),work,tools,ro)
         observe(info,result,'LISTING',work)
         info['listing']={'program':admitted,'evidence':[result['stdout_evidence'],result['stderr_evidence']]}
-        if result['error'] or result['cleanup']!='VERIFIED':
+        if result['error'] or result['cleanup']!='VERIFIED' or result.get('capture_at_limit'):
             if result['error']=='interrupted':raise KeyboardInterrupt
             raise PreparationError('TOOL_TIMEOUT' if result['error']=='timeout' else 'TRUSTED_EXTRACTOR_LISTING_FAILED',
                                    'Listing capture failed or did not clean up')
@@ -368,8 +375,8 @@ def extract(source,kind,work,tools,*,record=None):
             if result['returncode'] or result['error']:raise ValueError('Listing failed')
             count,size=listing_counts(result['stdout'],listing.get('parser','json'))
             info['listing'].update(status='COMPLETE',files=count,bytes=size,
-                count_basis='REGULAR_FILES' if kind=='vdfs' else 'ENTRIES')
-            if count>tools.config['analysis']['max_extract_files'] or size>tools.config['analysis']['max_extract_bytes']:
+                count_basis='REGULAR_FILES' if kind=='vdfs' else 'ENTRIES',bytes_status='MEASURED' if size is not None else 'NOT_PROVIDED')
+            if count>tools.config['analysis']['max_extract_files'] or (size is not None and size>tools.config['analysis']['max_extract_bytes']):
                 raise PreparationError('EXTRACT_LIMIT_EXCEEDED','Listing exceeds extraction limits')
         except PreparationError:
             raise
@@ -393,8 +400,11 @@ def extract(source,kind,work,tools,*,record=None):
     if result['error']=='interrupted':raise KeyboardInterrupt
     classified=vdfs_errors(result['stdout'],result['stderr']) if kind=='vdfs' else {'by_reason':{}}
     if kind=='vdfs':info['vdfs_errors']=classified
-    loss=classified['by_reason'].get('XATTR_SECURITY_UNSET',0)
-    if (result['error'] or result['cleanup']!='VERIFIED' or classified['by_reason'].get('OTHER')
+    security_loss=classified['by_reason'].get('XATTR_SECURITY_UNSET',0)
+    system_loss=classified['by_reason'].get('XATTR_SYSTEM_UNSET',0)
+    loss=security_loss+system_loss
+    if (result['error'] or result['cleanup']!='VERIFIED' or result.get('capture_at_limit')
+            or result['returncode']<0 or classified['by_reason'].get('OTHER')
             or (result['returncode'] and not loss)):
         raise PreparationError('TRUSTED_EXTRACTION_FAILED','Extractor or namespace cleanup failed; see evidence')
     if loss and info['listing']['status']!='COMPLETE':
@@ -404,7 +414,7 @@ def extract(source,kind,work,tools,*,record=None):
     tree['entry_errors']=access_errors+tree['entry_errors'];tree['complete']=not tree['entry_errors']
     if not tree['files']:raise PreparationError('ROOTFS_EMPTY','Trusted extractor returned no files')
     if kind=='vdfs' and info['listing']['status']=='COMPLETE':
-        matched=(tree['regular_files']==info['listing']['files'] and tree['bytes']==info['listing']['bytes'] and tree['complete'])
+        matched=(tree['regular_files']==info['listing']['files'] and (info['listing']['bytes'] is None or tree['bytes']==info['listing']['bytes']) and tree['complete'])
         info['listing'].update(inventory_match=matched,observed_regular_files=tree['regular_files'],observed_bytes=tree['bytes'])
         if not matched:raise PreparationError('EXTRACTOR_LISTING_MISMATCH','Extracted regular-file count or bytes differ from the listing')
     if hash_file(source)!=source_sha or admit_program(root,spec['program'])['sha256']!=info['sha256']:
@@ -413,16 +423,18 @@ def extract(source,kind,work,tools,*,record=None):
     if proof:info['metadata_receipt']=proof
     tree['extraction_status']='EXTRACTED_WITH_METADATA_LOSS' if loss else 'EXTRACTED'
     if loss:
-        tree['metadata_loss']=info['metadata_loss']={'security_xattrs_unset':loss,'xattr_names':classified['xattr_names']}
-        for row in tree['metadata'].values():row['metadata_available'].update(security_xattrs=False,smack=False,file_capabilities=False)
+        tree['metadata_loss']=info['metadata_loss']={'security_xattrs_unset':security_loss,'system_xattrs_unset':system_loss,
+            'xattr_names':classified['xattr_names'],'system_xattr_names':classified['system_xattr_names']}
+        for row in tree['metadata'].values():row['metadata_available'].update(security_xattrs=False,smack=False,file_capabilities=False,xattrs=False,acl=False)
         info['status']='EXTRACTED_WITH_METADATA_LOSS'
         info['diagnostics'].append({'stage':'EXTRACTION','exit_code':result['returncode'],
-            'reason_code':'XATTR_SECURITY_UNSET','count':loss,'stderr_preview':'Security xattrs were not restored; regular-file inventory matched.'})
+            'reason_code':'XATTR_RESTORE_METADATA_LOSS','count':loss,'by_reason':classified['by_reason'],
+            'stderr_preview':'Known security/system xattrs were not restored; listing inventory matched.'})
     if writable:
         (work/'in.img').unlink();info['writable_copy']['deleted']=True
     else:(work/'in.img').unlink()
     return tree|{'root':work/'rootfs','extractor':info,'input_sha256':source_sha,
                  'evidence_scope':dict(paths='OBSERVABLE',file_contents='OBSERVABLE',uid_gid_mode='ARCHIVE_METADATA' if original_metadata else 'NOT_RESTORED',
-                      xattrs='NOT_RESTORED' if loss else 'UNKNOWN',acl='UNKNOWN',smack='NOT_RESTORED' if loss else 'UNKNOWN',
+                      xattrs='NOT_RESTORED' if loss else 'UNKNOWN',acl='NOT_RESTORED' if loss else 'UNKNOWN',smack='NOT_RESTORED' if loss else 'UNKNOWN',
                       file_capabilities='NOT_RESTORED' if loss else 'UNKNOWN',hardlinks='UNKNOWN',
                       ramdisk='UNKNOWN',special_files='NOT_RESTORED')}

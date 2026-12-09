@@ -137,7 +137,7 @@ class Image:
         lost_security=False
         if self.extraction_manifest:
             prepared=json.loads(self.extraction_manifest.read_text())
-            lost_security=prepared.get('metadata_loss',{}).get('security_xattrs_unset',0)>0
+            lost_security=any(prepared.get('metadata_loss',{}).get(k,0)>0 for k in ('security_xattrs_unset','system_xattrs_unset'))
             observed = prepared.get('coverage',{}).get('evidence_scope',{})
             for key in fields:
                 if observed.get(key) in ('UNKNOWN','NOT_RESTORED'):
@@ -145,7 +145,7 @@ class Image:
         for key, value in (declared or {}).items():
             fields[key] = 'INCLUDED_DECLARED' if value else 'NOT_RESTORED'
         if lost_security:
-            for key in ('xattrs','smack','file_capabilities'):fields[key]='NOT_RESTORED'
+            for key in ('xattrs','acl','smack','file_capabilities'):fields[key]='NOT_RESTORED'
         return fields
 
     def _prepare(self, workspace, tools, label, *, staged=None, assemble=False):
