@@ -315,6 +315,9 @@ def generate(output: Path, a: dict[str, Any], b: dict[str, Any], results: dict[s
     answers = verdict_rows(handoff.get('verdicts', {}))
     from .run_summary import gap_rows
     gaps=gap_rows(handoff)
+    from .plan_selection import population_text
+    population_note=population_text(handoff['unknown_requirement_population']) if 'unknown_requirement_population' in handoff else ''
+    b3_note='B3 cancelled for this release; image-default context refinement was not executed.' if handoff else ''
     removed=handoff.get('removed_exports',{})
     importer_note=(f"Importer populations: all removal observations excluding default lookup "
                    f"{removed.get('exports_with_observed_importers',{}).get('baseline',0):,}; "
@@ -358,7 +361,8 @@ def generate(output: Path, a: dict[str, Any], b: dict[str, Any], results: dict[s
             'Static findings are not executable test counts. No runtime execution means no runtime pass.', '']
         from .agent_view import NOTICE
         lines += [NOTICE,'']
-        if importer_note:lines += [importer_note,'']
+        for note in (importer_note,population_note,b3_note):
+            if note:lines += [note,'']
         if review_notice:
             lines[4:4] = ['**'+review_notice+'**', '']
         if banner:
@@ -473,7 +477,8 @@ def generate(output: Path, a: dict[str, Any], b: dict[str, Any], results: dict[s
             content+='<h2>Structured ELF detail</h2><ul>'+''.join(
                 '<li><a href="'+html_text(name)+'">'+html_text(name)+'</a>: '+str(count)+' records</li>'
                 for name,count in sorted(results['structure_files'].items()))+'</ul>'
-        if importer_note:content += '<p>'+html_text(importer_note)+'</p>'
+        for note in (importer_note,population_note,b3_note):
+            if note:content += '<p>'+html_text(note)+'</p>'
         content += '<p class="status">' + html_text(results['status']) + '</p>'
         if review_notice:
             content += '<p class="status">'+html_text(review_notice)+'</p>'

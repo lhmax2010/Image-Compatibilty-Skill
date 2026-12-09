@@ -95,3 +95,15 @@ The dry-run flag is essential. Results must say SYNTHETIC and SYNTHETIC_ONLY. Th
 | TARGET_CODE_NONEXECUTION_UNPROVEN | Relocation may run resolvers. Keep NOT_EXECUTED unless the owner explicitly approves that code execution. |
 | CPU_EVIDENCE_INCOMPLETE | Confirm the auxv reader ABI and required feature evidence. Missing evidence is not FEATURE_ABSENT. |
 | TRANSPORT_TIMEOUT / TRANSPORT_ERROR / TOTAL_TIME_BUDGET | Stop expansion; preserve local evidence and item outcomes. Do not claim independent remote process cleanup from a controller response. |
+
+## D1 priority update (supersedes the original DAY3 order)
+
+Unknown-consumer items first cover UNVERSIONED_SYMBOL_NOT_IN_CLOSURE and inventory-incomplete reasons, then other reasons, then at most five ALSO_UNSATISFIED_IN_BASELINE samples. Twenty unknown-consumer items and the global forty-item/sixteen-KiB bounds still apply; deferred objects are not verified. Owner-relayed VD full-population counters show 16,057 of 16,412 unknown requirements are baseline-preexisting: 97.84%, approximately 98%. This is not the device sample proportion or candidate-own self-consistency. Regenerating the plan changes its digest and requires new owner authorization. B3 is cancelled for this release; it is not an additional execution step. No target execution was performed for this update.
+
+Regenerate a plan from an existing immutable report into a new sibling directory; do not overwrite the saved plan or re-use its authorization:
+
+```bash
+python3 "$SKILL/scripts/verification_plan.py" export-exchange --report STATIC_REPORT --output NEW_EXCHANGE --regenerate-exchange
+```
+
+Review and authorize the newly printed block hash. Later import observations with `ingest-exchange --regenerate-exchange`, the same static report and a separate new output directory. The flag regenerates only the bounded exchange from existing evidence; it does not collect ELF data or contact a device. Without the flag, export deliberately preserves a report's saved historical plan.

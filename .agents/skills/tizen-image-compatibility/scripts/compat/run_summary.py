@@ -276,7 +276,9 @@ def make_summary(a, b, result, config, objective=None, reused=False):
     if detail_file := result.get('coverage_details_file'):
         paths[detail_file] = detail_file
     paths.update({'run-summary.json':'run-summary.json','evidence':'evidence/'})
-    summary = {'schema':SCHEMA, 'report_schema':REPORT_SCHEMA,'scope':scope, 'requested_objective':objective, 'objective_completion':completion,
+    from .plan_selection import unknown_population
+    summary = {'unknown_requirement_population':unknown_population(stats.get('requirements')),
+            'schema':SCHEMA, 'report_schema':REPORT_SCHEMA,'scope':scope, 'requested_objective':objective, 'objective_completion':completion,
             'measurements':result.get('measurements',{}),
             'analysis_phases':result.get('analysis_phases',{}),
             'observations_by_reason':result.get('observations_by_reason',{}),
@@ -290,7 +292,7 @@ def make_summary(a, b, result, config, objective=None, reused=False):
                              'deferred_items':result.get('plan_exchange',{}).get('deferred_items',0),
                              'by_test_type':dict(Counter(i['test_type'] for i in result.get('plan_exchange',{}).get('items',[]))),
                              **result.get('plan_exchange',{}).get('selection',{})},
-            'image_default_refinement':{'status':'NOT_EXECUTED','reason_counts':{'IMAGE_DEFAULT_CONTEXT_REFINEMENT_DEFERRED':1}},
+            'image_default_refinement':{'status':'NOT_EXECUTED','reason_counts':{'IMAGE_DEFAULT_CONTEXT_REFINEMENT_CANCELLED_FOR_RELEASE':1}},
             'verification_plans':{key:value for key,value in result.get('verification_plans',{}).items() if key!='detail_files'},
             'structure':{side:structure_counts(manifest)|{'objects':len(manifest['elf_objects']),
                 'by_status':dict(Counter(o.get('structure',{}).get('status','NOT_EXECUTED') for o in manifest['elf_objects'])),

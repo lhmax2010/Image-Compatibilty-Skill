@@ -15,3 +15,7 @@ The fixture demonstrates one aggregated CPU item plus one synthetic unknown-requ
 A read-only rebuild from the earlier native report fits all four categories: 33 items / 16330 bytes. It includes one CPU aggregate, twenty consumer groups covering twenty-one published unknown requirement rows, eleven new-risk items and one export-identity aggregate. Identity samples cover two of eighty-six objects; the remaining eighty-four are explicitly unobserved. This is a subset of published unknown requirement rows, not the complete unknown population. Full requirement totals stay independent and unchanged.
 
 The compact representation avoids a redundant per-item Finding hash: the header binds every source ID/status/reason tuple, and ingestion independently recomputes that identity before accepting associations. Old optional hashes remain readable. Selection retains counts and bounded object metadata instead of retaining full CSV rows. Historical export-loss library-loader plans remain readable/importable, but execution is refused with BASELINE_CONSUMER_PROBE_REQUIRED. No baseline-consumer proof is synthesized.
+
+## Superseding owner priority
+
+The historical sample counts above remain evidence for the earlier seal. DAY3_D1_NOTE.md now prioritizes closure-symbol and inventory-incomplete consumers, caps baseline-preexisting samples at five, and cancels B3 for this release. DAY3_D1_PLAN_COUNTS.json records the new read-only derived plan and unchanged source hashes. Do not use the earlier plan authorization with the new block.

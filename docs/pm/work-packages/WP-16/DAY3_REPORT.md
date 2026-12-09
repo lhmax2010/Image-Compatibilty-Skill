@@ -135,3 +135,7 @@ R16 仅接受 security.* EPERM 或 system.* EINVAL/EOPNOTSUPP，且无 OTHER、l
 6. 1.8.0 原生统计中较早与最新 requirement totals 的差别仍由 PM 归因，本轮没有编造解释。
 
 本轮停止在本地候选与审查材料，保留当前目标板镜像和全部历史成果。
+
+## Superseding D1 owner note
+
+The later DAY3_D1_NOTE.md supersedes this sealed-run snapshot's B3 pending/deferred statement and alphabetic unknown-reason rotation. B3 is CANCELLED FOR THIS RELEASE. Full VD unknowns are 16,057 / 16,412 baseline-preexisting (97.84%, approximately 98%), with 327 closure-symbol gaps; these owner-relayed counts are distinct from the local SR population above. Updated device selection prioritizes closure/inventory gaps and permits at most five baseline-preexisting samples. The historical run and package evidence above remain unchanged; the D1 follow-up validation and any replacement local seal are recorded separately.

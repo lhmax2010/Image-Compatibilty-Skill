@@ -8,7 +8,7 @@ from pathlib import Path
 from .core import InputError
 
 LAYERS=('risk_precision','extraction_metadata','structure','symtab','relocations','relocation_totals','runtime_symbol_observations','object_formats',
-        'analysis_phases','observations_by_reason','image_default_refinement','plan_exchange','arm_attributes','additional_analysis','image_build_evidence','functions','rootfs_content','loader_profile','build_evidence','verification_plans')
+        'unknown_requirement_population','analysis_phases','observations_by_reason','image_default_refinement','plan_exchange','arm_attributes','additional_analysis','image_build_evidence','functions','rootfs_content','loader_profile','build_evidence','verification_plans')
 KEYS=set(('status baseline candidate counts observed by_type by_class by_format by_status by_reason status_counts '
     'objects symbols total containers observed_definitions gcc_lto_elf_objects relr_encoded_entries relr_decoded_relocations '
     'wall_seconds worker_seconds process_peak_rss_bytes unique_contents files bytes matched unmatched '
@@ -128,6 +128,8 @@ PREFIXES=('ANALYSIS_','ELF_','STRUCTURE_','RELR_','RELOCATION_','SYMTAB_','OBJEC
           'THIN_','FUNCTION_','CODEGEN_','UNDECODED_','UNSUPPORTED_','INPUT_','LOADER_','BUILD_','ROOTFS_',
           'R_ARM_','R_AARCH64_','R_X86_64_','R_386_','aeabi_','cxx11_abi_','Tag_','TYPE_')
 
+
+KEYS.update(('unknown_requirement_population unknown baseline_preexisting other_unknown baseline_preexisting_percent IMAGE_DEFAULT_CONTEXT_REFINEMENT_CANCELLED_FOR_RELEASE').split())
 
 STATUS_VALUES={'COMPLETE','PARTIAL','NOT_EXECUTED','NOT_REQUESTED','NOT_APPLICABLE','UNKNOWN',
                'OBSERVABLE','ARCHIVE_METADATA','NOT_RESTORED','INCLUDED_DECLARED','NOT_PROVIDED','EXTRACTED','EXTRACTED_WITH_METADATA_LOSS','RISK_OBSERVED','NO_FAILURES_OBSERVED','OBSERVED_DIFFERENCE','MATCHED','FAILED','SUCCESS'}

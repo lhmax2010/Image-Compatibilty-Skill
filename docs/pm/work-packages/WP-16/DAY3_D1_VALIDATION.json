@@ -1,0 +1,49 @@
+{
+  "review_base": "911f6e84055bef6d50404f0dc51d4b52d0daf3da",
+  "source_suites": {
+    "normal": {
+      "run": 836,
+      "skip": 13,
+      "failures": 0,
+      "errors": 0,
+      "seconds": 535.659
+    },
+    "minimal": {
+      "run": 836,
+      "skip": 19,
+      "failures": 0,
+      "errors": 0,
+      "seconds": 62.7
+    }
+  },
+  "new_test_count": 5,
+  "before_patch": {
+    "failures": 3,
+    "errors": 2
+  },
+  "after_patch": {
+    "run": 5,
+    "failures": 0,
+    "errors": 0
+  },
+  "tests": [
+    "D1SelectionTests.test_closure_and_incomplete_consumers_precede_other_and_baseline_samples",
+    "D1SelectionTests.test_priority_saturation_does_not_reserve_preexisting_slots",
+    "D1SelectionTests.test_only_preexisting_is_capped_at_five_without_refill",
+    "D1PopulationTests.test_full_population_share_in_json_markdown_html_and_counter_view",
+    "D1PopulationTests.test_missing_invalid_and_zero_population_are_not_sample_percentages"
+  ],
+  "minimal_snapshot_files": 783,
+  "script_test_snapshot_equal_files": 242,
+  "compileall": "PASS",
+  "diff_check": "PASS",
+  "kit_syntax": "PASS",
+  "kit_revision": 6,
+  "kit_sha256": "a2c4c339091956eb75b0b030dd0aa1f2cb85172bbe938957d26a51482ae34433",
+  "native_plan_revalidation": "DAY3_D1_PLAN_COUNTS.json",
+  "new_native_static_run": false,
+  "device_contacts": 0,
+  "target_executions": 0,
+  "B3": "CANCELLED_FOR_RELEASE",
+  "publication": "HELD"
+}

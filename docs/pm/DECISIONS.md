@@ -804,3 +804,7 @@ The separately authorized final static release is locally sealed on the main che
 ## Day-three local candidate scope
 
 Prepare 1.9.0-rc5 locally. The independent root 1.8.0 final remains held before publication; no remote operation is authorized until the owner relays the explicit approval. A future baseline rebase requires a new seal. D1/D2/D4 and R16 are in scope; B3 remains deferred. D3 may remain PARTIAL under the accepted fallback, with unchanged budgets and measured evidence rather than a weakened durability or resource gate. No device contact or target execution is authorized.
+
+## Day-three D1 priority and B3 cancellation
+
+Owner clarification supersedes the earlier B3 deferral for this release: B3 is cancelled, not scheduled. Owner-relayed VD counters are 16,057 baseline-preexisting of 16,412 unknown requirements (97.84%, approximately 98%); closure-symbol gaps account for 327. The remaining 28 are not classified further without evidence. Prioritize closure-symbol and inventory-incomplete consumer items, then other reasons, then at most five baseline-preexisting samples. Keep the twenty/forty-item and sixteen-KiB bounds and counted deferrals. No static grading, historical findings or device trust gate changes. Full-population reporting must not use bounded examples or sample counts. See DAY3_D1_NOTE.md and its regression evidence. No device or publication authorization is inferred.

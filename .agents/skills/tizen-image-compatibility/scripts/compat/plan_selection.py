@@ -15,6 +15,38 @@ UNKNOWN_REASONS={'ALSO_UNSATISFIED_IN_BASELINE','CONSUMER_INVENTORY_INCOMPLETE',
     'UNVERSIONED_SYMBOL_NOT_IN_CLOSURE','NEEDED_SONAME_UNAVAILABLE','CLOSURE_INCOMPLETE','OTHER_REQUIREMENT_UNKNOWN'}
 
 
+def unknown_population(summary):
+    """Full baseline-consumer requirement population, never bounded finding samples."""
+    result={'status':'UNKNOWN','unknown':None,'baseline_preexisting':None,'other_unknown':None,
+            'baseline_preexisting_percent':None}
+    if not isinstance(summary,dict):return result
+    kinds,reasons=summary.get('by_kind'),summary.get('by_reason')
+    if not isinstance(kinds,dict) or not kinds or not isinstance(reasons,dict):return result
+    if any(not isinstance(v,dict) or not any(k in v for k in ('unknown','failed','satisfied'))
+           or any(type(v.get(k,0)) is not int or v.get(k,0)<0 for k in ('unknown','failed','satisfied'))
+           for v in kinds.values()):return result
+    if any(type(v) is not int or v<0 for v in reasons.values()):return result
+    total=sum(v.get('unknown',0) for v in kinds.values())
+    baseline=reasons.get('ALSO_UNSATISFIED_IN_BASELINE',0)
+    if baseline>total:return result
+    return result|{'status':'COMPLETE' if total else 'NOT_APPLICABLE','unknown':total,
+        'baseline_preexisting':baseline,'other_unknown':total-baseline,
+        'baseline_preexisting_percent':100*baseline/total if total else None}
+
+
+def population_text(population):
+    if population.get('status')=='COMPLETE':
+        percent=population['baseline_preexisting_percent']
+        return (f"Baseline-preexisting share of the full requirement population: "
+                f"{population['baseline_preexisting']:,} of {population['unknown']:,} unknown requirements "
+                f"({percent:.2f}%, approximately {percent:.0f}%) are ALSO_UNSATISFIED_IN_BASELINE; "
+                f"{population['other_unknown']:,} have other reasons. "
+                "This is baseline consumers in the candidate available set, not candidate self-consistency or a device sample.")
+    return ('Baseline-preexisting share: no unknown requirements in the recorded full requirement population.'
+            if population.get('status')=='NOT_APPLICABLE' else
+            'Baseline-preexisting share: UNKNOWN; complete requirement population counters were not recorded.')
+
+
 def ref(value):return digest(str(value).encode())
 
 
@@ -87,10 +119,17 @@ def build(a,b,rows,*,created=None,report_run_id=None,candidate_features=None):
             by_reason[reason].append(((path not in preferred,ref(path),kind),path,kind,group))
     for candidates in by_reason.values():candidates.sort(key=lambda r:r[0])
     chosen=[]
-    while len(chosen)<20 and any(by_reason.values()):
-        for reason in sorted(by_reason):
-            if len(chosen)>=20:break
-            if by_reason[reason]:chosen.append((reason,*by_reason[reason].pop(0)[1:]))
+    preexisting='ALSO_UNSATISFIED_IN_BASELINE'
+    priority={'UNVERSIONED_SYMBOL_NOT_IN_CLOSURE','CONSUMER_INVENTORY_INCOMPLETE',
+              'REQUIREMENT_INVENTORY_INCOMPLETE'}
+    tiers=[sorted(priority & by_reason.keys()),
+           sorted(by_reason.keys()-priority-{preexisting}),[preexisting]]
+    for reasons in tiers:
+        tier_limit=min(20,len(chosen)+5) if reasons==[preexisting] else 20
+        while len(chosen)<tier_limit and any(by_reason[r] for r in reasons):
+            for reason in reasons:
+                if len(chosen)>=tier_limit:break
+                if by_reason[reason]:chosen.append((reason,*by_reason[reason].pop(0)[1:]))
     for reason,path,kind,group in chosen:
         test='LOADER_LIST' if kind in ('DT_NEEDED','VERSION_NODE') else 'LOADER_RELOCATE'
         selected.append(item('UNKNOWN_REQUIREMENTS','UNKNOWN_REQUIREMENT',test,objects[path],range(group['count']),

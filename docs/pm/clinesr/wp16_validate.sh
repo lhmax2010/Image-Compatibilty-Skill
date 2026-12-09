@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Revision 5: consumer/CPU categories, risk precision, metadata loss and phase budgets.
-# Image-default refinement is explicitly deferred; no UNKNOWN is silently upgraded.
+# Revision 6: prioritized consumer samples and full-population preexisting share.
+# Image-default refinement is cancelled for this release; no UNKNOWN is upgraded.
 # Read an existing small summary; no image access, collection or target execution.
 set -euo pipefail
 tool=''

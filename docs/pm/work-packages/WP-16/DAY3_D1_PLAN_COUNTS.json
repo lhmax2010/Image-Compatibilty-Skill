@@ -1,0 +1,63 @@
+{
+  "source_inputs_unchanged": true,
+  "same_source_run_id": true,
+  "wall_seconds": 22.49792270299804,
+  "items_before": 33,
+  "items_after": 25,
+  "compact_bytes": 16325,
+  "by_category": {
+    "CPU_REQUIREMENTS": 1,
+    "UNKNOWN_REQUIREMENTS": 12,
+    "NEW_RISKS": 11,
+    "EXPORT_IDENTITY": 1
+  },
+  "by_test_type": {
+    "CPU_FEATURES": 1,
+    "LOADER_RELOCATE": 14,
+    "LOADER_LIST": 9,
+    "FILE_IDENTITY": 1
+  },
+  "unknown_items_by_reason": {
+    "CONSUMER_INVENTORY_INCOMPLETE": 7,
+    "ALSO_UNSATISFIED_IN_BASELINE": 5
+  },
+  "selection": {
+    "by_category": {
+      "CPU_REQUIREMENTS": 1,
+      "UNKNOWN_REQUIREMENTS": 12,
+      "NEW_RISKS": 11,
+      "EXPORT_IDENTITY": 1
+    },
+    "deferred_by_category": {
+      "CPU_REQUIREMENTS": 0,
+      "EXPORT_IDENTITY": 0,
+      "NEW_RISKS": 137,
+      "UNKNOWN_REQUIREMENTS": 103
+    },
+    "unknown_requirements_sampled": 12,
+    "identity_objects_sampled": 27,
+    "identity_objects_deferred": 59
+  },
+  "full_requirement_population": {
+    "status": "COMPLETE",
+    "unknown": 1744,
+    "baseline_preexisting": 1737,
+    "other_unknown": 7,
+    "baseline_preexisting_percent": 99.59862385321101
+  },
+  "rendered_population": "Baseline-preexisting share of the full requirement population: 1,737 of 1,744 unknown requirements (99.60%, approximately 100%) are ALSO_UNSATISFIED_IN_BASELINE; 7 have other reasons. This is baseline consumers in the candidate available set, not candidate self-consistency or a device sample.",
+  "new_exchange_sha256": "9794b40556650724143cf69ba6f317fef2119d05683adc4890399aa0f11c8b6b",
+  "device_contacts": 0,
+  "target_executions": 0,
+  "static_reanalysis": false,
+  "B3": "CANCELLED_FOR_RELEASE",
+  "publication": "HELD",
+  "owner_relayed_VD_population": {
+    "unknown": 16412,
+    "baseline_preexisting": 16057,
+    "baseline_preexisting_percent": 97.83694857421399,
+    "unversioned_symbol_not_in_closure": 327,
+    "other_reason_unspecified": 28,
+    "provenance": "OWNER_RELAYED_NO_LOCAL_VD_RERUN"
+  }
+}
