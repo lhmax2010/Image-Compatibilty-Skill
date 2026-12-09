@@ -41,11 +41,18 @@
   "peak_rss_gib": 5.4,
   "validation_summary_sha256": "377968c759bb05bef76f2850cdffdea501b849828cd413ecd4129dc79fc717da",
   "requirements": {
-    "old_checked": 571639,
-    "old_unknown": 15924,
-    "current_checked": 583953,
-    "current_unknown": 16412,
-    "difference_attribution": "PM_READ_ONLY_CHECK_PENDING"
+    "candidate_self_consistency_image_available_set": {
+      "satisfied": 571639,
+      "unknown": 15924
+    },
+    "baseline_consumers_in_candidate_available_set": {
+      "satisfied": 583953,
+      "unknown": 16412,
+      "ALSO_UNSATISFIED_IN_BASELINE": 16057
+    },
+    "difference_attribution": "DIFFERENT_POPULATIONS_NOT_DRIFT",
+    "rc3_to_rc4": "EACH_POPULATION_UNCHANGED_ON_SAME_INPUTS",
+    "grading_changed": false
   },
   "vdfs_per_side": {
     "security_xattr_eperm": 11760,
@@ -53,7 +60,7 @@
     "version_probe_exit": 122,
     "status": "PREVIEW"
   },
-  "publication": "HELD_PENDING_PUSH_1_8_0_APPROVED",
+  "publication": "PUBLISHED_MAIN_AFTER_PM_INDEPENDENT_VERIFICATION",
   "target_executions_this_task": 0,
   "local_package_acceptance": {
     "build_commit": "ef71f7f85320048faeaf6af42aa2d51f711a264c",
@@ -194,7 +201,7 @@
     },
     "target_executions": 0,
     "device_contacts": 0,
-    "publication": "HELD_PENDING_PUSH_1_8_0_APPROVED",
+    "publication": "PUBLISHED_MAIN_AFTER_PM_INDEPENDENT_VERIFICATION",
     "file_count": 194,
     "script_count": 88,
     "script_byte_equality": "PASS",
@@ -218,5 +225,22 @@
     "git_diff_check": "PASS",
     "publication_guard": "PASS",
     "owner_untracked_inputs": "UNCHANGED"
+  },
+  "pm_independent_verification": {
+    "build_commit": "ef71f7f85320048faeaf6af42aa2d51f711a264c",
+    "byte_identical_builds": 2,
+    "archive_sha256": "703edad20d89c532b199793cf62bcf994d6f54641866c1c1a19ca419e021ba57",
+    "archive_bytes": 572376,
+    "files": 194,
+    "disclosure_guards": "PASS",
+    "installed_suite": {
+      "run": 593,
+      "skips": 19,
+      "failures": 0,
+      "errors": 0,
+      "no_bwrap_path": true,
+      "inherited_DEBUGINFOD_URLS_deliberately_set": true
+    },
+    "evidence_source": "PM_RELAYED_NOT_REPEATED_LOCALLY"
   }
 }
