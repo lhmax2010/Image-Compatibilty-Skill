@@ -203,7 +203,7 @@ debuginfo:
   - 插桩 CONFOUNDED → CONFIG。
   - MANGLING_CHANGED → COMPILER。
   - 有 PIE/RELRO/BIND_NOW 变化 → PIE/SECURITY_CONFIG。
-  
+
   只有直接证据（设备复现、可信构建证据精确命中）才能标 CONFIRMED。
 - **X01-06**：见 WS-S。
 
@@ -217,7 +217,7 @@ debuginfo:
   - INCOMPLETE：必需分析缺失或输入不完整。
   - CONDITIONAL_PASS：靠 waiver 或策略才通过，或者有高风险项仍在等待 runtime 验证。
   - PASS：其余情况。
-  
+
   静态结论与 runtime 结论分开报告，不得宣称整机产品验收通过。
 
 ### WS-D 设备定向验证（P1，周四，依赖设备）：C15、C14、C10-05、X02-06
