@@ -1,0 +1,7 @@
+# Native budget-gap handoff defect
+
+The first fresh run ended after 2312.109 seconds with an uncaught missing detail reference in matched_debug. No final compatibility report was produced. Its summary remains INCOMPLETE / FAILED, the reusable manifest checkpoint and all evidence are preserved, and the outer resource guard did not fire. This is not a successful headroom run. The first accepted package is preserved locally and is superseded before publication.
+
+The cooperative cheap-stage budget can return a PARTIAL structure record without detail_file. Function collection already handles this absence, but the preceding optional debug lookup indexed it directly. The narrow fix returns no matched debug record when geometry is absent or incomplete; ordinary function collection retains FUNCTION_GEOMETRY_UNAVAILABLE. It does not manufacture symbols, change ABI rules, extend budgets or suppress corrupt artifact errors.
+
+Two added controls reproduce the exception before the fix: direct missing-geometry lookup and the actual candidate-first pipeline with a budget-shaped record. Both pass after the fix, together with the existing budget report control and twenty code-generation controls. Complete source/installed acceptance is rerun for the replacement seal. The failed native attempt, a targeted real checkpoint control and any completed checkpoint replays are reported separately; none substitutes for an uncompleted fresh run.

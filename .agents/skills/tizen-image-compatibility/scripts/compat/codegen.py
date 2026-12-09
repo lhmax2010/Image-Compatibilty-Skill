@@ -400,8 +400,11 @@ def matched_debug(obj,image,tools,label):
     if not re.fullmatch(r'[a-fA-F0-9]{8,128}',build):return None
     tool=tools.path('readelf')
     if not tool:return None
-    geometry=read_detail(tools.output,obj['structure']['detail_file'])
-    header=geometry.get('header',{})
+    reference=obj.get('structure',{}).get('detail_file')
+    if not reference:return None  # Cooperative cheap-stage refusal has no geometry artifact.
+    geometry=read_detail(tools.output,reference)
+    if geometry.get('status')!='COMPLETE' or not geometry.get('header'):return None
+    header=geometry['header']
     roots=[('image',image)]+[('configured-debug',SimpleNamespace(root=Path(p))) for p in
                             tools.config['debuginfo']['roots'].get(label,[]) if Path(p).is_dir()]
     suffix='/.build-id/'+build[:2]+'/'+build[2:]+'.debug'
