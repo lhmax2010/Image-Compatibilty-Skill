@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Revision 3: bounded layer counters, stage budgets and an exact hash-only exchange block.
+# Revision 4: independent phase budgets, observations and hash-only test-type counts.
+# Image-default refinement is explicitly deferred; no UNKNOWN is silently upgraded.
 # Read an existing small summary; no image access, collection or target execution.
 set -euo pipefail
 tool=''

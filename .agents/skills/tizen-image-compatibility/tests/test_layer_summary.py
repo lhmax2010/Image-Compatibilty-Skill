@@ -67,3 +67,17 @@ class LayerSummaryTests(Environment):
             for marker in ('/','.so','@','GLIBC_','lib'):self.assertNotIn(marker,text)
         (self.output/'run-summary.json').unlink();os.mkfifo(self.output/'run-summary.json')
         with self.assertRaisesRegex(InputError,'LAYER_SUMMARY_UNSAFE_INPUT'):read_summary(self.output)
+
+    def test_day2_budgets_observations_refusal_and_plan_types_are_count_only(self):
+        from compat.layer_summary import summarize
+        value={'analysis_phases':{'PHASE1_CHEAP':{'budget_seconds':1200,'wall_seconds':10,'remaining_seconds':1190},
+             'PHASE2_CODEGEN':{'budget_seconds':1800,'wall_seconds':20,'remaining_seconds':1780}},
+             'observations_by_reason':{'ROOTFS_CONTENT_CHANGED':3,'private-fixture':999},
+             'plan_exchange':{'items':2,'deferred_items':1,'by_test_type':{'LOADER_LIST':1,'LOADER_RELOCATE':1}},
+             'image_default_refinement':{'status':'NOT_EXECUTED','reason_counts':{'IMAGE_DEFAULT_CONTEXT_REFINEMENT_DEFERRED':1}}}
+        result=summarize(value)
+        self.assertEqual(result['analysis_phases']['PHASE1_CHEAP']['budget_seconds'],1200)
+        self.assertEqual(result['observations_by_reason'],{'ROOTFS_CONTENT_CHANGED':3})
+        self.assertEqual(result['plan_exchange']['by_test_type'],{'LOADER_LIST':1,'LOADER_RELOCATE':1})
+        self.assertEqual(result['image_default_refinement']['status'],'NOT_EXECUTED')
+        self.assertNotIn('private-fixture',json.dumps(result))

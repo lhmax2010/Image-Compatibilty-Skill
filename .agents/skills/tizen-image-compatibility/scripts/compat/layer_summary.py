@@ -7,7 +7,7 @@ from pathlib import Path
 from .core import InputError
 
 LAYERS=('structure','symtab','relocations','relocation_totals','runtime_symbol_observations','object_formats',
-        'arm_attributes','additional_analysis','image_build_evidence','functions','rootfs_content','loader_profile','build_evidence','verification_plans')
+        'analysis_phases','observations_by_reason','image_default_refinement','plan_exchange','arm_attributes','additional_analysis','image_build_evidence','functions','rootfs_content','loader_profile','build_evidence','verification_plans')
 KEYS=set(('status baseline candidate counts observed by_type by_class by_format by_status by_reason status_counts '
     'objects symbols total containers observed_definitions gcc_lto_elf_objects relr_encoded_entries relr_decoded_relocations '
     'wall_seconds worker_seconds process_peak_rss_bytes unique_contents files bytes matched unmatched '
@@ -111,6 +111,7 @@ KEYS.update((
     'VERIFICATION_PLAN_FINDING_REFERENCE_MISSING VERIFICATION_TARGET_IMAGE_NOT_ATTESTED VERIFIED '
     'VERSION_DEFINITION_LOWER_BOUND X86_64 '
 ).split())
+KEYS.update(('PHASE1_CHEAP PHASE2_CODEGEN budget_seconds remaining_seconds process_rss_bytes_at_start process_rss_bytes_at_end by_test_type items LOADER_LIST LOADER_RELOCATE LOADER_RESOLVE CPU_FEATURES FILE_IDENTITY reason_counts IMAGE_DEFAULT_CONTEXT_REFINEMENT_DEFERRED BASELINE_CODEGEN_DEFERRED EXECSTACK_ADDED RELRO_REMOVED RELRO_REDUCED PT_LOAD_ALIGNMENT_DECREASED IRELATIVE_ADDED TLS_MODEL_CHANGED COPY_RELOCATION_SIZE_CHANGED DYNAMIC_FLAGS_RISK ARM_ATTRIBUTE_CHANGED HELPER_ABI_CHANGED LTO_IR_IN_SHIPPED_ARCHIVE').split())
 PREFIXES=('ANALYSIS_','ELF_','STRUCTURE_','RELR_','RELOCATION_','SYMTAB_','OBJECT_','AR_','ARCHIVE_','TOOL_',
           'THIN_','FUNCTION_','CODEGEN_','UNDECODED_','UNSUPPORTED_','INPUT_','LOADER_','BUILD_','ROOTFS_',
           'R_ARM_','R_AARCH64_','R_X86_64_','R_386_','aeabi_','cxx11_abi_','Tag_','TYPE_')
