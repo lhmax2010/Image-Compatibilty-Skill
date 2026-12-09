@@ -1,0 +1,119 @@
+{
+  "scope": "FRESH_PAIR_CSV_TUPLES_AND_CHEAP_LAYER_CHECKPOINT",
+  "collector_commit": "b3004cc397770bb36e0a879e52d37cfeccd7e154",
+  "sealed_build_commit": "50c380f74c178c3d440371c33b61d4619985b66a",
+  "post_collection_script_changes": [
+    ".agents/skills/tizen-image-compatibility/scripts/compat/device_protocol.py",
+    ".agents/skills/tizen-image-compatibility/scripts/compat/device_verify.py",
+    ".agents/skills/tizen-image-compatibility/scripts/compat/layer_summary.py",
+    ".agents/skills/tizen-image-compatibility/scripts/compat/plan_exchange.py",
+    ".agents/skills/tizen-image-compatibility/scripts/compat/run_summary.py",
+    ".agents/skills/tizen-image-compatibility/scripts/make_exchange_fixture.py"
+  ],
+  "detector_and_collector_git_bytes_equal": true,
+  "runs": [
+    {
+      "phase": "current",
+      "exit": 1,
+      "wall_seconds": 3528.393,
+      "peak_sampled_tree_rss_bytes": 4074295296,
+      "guard_stop": null
+    },
+    {
+      "phase": "legacy",
+      "exit": 1,
+      "wall_seconds": 988.095,
+      "peak_sampled_tree_rss_bytes": 2146574336,
+      "guard_stop": null
+    }
+  ],
+  "input_unchanged_scope": "READABLE_CONTENT_AND_OBSERVED_METADATA",
+  "all_input_bytes_verified": false,
+  "unreadable_files_per_side": 7,
+  "tuple_reconciliation": {
+    "legacy_count": 40934,
+    "current_count": 41128,
+    "missing_or_changed_original_tuples": 0,
+    "additional_by_reason": {
+      "DYNAMIC_FLAGS_RISK": 15,
+      "RELRO_REDUCED": 6,
+      "RELRO_REMOVED": 125,
+      "ROOTFS_ENTRY_REMOVED": 46,
+      "TLS_MODEL_CHANGED": 2
+    }
+  },
+  "finding_counts": {
+    "IDENTICAL": 464,
+    "COMPATIBLE": 22920,
+    "INCOMPATIBLE": 231,
+    "UNKNOWN": 17511,
+    "NOT_APPLICABLE": 2
+  },
+  "analysis_phases": {
+    "PHASE1_CHEAP": {
+      "wall_seconds": 1061.520292,
+      "budget_seconds": 1200,
+      "process_rss_bytes_at_end": 1178148864,
+      "process_rss_bytes_at_start": 27947008,
+      "remaining_seconds": 138.479708
+    },
+    "PHASE2_CODEGEN": {
+      "wall_seconds": 1802.189508,
+      "budget_seconds": 1800,
+      "process_rss_bytes_at_end": 1369387008,
+      "process_rss_bytes_at_start": 1290530816,
+      "remaining_seconds": 0
+    }
+  },
+  "observations_by_reason": {
+    "SECTION_LAYOUT_CHANGED": 2099,
+    "PROGRAM_HEADER_CHANGED": 10993,
+    "INITIALIZATION_CHANGED": 2078,
+    "RELOCATION_COUNTS_CHANGED": 1729,
+    "DYNAMIC_FLAGS_CHANGED": 15,
+    "STRUCTURE_EVIDENCE_INCOMPLETE": 70,
+    "ROOTFS_CONTENT_CHANGED": 2160,
+    "ROOTFS_FILE_CONTENT_INCOMPLETE": 7,
+    "ROOTFS_ENTRY_ADDED": 224,
+    "ROOTFS_ENTRY_REMOVED": 23,
+    "DYNAMIC_LOAD_INTERFACE_OBSERVED": 370
+  },
+  "requirements": {
+    "by_kind": {
+      "CONSUMER_INVENTORY": {
+        "satisfied": 0,
+        "failed": 0,
+        "unknown": 7
+      },
+      "DT_NEEDED": {
+        "satisfied": 12853,
+        "failed": 0,
+        "unknown": 23
+      },
+      "UNVERSIONED_IMPORT": {
+        "satisfied": 81301,
+        "failed": 0,
+        "unknown": 1694
+      },
+      "VERSIONED_IMPORT": {
+        "satisfied": 162657,
+        "failed": 0,
+        "unknown": 20
+      },
+      "VERSION_NODE": {
+        "satisfied": 16991,
+        "failed": 0,
+        "unknown": 0
+      }
+    },
+    "by_reason": {
+      "ALSO_UNSATISFIED_IN_BASELINE": 1737,
+      "CONSUMER_INVENTORY_INCOMPLETE": 7
+    }
+  },
+  "independent_json_csv_evidence_validation": "PENDING_SEPARATE_FINAL_RECORD",
+  "sealed_package_replay": "PENDING",
+  "device_contacts": 0,
+  "target_executions": 0,
+  "formal_compatibility": "UNKNOWN"
+}
