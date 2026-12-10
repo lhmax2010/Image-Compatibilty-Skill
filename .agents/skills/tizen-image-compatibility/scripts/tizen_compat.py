@@ -311,7 +311,7 @@ def main(argv: list[str] | None = None) -> int:
             from compat.observations import partition,persist as persist_observations
             if roots and not args.baseline_manifest:
                 from compat.analysis_pipeline import run_codegen_phase,priority_paths
-                run_codegen_phase((a,b),roots,tools,args.mode,priorities=priority_paths(findings+partition(new_observations,a,b)[0]))
+                run_codegen_phase((a,b),roots,tools,args.mode,priorities=priority_paths(findings+partition(new_observations,a,b)[0]),repository=repo)
                 checkpoint_manifests=save_manifests(output,a,b,artifacts=tools.artifact_integrity)
             from compat.codegen import compare_codegen
             function_observations,function_findings=compare_codegen(a,b,config,output,repo)

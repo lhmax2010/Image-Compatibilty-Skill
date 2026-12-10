@@ -9,7 +9,7 @@ from .core import InputError
 
 LAYERS=('risk_precision','extraction_metadata','structure','symtab','relocations','relocation_totals','runtime_symbol_observations','object_formats',
         'unknown_requirement_population','analysis_phases','observations_by_reason','image_default_refinement','plan_exchange','arm_attributes','additional_analysis','image_build_evidence','functions','rootfs_content','loader_profile','build_evidence','verification_plans')
-KEYS=set(('status baseline candidate counts observed by_type by_class by_format by_status by_reason status_counts '
+KEYS=set(('pair_scheduling same_content compared partial_compared deferred unpaired deferred_by_reason SAME_CONTENT status baseline candidate counts observed by_type by_class by_format by_status by_reason status_counts '
     'objects symbols total containers observed_definitions gcc_lto_elf_objects relr_encoded_entries relr_decoded_relocations '
     'wall_seconds worker_seconds process_peak_rss_bytes unique_contents files bytes matched unmatched '
     'D A P F A_over_D P_over_P_plus_F P_over_D '

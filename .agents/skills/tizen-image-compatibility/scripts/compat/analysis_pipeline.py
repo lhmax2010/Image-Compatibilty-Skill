@@ -10,44 +10,88 @@ def priority_paths(findings):
     return {row[key] for row in findings for key in ('component','consumer_path','provider_path') if isinstance(row.get(key),str)}
 
 
-def run_codegen_phase(manifests,roots,tools,mode,*,priorities=()):
-    from .codegen import collect_functions,matched_debug
+def run_codegen_phase(manifests,roots,tools,mode,*,priorities=(),repository=None):
+    """Pair before scheduling; byte identity is never a Runtime verdict.
+
+    Both members of a changed pair precede the next ordinary pair. All workers
+    still share the one original phase deadline, RSS limit and decoder limits.
+    """
+    from collections import Counter
+    import threading
+    from .codegen import collect_functions,matched_debug,llvm_tool
+    from .resources import paired_objects
     from .analysis_detail import checkpoint,finish_image
     if mode=='quick' or not tools.config['codegen']['enabled']:return
-    with phase(tools,'PHASE2_CODEGEN'):
-        for index,side in ((1,'candidate'),(0,'baseline')):
-            manifest=manifests[index];image=roots[index];start=checkpoint(tools);memo={}
-            ordered=sorted(manifest['elf_objects'],key=lambda o:(o['path'] not in priorities,o.get('size') or 0,o['path']))
-            groups={}
-            for obj in ordered:groups.setdefault(obj.get('sha256') or obj['path'],[]).append(obj)
-            jobs=list(groups.values())
-            def collect_group(group):
-                obj=group[0]
-                if remaining(tools,'codegen')<=0:
-                    value={'status':'NOT_EXECUTED' if side=='baseline' else 'PARTIAL',
-                        'reason_codes':['BASELINE_CODEGEN_DEFERRED' if side=='baseline' else 'ANALYSIS_STAGE_TIMEOUT'],'counts':{}}
-                elif getattr(image,'format',None)=='rpm-collection':
-                    collect_payload_function(obj,manifest,image,tools,mode);value=obj['functions']
+    pairs=list(paired_objects(*manifests,repository));memo={};locks={};guard=threading.Lock()
+    starts=[checkpoint(tools) for _ in manifests]
+    def skipped(code,status='NOT_EXECUTED'):
+        return {'status':status,'reason_codes':[code],'counts':{}}
+    jobs=[]
+    for component,left,right in pairs:
+        if left is not None and right is not None and left.get('sha256') and left['sha256']==right.get('sha256'):
+            for obj in (left,right):
+                obj['functions']=skipped('BYTE_IDENTICAL_CODEGEN_SKIPPED','SAME_CONTENT')|{'source_sha256':obj['sha256'],
+                    'scope':'IDENTICAL_OBJECT_BYTES_ONLY_NOT_RUNTIME_OR_FUNCTION_INVENTORY'}
+        elif left is not None and right is not None:
+            jobs.append((component,left,right))
+        else:
+            (left if left is not None else right)['functions']=skipped('CODEGEN_OBJECT_UNPAIRED')
+    jobs.sort(key=lambda p:(not any(o['path'] in priorities for o in p[1:]),
+                            sum(o.get('size') or 0 for o in p[1:]),p[0]))
+    def decode(index,obj):
+        side=('baseline','candidate')[index];image=roots[index];manifest=manifests[index]
+        # Memoize content only within one image; pin logical input before reuse.
+        key=index,obj.get('rpm_archive_id'),obj.get('sha256') or obj['path']
+        with guard:lock=locks.setdefault(key,threading.Lock())
+        with lock:
+            if key in memo and getattr(image,'format',None)!='rpm-collection':
+                path=image.resolve(obj['path'])
+                if path is None or not path.is_file():obj['functions']=skipped('CODEGEN_INPUT_UNAVAILABLE','PARTIAL');return
+                if obj.get('sha256') and hash_file(path)!=obj['sha256']:
+                    obj['functions']=skipped('CODEGEN_INPUT_CHANGED','PARTIAL');return
+                obj['functions']=dict(memo[key]);return
+            if remaining(tools,'codegen')<=0:
+                obj['functions']=skipped('ANALYSIS_STAGE_TIMEOUT');return
+            if getattr(image,'format',None)=='rpm-collection':
+                collect_payload_function(obj,manifest,image,tools,mode)
+            else:
+                path=image.resolve(obj['path'])
+                if path is None or not path.is_file():obj['functions']=skipped('CODEGEN_INPUT_UNAVAILABLE','PARTIAL')
+                elif obj.get('sha256') and hash_file(path)!=obj['sha256']:
+                    obj['functions']=skipped('CODEGEN_INPUT_CHANGED','PARTIAL')
                 else:
-                    path=image.resolve(obj['path'])
-                    if path is None or not path.is_file():
-                        value={'status':'PARTIAL','reason_codes':['CODEGEN_INPUT_UNAVAILABLE'],'counts':{}}
-                    elif obj.get('sha256') and hash_file(path)!=obj['sha256']:
-                        value={'status':'PARTIAL','reason_codes':['CODEGEN_INPUT_CHANGED'],'counts':{}}
-                    else:
-                        debug=matched_debug(obj,image,tools,side) if hasattr(image,'root') else None
-                        value=collect_functions(path,obj,tools,debug=debug)
-                for member in group:member['functions']=dict(value)
-            workers=tools.config['codegen']['workers'] or tools.config['analysis']['workers']
-            with ThreadPoolExecutor(max_workers=workers) as pool:
-                # A barrier ensures all finding/plan targets precede ordinary inventory.
-                for wanted in (True,False):
-                    batch=(g for g in jobs if (g[0]['path'] in priorities)==wanted)
-                    for _ in pool.map(collect_group,batch):pass
-            # Append phase-two measurements instead of replacing cheap-stage evidence.
+                    debug=matched_debug(obj,image,tools,side) if hasattr(image,'root') else None
+                    obj['functions']=collect_functions(path,obj,tools,debug=debug)
+            memo[key]=dict(obj['functions'])
+    def collect_pair(job):
+        for index,obj in enumerate(job[1:]):decode(index,obj)
+    with phase(tools,'PHASE2_CODEGEN'):
+        tool=llvm_tool(tools)
+        for manifest in manifests:manifest['analysis_codegen_tool']=dict(tool)
+        workers=tools.config['codegen']['workers'] or tools.config['analysis']['workers']
+        with ThreadPoolExecutor(max_workers=workers) as pool:
+            # A barrier retains risk priority even with bounded concurrent pairs.
+            for wanted in (True,False):
+                batch=(p for p in jobs if any(o['path'] in priorities for o in p[1:])==wanted)
+                for _ in pool.map(collect_pair,batch):pass
+        counts=Counter();reasons=Counter()
+        for _,left,right in pairs:
+            if left is None or right is None:counts['unpaired']+=1;continue
+            values=[o.get('functions',{}) for o in (left,right)]
+            if all(v.get('status')=='SAME_CONTENT' for v in values):counts['same_content']+=1
+            elif all(v.get('detail_file') for v in values):
+                counts['compared']+=1
+                if any(v.get('status')!='COMPLETE' for v in values):counts['partial_compared']+=1
+            else:
+                counts['deferred']+=1
+                reasons.update({r for v in values for r in v.get('reason_codes',[])})
+        projection={key:counts[key] for key in ('same_content','compared','partial_compared','deferred','unpaired')}
+        projection['deferred_by_reason']=dict(sorted(reasons.items()))
+        for index,side in enumerate(('baseline','candidate')):
+            manifests[index]['codegen_pair_counts']=dict(projection)
             previous=getattr(tools,'image_measurements',{}).get(side,{})
-            finish_image(tools,side,start)
-            tools.image_measurements[side]=previous|getattr(tools,'image_measurements',{}).get(side,{})
+            finish_image(tools,side,starts[index])
+            tools.image_measurements[side]=previous|tools.image_measurements.get(side,{})
 
 
 def collect_payload_function(obj,manifest,image,tools,mode):

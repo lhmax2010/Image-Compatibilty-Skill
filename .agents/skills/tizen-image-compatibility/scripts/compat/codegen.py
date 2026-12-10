@@ -435,6 +435,7 @@ def compare_codegen(a,b,config,output,repository=None):
         summary[side]={'instruction_observations':dict(extensions)|{'instruction_classes':dict(instruction_classes),'clone_tags':dict(clone_tags)},'by_status':dict(states),'counts':dict(counts)|{'by_source':dict(sources)},
                        'by_reason':dict(reasons),'synthetic_fixture_objects':fixtures,'observed_features':dict(features)}
     summary['isa_candidates']=len(findings)
+    summary['pair_scheduling']=b.get('codegen_pair_counts',a.get('codegen_pair_counts',{}))
     summary['tool']=next((m['analysis_codegen_tool'] for m in (b,a) if m.get('analysis_codegen_tool')),
         next((obj['functions']['tool'] for m in (b,a) for obj in m.get('elf_objects',[])
               if obj.get('functions',{}).get('tool')),{'status':'NOT_EXECUTED'}))
@@ -458,7 +459,7 @@ def compare_codegen(a,b,config,output,repository=None):
         'A_over_D':attempted/defined if defined else None,'P_over_P_plus_F':None,
         'P_over_D':0 if defined else None,
         'observed_definitions':measured,'unmeasured_objects':sum(type(row.get('counts',{}).get('functions')) is not int for row in observed),
-        'status':'NOT_APPLICABLE' if not observed else 'PARTIAL' if known else 'NOT_EXECUTED',
+        'status':'NOT_APPLICABLE' if not observed else 'PARTIAL' if known or attempted else 'NOT_EXECUTED',
         'interpretation':'D is observed inventory definitions, null if an inventory is absent. A is exact one-to-one static matching. No runtime function contract is verified.'}
     return summary,findings
 
