@@ -898,3 +898,13 @@ Publication is authorized only after G1-G5 and disclosure checks pass, by normal
 fast-forward main push with no branches, PRs, tags, Releases, Actions or API.
 
 The owner additionally authorizes documentation-only synchronization of the Skill version title, HQ README template and packaged User Guide, limited to version and the six release scope/limitation topics. Functional scripts, tests and revision 8 kits remain frozen. Next-stage local development begins only after the release outcome is recorded and is not pushed.
+
+## Overnight local development baseline and original-layer regression
+
+Rebased seven development commits onto the published 1.9.0 seal, dropping two
+already-ported device commits; device implementations remain byte-identical.
+The first source run had 914 tests, one documentation-family assertion failure,
+15 skips and no errors. The stale family marker is corrected locally.
+The independently reproduced 216 missing structure UNKNOWNs are deadline-gated,
+not resolved. Keep the shared budgets and the fresh zero-loss gate; further
+validation must distinguish a proved fix from a timing-dependent replay.

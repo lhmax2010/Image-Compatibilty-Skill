@@ -1,0 +1,52 @@
+{
+  "status": "REPRODUCED",
+  "missing_findings": 216,
+  "by_reason": {
+    "RELRO_REDUCED": 211,
+    "RELRO_REMOVED": 4,
+    "TLS_MODEL_CHANGED": 1
+  },
+  "status_counts": {
+    "UNKNOWN": 216
+  },
+  "same_source_bytes": true,
+  "structure_transitions": {
+    "COMPLETE|COMPLETE|COMPLETE|PARTIAL": 216
+  },
+  "new_missing_structure_reasons": {
+    "ANALYSIS_STAGE_TIMEOUT": 216
+  },
+  "old_phase": {
+    "PHASE1_CHEAP": {
+      "wall_seconds": 1327.561294,
+      "budget_seconds": 1200,
+      "process_rss_bytes_at_end": 1909751808,
+      "process_rss_bytes_at_start": 49582080,
+      "remaining_seconds": 0
+    },
+    "PHASE2_CODEGEN": {
+      "wall_seconds": 1800.085619,
+      "budget_seconds": 1800,
+      "process_rss_bytes_at_end": 2319966208,
+      "process_rss_bytes_at_start": 2245513216,
+      "remaining_seconds": 0
+    }
+  },
+  "new_phase": {
+    "PHASE1_CHEAP": {
+      "wall_seconds": 1286.254522,
+      "budget_seconds": 1200,
+      "process_rss_bytes_at_end": 1898094592,
+      "process_rss_bytes_at_start": 49963008,
+      "remaining_seconds": 0
+    },
+    "PHASE2_CODEGEN": {
+      "wall_seconds": 1800.202794,
+      "budget_seconds": 1800,
+      "process_rss_bytes_at_end": 2322071552,
+      "process_rss_bytes_at_start": 2233757696,
+      "remaining_seconds": 0
+    }
+  },
+  "resolved_or_compatible": false
+}
