@@ -54,7 +54,8 @@ class ManglingTests(Environment):
         labels = {'_ZN4demo3BoxC1IiLi0EEEOT_':'demo::Box::Box<int, 0>(int&&)',
                   '_Zcandidate':'demo::Box::Box<int, 0>(int&&)'}
         self.assertEqual(self.run_match('_Zcandidate',labels)['mangling_change']['match'],'exact')
-        with patch.object(self.tools,'path',return_value=None):
+        # Absence covers standard absolute discovery too, independently of the host.
+        with patch.object(self.tools,'path',return_value=None),patch('compat.review_priority._demangler_discovery_paths',return_value=[]):
             row=self.run_match('_Zcandidate')
         self.assertEqual(row['review']['priority_tier'],3)
         self.assertNotIn('mangling_change',row)
