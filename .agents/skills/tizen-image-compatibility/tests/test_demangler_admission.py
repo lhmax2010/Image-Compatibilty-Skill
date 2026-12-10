@@ -18,7 +18,7 @@ class ToolAdmissionTests(Environment):
         calls=[]
         def run(argv,**kw):
             calls.append(argv[0]);return dict(returncode=0,stdout=(versions or {}).get(argv[0],'LLVM version 22.0.0'))
-        with patch.object(self.tools,'path',side_effect=lambda key:paths.get(key)),patch.object(self.tools,'run',side_effect=run),patch('platform.machine',return_value='x86_64'),patch('compat.review_priority.os.get_exec_path',return_value=[str(self.base)]):
+        with patch.object(self.tools,'path',side_effect=lambda key:paths.get(key)),patch.object(self.tools,'run',side_effect=run),patch('platform.machine',return_value='x86_64'),patch('compat.review_priority.os.get_exec_path',return_value=[str(self.base)]),patch('glob.glob',return_value=[]):
             selected=select_demangler(self.tools)
         return selected,calls
 

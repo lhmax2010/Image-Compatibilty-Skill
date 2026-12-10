@@ -21,19 +21,22 @@ class DemanglerTests(Environment):
         super().setUp()
         admission=patch('compat.review_priority._host_demangler_elf',return_value=True)
         admission.start();self.addCleanup(admission.stop)
+        directories=patch('glob.glob',return_value=[])
+        directories.start();self.addCleanup(directories.stop)
         # Primary-only fixtures must not acquire a decoder from the host PATH.
         # Per-name fallback itself has separate explicit two-tool fixtures.
         self.config['tools']['demangler_fallback']=False
 
     def fake(self, name, llvm, decode_old=True):
         path = self.base/name
+        version='16.0.0' if name.endswith('-16') else '22.0.0'
         labels = {OLD:'demo::Box::Box<int, 0>(int&&)'} if decode_old else {}
         if llvm:
             labels[NEW] = labels[OLD]
         path.write_text('#!/usr/bin/python3\n' +
                         'import sys\n' +
                         'labels = '+repr(labels)+'\n' +
-                        'if "--version" in sys.argv:\n    print("LLVM version 22.0.0")\n'
+                        'if "--version" in sys.argv:\n    print('+repr('LLVM version '+version)+')\n'
                         'else:\n    for line in sys.stdin:\n        name = line.rstrip("\\n")\n        print(labels.get(name,name))\n')
         path.chmod(0o755)
         return str(path)
@@ -92,7 +95,7 @@ class DemanglerTests(Environment):
         config['tools']={}
         tools=Tools(self.base/'report',config)
         gnu=self.fake('c++filt',False)
-        older=self.fake('llvm-cxxfilt-9',True)
+        older=self.fake('llvm-cxxfilt-16',True)
         newer=self.fake('llvm-cxxfilt-22',True)
         with patch.dict(os.environ,{'PATH':str(self.base)}):
             self.assertEqual(select_demangler(tools),newer)
@@ -105,7 +108,7 @@ class DemanglerTests(Environment):
             config['tools']['demangler']=False
             self.assertIsNone(select_demangler(tools))
             config['tools']={}
-            for name in ('llvm-cxxfilt','llvm-cxxfilt-9','llvm-cxxfilt-22'):
+            for name in ('llvm-cxxfilt','llvm-cxxfilt-16','llvm-cxxfilt-22'):
                 (self.base/name).unlink()
             self.assertEqual(select_demangler(tools),gnu)
 

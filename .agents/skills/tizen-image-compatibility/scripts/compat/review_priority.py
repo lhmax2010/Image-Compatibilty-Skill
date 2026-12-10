@@ -37,29 +37,40 @@ def checked_demangler(tools,path):
     except OSError:return {'status':'NOT_EXECUTED','reason_codes':['DEMANGLER_UNREADABLE']}
 
 
+def _demangler_discovery_paths(tools):
+    import glob
+    versions=set()
+    for directory in os.get_exec_path():
+        try:
+            versions.update(p.name for p in Path(directory or '.').glob('llvm-cxxfilt-*')
+                            if re.fullmatch(r'llvm-cxxfilt-[0-9]+',p.name))
+        except OSError:continue
+    return [tools.path(n) for n in sorted(versions,key=lambda n:int(n.rsplit('-',1)[1]),reverse=True)]+sorted(glob.glob('/usr/lib/llvm-*/bin/llvm-cxxfilt'))
+
+
 def select_demangler(tools):
     if tools is None:return None
-    config=tools.config['tools'];explicit=next((k for k in ('demangler','c++filt') if k in config),None)
-    candidates=[]
-    if explicit:candidates=[(tools.path(explicit),'EXPLICIT')]
-    else:
-        candidates=[(tools.path('llvm-cxxfilt'),'DEFAULT')];versions=set()
-        for directory in os.get_exec_path():
-            try:
-                versions.update(p.name for p in Path(directory or '.').glob('llvm-cxxfilt-*')
-                                if re.fullmatch(r'llvm-cxxfilt-[0-9]+',p.name))
-            except OSError:continue
-        candidates.extend((tools.path(name),'DISCOVERED') for name in
-                          sorted(versions,key=lambda n:int(n.rsplit('-',1)[1]),reverse=True))
-        candidates.append((tools.path('c++filt'),'DISCOVERED'))
-    rejected=Counter();seen=set();result=dict(status='NOT_EXECUTED',source='EXPLICIT' if explicit else 'DEFAULT')
-    for path,source in candidates:
-        key=str(Path(path).resolve()) if path else None
-        if key in seen:continue
-        seen.add(key);current=checked_demangler(tools,path)
-        if current['status']=='COMPLETE':result=current|{'source':source};break
-        rejected.update(current['reason_codes']);result=current|{'source':source}
-    result['rejected_candidates_by_reason']=dict(sorted(rejected.items()))
+    config=tools.config['tools'];explicit=next((k for k in ('demangler','llvm-cxxfilt','c++filt') if k in config),None)
+    first=tools.path(explicit or 'llvm-cxxfilt');result=checked_demangler(tools,first)
+    source='EXPLICIT' if explicit else 'DEFAULT';rejected=Counter()
+    if result['status']!='COMPLETE':
+        rejected.update(result['reason_codes'])
+        if not explicit:
+            seen={str(Path(first).resolve()) if first else None};valid=[]
+            for candidate in _demangler_discovery_paths(tools):
+                key=str(Path(candidate).resolve()) if candidate else None
+                if key in seen:continue
+                seen.add(key);checked=checked_demangler(tools,candidate)
+                if checked['status']=='COMPLETE':
+                    match=re.search(r'LLVM version (\d+(?:\.\d+)*)',checked['version'])
+                    if match:valid.append((tuple(map(int,match[1].split('.'))),candidate,checked))
+                    else:rejected['DEMANGLER_VERSION_UNVERIFIED']+=1
+                else:rejected.update(checked['reason_codes'])
+            if valid:result=max(valid,key=lambda v:(v[0],v[1]))[2];source='DISCOVERED'
+            else:
+                result=checked_demangler(tools,tools.path('c++filt'));source='DISCOVERED'
+                if result['status']!='COMPLETE':rejected.update(result['reason_codes'])
+    result=result|{'source':source,'rejected_candidates_by_reason':dict(sorted(rejected.items()))}
     tools.demangler_selection=result
     return result.get('path')
 
