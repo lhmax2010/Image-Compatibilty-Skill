@@ -1,0 +1,52 @@
+{
+  "scope": "FULL_SAVED_A2_INPUT_PAIR",
+  "target_executions": 0,
+  "sides": {
+    "baseline": {
+      "installed_packages": 1248,
+      "ownership_inventory_complete": true,
+      "manifest_sha256": "37cb6980841b7cc09dcf1577c4fc2c2d3871c7dec1a9cab7aaf84dba2db223b9",
+      "objects": {
+        "assigned": 2983,
+        "unassigned": 49,
+        "conflict": 9
+      },
+      "object_unassigned_by_reason": {
+        "NO_RECORDED_OWNER": 49,
+        "MULTIPLE_RECORDED_OWNERS": 9
+      },
+      "findings": {
+        "assigned": 115385,
+        "unassigned": 1098,
+        "conflict": 179
+      },
+      "finding_unassigned_by_reason": {
+        "NO_RECORDED_OWNER": 1098,
+        "MULTIPLE_RECORDED_OWNERS": 179
+      }
+    },
+    "candidate": {
+      "installed_packages": 1248,
+      "ownership_inventory_complete": true,
+      "manifest_sha256": "c43a2dcf28d75aa2ee47bf87c07e2ead30e98eea5b58165ac1150c6908516095",
+      "objects": {
+        "assigned": 2983,
+        "unassigned": 49,
+        "conflict": 9
+      },
+      "object_unassigned_by_reason": {
+        "NO_RECORDED_OWNER": 49,
+        "MULTIPLE_RECORDED_OWNERS": 9
+      },
+      "findings": {
+        "assigned": 114871,
+        "unassigned": 1612,
+        "conflict": 179
+      },
+      "finding_unassigned_by_reason": {
+        "NO_RECORDED_OWNER": 1612,
+        "MULTIPLE_RECORDED_OWNERS": 179
+      }
+    }
+  }
+}
