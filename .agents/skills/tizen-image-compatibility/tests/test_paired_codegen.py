@@ -8,6 +8,14 @@ from test_framework import Environment
 
 
 class PairedDecodingTests(Environment):
+    def test_priority_uses_risk_not_every_ordinary_inventory_finding(self):
+        from compat.analysis_pipeline import priority_paths
+        priorities=priority_paths([dict(component='/ordinary',status='COMPATIBLE',severity='HIGH'),
+            dict(component='/risk',status='INCOMPATIBLE',severity='HIGH'),
+            dict(component='/uncertain',status='UNKNOWN',severity='MEDIUM')])
+        self.assertNotIn('/ordinary',priorities)
+        self.assertLess(priorities['/risk'],priorities['/uncertain'])
+
     def fixture(self, same=False):
         roots=[];manifests=[]
         for index in range(2):

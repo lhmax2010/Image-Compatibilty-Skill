@@ -7,7 +7,17 @@ from .core import hash_file
 
 
 def priority_paths(findings):
-    return {row[key] for row in findings for key in ('component','consumer_path','provider_path') if isinstance(row.get(key),str)}
+    # Do not let ordinary matched/identical inventory drown out actual risks.
+    result={}
+    for row in findings:
+        status=row.get('status');severity=row.get('severity')
+        if status=='INCOMPATIBLE':score=0 if severity=='HIGH' else 1
+        elif status=='UNKNOWN' and severity in ('HIGH','MEDIUM'):score=2 if severity=='HIGH' else 3
+        elif row.get('review'):score=4
+        else:continue
+        for key in ('component','consumer_path','provider_path'):
+            if isinstance(row.get(key),str):result[row[key]]=min(result.get(row[key],score),score)
+    return result
 
 
 def run_codegen_phase(manifests,roots,tools,mode,*,priorities=(),repository=None):
@@ -36,7 +46,9 @@ def run_codegen_phase(manifests,roots,tools,mode,*,priorities=(),repository=None
             jobs.append((component,left,right))
         else:
             (left if left is not None else right)['functions']=skipped('CODEGEN_OBJECT_UNPAIRED')
-    jobs.sort(key=lambda p:(not any(o['path'] in priorities for o in p[1:]),
+    def rank(obj):
+        return priorities.get(obj['path'],5) if isinstance(priorities,dict) else 0 if obj['path'] in priorities else 5
+    jobs.sort(key=lambda p:(min(rank(o) for o in p[1:]),
                             sum(o.get('size') or 0 for o in p[1:]),p[0]))
     def decode(index,obj):
         side=('baseline','candidate')[index];image=roots[index];manifest=manifests[index]
