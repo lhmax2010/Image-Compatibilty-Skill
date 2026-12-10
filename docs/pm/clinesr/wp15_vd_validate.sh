@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Native later-candidate wrapper: matching engine required for R16 metadata loss and both scoped comparisons.
+# Revision 8: native trusted extraction with exact VDFS count-basis and folder-rule projection.
 # All outputs are confined by the shipped validator.
 set -euo pipefail
 tool=''

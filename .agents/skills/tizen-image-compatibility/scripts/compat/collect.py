@@ -106,6 +106,8 @@ def collect(image: Image, name: str, label: str, mode: str, tools: Tools,
     if getattr(image, 'extraction_manifest', None):
         m['image']['extraction_manifest'] = label + '-extraction-manifest.json'
         prepared=json.loads(image.extraction_manifest.read_text())
+        from .trusted_extractor import listing_rollup
+        m['image']['extraction_listing_counts']=listing_rollup(prepared)
         if prepared.get('layout_provenance'):m['image']['layout_provenance']=prepared['layout_provenance']
         if prepared.get('metadata_loss'):m['image']['extraction_metadata_loss']=prepared['metadata_loss']
         m['image']['extraction_status_counts']=dict(Counter(p.get('status','UNKNOWN') for p in prepared.get('partitions',[])))

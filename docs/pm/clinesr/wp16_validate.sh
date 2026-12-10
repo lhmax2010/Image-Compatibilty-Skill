@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Revision 7: rc6 published-baseline seal, prioritized samples and count-only scopes.
+# Revision 8: rc7 count-only scopes include matched VDFS count basis and folder rules.
 # Image-default refinement is cancelled for this release; no UNKNOWN is upgraded.
 # Read an existing small summary; no image access, collection or target execution.
 set -euo pipefail

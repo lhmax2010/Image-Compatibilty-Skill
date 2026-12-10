@@ -150,8 +150,9 @@ def readable_copy(root,byte_limit,file_limit):
 
 
 def inventory(root,byte_limit,file_limit,*,metadata=False,original_modes=None):
-    total=count=regular=0;rows={};links={};inode_modes={};privileged=[];errors=[]
-    if not root.exists():return {'files':0,'regular_files':0,'bytes':0,'metadata':{},'entry_errors':[]}
+    total=count=regular=symlinks=0;directories=1;rows={};links={};other_inodes=set();inode_modes={};privileged=[];errors=[]
+    if not root.exists():return {'files':0,'regular_files':0,'bytes':0,'directories':0,
+        'non_directory_paths':0,'non_directory_unique_inodes':0,'metadata':{},'entry_errors':[]}
     if root.is_symlink() or not root.is_dir():raise PreparationError('EXTRACTOR_OUTPUT_UNSAFE','Invalid extracted root')
     def walk_error(exc):errors.append({'path':'/'+Path(exc.filename).relative_to(root).as_posix(),'reason_code':'EXTRACTOR_ENTRY_UNREADABLE','operation':'inventory'})
     for directory,dirs,files in os.walk(root,followlinks=False,onerror=walk_error):
@@ -164,8 +165,9 @@ def inventory(root,byte_limit,file_limit,*,metadata=False,original_modes=None):
                 regular+=1
                 total+=info.st_size;links.setdefault((info.st_dev,info.st_ino),[0,info.st_nlink])[0]+=1
                 kind='file'
-            elif stat.S_ISDIR(info.st_mode):kind='directory'
-            elif stat.S_ISLNK(info.st_mode):kind='symlink'
+            elif stat.S_ISDIR(info.st_mode):kind='directory';directories+=1
+            elif stat.S_ISLNK(info.st_mode):
+                kind='symlink';symlinks+=1;other_inodes.add((info.st_dev,info.st_ino))
             else:raise PreparationError('EXTRACTOR_SPECIAL_FILE','Physical special files are not admitted')
             if total>byte_limit or count>file_limit:raise PreparationError('EXTRACT_LIMIT_EXCEEDED','Extracted content exceeds byte or entry limit')
             if metadata:
@@ -178,7 +180,9 @@ def inventory(root,byte_limit,file_limit,*,metadata=False,original_modes=None):
     if metadata and any(n!=expected for n,expected in links.values()):
         raise PreparationError('EXTRACTOR_HARDLINK_ESCAPE','Output hardlinks are not confined to the extracted tree')
     for path,mode in privileged:os.chmod(path,mode,follow_symlinks=False)
-    return {'files':count,'regular_files':regular,'bytes':total,'metadata':rows,'entry_errors':errors}
+    return {'files':count,'regular_files':regular,'bytes':total,'directories':directories,
+            'non_directory_paths':regular+symlinks,'non_directory_unique_inodes':len(links)+len(other_inodes),
+            'metadata':rows,'entry_errors':errors}
 
 
 def stderr_preview(text,work):
@@ -241,19 +245,36 @@ def working_copy(source,destination):
     return {'method':method,'bytes':destination.stat().st_size,'sha256':hash_file(destination),'deleted':False}
 
 
-def listing_counts(text,parser):
+def listing_counts(text,parser,*,details=False):
+    """Parse exact counters; preserve the historical two-value return by default."""
+    extra={}
     if parser=='json':
         value=json.loads(text);counts=(value['files'],value['bytes'])
     elif parser=='vdfs-info':
         def number(pattern,optional=False):
-            values={int(n) for n in re.findall(pattern,text,re.I|re.M)}
+            values=re.findall(pattern,text,re.I|re.M)
             if not values and optional:return None
-            if len(values)!=1:raise ValueError('Listing lacks an unambiguous complete count')
-            return values.pop()
-        # The vdfs-info counter contract is regular directory entries and their
-        # logical file bytes, counting hardlinked paths, excluding dirs/symlinks.
-        counts=(number(r'^\s*(?:regular files|files|file count|total files)\s*[:=]\s*(\d+)\s*$'),
-                number(r'^\s*(?:total regular file bytes|uncompressed bytes|file bytes|total file bytes)\s*[:=]\s*(\d+)\s*$',optional=True))
+            if len(values)!=1:raise ValueError('Listing lacks a single complete count')
+            return int(values[0])
+        legacy=r'^\s*(?:regular files|files|file count|total files)\s*[:=]\s*(\d+)\s*$'
+        vendor=bool(re.search(r'^\s*-\s*(?:files cnt|folders cnt|img inode cnt)\b',text,re.M))
+        if vendor:
+            def vendor_number(label,optional=False):
+                escaped=re.escape(label)
+                occurrences=re.findall(r'^\s*-\s*'+escaped+r'\b[^\n]*$',text,re.M)
+                values=re.findall(r'^\s*-\s*'+escaped+r'\s*:\s*(\d+)\s*$',text,re.M)
+                if not occurrences and optional:return None
+                if len(occurrences)!=1 or len(values)!=1:
+                    raise ValueError('Volume summary lacks a single complete count')
+                return int(values[0])
+            if re.search(legacy,text,re.I|re.M):raise ValueError('Mixed listing count contracts')
+            counts=(vendor_number('files cnt'),None)
+            extra={'folders':vendor_number('folders cnt'),'image_inodes':vendor_number('img inode cnt',True),
+                   'count_basis':'UNDETERMINED','listing_format':'VDFS_VOLUME_SUMMARY'}
+        else:
+            # Legacy counters have the established regular-path/logical-byte
+            # contract. A volume summary determines its basis from actual nodes.
+            counts=(number(legacy),number(r'^\s*(?:total regular file bytes|uncompressed bytes|file bytes|total file bytes)\s*[:=]\s*(\d+)\s*$',optional=True))
     else:
         rows=[line for line in text.splitlines() if line.strip()]
         sizes=[]
@@ -263,7 +284,48 @@ def listing_counts(text,parser):
             sizes.append(int(match[1]) if line.startswith('-') else 0)
         counts=(len(rows),sum(sizes))
     if any((n is None and not (parser=='vdfs-info' and i==1)) or (n is not None and (type(n) is not int or n<0)) for i,n in enumerate(counts)):raise ValueError('Invalid listing counters')
+    if details:return {'files':counts[0],'bytes':counts[1],
+        'bytes_status':'MEASURED' if counts[1] is not None else 'NOT_PROVIDED',**extra}
     return counts
+
+
+def match_vdfs_listing(tree,listing):
+    """No inferred inode/byte totals: require exact observed paths and folders."""
+    observed={'REGULAR_PATHS':tree['regular_files'],
+              'NON_DIRECTORY_PATHS':tree['non_directory_paths'],
+              'NON_DIRECTORY_UNIQUE_INODES':tree['non_directory_unique_inodes']}
+    vendor=listing.get('listing_format')=='VDFS_VOLUME_SUMMARY'
+    basis=next((key for key,value in observed.items() if value==listing['files']),None) if vendor else (
+        'REGULAR_PATHS' if tree['regular_files']==listing['files'] else None)
+    rule='NOT_PROVIDED'
+    if vendor:
+        # directories includes the extracted root. Prefer exact equality before
+        # the one explicit root-exclusion allowance; never use img inode cnt.
+        rule='ROOT_INCLUDED' if listing['folders']==tree['directories'] else (
+            'ROOT_EXCLUDED' if listing['folders']==tree['directories']-1 else None)
+    matched=bool(basis and rule and tree['complete'] and (
+        listing['bytes'] is None or tree['bytes']==listing['bytes']))
+    listing.update(inventory_match=matched,count_basis_matched=basis if matched else None,
+                   folder_count_rule=rule if matched else None,observed_counts=observed,
+                   observed_directories=tree['directories'],observed_regular_files=tree['regular_files'],
+                   observed_bytes=tree['bytes'])
+    return matched
+
+
+def listing_rollup(prepared):
+    """Count-only preparation receipts for the small summary and operator kit."""
+    extractors=[p.get('extractor') for p in prepared.get('partitions',[]) if isinstance(p,dict)]
+    if not extractors:extractors=[prepared.get('extractor')]
+    listings=[e['listing'] for e in extractors if isinstance(e,dict) and isinstance(e.get('listing'),dict)]
+    if not listings:return {'status':'NOT_PROVIDED'}
+    def counts(key,allowed,matched=False):
+        return dict(sorted(Counter(row[key] for row in listings if isinstance(row.get(key),str)
+            and row[key] in allowed and (not matched or row.get('inventory_match') is True)).items()))
+    return {'status':'OBSERVABLE','listing_records':len(listings),
+        'by_status':counts('status',{'COMPLETE','UNKNOWN','UNAVAILABLE'}),
+        'count_basis_matched':counts('count_basis_matched',{'REGULAR_PATHS','NON_DIRECTORY_PATHS','NON_DIRECTORY_UNIQUE_INODES'},True),
+        'folder_count_rule':counts('folder_count_rule',{'ROOT_INCLUDED','ROOT_EXCLUDED','NOT_PROVIDED'},True),
+        'bytes_status':counts('bytes_status',{'MEASURED','NOT_PROVIDED'})}
 
 
 def vdfs_errors(stdout,stderr):
@@ -373,10 +435,12 @@ def extract(source,kind,work,tools,*,record=None):
                                    'Listing capture failed or did not clean up')
         try:
             if result['returncode'] or result['error']:raise ValueError('Listing failed')
-            count,size=listing_counts(result['stdout'],listing.get('parser','json'))
-            info['listing'].update(status='COMPLETE',files=count,bytes=size,
-                count_basis='REGULAR_FILES' if kind=='vdfs' else 'ENTRIES',bytes_status='MEASURED' if size is not None else 'NOT_PROVIDED')
-            if count>tools.config['analysis']['max_extract_files'] or (size is not None and size>tools.config['analysis']['max_extract_bytes']):
+            counters=listing_counts(result['stdout'],listing.get('parser','json'),details=True)
+            count,size=counters['files'],counters['bytes']
+            info['listing'].update({'status':'COMPLETE','count_basis':'REGULAR_FILES' if kind=='vdfs' else 'ENTRIES',**counters})
+            if (count>tools.config['analysis']['max_extract_files']
+                    or counters.get('folders',0)>tools.config['analysis']['max_extract_files']+1
+                    or (size is not None and size>tools.config['analysis']['max_extract_bytes'])):
                 raise PreparationError('EXTRACT_LIMIT_EXCEEDED','Listing exceeds extraction limits')
         except PreparationError:
             raise
@@ -408,15 +472,14 @@ def extract(source,kind,work,tools,*,record=None):
             or (result['returncode'] and not loss)):
         raise PreparationError('TRUSTED_EXTRACTION_FAILED','Extractor or namespace cleanup failed; see evidence')
     if loss and info['listing']['status']!='COMPLETE':
-        raise PreparationError('EXTRACTOR_LISTING_UNVERIFIED','Metadata-loss admission requires a complete regular-file listing')
+        raise PreparationError('EXTRACTOR_LISTING_UNVERIFIED','Metadata-loss admission requires a complete matched listing')
     modes,access_errors=readable_copy(work/'rootfs',tools.config['analysis']['max_extract_bytes'],tools.config['analysis']['max_extract_files'])
     tree=inventory(work/'rootfs',tools.config['analysis']['max_extract_bytes'],tools.config['analysis']['max_extract_files'],metadata=True,original_modes=modes)
     tree['entry_errors']=access_errors+tree['entry_errors'];tree['complete']=not tree['entry_errors']
     if not tree['files']:raise PreparationError('ROOTFS_EMPTY','Trusted extractor returned no files')
     if kind=='vdfs' and info['listing']['status']=='COMPLETE':
-        matched=(tree['regular_files']==info['listing']['files'] and (info['listing']['bytes'] is None or tree['bytes']==info['listing']['bytes']) and tree['complete'])
-        info['listing'].update(inventory_match=matched,observed_regular_files=tree['regular_files'],observed_bytes=tree['bytes'])
-        if not matched:raise PreparationError('EXTRACTOR_LISTING_MISMATCH','Extracted regular-file count or bytes differ from the listing')
+        if not match_vdfs_listing(tree,info['listing']):
+            raise PreparationError('EXTRACTOR_LISTING_MISMATCH','Extracted file basis, folders or bytes differ from the listing')
     if hash_file(source)!=source_sha or admit_program(root,spec['program'])['sha256']!=info['sha256']:
         raise PreparationError('INPUT_CHANGED','Read-only input or trusted program changed')
     original_metadata,proof=source_metadata(spec,work,source_sha,tree,tools)

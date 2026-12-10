@@ -175,6 +175,23 @@ def optional_reference(root,work):
         return {'reference_status':'UNAVAILABLE','reason_code':code,'exception_class':type(exc).__name__}
 
 
+def listing_projection(value):
+    """Only fixed counters/enums; never publish tool text, paths or identities."""
+    if not isinstance(value,dict):value={}
+    result={key:value.get(key) if type(value.get(key)) is int and value[key]>=0 else None
+            for key in ('files','folders','image_inodes','bytes','observed_regular_files','observed_directories','observed_bytes')}
+    enums={'status':{'COMPLETE','UNKNOWN','UNAVAILABLE'},'bytes_status':{'MEASURED','NOT_PROVIDED'},
+           'count_basis':{'REGULAR_FILES','ENTRIES','UNDETERMINED'},
+           'count_basis_matched':{'REGULAR_PATHS','NON_DIRECTORY_PATHS','NON_DIRECTORY_UNIQUE_INODES'},
+           'folder_count_rule':{'ROOT_INCLUDED','ROOT_EXCLUDED','NOT_PROVIDED'}}
+    for key,allowed in enums.items():result[key]=value.get(key) if isinstance(value.get(key),str) and value[key] in allowed else None
+    result['inventory_match']=value.get('inventory_match') if type(value.get('inventory_match')) is bool else None
+    observed=value.get('observed_counts',{})
+    result['observed_counts']={k:observed[k] for k in ('REGULAR_PATHS','NON_DIRECTORY_PATHS','NON_DIRECTORY_UNIQUE_INODES')
+        if isinstance(observed,dict) and type(observed.get(k)) is int and observed[k]>=0}
+    return result
+
+
 def partition_message(part):
     code=part.get('reason_code')
     return {'EXTRACTOR_ROOT_OVERLAP':'Bootstrap, image and work storage overlap.',
@@ -297,6 +314,7 @@ def execute(args):
                 'message':partition_message(part),'stage':part.get('extractor',{}).get('stage',part.get('failure_stage')),
                 'extractor_diagnostics':part.get('extractor',{}).get('diagnostics',[]),
                 'metadata_loss':part.get('metadata_loss'),
+                'listing':listing_projection(part.get('extractor',{}).get('listing',{})),
                 'metadata_availability':{k:part.get('evidence_scope',{}).get(k,'UNKNOWN') for k in ('uid_gid_mode','xattrs','acl','smack')},
                 'entry_failure_counts':dict(Counter(e['reason_code'] for e in part.get('entry_errors',[]))),
                 'layout_source':part.get('layout_source'),

@@ -121,6 +121,7 @@ KEYS.update(('deferred_by_category unknown_requirements_sampled identity_objects
     'security_xattrs_unset system_xattrs_unset input_evidence_scope extraction_status_counts '
     'EXTRACTED EXTRACTED_WITH_METADATA_LOSS READY NOT_PROVIDED paths file_contents uid_gid_mode xattrs acl smack '
     'file_capabilities hardlinks ramdisk special_files').split())
+KEYS.update(('listing listing_records count_basis_matched folder_count_rule bytes_status REGULAR_PATHS NON_DIRECTORY_PATHS NON_DIRECTORY_UNIQUE_INODES ROOT_INCLUDED ROOT_EXCLUDED MEASURED UNAVAILABLE').split())
 KEYS.update(name+'_'+direction for name in ('NODELETE','NOW','ORIGIN','INITFIRST','NOOPEN','GLOBAL') for direction in ('ADDED','REMOVED'))
 TLS_CODE=re.compile(r'TLS_DIRECTION_(?:NONE|GD|LD|IE|LE|DESC|OTHER)(?:_AND_(?:GD|LD|IE|LE|DESC|OTHER))*_TO_(?:NONE|GD|LD|IE|LE|DESC|OTHER)(?:_AND_(?:GD|LD|IE|LE|DESC|OTHER))*\Z')
 

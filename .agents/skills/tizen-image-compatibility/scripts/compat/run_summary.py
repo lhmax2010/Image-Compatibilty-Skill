@@ -365,7 +365,8 @@ def make_summary(a, b, result, config, objective=None, reused=False):
         for side,m in (('baseline',a),('candidate',b))}
     summary['layout_provenance']={side:m.get('image',{}).get('layout_provenance',{'status':'NOT_RECORDED'})
         for side,m in (('baseline',a),('candidate',b))}
-    summary['extraction_metadata']={side:{'metadata_loss':m.get('image',{}).get('extraction_metadata_loss'),
+    summary['extraction_metadata']={side:{'listing':m.get('image',{}).get('extraction_listing_counts',{'status':'NOT_PROVIDED'}),
+        'metadata_loss':m.get('image',{}).get('extraction_metadata_loss'),
         'input_evidence_scope':m.get('image',{}).get('input_evidence_scope',{}),
         'extraction_status_counts':m.get('image',{}).get('extraction_status_counts',{})} for side,m in (('baseline',a),('candidate',b))}
     summary['not_requested_checks'] = sorted(name for name,c in summary['checks'].items() if c['status']=='NOT_REQUESTED')
