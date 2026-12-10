@@ -1,0 +1,22 @@
+{
+  "NoNewPrivs": "1",
+  "binary_sha256": "889c900a2284bea9692e405892d3ad9ec02c2cf892cdcd7cd4fc2c38da5588e7",
+  "bytes": 2044,
+  "caps_hex": {
+    "ROOT_CapAmb": "0000000000000000",
+    "ROOT_CapBnd": "000001ffffffffff",
+    "ROOT_CapEff": "0000000000000000",
+    "ROOT_CapInh": "0000000000000000",
+    "ROOT_CapPrm": "0000000000000000"
+  },
+  "compiler_sha256": "0dcc0f03b64ab388393d4382e0ff8bca2e7147408b1ecf3740e854e9514d3ba1",
+  "formal_runtime_status": "UNKNOWN",
+  "host_target_execution": false,
+  "plan_session_executions": 0,
+  "scratch_cleanup": "VERIFIED",
+  "source_sha256": "67641927a7ec3daf170656944a0234bf4fe75c09e2444e57594fd5de0e53c9a1",
+  "static_no_interpreter_or_needed": true,
+  "status": "ROOT_DIAGNOSTIC_PASS",
+  "target": "ELF32_ARM_EABI5_BasePCS",
+  "two_builds_byte_identical": true
+}

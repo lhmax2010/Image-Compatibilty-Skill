@@ -15,3 +15,39 @@ Three modules and their four synthetic regression tests are ported byte-for-byte
 Parts C execution and authorization are not attempted. The later Part D exception specifically permits a fast-forward push after all five gates when CASE_NO_SAFE_CHANNEL occurs and the release contains only these accepted ports. Until those gates pass, publication remains blocked. The package must retain explicit zero execution and UNKNOWN formal compatibility.
 
 Raw diagnostic observations and gate logs remain in the workspace-local private task directory. The capability values in the final owner report are summaries, not device attestation. No root, software installation, policy change, other device selection or SDB state change occurs.
+
+## Amendment B: superseding capability diagnosis and implementation
+
+The earlier CASE_NO_SAFE_CHANNEL was a correct stop under the original protocol,
+not a final environment verdict. Amendment B permits an owner-enrolled static
+launcher. Reproduce-first protocol controls reject incomplete launch enrollment,
+nonzero inherited capabilities or missing NoNewPrivs before inventory. Native
+host controls verify the actual kernel boundary without executing target code.
+The real image status reader through the reviewed ARM launcher reports zero
+inheritable, permitted, effective and ambient sets and NoNewPrivs=1. Its bounding
+set remains nonzero. The helper was built twice with identical bytes and pinned
+in private evidence. Its temporary diagnostic directory was independently
+confirmed absent. No capability-mask fallback is implemented or used.
+
+Cleanup initially waited for an interactive prompt on an owned read-only file.
+A host PTY control reproduced that behavior; exact-file `rm -f --` removed the
+prompt without expanding the cleanup scope. Failed attempts remain private.
+This diagnostic is not a completed plan session or a formal Runtime PASS.
+
+Amendment B also accepts D1 identity sampling 27 to 26 and deferred identities
+59 to 60: two verified loader digests consume space under the unchanged sixteen
+KiB bound. The main plan remains twenty-five items. G4 still requires identical
+static ID/status/reason/component records; sampling changes are not resolved
+risks. The VDFS parser remains unchanged pending amendment C; the owner confirmed
+the deadline as the document date's 17:00 local time.
+
+Decoder discovery runs only after default-name validation fails. It examines
+versioned PATH executables and standard host LLVM installation locations, rejects
+non-host ELF before invocation, selects the highest validated LLVM version and
+records digest/version and rejection counts. Explicit configuration never falls
+back. A valid initial decoder retains its original output projection. Hermetic
+synthetic tests cover each branch; no input image program is executed for decoder
+discovery. This is the only additional static module authorized by amendment B.
+
+Gates and the newly unpacked candidate device session remain pending. The earlier
+port-only push exception cannot be used to publish this extended candidate.

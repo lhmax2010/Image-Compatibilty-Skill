@@ -24,6 +24,11 @@ def authorize(plan,pin,auth,now=None):
     require(isinstance(auth.get('sdb_serial'),str) and re.fullmatch(r'[A-Za-z0-9._:+-]{1,256}',auth['sdb_serial']),'AUTHORIZATION_INVALID')
     require(isinstance(auth.get('build_id'),str) and re.fullmatch(r'[A-Za-z0-9._+-]{1,512}',auth['build_id']),'AUTHORIZATION_INVALID')
     require(auth.get('fingerprint_source','CPUINFO_SERIAL') in ('CPUINFO_SERIAL','MACHINE_ID','SDB_SERIAL'),'AUTHORIZATION_INVALID')
+    launch_keys=('launch_policy','launch_wrapper_path','launch_wrapper_sha256')
+    if any(k in auth for k in launch_keys):
+        require(auth.get('launch_policy')=='NO_NEW_PRIVS_ZERO_CAPS'
+                and isinstance(auth.get('launch_wrapper_path'),str) and safe_path(auth['launch_wrapper_path'])
+                and is_hash(auth.get('launch_wrapper_sha256')),'AUTHORIZATION_INVALID')
     allowed=auth.get('allowed_test_types')
     require(isinstance(allowed,list) and allowed and set(allowed)<={'CPU_FEATURES','FILE_IDENTITY','LOADER_RESOLVE','LOADER_LIST','LOADER_RELOCATE'},'AUTHORIZATION_INVALID')
     require(type(auth.get('allow_target_resolver_code',False)) is bool,'AUTHORIZATION_INVALID')
@@ -124,6 +129,7 @@ def run_device(plan,pin,authorization,output,*,phase,transport=None,factory=None
         return response.text,fields
     try:
         side=authorize(plan,pin,authorization);value['side']=side
+        if authorization.get('launch_policy'):value['launch_policy']=authorization['launch_policy']
         if transport is None:
             require(factory is not None,'TRANSPORT_ERROR');transport=factory(authorization,raw)
         value['evidence_source']='SYNTHETIC' if getattr(transport,'synthetic',False) else 'SDB_OBSERVATION_UNATTESTED'
@@ -132,6 +138,9 @@ def run_device(plan,pin,authorization,output,*,phase,transport=None,factory=None
         loader=auth.get('loader_path','/lib/ld-linux.so.3' if plan['target_arch']=='armv7l' else '/lib/ld-linux-aarch64.so.1')
         require(safe_path(loader),'AUTHORIZATION_INVALID')
         _,fields=call(wire.ADMIT,plan['target_arch'],fingerprint_source,auth['build_id'],loader)
+        if auth.get('launch_policy')=='NO_NEW_PRIVS_ZERO_CAPS':
+            require(fields.get('NO_NEW_PRIVS')=='1' and all(re.fullmatch('0+',fields.get(k,''))
+                    for k in ('CAPS','CAPS_PRM','CAPS_INH','CAPS_AMB')),'LAUNCH_POLICY_UNVERIFIED')
         actual=digest(auth['sdb_serial'].encode()) if fingerprint_source=='SDB_SERIAL' else fields.get('DEVICE')
         header=bytes(int(x) for x in fields.get('LOADER_ELF','').split())
         require(len(header)==20 and header[:4]==b'\x7fELF' and header[5] in (1,2),'IMAGE_MISMATCH')

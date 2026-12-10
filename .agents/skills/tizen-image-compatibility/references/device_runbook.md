@@ -113,3 +113,49 @@ Review and authorize the newly printed block hash. Later import observations wit
 D3 PARTIAL is accepted for 1.9.0: historical SR wall time was 3033.6 s against a 2700 s target; C12 Phase 2 consumed its 1800 s budget by design. No performance work before the demonstration. A native VD run may take about 60–70 minutes; schedule accordingly, retain all existing budgets, durability and resource guards, and report a guard stop as PARTIAL rather than silently extending a limit. Deferred objects remain explicitly unverified.
 
 B3 is cancelled for this release. R16 remains Preview until an intranet native run confirms same-build listing equality, both metadata-loss classes, cleanup VERIFIED and SYSTEM_PRODUCT_DATA execution. Neither static content nor a synthetic result establishes these native conditions. No device contact or target execution is authorized by this candidate packaging task.
+
+## Optional owner-enrolled zero-capability launch path
+
+The default device admission still requires zero effective capabilities. It never
+accepts a capability exception implicitly. If image tools acquire file
+capabilities at exec, the owner may separately enroll a reviewed static launcher
+using all three private authorization fields: `launch_policy` set to
+`NO_NEW_PRIVS_ZERO_CAPS`, `launch_wrapper_path` set to its absolute canonical
+location, and `launch_wrapper_sha256` set to its independently verified digest.
+Partial enrollment is rejected. This is not automatic deployment authority.
+
+The freestanding source is [zero_caps.c](../assets/device/zero_caps.c). Build it
+only with an independently verified matching cross compiler and linker. For an
+ARM EABI5, ARMv7-A, softfp target, an example reproducible compiler argument list
+is below; COMPILER is the already verified host cross compiler. Keep its version,
+SHA256, source SHA256 and complete argv in private build evidence. Rebuild twice
+and compare bytes. Verify ELF class, machine, EABI, PCS and the absence of
+PT_INTERP and DT_NEEDED before enrollment. Never run this target ELF on the host.
+
+```bash
+"$COMPILER" --no-default-config --target=armv7l-linux-gnueabi \
+  -marm -march=armv7-a -mfloat-abi=softfp -mfpu=vfpv3 -Os \
+  -ffreestanding -fno-builtin -fno-stack-protector -fno-unwind-tables \
+  -fno-asynchronous-unwind-tables -nostdlib -static -fuse-ld=lld \
+  -Wl,--build-id=none,-e,_start,-z,noexecstack zero_caps.c -o zero-caps
+```
+
+After explicit owner approval, use only an exclusive owner-controlled temporary
+executable directory. Pin the directory identity, launcher digest and mode 0500
+(or 0700); no symlinks. The transport rechecks the enrolled file before each
+fixed operation and binds the operation to the same boot and non-root UID. The
+launcher sets NoNewPrivs, clears ambient and all effective/permitted/inheritable
+capabilities, verifies them with capget, then execs the fixed protocol shell with
+a minimal environment. Admission checks all four zero sets and NoNewPrivs=1 in
+that launch path. Any mismatch refuses inventory and execution. The bounding set
+is recorded separately; it is not represented as zero. The separate Runtime
+adapter's actual-process ARMED_IDENTITY check is unchanged.
+
+An owner-approved image status reader can establish the actual launch context;
+a synthetic receipt alone cannot. This does not establish independent target
+supervision or product compatibility: results remain unsigned owner-authorized
+observations. At the end verify the same temporary directory/file identities,
+remove only that launcher with noninteractive `rm -f --`, remove its empty
+directory and independently confirm absence. Do not use recursive cleanup or
+alter image files, file capabilities, mounts or policies. Preserve failures and
+stop if the exact owned resources cannot be accounted for.

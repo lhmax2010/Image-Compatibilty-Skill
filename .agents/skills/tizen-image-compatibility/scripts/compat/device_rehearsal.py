@@ -21,6 +21,8 @@ class FakeTransport:
             rows += ['KERNEL='+arch,'ARCH='+arch,'BUILD='+self.auth['build_id'],'DEVICE='+self.auth['device_fingerprint_sha256'],
                      'LOADER='+self.plan['image_binding'][side+'_loader_sha256'],'CAPS=0000',
                      'LOADER_ELF='+' '.join(map(str,b'\x7fELF'+bytes([1 if arch=='armv7l' else 2,1])+bytes(12)+bytes([40 if arch=='armv7l' else 183,0])))]
+            if self.auth.get('launch_policy')=='NO_NEW_PRIVS_ZERO_CAPS':
+                rows+=['CAPS_PRM=0000','CAPS_INH=0000','CAPS_AMB=0000','NO_NEW_PRIVS=1']
         elif operation==wire.INVENTORY:
             for path,target in self.paths.items():
                 if path.startswith(str(args[2]).rstrip('/')+'/') and target['size']==args[3]:

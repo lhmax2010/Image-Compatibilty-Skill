@@ -22,7 +22,7 @@ ORACLES={'CPU_FEATURES':{'FEATURE_PRESENT','FEATURE_ABSENT','UNCLASSIFIED','TIME
  'LOADER_RESOLVE':{'RESOLVED_ALL','UNDEFINED_SYMBOL','VERSION_NOT_FOUND','LIB_NOT_FOUND','LOADER_REJECTED','TIMEOUT','UNCLASSIFIED'}}
 ORACLES['LOADER_LIST']={'RESOLVED_ALL','VERSION_NOT_FOUND','LIB_NOT_FOUND','TIMEOUT','UNCLASSIFIED'}
 ORACLES['LOADER_RELOCATE']=set(ORACLES['LOADER_RESOLVE'])
-REASONS={'BASELINE_CONSUMER_PROBE_REQUIRED','MACHINE_ID_UNAVAILABLE','TARGET_INVENTORY_INCOMPLETE','LOADER_EVIDENCE_INCOMPLETE','ADMISSION_ONLY','AUTHORIZED_OBSERVATION','AUTHORIZATION_MISSING','AUTHORIZATION_INVALID','AUTHORIZATION_EXPIRED',
+REASONS={'LAUNCH_POLICY_UNVERIFIED','CAPABILITY_NOT_ZERO','BASELINE_CONSUMER_PROBE_REQUIRED','MACHINE_ID_UNAVAILABLE','TARGET_INVENTORY_INCOMPLETE','LOADER_EVIDENCE_INCOMPLETE','ADMISSION_ONLY','AUTHORIZED_OBSERVATION','AUTHORIZATION_MISSING','AUTHORIZATION_INVALID','AUTHORIZATION_EXPIRED',
  'AUTHORIZATION_PLAN_MISMATCH','IMAGE_MISMATCH','TARGET_NOT_ON_DEVICE','TARGET_CHANGED','TARGET_CODE_NONEXECUTION_UNPROVEN',
  'REQUIRED_FEATURES_UNAVAILABLE','CPU_EVIDENCE_INCOMPLETE','TRANSPORT_TIMEOUT','TRANSPORT_ERROR','TOTAL_TIME_BUDGET',
  'TEST_TYPE_NOT_AUTHORIZED','IDENTITY_UNAVAILABLE','BASELINE_OBSERVATION_ONLY','OBSERVATION_ONLY'}
@@ -188,11 +188,12 @@ def legacy_create_exchange(a,b,rows,*,created=None,report_run_id=None):
 
 def validate_results(value,plan):
     validate_plan(plan)
-    optional={'attestation','kernel_machine','unreadable_files'}
+    optional={'attestation','kernel_machine','unreadable_files','launch_policy'}
     fields({k:v for k,v in value.items() if k not in optional},('schema','plan_sha256','exchange_sha256','device_fingerprint_sha256','build_id_sha256','side','phase',
         'evidence_source','items','totals','reason_counts','multiple_matches'))
     require(value['schema']=='device-results/1' and value['plan_sha256']==plan['plan_sha256']
             and value['exchange_sha256']==block_sha(plan))
+    require(value.get('launch_policy') in (None,'NO_NEW_PRIVS_ZERO_CAPS'))
     require(value['side'] in ('CANDIDATE','BASELINE','UNKNOWN') and value['phase'] in ('ADMIT','EXECUTE'))
     require(value['evidence_source'] in ('SYNTHETIC','SDB_OBSERVATION_UNATTESTED','NOT_CONTACTED'))
     label=value.get('attestation','NOT_ATTESTED')

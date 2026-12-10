@@ -183,34 +183,75 @@ def stream_disassembly(tools,argv,sink,*,timeout,limit):
     return result
 
 
-def llvm_tool(tools):
-    """Only a recognized host ELF decoder can be invoked through discovery."""
-    import platform,shutil,threading
+def _discovery_paths():
+    """Only standard host decoder locations; never inspect image PATH entries."""
+    import os,glob
+    from pathlib import Path
+    candidates=set()
+    for folder in os.get_exec_path():
+        try:
+            for entry in Path(folder).iterdir():
+                if re.fullmatch(r'llvm-objdump-[0-9]+',entry.name) and entry.is_file() and os.access(entry,os.X_OK):
+                    candidates.add(str(entry))
+        except OSError:continue
+    candidates.update(glob.glob('/usr/lib/llvm-*/bin/llvm-objdump'))
+    return sorted(candidates)
+
+
+def _checked_decoder(tools,path):
+    import platform
     from pathlib import Path
     from .core import hash_file
+    result={'status':'NOT_EXECUTED','reason_codes':['TOOL_UNAVAILABLE']}
+    if not path:return result
+    try:
+        with open(path,'rb') as stream:header=stream.read(20)
+        host={'x86_64':62,'aarch64':183,'armv7l':40,'i686':3}.get(platform.machine())
+        machine=int.from_bytes(header[18:20],'little' if len(header)>5 and header[5]==1 else 'big')
+        if header[:4]!=b'\x7fELF' or host is None or machine!=host:
+            result['reason_codes']=['CODEGEN_TOOL_NOT_HOST_ELF']
+            return result
+        sha=hash_file(Path(path))
+        reply=tools.run([path,'--version'],max_capture_bytes=16384)
+        match=re.search(r'\bLLVM version (\d+)(?:\.\d+)*',reply['stdout'])
+        if (reply['returncode']==0 and not reply.get('error') and match and int(match[1])>=14
+                and not reply.get('stdout_truncated') and not reply.get('stderr_truncated') and hash_file(Path(path))==sha):
+            return {'status':'COMPLETE','path':path,'sha256':sha,'version':match[0],'reason_codes':[]}
+        result['reason_codes']=['CODEGEN_TOOL_VERSION_UNVERIFIED']
+    except OSError:result['reason_codes']=['CODEGEN_TOOL_UNREADABLE']
+    return result
+
+
+def llvm_tool(tools):
+    """Check host ELF before any invocation; explicit failures never fall back."""
+    import shutil,threading
+    from pathlib import Path
     with tools.lock:
         if not hasattr(tools,'codegen_tool_lock'):tools.codegen_tool_lock=threading.Lock()
     with tools.codegen_tool_lock:
         if hasattr(tools,'codegen_tool'):return tools.codegen_tool
+        explicit='llvm-objdump' in tools.config['tools']
         name=tools.config['tools'].get('llvm-objdump','llvm-objdump')
         path=shutil.which(name) if name else None
-        result={'status':'NOT_EXECUTED','reason_codes':['TOOL_UNAVAILABLE']}
-        if path:
-            try:
-                with open(path,'rb') as stream:header=stream.read(20)
-                host={'x86_64':62,'aarch64':183,'armv7l':40,'i686':3}.get(platform.machine())
-                machine=int.from_bytes(header[18:20],'little' if len(header)>5 and header[5]==1 else 'big')
-                if header[:4]!=b'\x7fELF' or host is None or machine!=host:
-                    result['reason_codes']=['CODEGEN_TOOL_NOT_HOST_ELF']
-                else:
-                    sha=hash_file(Path(path))
-                    reply=tools.run([path,'--version'],max_capture_bytes=16384)
-                    match=re.search(r'\bLLVM version (\d+)(?:\.\d+)*',reply['stdout'])
-                    if (reply['returncode']==0 and not reply.get('error') and match and int(match[1])>=14
-                            and not reply.get('stdout_truncated') and not reply.get('stderr_truncated') and hash_file(Path(path))==sha):
-                        result={'status':'COMPLETE','path':path,'sha256':sha,'version':match[0],'reason_codes':[]}
-                    else:result['reason_codes']=['CODEGEN_TOOL_VERSION_UNVERIFIED']
-            except OSError:result['reason_codes']=['CODEGEN_TOOL_UNREADABLE']
+        result=_checked_decoder(tools,path)
+        # The original projection is byte-for-byte unchanged on the valid-first
+        # path. Discovery is an additional path only after a default failure.
+        if result['status']!='COMPLETE' and not explicit:
+            rejected=Counter(result['reason_codes']);valid=[];seen=set()
+            if path:
+                try:seen.add(str(Path(path).resolve()))
+                except OSError:seen.add(path)
+            for candidate in _discovery_paths():
+                try:key=str(Path(candidate).resolve())
+                except OSError:key=candidate
+                if key in seen:continue
+                seen.add(key);checked=_checked_decoder(tools,candidate)
+                if checked['status']=='COMPLETE':
+                    version=tuple(int(x) for x in checked['version'].split()[-1].split('.'))
+                    valid.append((version,candidate,checked))
+                else:rejected.update(checked['reason_codes'])
+            if valid:result=max(valid,key=lambda x:(x[0],x[1]))[2]
+            result=result|{'rejected_candidates_by_reason':dict(sorted(rejected.items()))}
         tools.codegen_tool=result
         tools.versions['llvm-objdump']=dict(result)
         return result

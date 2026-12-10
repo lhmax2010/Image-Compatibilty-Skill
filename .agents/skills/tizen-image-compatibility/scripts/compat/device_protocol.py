@@ -25,6 +25,7 @@ printf 'LOADER_ELF=%s\n' "$(od -An -v -tu1 -N20 "$loader" | tr '\n' ' ')"
 x=$(sha256sum "$loader")
 printf 'ARCH=%s\nBUILD=%s\nLOADER=%s\n' "$arch" "$build" "${x%% *}"
 printf 'CAPS=%s\n' "$(awk '/^CapEff:/ {print $2}' /proc/self/status)"
+awk '/^CapPrm:/ {print "CAPS_PRM="$2} /^CapInh:/ {print "CAPS_INH="$2} /^CapAmb:/ {print "CAPS_AMB="$2} /^NoNewPrivs:/ {print "NO_NEW_PRIVS="$2}' /proc/self/status
 for tool in find stat sha256sum base64 od timeout readlink env; do command -v "$tool" >/dev/null; done
 '''
 
