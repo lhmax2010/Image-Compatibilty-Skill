@@ -28,7 +28,8 @@ class RootLaunchTests(Environment):
             for op in (wire.ADMIT,wire.INVENTORY,wire.IDENTITY,wire.CPU,wire.LOADER_LIST,wire.LOADER_RELOCATE):
                 t.shell(op,'fixture',timeout=10)
         self.assertEqual(len(calls),12)
-        for op,args in calls[1::2]:
+        for index in range(1,len(calls),2):
+            op,args=calls[index]
             self.assertIn('--exec /bin/sh',op);self.assertIn('__COMPAT_ZERO_CAPS_INPUT__',op)
         calls.clear();sha='e'*64
         with patch.object(SdbTransport,'shell',shell),self.assertRaises(SdbRuntimeError):t.shell(wire.CPU,'fixture')
