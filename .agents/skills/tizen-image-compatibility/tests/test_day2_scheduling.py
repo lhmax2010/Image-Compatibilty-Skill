@@ -1,4 +1,4 @@
-"""Cheap evidence precedes bounded candidate-first static code reading."""
+"""Cheap evidence precedes bounded paired static code reading."""
 import json
 from pathlib import Path
 from types import SimpleNamespace
@@ -23,27 +23,27 @@ class Day2SchedulingTests(Environment):
         self.assertEqual(self.tools.phase_measurements['PHASE2_CODEGEN']['wall_seconds'],1801)
         self.assertEqual(self.tools.phase_measurements['PHASE1_CHEAP']['budget_seconds'],1200)
 
-    def test_candidate_risks_then_size_and_baseline_deferred_are_explicit(self):
+    def test_changed_pair_risks_precede_ordinary_pairs_and_defer_both_sides(self):
         from compat.analysis_pipeline import run_codegen_phase
         clock=[0.0];calls=[]
         self.config['codegen']['budget_seconds']=2;self.config['codegen']['workers']=1
-        a={'elf_objects':[{'path':'/base','sha256':'c'*64,'size':1}]}
+        a={'elf_objects':[{'path':'/small','size':1},{'path':'/risk','size':100}]}
         b={'elf_objects':[{'path':'/small','sha256':'a'*64,'size':1},{'path':'/risk','sha256':'b'*64,'size':100}]}
         import hashlib
         for label,m in (('baseline',a),('candidate',b)):
             folder=self.base/label;folder.mkdir()
             for obj in m['elf_objects']:
-                raw=b'x'*obj['size'];(folder/obj['path'].lstrip('/')).write_bytes(raw);obj['sha256']=hashlib.sha256(raw).hexdigest()
+                raw=(b'x' if label=='baseline' else b'y')*obj['size'];(folder/obj['path'].lstrip('/')).write_bytes(raw);obj['sha256']=hashlib.sha256(raw).hexdigest()
         roots=[SimpleNamespace(resolve=lambda p:self.base/'baseline'/p.lstrip('/')),
                SimpleNamespace(resolve=lambda p:self.base/'candidate'/p.lstrip('/'))]
         def collect(path,obj,tools,**kwargs):
             calls.append('/'+str(path.relative_to(self.base)));clock[0]+=1.1
             return {'status':'COMPLETE','reason_codes':[],'counts':{'functions':1}}
-        with patch('compat.analysis_budget.time.monotonic',side_effect=lambda:clock[0]),patch('compat.codegen.collect_functions',side_effect=collect),patch('compat.codegen.matched_debug',return_value=None):
+        with patch('compat.analysis_budget.time.monotonic',side_effect=lambda:clock[0]),patch('compat.codegen.collect_functions',side_effect=collect),patch('compat.codegen.matched_debug',return_value=None),patch('compat.codegen.llvm_tool',return_value={}):
             run_codegen_phase((a,b),roots,self.tools,'static',priorities={'/risk'})
-        self.assertEqual(calls,['/candidate/risk','/candidate/small'])
+        self.assertEqual(calls,['/baseline/risk','/candidate/risk'])
         self.assertEqual(a['elf_objects'][0]['functions']['status'],'NOT_EXECUTED')
-        self.assertEqual(a['elf_objects'][0]['functions']['reason_codes'],['BASELINE_CODEGEN_DEFERRED'])
+        self.assertEqual(a['elf_objects'][0]['functions']['reason_codes'],['ANALYSIS_STAGE_TIMEOUT'])
 
     def test_parsed_sections_without_symtab_skip_the_host_tool(self):
         from compat.symtab import collect_symtab
@@ -59,8 +59,8 @@ class Day2SchedulingTests(Environment):
         from make_structured_fixture import arm_isa_fixture
         import tizen_compat
         roots=[self.base/s for s in ('baseline','candidate')]
-        for root in roots:
-            (root/'usr/lib').mkdir(parents=True);(root/'usr/lib/fixture').write_bytes(arm_isa_fixture())
+        for index,root in enumerate(roots):
+            (root/'usr/lib').mkdir(parents=True);(root/'usr/lib/fixture').write_bytes(arm_isa_fixture()+b'x'*index)
         calls=[]
         def collect(path,obj,tools,**kwargs):
             calls.append((str(path),getattr(tools,'analysis_phase',None)))
@@ -69,7 +69,7 @@ class Day2SchedulingTests(Environment):
         with patch('compat.codegen.collect_functions',side_effect=collect),patch('compat.codegen.llvm_tool',return_value={'status':'NOT_EXECUTED','reason_codes':['TOOL_UNAVAILABLE']}),patch('compat.codegen.matched_debug',return_value=None):
             code=tizen_compat.main(['--baseline',str(roots[0]),'--candidate',str(roots[1]),'--mode','static','--output',str(out)])
         self.assertIn(code,(0,1));self.assertEqual(len(calls),2)
-        self.assertIn('candidate',calls[0][0]);self.assertTrue(all(p=='PHASE2_CODEGEN' for _,p in calls))
+        self.assertIn('baseline',calls[0][0]);self.assertTrue(all(p=='PHASE2_CODEGEN' for _,p in calls))
         summary=json.loads((out/'run-summary.json').read_text())
         self.assertIn('PHASE1_CHEAP',summary['analysis_phases']);self.assertIn('PHASE2_CODEGEN',summary['analysis_phases'])
 
