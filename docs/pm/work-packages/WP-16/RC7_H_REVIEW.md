@@ -17,7 +17,7 @@ metadata failed the post-drop context gate (IMAGE_MISMATCH, no BOOT/UID), before
 producer replay. Original/a/b/c therefore remain NOT_EXECUTED. A planned
 single-file directory-gate projection was never dispatched. This does not prove
 which variant fixes the native symptom or establish an actual transport cause.
-Both short diagnostic attempts cleaned their exclusive scratch independently;
+All three short diagnostic attempts cleaned their exclusive scratch independently;
 no plan item or image consumer was executed, and connection state was unchanged.
 
 ## Code and regressions
@@ -60,3 +60,19 @@ compatibility, complete headless matrix, independent supervisor or native VDFS
 acceptance is inferred. The two-build launcher hash, raw evidence and target
 addresses stay local. The old reports and earlier candidate archives remain
 unchanged. Final acceptance must report the remaining session separately.
+
+
+## Publication-only regex equivalence correction
+
+The first complete package acceptance ran both installed suites successfully
+(873 each, 14/20 SKIP) and all twelve demos, then correctly refused publication:
+the new GID noncapturing-group punctuation resembled an unspecified IPv6 token.
+The failed build remains non-acceptance evidence; no package was sealed or pushed.
+Change only that group to a capturing group: the caller uses only fullmatch
+truth, never captured groups. The disclosure guard and all process-identity
+requirements are unchanged. A reproduce-first permanent regression fails on
+the old pattern and checks boolean equivalence over 2401 combinations plus
+wrong-count/newline controls. The formal Tools.run echo repeat also matched both
+old operation bodies and retained the missing-context block. Fresh final gates
+are required for the corrected source commit; prior gate receipts are retained
+only as prior-version evidence.

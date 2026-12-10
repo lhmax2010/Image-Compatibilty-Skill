@@ -55,5 +55,73 @@
   },
   "evidence_scope": "COUNTS_ONLY",
   "body_bytes_identity_binds_to": "pre-fix working snapshot backed up before H; producer source at the starting commit",
-  "no_native_names_or_identifiers": true
+  "no_native_names_or_identifiers": true,
+  "formal_tools_repeat": {
+    "inventory_echo": {
+      "equal": true,
+      "changed_bytes": 0,
+      "changed_character_classes": [],
+      "returncode": 0,
+      "sent_bytes": 786,
+      "received_bytes": 786,
+      "response_newline_policy": "Existing SdbTransport CRLF normalization before comparison"
+    },
+    "admit_echo": {
+      "equal": true,
+      "changed_bytes": 0,
+      "changed_character_classes": [],
+      "returncode": 0,
+      "sent_bytes": 1472,
+      "received_bytes": 1472,
+      "response_newline_policy": "Existing SdbTransport CRLF normalization before comparison"
+    },
+    "metadata_gate": {
+      "status": "BLOCKED",
+      "reason_code": "IMAGE_MISMATCH"
+    },
+    "launched_process_observations": [
+      {
+        "valid": true,
+        "nonzero_uids_gids": true,
+        "group_count": "0",
+        "capabilities": {
+          "CAPS": "0000000000000000",
+          "CAPS_PRM": "0000000000000000",
+          "CAPS_INH": "0000000000000000",
+          "CAPS_AMB": "0000000000000000"
+        },
+        "NoNewPrivs": "1",
+        "session_class": "ROOT"
+      },
+      {
+        "valid": true,
+        "nonzero_uids_gids": true,
+        "group_count": "0",
+        "capabilities": {
+          "CAPS": "0000000000000000",
+          "CAPS_PRM": "0000000000000000",
+          "CAPS_INH": "0000000000000000",
+          "CAPS_AMB": "0000000000000000"
+        },
+        "NoNewPrivs": "1",
+        "session_class": "ROOT"
+      },
+      {
+        "valid": true,
+        "nonzero_uids_gids": true,
+        "group_count": "0",
+        "capabilities": {
+          "CAPS": "0000000000000000",
+          "CAPS_PRM": "0000000000000000",
+          "CAPS_INH": "0000000000000000",
+          "CAPS_AMB": "0000000000000000"
+        },
+        "NoNewPrivs": "1",
+        "session_class": "ROOT"
+      }
+    ],
+    "transport_tools": "PRODUCTION_CORE_TOOLS_RUN",
+    "wall_seconds": 2.819,
+    "scratch_cleanup": "VERIFIED"
+  }
 }

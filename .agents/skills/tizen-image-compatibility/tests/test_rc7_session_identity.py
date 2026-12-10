@@ -85,3 +85,23 @@ class SessionIdentityTests(Environment):
             self.assertIn('call('+k,s)
         self.assertIn('call(NR_SETRESUID,0,0,0,0,0)>=0)fail()',s)
         self.assertLess(start,s.index('call(NR_EXECVE'))
+
+    def test_gid_regex_equivalent_without_address_like_syntax(self):
+        import ast
+        import itertools
+        import re
+        text=(SKILL/'scripts/compat/sdb_runtime.py').read_text()
+        candidates=[]
+        for node in ast.walk(ast.parse(text)):
+            if isinstance(node,ast.Call) and isinstance(node.func,ast.Attribute) and node.func.attr=='fullmatch':
+                if len(node.args)>1 and 'PROC_GIDS' in ast.unparse(node.args[1]):
+                    candidates.append(ast.literal_eval(node.args[0]))
+        self.assertEqual(len(candidates),1)
+        pattern=candidates[0]
+        self.assertNotIn(':'*2,pattern)
+        previous='[1-9][0-9]*('+'?'+':'+':'+'[1-9][0-9]*){3}'
+        for values in itertools.product(('0','1','42','01','-1','x',''),repeat=4):
+            value=':'.join(values)
+            self.assertEqual(bool(re.fullmatch(pattern,value)),bool(re.fullmatch(previous,value)),value)
+        for value in ('1:2:3','1:2:3:4:5','1:2:3:4\n'):
+            self.assertIsNone(re.fullmatch(pattern,value))

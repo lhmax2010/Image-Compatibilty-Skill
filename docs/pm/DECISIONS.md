@@ -865,3 +865,12 @@ SYNTHETIC_ONLY and earn no current launch-policy or device-execution credit.
 The maximum rendered request using preserved authorization lengths is 1831
 bytes; the 1900-byte limit is unchanged. Original report/response evidence stays
 read-only and private.
+
+
+The package disclosure guard correctly blocked an address-like regex delimiter
+in the newly added GID validator. An equivalent capturing form removes that
+syntactic false positive, without changing any grading, identity rule or guard.
+The failing and passing guard probes plus 2401-case equivalence regression are
+preserved. This is a local publication correction, not a repair of the further
+native context blocker. Final code/package/static gates are rerun on the new
+commit; no earlier failed package is accepted or published.
