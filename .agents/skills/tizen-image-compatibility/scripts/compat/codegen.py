@@ -257,6 +257,8 @@ def llvm_tool(tools):
                 else:rejected.update(checked['reason_codes'])
             if valid:result=max(valid,key=lambda x:(x[0],x[1]))[2]
             result=result|{'rejected_candidates_by_reason':dict(sorted(rejected.items()))}
+        result['source']='EXPLICIT' if explicit else 'DISCOVERED' if result.get('path')!=path else 'DEFAULT'
+        result.setdefault('rejected_candidates_by_reason',{} if result['status']=='COMPLETE' else dict(Counter(result['reason_codes'])))
         tools.codegen_tool=result
         tools.versions['llvm-objdump']=dict(result)
         return result
@@ -433,6 +435,9 @@ def compare_codegen(a,b,config,output,repository=None):
         summary[side]={'instruction_observations':dict(extensions)|{'instruction_classes':dict(instruction_classes),'clone_tags':dict(clone_tags)},'by_status':dict(states),'counts':dict(counts)|{'by_source':dict(sources)},
                        'by_reason':dict(reasons),'synthetic_fixture_objects':fixtures,'observed_features':dict(features)}
     summary['isa_candidates']=len(findings)
+    summary['tool']=next((m['analysis_codegen_tool'] for m in (b,a) if m.get('analysis_codegen_tool')),
+        next((obj['functions']['tool'] for m in (b,a) for obj in m.get('elf_objects',[])
+              if obj.get('functions',{}).get('tool')),{'status':'NOT_EXECUTED'}))
     from .function_observations import risk
     matches=Counter();extension_risks=[];risk_deferred=0
     for pair in function_pairs(a,b,output,repository):

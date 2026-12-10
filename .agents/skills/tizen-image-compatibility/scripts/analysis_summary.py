@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Print count-only layer observations from an existing run-summary.json."""
+"""Print count-only layers and path-free selected decoder identity from run-summary.json."""
 import argparse
 import json
 from compat.layer_summary import read_summary

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Revision 8: rc7 count-only scopes include matched VDFS count basis and folder rules.
+# Revision 9: selected decoder version, source and rejected-candidate counts; no paths.
 # Image-default refinement is cancelled for this release; no UNKNOWN is upgraded.
 # Read an existing small summary; no image access, collection or target execution.
 set -euo pipefail

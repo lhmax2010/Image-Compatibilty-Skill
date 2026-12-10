@@ -41,5 +41,5 @@ class DecoderDiscoveryTests(Environment):
 
     def test_first_valid_preserves_original_selection_and_projection(self):
         p=self.file('llvm-objdump');b=self.file('llvm-objdump-99');v,calls=self.run_case(p,[b])
-        self.assertEqual(v,dict(status='COMPLETE',path=p,sha256=hashlib.sha256(Path(p).read_bytes()).hexdigest(),version='LLVM version 22.0.0',reason_codes=[]))
+        self.assertEqual(v,dict(status='COMPLETE',path=p,sha256=hashlib.sha256(Path(p).read_bytes()).hexdigest(),version='LLVM version 22.0.0',reason_codes=[],source='DEFAULT',rejected_candidates_by_reason={}))
         self.assertEqual(calls,[p])
