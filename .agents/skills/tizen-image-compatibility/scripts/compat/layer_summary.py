@@ -155,14 +155,17 @@ def summarize(value):
     result['verdicts']=numeric(value['verdicts']) if 'verdicts' in value else {'status':'NOT_EXECUTED'}
     for key in LAYERS:
         result[key]=numeric(value[key]) if key in value else {'status':'NOT_EXECUTED'}
-    tool=value.get('functions',{}).get('tool',{})
+    functions=value.get('functions',{})
+    tool=functions.get('tool',{}) if isinstance(functions,dict) else {}
+    if not isinstance(tool,dict):tool={}
+    if not isinstance(result.get('functions'),dict):result['functions']={'status':'NOT_EXECUTED'}
     version=re.search(r'\bLLVM version (\d+(?:\.\d+)*)\b',str(tool.get('version','')))
     # Deliberately project no path, hash, candidate name or free-form tool text.
     result['functions']['tool']={
         'status':tool.get('status') if tool.get('status') in STATUS_VALUES else 'NOT_VERIFIED',
         'selected_version':version[1] if version else None,
         'source':tool.get('source') if tool.get('source') in ('DEFAULT','DISCOVERED','EXPLICIT') else None,
-        'rejected_candidates_by_reason':{k:n for k,n in tool.get('rejected_candidates_by_reason',{}).items()
+        'rejected_candidates_by_reason':{k:n for k,n in (tool.get('rejected_candidates_by_reason') or {}).items()
             if k in KEYS and type(n) is int and n>=0}}
     return result
 

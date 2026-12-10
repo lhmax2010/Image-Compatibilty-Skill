@@ -908,3 +908,27 @@ The first source run had 914 tests, one documentation-family assertion failure,
 The independently reproduced 216 missing structure UNKNOWNs are deadline-gated,
 not resolved. Keep the shared budgets and the fresh zero-loss gate; further
 validation must distinguish a proved fix from a timing-dependent replay.
+
+## Overnight development: decoder identity, paired scheduling and host admission
+
+Keep all development changes local on the released baseline. The count-only
+kit is revision 9 and exposes a checked decoder version, DEFAULT/DISCOVERED/
+EXPLICIT source and rejected counts without host paths. Changed safe object
+pairs share the existing codegen deadline and decode both members in risk
+order; identical content is SAME_CONTENT byte evidence only. Deferred pairs
+remain counted. No export or Runtime judgment is relaxed.
+
+Demanglers must be host ELF before any invocation. Check bounded versions and
+binary identity; reject an invalid explicit primary without fallback. LLVM
+requires at least 14, while GNU keeps its separate parseable version family.
+Source attribution has been checked over both full saved A2 manifests and all
+116,662 saved findings, with assigned/unassigned/conflicting counts recorded.
+Original fresh structure coverage remains a separate unresolved deadline gate;
+synthetic phase-retention tests do not establish native zero loss.
+
+The permanent release builder intentionally rejects development suffixes.
+For the required local 1.10.0-dev packages only, a private wrapper admits that
+one fixed development version and confines output to the private work area.
+All content, script equality, disclosure and installed acceptance checks remain
+active. Neither the wrapper nor a development package is published. This does
+not authorize a development version as a release or change the release guard.
