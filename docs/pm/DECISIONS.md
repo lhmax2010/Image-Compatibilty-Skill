@@ -874,3 +874,8 @@ The failing and passing guard probes plus 2401-case equivalence regression are
 preserved. This is a local publication correction, not a repair of the further
 native context blocker. Final code/package/static gates are rerun on the new
 commit; no earlier failed package is accepted or published.
+
+
+## Final scoped enrollment and candidate seal
+
+G1-G4 pass on the fixed device-repair build; both package builds are byte-identical. The last scoped enrollment check stopped with AUTHORIZED_TARGET_NOT_LISTED before selecting any board, creating scratch or dispatching ADMIT. Session 2 was not consumed; zero plan items executed and Runtime remains UNKNOWN. Do not reconnect, select another device or apply another device-flow fix. G5 revision 8 synthetic and saved-native/legacy rehearsals passed. Under amendment D/H, proceed with the conditional static candidate seal/publication. The build-time H1 missing-context diagnostic and the final connection-state observation remain distinct; no later receipt or Runtime success is fabricated. The archived package is kept byte-identical to the accepted local build, with final outcome in the seal and repository release notes.

@@ -67,8 +67,10 @@ Rebase the unchanged maintenance layers onto the PM-verified 1.8.0 final. Keep a
 ## Current candidate Runtime limitation
 
 Runtime: **UNKNOWN**, **0 plan items executed** in the current authorized attempt.
-Admission is blocked with `IMAGE_MISMATCH` because the post-drop operation did
-not return BOOT/UID context. No product Runtime success is claimed. The malformed
+Final enrollment stopped with `AUTHORIZED_TARGET_NOT_LISTED`, before board
+selection or scratch creation; session 2 was not consumed. The earlier H1
+diagnostic was blocked with `IMAGE_MISMATCH` because its post-drop operation
+did not return BOOT/UID context. No product Runtime success is claimed. The malformed
 ENTRY digest has a fail-closed producer mitigation, with status
 **MITIGATED_ROOT_CAUSE_UNREPRODUCED**; normal transport was not changed because
 the INVENTORY and ADMIT body echoes matched. The native fixed-file replay and

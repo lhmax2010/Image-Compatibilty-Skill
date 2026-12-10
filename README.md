@@ -2,7 +2,7 @@
 
 Internal Developer Release for Linux. Compare the public interfaces required by applications built for a baseline Tizen image against a candidate image. The default Python CLI runs offline and records findings, coverage and reviewable evidence. The same directory works as an Agent Skill in Cline.
 
-Current candidate is v1.9.0-rc7 structured static evidence, rebased onto the published and PM-verified 1.8.0 baseline. Earlier packages remain unchanged. Candidate publication requires all rc7 gates; this is not product Runtime compatibility certification.
+Current candidate is v1.9.0-rc7 structured static evidence, rebased onto the published and PM-verified 1.8.0 baseline. Earlier packages remain unchanged. Candidate publication requires all rc7 gates; this is not product Runtime compatibility certification. The [sealed rc7 candidate](docs/pm/hq-package/v1.9.0-rc7/) has SHA-256 `b060f4dd2433e914eb8bd3cb5711280ee95762879f98b7f8d057cf35211d0acb`. Its Runtime status remains UNKNOWN; see the counted session admission result in the seal.
 
 Published baseline release is v1.8.0. The final package is locally sealed under [HQ archive and checksum](docs/pm/hq-package/v1.8.0/). The 1.8.0 final release was published to main after PM independent verification. Archive SHA-256 `703edad20d89c532b199793cf62bcf994d6f54641866c1c1a19ca419e021ba57`. Earlier candidate archives remain unchanged.
 
@@ -124,12 +124,14 @@ The [fifth local candidate](docs/pm/hq-package/v1.9.0-rc5/) provides consumer-ta
 ## Current candidate device boundary
 
 Runtime verification remains **UNKNOWN** with **0 plan items executed** in the
-current authorized attempt. The current admission stop is `IMAGE_MISMATCH`:
-the post-drop operation did not return BOOT/UID context. The original malformed
+final enrollment check. It stopped with `AUTHORIZED_TARGET_NOT_LISTED` before
+board selection, scratch creation or ADMIT; session 2 was not consumed. The
+earlier H1 diagnostic stopped with `IMAGE_MISMATCH` because the post-drop
+operation did not return BOOT/UID context. The original malformed
 ENTRY digest is **MITIGATED_ROOT_CAUSE_UNREPRODUCED**, not resolved: both captured
 operation-body echoes matched, but the context gate prevented a valid single-file
 replay. Producer-side first-field extraction, strict lowercase-hex validation and
 an absolute nested shell fail closed; incoming ENTRY fields remain strict.
-The final device session is still subject to the same independent authorization,
-identity, cleanup and evidence gates. Historical scoped observations elsewhere
+Any future device session remains subject to the same independent authorization,
+identity, cleanup and evidence gates; this task makes no further attempt. Historical scoped observations elsewhere
 in this README are not results of this candidate attempt.
