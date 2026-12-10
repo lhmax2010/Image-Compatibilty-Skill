@@ -21,7 +21,7 @@ esac
 if [ "$source" != SDB_SERIAL ]; then
  [ -n "$value" ]; x=$(printf %s "$value" | sha256sum); printf 'DEVICE=%s\n' "${x%% *}"
 fi
-printf 'LOADER_ELF=%s\n' "$(od -An -v -tu1 -N20 "$loader")"
+printf 'LOADER_ELF=%s\n' "$(od -An -v -tu1 -N20 "$loader" | tr '\n' ' ')"
 x=$(sha256sum "$loader")
 printf 'ARCH=%s\nBUILD=%s\nLOADER=%s\n' "$arch" "$build" "${x%% *}"
 printf 'CAPS=%s\n' "$(awk '/^CapEff:/ {print $2}' /proc/self/status)"

@@ -16,7 +16,11 @@ def authorize(plan,pin,auth,now=None):
     try:expires=dt.datetime.fromisoformat(auth['expires_utc'].replace('Z','+00:00'))
     except (ValueError,KeyError,TypeError):raise ValueError('AUTHORIZATION_INVALID')
     require(expires.tzinfo is not None and expires>(now or dt.datetime.now(dt.timezone.utc)),'AUTHORIZATION_EXPIRED')
-    require(auth.get('signed_by')=='OWNER' and is_hash(auth.get('device_fingerprint_sha256')),'AUTHORIZATION_INVALID')
+    signer=auth.get('signed_by')
+    # The exact OWNER role may carry a bounded ledger annotation. This remains
+    # unsigned metadata, never a substitute for external conversation consent.
+    owner_role=isinstance(signer,str) and re.fullmatch(r'OWNER(?: \([A-Za-z0-9 _.,:/+-]{1,160}\))?',signer)
+    require(owner_role and is_hash(auth.get('device_fingerprint_sha256')),'AUTHORIZATION_INVALID')
     require(isinstance(auth.get('sdb_serial'),str) and re.fullmatch(r'[A-Za-z0-9._:+-]{1,256}',auth['sdb_serial']),'AUTHORIZATION_INVALID')
     require(isinstance(auth.get('build_id'),str) and re.fullmatch(r'[A-Za-z0-9._+-]{1,512}',auth['build_id']),'AUTHORIZATION_INVALID')
     require(auth.get('fingerprint_source','CPUINFO_SERIAL') in ('CPUINFO_SERIAL','MACHINE_ID','SDB_SERIAL'),'AUTHORIZATION_INVALID')

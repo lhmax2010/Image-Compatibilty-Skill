@@ -158,7 +158,13 @@ def legacy_create_exchange(a,b,rows,*,created=None,report_run_id=None):
     for side,m in (('baseline',a),('candidate',b)):
         build=build_value(m.get('image',{}));binding[side+'_build_id_sha256']=digest(build.encode()) if build else None
         interpreters={o['interpreter'] for o in m.get('elf_objects',[]) if o.get('interpreter')}
+        # Collected loaders may live behind both directory and file symlinks.
+        # Resolve only recorded image links; never guess from a basename or host.
+        from .linker import alias
+        files={f['path']:f for f in m.get('filesystem',[]) if f.get('type')=='symlink'}
+        resolved_interpreters={alias(p,files) for p in interpreters}
         loaders={o.get('sha256') for o in m.get('elf_objects',[]) if o.get('path') in interpreters
+                 or o.get('path') in resolved_interpreters
                  or any(p in interpreters for p in o.get('aliases',[]) if isinstance(p,str))}
         binding[side+'_loader_sha256']=next(iter(loaders)) if len(loaders)==1 and is_hash(next(iter(loaders))) else None
     items=[]
@@ -277,8 +283,11 @@ def export_report(root,*,created=None,regenerate=False):
         'sdk_headers','limitations','capabilities')
     arrays={(name,) for name in names}|{('sdk_package_manifest',name) for name in names};manifests=[];features=Counter()
     for side in ('baseline','candidate'):
-        objects=[]
+        objects=[];links=[]
         def consume(parts,obj):
+            if parts==('filesystem',) and obj.get('type')=='symlink':
+                require(len(links)<200000,'EXCHANGE_INVENTORY_BUDGET')
+                links.append({k:obj.get(k) for k in ('path','type','resolved')})
             if parts!=('elf_objects',):return
             require(len(objects)<200000,'EXCHANGE_INVENTORY_BUDGET')
             objects.append({k:obj.get(k) for k in ('path','sha256','size','machine','interpreter','aliases') if obj.get(k) is not None})
@@ -288,7 +297,7 @@ def export_report(root,*,created=None,regenerate=False):
                 if detail.get('machine') in (40,183):
                     features.update(str(row['feature']).upper() for row in detail.get('feature_observations',[]) if str(row.get('feature','')).upper() in FEATURES)
         metadata,_=ReportStream(manifest_path(root/(side+'-manifest.json')),arrays,{('sdk_package_manifest',)},consume).read()
-        manifests.append({'image':metadata.get('image',{}),'elf_objects':objects})
+        manifests.append({'image':metadata.get('image',{}),'elf_objects':objects,'filesystem':links})
     with (root/'findings.csv').open(newline='') as stream:
         return create_exchange(*manifests,csv_reader(stream),created=created,candidate_features=dict(features))
 
