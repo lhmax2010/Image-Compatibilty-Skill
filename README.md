@@ -2,7 +2,7 @@
 
 Internal Developer Release for Linux. Compare the public interfaces required by applications built for a baseline Tizen image against a candidate image. The default Python CLI runs offline and records findings, coverage and reviewable evidence. The same directory works as an Agent Skill in Cline.
 
-Release 1.9.0 is a limited static Skill delivery based on the accepted rc7 code. It is not product compatibility certification. The [formal package and acceptance](docs/pm/hq-package/v1.9.0/) retain UNKNOWN Runtime and Preview VDFS boundaries; earlier archives remain unchanged.
+Release 1.9.0 is a limited static Skill delivery based on the accepted rc7 code. It is not product compatibility certification. The [formal package and acceptance](docs/pm/hq-package/v1.9.0/) (archive SHA-256 `c83ec5e472c37a33da815c01a7ca1e8c4f77da291bdd074c23bae9b6b42d582c`) retain UNKNOWN Runtime and Preview VDFS boundaries; earlier archives remain unchanged.
 
 Published baseline release is v1.8.0. The final package is locally sealed under [HQ archive and checksum](docs/pm/hq-package/v1.8.0/). The 1.8.0 final release was published to main after PM independent verification. Archive SHA-256 `703edad20d89c532b199793cf62bcf994d6f54641866c1c1a19ca419e021ba57`. Earlier candidate archives remain unchanged.
 
