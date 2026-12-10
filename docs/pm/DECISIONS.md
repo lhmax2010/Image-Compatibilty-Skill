@@ -932,3 +932,19 @@ one fixed development version and confines output to the private work area.
 All content, script equality, disclosure and installed acceptance checks remain
 active. Neither the wrapper nor a development package is published. This does
 not authorize a development version as a release or change the release guard.
+
+
+### Overnight-3 local development disposition
+
+The 1.9.0 seal was published once; subsequent development is local only at
+1.10.0-dev. Source suites: 925 each mode, zero failure/error; installed suites:
+910 each mode per identical build, zero failure/error. Reuse core reconciliation
+is 113,620 versus 113,620 with zero ID/status/reason/component differences. B1
+remains unresolved: the preserved 216-record loss was reproduced; the shared
+cheap-phase deadline has not received a deterministic fix, and development
+still lacks 974 original UNKNOWN observations against the frozen fresh report.
+The new fresh release control has no lost COMPLETE structure objects against
+development, but its own substantial timing-related loss means this does not
+close B1. Local acceptance is NOT_READY; neither byte identity nor partial
+function matching is Runtime compatibility. No development push is authorized
+or performed. See the count-only Overnight-3 acceptance and its decision list.

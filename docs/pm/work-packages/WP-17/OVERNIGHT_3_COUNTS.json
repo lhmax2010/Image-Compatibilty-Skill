@@ -1,0 +1,444 @@
+{
+  "status": "NOT_READY",
+  "published": false,
+  "public_release_commit": "bce835386621d649d8d3219c6a2bf0e1c3db7fb1",
+  "build_commit": "ae2270cf1747b5124d5b786928962df454f1e8a6",
+  "native_production_commit": "9defed1085d1fb10c1634bd29fe681020eb6389d",
+  "production_script_equality_between_commits": 127,
+  "steps": {
+    "B0": "PASS",
+    "B1": "UNRESOLVED",
+    "B2": "PASS",
+    "B3": "PARTIAL",
+    "B4": "PASS",
+    "B5": "PASS"
+  },
+  "gates": {
+    "G1": "PASS",
+    "G2": "PASS",
+    "G3": "PASS_LOCAL_DEVELOPMENT_ONLY",
+    "G4": "NOT_SATISFIED_FRESH_PRESERVATION",
+    "G5": "PASS"
+  },
+  "tests": {
+    "source": {
+      "run": 925,
+      "normal": {
+        "pass": 910,
+        "skip": 15,
+        "fail": 0,
+        "error": 0
+      },
+      "restricted": {
+        "pass": 904,
+        "skip": 21,
+        "fail": 0,
+        "error": 0
+      }
+    },
+    "installed_each_build": {
+      "run": 910,
+      "normal": {
+        "pass": 895,
+        "skip": 15,
+        "fail": 0,
+        "error": 0
+      },
+      "restricted": {
+        "pass": 889,
+        "skip": 21,
+        "fail": 0,
+        "error": 0
+      }
+    },
+    "new_tests_since_rebase": 11
+  },
+  "development_archive": {
+    "sha256": "99ff7d2589d87d481389628741a970f51bf96cab7f2818d20587481a4375f805",
+    "bytes": 792588,
+    "files": 290,
+    "checksum_entries": 289,
+    "shipped_scripts_equal_git": 122,
+    "two_builds_identical": true,
+    "published": false,
+    "builder_version_admission": "WORKSPACE_LOCAL_EXACT_DEV_VERSION_ADAPTER",
+    "other_guards_unchanged": true
+  },
+  "kit": {
+    "revision": 9,
+    "sha256": "6e680e422aab1b9c18044810378571a5ff7286b078d01cdeb5eefb6a2d46f4dd",
+    "rehearsal_cases": 3,
+    "all_exit_zero": true
+  },
+  "fresh": {
+    "release": {
+      "findings": 115578,
+      "incompatible": 573,
+      "unknown": 53921,
+      "wall_seconds": 3864.988,
+      "peak_tree_rss_bytes": 4537573376
+    },
+    "development": {
+      "findings": 115688,
+      "incompatible": 573,
+      "unknown": 54031,
+      "wall_seconds": 4334.561,
+      "peak_tree_rss_bytes": 4562644992
+    },
+    "incompatible_by_reason": {
+      "EXPORT_REMOVED": 572,
+      "DATA_SIZE_INCREASED": 1
+    },
+    "frozen_to_release": {
+      "missing_records": 1085,
+      "added_records": 1,
+      "common_core_changes": 0
+    },
+    "frozen_to_development": {
+      "missing_records": 974,
+      "added_records": 0,
+      "common_core_changes": 0
+    },
+    "release_to_development": {
+      "missing_records": 1,
+      "added_records": 111,
+      "common_core_changes": 0
+    }
+  },
+  "b1": {
+    "reproduced_missing": 216,
+    "reason_counts": {
+      "RELRO_REDUCED": 211,
+      "RELRO_REMOVED": 4,
+      "TLS_MODEL_CHANGED": 1
+    },
+    "all_missing_status": "UNKNOWN",
+    "candidate_structure_transition": "COMPLETE_TO_PARTIAL_ANALYSIS_STAGE_TIMEOUT",
+    "shared_phase1_budget_seconds": 1200,
+    "exact_wall_variation_cause": "NOT_PROVEN",
+    "production_fix": "NOT_IMPLEMENTED",
+    "resolved_or_compatible": false
+  },
+  "b3": {
+    "same_content": 65,
+    "compared": 210,
+    "partial_compared": 210,
+    "deferred": 2762,
+    "unpaired": 8,
+    "function_layer": "PARTIAL",
+    "actual_function_matches": 9599,
+    "verified_contracts": 0,
+    "failed_contracts": 0,
+    "phase2_wall_seconds": 1800.273083,
+    "phase2_budget_seconds": 1800,
+    "phase2_closeout_overrun_seconds": 0.273083,
+    "phase2_budget_increased": false,
+    "selected_tool_version": "22.1.8",
+    "selected_tool_source": "EXPLICIT",
+    "deferred_blocking_counts": {
+      "FUNCTION_GEOMETRY_UNAVAILABLE": 2431,
+      "ANALYSIS_STAGE_TIMEOUT": 331
+    }
+  },
+  "b5": {
+    "scope": "FULL_SAVED_A2_INPUT_PAIR",
+    "target_executions": 0,
+    "sides": {
+      "baseline": {
+        "installed_packages": 1248,
+        "ownership_inventory_complete": true,
+        "manifest_sha256": "37cb6980841b7cc09dcf1577c4fc2c2d3871c7dec1a9cab7aaf84dba2db223b9",
+        "objects": {
+          "assigned": 2983,
+          "unassigned": 49,
+          "conflict": 9
+        },
+        "object_unassigned_by_reason": {
+          "NO_RECORDED_OWNER": 49,
+          "MULTIPLE_RECORDED_OWNERS": 9
+        },
+        "findings": {
+          "assigned": 115385,
+          "unassigned": 1098,
+          "conflict": 179
+        },
+        "finding_unassigned_by_reason": {
+          "NO_RECORDED_OWNER": 1098,
+          "MULTIPLE_RECORDED_OWNERS": 179
+        }
+      },
+      "candidate": {
+        "installed_packages": 1248,
+        "ownership_inventory_complete": true,
+        "manifest_sha256": "c43a2dcf28d75aa2ee47bf87c07e2ead30e98eea5b58165ac1150c6908516095",
+        "objects": {
+          "assigned": 2983,
+          "unassigned": 49,
+          "conflict": 9
+        },
+        "object_unassigned_by_reason": {
+          "NO_RECORDED_OWNER": 49,
+          "MULTIPLE_RECORDED_OWNERS": 9
+        },
+        "findings": {
+          "assigned": 114871,
+          "unassigned": 1612,
+          "conflict": 179
+        },
+        "finding_unassigned_by_reason": {
+          "NO_RECORDED_OWNER": 1612,
+          "MULTIPLE_RECORDED_OWNERS": 179
+        }
+      }
+    }
+  },
+  "device_contacts": 0,
+  "target_executions": 0,
+  "development_pushes": 0,
+  "pm_decisions_needed": [
+    "Approve a bounded scheduling or budget-isolation design to eliminate original-layer fresh observation loss; rerun before closing B1.",
+    "Do not accept function-layer PARTIAL or byte identity as Runtime compatibility.",
+    "Review finite replay verification separately from the failed fresh zero-loss gate.",
+    "The public root release-notes first title still carries the prior release-candidate suffix; the 1.9.0 body and sealed package version are correct. Correct the cosmetic title in a later authorized documentation push, not a second push in this task."
+  ],
+  "fresh_object_coverage": {
+    "baseline": {
+      "counts": {
+        "structure": {
+          "release": {
+            "COMPLETE": 2920,
+            "PARTIAL": 119,
+            "PARSE_ERROR": 2
+          },
+          "development": {
+            "COMPLETE": 3039,
+            "PARSE_ERROR": 2
+          }
+        },
+        "symtab": {
+          "release": {
+            "ABSENT_STRIPPED": 2919,
+            "PARTIAL": 119,
+            "COMPLETE": 3
+          },
+          "development": {
+            "ABSENT_STRIPPED": 3038,
+            "COMPLETE": 3
+          }
+        },
+        "relocations": {
+          "release": {
+            "COMPLETE": 2920,
+            "PARTIAL": 121
+          },
+          "development": {
+            "COMPLETE": 3039,
+            "PARTIAL": 2
+          }
+        },
+        "build_evidence": {
+          "release": {
+            "COMPLETE": 2920,
+            "PARTIAL": 121
+          },
+          "development": {
+            "COMPLETE": 3039,
+            "PARTIAL": 2
+          }
+        }
+      },
+      "lost_complete_objects": {},
+      "lost_by_reason": {},
+      "same_object_hashes": true
+    },
+    "candidate": {
+      "counts": {
+        "structure": {
+          "release": {
+            "PARTIAL": 2983,
+            "COMPLETE": 58
+          },
+          "development": {
+            "PARTIAL": 2754,
+            "COMPLETE": 287
+          }
+        },
+        "symtab": {
+          "release": {
+            "PARTIAL": 2983,
+            "ABSENT_STRIPPED": 58
+          },
+          "development": {
+            "PARTIAL": 2754,
+            "ABSENT_STRIPPED": 286,
+            "COMPLETE": 1
+          }
+        },
+        "relocations": {
+          "release": {
+            "PARTIAL": 2983,
+            "COMPLETE": 58
+          },
+          "development": {
+            "PARTIAL": 2755,
+            "COMPLETE": 286
+          }
+        },
+        "build_evidence": {
+          "release": {
+            "PARTIAL": 2983,
+            "COMPLETE": 58
+          },
+          "development": {
+            "PARTIAL": 2754,
+            "COMPLETE": 287
+          }
+        }
+      },
+      "lost_complete_objects": {},
+      "lost_by_reason": {},
+      "same_object_hashes": true
+    }
+  },
+  "fresh_independent_integrity": {
+    "release": {
+      "status": "PASS",
+      "findings": 115578,
+      "status_counts": {
+        "INCOMPATIBLE": 573,
+        "UNKNOWN": 53921,
+        "IDENTICAL": 436,
+        "COMPATIBLE": 60646,
+        "NOT_APPLICABLE": 2
+      },
+      "incompatible_by_reason": {
+        "EXPORT_REMOVED": 572,
+        "DATA_SIZE_INCREASED": 1
+      },
+      "json_csv_core_equal": true,
+      "unique_ids": true,
+      "core_set_sha256": "d5518716425ffa4eab9e3414e842ea87824fbec391912835a7e6cfaa5b2c981b",
+      "artifact_checks": {
+        "gzip": 19596,
+        "plain": 5
+      },
+      "artifact_scope": "ALL_LEDGER_ARTIFACTS_AND_JSON_CSV_CORE",
+      "results_sha256": "d4dd8f2bb9f596328bfc852208bafe9d5b4c38e3f274c4c9eef78833c5caec8d"
+    },
+    "development": {
+      "status": "PASS",
+      "findings": 115688,
+      "status_counts": {
+        "INCOMPATIBLE": 573,
+        "UNKNOWN": 54031,
+        "IDENTICAL": 436,
+        "COMPATIBLE": 60646,
+        "NOT_APPLICABLE": 2
+      },
+      "incompatible_by_reason": {
+        "EXPORT_REMOVED": 572,
+        "DATA_SIZE_INCREASED": 1
+      },
+      "json_csv_core_equal": true,
+      "unique_ids": true,
+      "core_set_sha256": "be31d25818bfdf231fb79dbf8b4317fbc128767dbe7c91c1a86232548a04107a",
+      "artifact_checks": {
+        "gzip": 20042,
+        "plain": 5
+      },
+      "artifact_scope": "ALL_LEDGER_ARTIFACTS_AND_JSON_CSV_CORE",
+      "results_sha256": "5e71b32b049dbd108d85783e602817aef74c18764916578b34cc05a34496ac45"
+    }
+  },
+  "validation_attempts": {
+    "physical_replay_cancelled": true,
+    "cancelled_after_seconds": 2301.449,
+    "reason": "BOUNDED_WORKSPACE_RAM_STORAGE_SUBSTITUTED",
+    "partial_output_preserved": true,
+    "old_private_orchestrator_exit": 1,
+    "old_private_orchestrator_reason": "EXPECTED_REPLAY_CSV_ABANDONED",
+    "fresh_integrity_both_completed_before_old_orchestrator_exit": true
+  },
+  "reuse_core": {
+    "status": "PASS",
+    "baseline": 113620,
+    "candidate": 113620,
+    "common": 113620,
+    "old_only": 0,
+    "new_only": 0,
+    "changed": 0,
+    "incompatible_equal": true,
+    "core_scope": "ID_STATUS_REASON_COMPONENT",
+    "roots": null,
+    "thresholds_lowered": false,
+    "actual_target_executions": 0
+  },
+  "reuse_independent_integrity": {
+    "release": {
+      "status": "PASS",
+      "findings": 113620,
+      "status_counts": {
+        "INCOMPATIBLE": 573,
+        "UNKNOWN": 51963,
+        "IDENTICAL": 436,
+        "COMPATIBLE": 60646,
+        "NOT_APPLICABLE": 2
+      },
+      "incompatible_by_reason": {
+        "EXPORT_REMOVED": 572,
+        "DATA_SIZE_INCREASED": 1
+      },
+      "json_csv_core_equal": true,
+      "unique_ids": true,
+      "core_set_sha256": "29a1da0883473bb60c3c0da219c384bcc96f6eee57b731f1456aa676ac8ba135",
+      "artifact_checks": {
+        "gzip": 23766,
+        "plain": 2
+      },
+      "artifact_scope": "ALL_LEDGER_ARTIFACTS_AND_JSON_CSV_CORE",
+      "results_sha256": "56c6d10bec9c1d91e961ef0526ab9ad46588e2d8ca63ec21937bc151a43e5af6"
+    },
+    "development": {
+      "status": "PASS",
+      "findings": 113620,
+      "status_counts": {
+        "INCOMPATIBLE": 573,
+        "UNKNOWN": 51963,
+        "IDENTICAL": 436,
+        "COMPATIBLE": 60646,
+        "NOT_APPLICABLE": 2
+      },
+      "incompatible_by_reason": {
+        "EXPORT_REMOVED": 572,
+        "DATA_SIZE_INCREASED": 1
+      },
+      "json_csv_core_equal": true,
+      "unique_ids": true,
+      "core_set_sha256": "29a1da0883473bb60c3c0da219c384bcc96f6eee57b731f1456aa676ac8ba135",
+      "artifact_checks": {
+        "gzip": 23777,
+        "plain": 2
+      },
+      "artifact_scope": "ALL_LEDGER_ARTIFACTS_AND_JSON_CSV_CORE",
+      "results_sha256": "9953d96f80548c7e5ce421d9f69a58735e8a6a9a5dc31c83a4b4fdd1ebbc44f9"
+    }
+  },
+  "reuse_resource_measurements": [
+    {
+      "label": "release",
+      "exit": 0,
+      "wall_seconds": 1011.052,
+      "peak_tree_rss_bytes": 3112882176,
+      "peak_rss_plus_all_host_shmem": 4868374528,
+      "guard_stop": null
+    },
+    {
+      "label": "development",
+      "exit": 0,
+      "wall_seconds": 209.842,
+      "peak_tree_rss_bytes": 3296055296,
+      "peak_rss_plus_all_host_shmem": 5170393088,
+      "guard_stop": null
+    }
+  ]
+}
