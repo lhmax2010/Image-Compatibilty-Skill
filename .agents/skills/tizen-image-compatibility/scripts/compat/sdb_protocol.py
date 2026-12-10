@@ -177,6 +177,8 @@ printf 'ATTEMPT=%s\nSTART=%s\nELF=%s\nDIR_ID=%s\n' "$attempt" "${20}" "${sum%% *
 printf 'CWD=%s\n' "$(readlink -f "/proc/$pid/cwd")"
 printf 'PROC_CGROUP=%s\n' "$(sed -n 's/^[0-9]*:name=systemd://p' "/proc/$pid/cgroup")"
 awk '/^Uid:/{print "PROC_UIDS="$2":"$3":"$4":"$5}
+     /^Gid:/{print "PROC_GIDS="$2":"$3":"$4":"$5} /^Groups:/{print "PROC_GROUP_COUNT="NF-1}
+     /^CapInh:/{print "CapInh="$2} /^CapAmb:/{print "CapAmb="$2} /^NoNewPrivs:/{print "NoNewPrivs="$2}
      /^CapEff:/{print "CapEff="$2} /^CapPrm:/{print "CapPrm="$2}' "/proc/$pid/status"
 '''
 

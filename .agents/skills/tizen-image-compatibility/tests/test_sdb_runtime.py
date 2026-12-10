@@ -72,7 +72,7 @@ class DeviceFixture:
         if operation == wire.ARMED_IDENTITY:
             return self.respond([*session,'ATTEMPT='+self.attempt,'START=849','ELF='+SHA,'DIR_ID=3:4:1000:700',
                                  'CWD='+self.directory,'PROC_CGROUP='+self.group,
-                                 'PROC_UIDS=1000:1000:1000:1000','CapEff=0000','CapPrm=0000'])
+                                 'PROC_UIDS=1000:1000:1000:1000','PROC_GIDS=1000:1000:1000:1000','PROC_GROUP_COUNT=0','NoNewPrivs=1','CapInh=0000','CapAmb=0000','CapEff=0000','CapPrm=0000'])
         if operation == wire.ARM:
             assert args[-4:] == (self.attempt,'55','849',self.group)
             self.released.set()

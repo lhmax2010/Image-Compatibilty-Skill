@@ -119,3 +119,17 @@ The [fourth local candidate](docs/pm/hq-package/v1.9.0-rc4/) separates cheap pai
 
 
 The [fifth local candidate](docs/pm/hq-package/v1.9.0-rc5/) provides consumer-targeted plans, sampled identity preconditions, protection classification and an offline device rehearsal. Archive SHA-256 `68df15d7a2b7ccb52a5ff1db8ebfc177fd4d7163bf67dfe92b7a830004ae34c7`. Source and installed acceptance passed; native performance and failed-attempt attribution are reported separately. Publication is held, and a seal after the authorized final-baseline rebase is mandatory. No product Runtime verdict is implied.
+
+
+## Current candidate device boundary
+
+Runtime verification remains **UNKNOWN** with **0 plan items executed** in the
+current authorized attempt. The current admission stop is `IMAGE_MISMATCH`:
+the post-drop operation did not return BOOT/UID context. The original malformed
+ENTRY digest is **MITIGATED_ROOT_CAUSE_UNREPRODUCED**, not resolved: both captured
+operation-body echoes matched, but the context gate prevented a valid single-file
+replay. Producer-side first-field extraction, strict lowercase-hex validation and
+an absolute nested shell fail closed; incoming ENTRY fields remain strict.
+The final device session is still subject to the same independent authorization,
+identity, cleanup and evidence gates. Historical scoped observations elsewhere
+in this README are not results of this candidate attempt.

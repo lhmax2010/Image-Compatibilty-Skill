@@ -1,0 +1,59 @@
+{
+  "SESSION_UID_CLASS": "ROOT",
+  "SCRATCH_BASE_CLASS": "SESSION_CACHE",
+  "inventory_echo": {
+    "equal": true,
+    "changed_bytes": 0,
+    "changed_character_classes": [],
+    "returncode": 0,
+    "sent_bytes": 786,
+    "received_bytes": 786,
+    "response_newline_policy": "Existing SdbTransport CRLF normalization before comparison"
+  },
+  "admit_echo": {
+    "equal": true,
+    "changed_bytes": 0,
+    "changed_character_classes": [],
+    "returncode": 0,
+    "sent_bytes": 1472,
+    "received_bytes": 1472,
+    "response_newline_policy": "Existing SdbTransport CRLF normalization before comparison"
+  },
+  "metadata_gate": {
+    "status": "BLOCKED",
+    "reason_code": "IMAGE_MISMATCH"
+  },
+  "status": "BLOCKED",
+  "reason_code": "IMAGE_MISMATCH",
+  "wall_seconds": 2.326,
+  "scratch_cleanup": "VERIFIED",
+  "image_target_elf_executions": 0,
+  "sdb_state_changed": false,
+  "replays": {
+    "original": {
+      "status": "NOT_EXECUTED",
+      "reason_code": "IMAGE_MISMATCH_BEFORE_FIXED_FILE_METADATA"
+    },
+    "a": {
+      "status": "NOT_EXECUTED",
+      "reason_code": "IMAGE_MISMATCH_BEFORE_FIXED_FILE_METADATA"
+    },
+    "b": {
+      "status": "NOT_EXECUTED",
+      "reason_code": "IMAGE_MISMATCH_BEFORE_FIXED_FILE_METADATA"
+    },
+    "c": {
+      "status": "NOT_EXECUTED",
+      "reason_code": "IMAGE_MISMATCH_BEFORE_FIXED_FILE_METADATA"
+    }
+  },
+  "H2_branch": "PRODUCER_MITIGATION",
+  "defect_status": "MITIGATED_ROOT_CAUSE_UNREPRODUCED",
+  "metadata_context": {
+    "boot_present": false,
+    "uid_present": false
+  },
+  "evidence_scope": "COUNTS_ONLY",
+  "body_bytes_identity_binds_to": "pre-fix working snapshot backed up before H; producer source at the starting commit",
+  "no_native_names_or_identifiers": true
+}

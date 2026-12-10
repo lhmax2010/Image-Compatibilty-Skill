@@ -237,7 +237,10 @@ class Observation:
         require(f.get('ELF') == attempt.artifact_sha and f.get('DIR_ID') == attempt.directory_id
                 and f.get('CWD') == attempt.directory and f.get('PROC_CGROUP') == attempt.cgroup
                 and f.get('PROC_UIDS') == ':'.join([attempt.device.uid]*4)
-                and all(re.fullmatch('0+', f.get(k, '')) for k in ('CapEff', 'CapPrm')),
+                and re.fullmatch(r'[1-9][0-9]*',attempt.device.uid)
+                and re.fullmatch(r'[1-9][0-9]*(?::[1-9][0-9]*){3}',f.get('PROC_GIDS',''))
+                and f.get('PROC_GROUP_COUNT')=='0' and f.get('NoNewPrivs')=='1'
+                and all(re.fullmatch('0+', f.get(k, '')) for k in ('CapEff', 'CapPrm','CapInh','CapAmb')),
                 'The armed process is not bound to the admitted nonroot artifact')
         return pid
 

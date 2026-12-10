@@ -122,3 +122,15 @@ The VD `/opt` VDFS trusted extractor remains **Preview**. Native extraction fail
 ## 10. Structured static observations
 
 See [structured analysis](tizen-image-compatibility/references/structured_analysis.md). Sections, segments, dynamic tags, relocations and separate internal/container inventories have compressed detailed CSVs independently of enhanced SQLite. Unknown target contracts stay unverified; only specified, complete evidence can establish a new incompatibility. Large reports use bounded offline pages without fetching complete results JSON. Bounded Function/ISA evidence is Preview and needs a trusted host decoder for actual decoding. Missing or partial bytes stay explicit; decoding does not prove target capability. [Finding-scoped plans](tizen-image-compatibility/references/verification_plans.md) default to NOT_EXECUTED and require separate owner authorization and independently reviewed target evidence. The static fixture demonstration never dispatches a target.
+
+
+## Current candidate Runtime limitation
+
+Runtime: **UNKNOWN**, **0 plan items executed** in the current authorized attempt.
+Admission is blocked with `IMAGE_MISMATCH` because the post-drop operation did
+not return BOOT/UID context. No product Runtime success is claimed. The malformed
+ENTRY digest has a fail-closed producer mitigation, with status
+**MITIGATED_ROOT_CAUSE_UNREPRODUCED**; normal transport was not changed because
+the INVENTORY and ADMIT body echoes matched. The native fixed-file replay and
+variants could not pass the context gate and remain NOT_EXECUTED. Input identity,
+strict ENTRY parsing and the service length limit remain mandatory.

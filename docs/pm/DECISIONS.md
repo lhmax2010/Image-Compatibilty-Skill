@@ -812,3 +812,56 @@ Owner clarification supersedes the earlier B3 deferral for this release: B3 is c
 ## 2026-12-09 rc6 acceptance boundaries
 
 D3 PARTIAL is accepted for 1.9.0: 3033.6 s SR wall against 2700 s target, with Phase 2 budget-saturated at 1800 s. No performance work before Friday; do not change budgets, durability or resource guards. Native VD scheduling may require about 60–70 minutes. B3 is cancelled for this release. R16 stays Preview until same-build native listing equality, both metadata-loss classes, cleanup VERIFIED and SYSTEM_PRODUCT_DATA execution are confirmed. The rc5 archive directory is preserved byte-for-byte; rc6 will mark it superseded only in its own records. Remote candidate publication is conditional on G1–G5 and fast-forward/disclosure checks. No device contact or target execution is authorized.
+
+
+## Owner ruling: session identity and measured process boundary
+
+Amendment E supersedes the former session-UID restriction. An authorized SDB
+session may be ROOT or NON_ROOT; the agent must not change that state. The
+measured inventory/loader/test process must have nonzero real/effective/saved
+UID/GID, no supplementary groups, four zero capability sets and NoNewPrivs=1.
+The launcher must irreversibly drop root identity before execution, with no
+capability fallback. The private owner identity defaults to a nonzero anonymous
+identity. All writes/removal remain restricted to the enrolled scratch; missing
+or inaccessible parents require owner preparation, never automatic permission
+changes. Existing unsigned-evidence and formal-compatibility boundaries remain.
+
+Six synthetic cases were reproduced before the patch and pass after it. Two
+static ARM launcher builds are byte-identical; target bytes were never run on
+the host. Actual device diagnosis is blocked before deployment: the root
+session cache is absent and the home mode is 0550. No scratch was created; no
+image target or launcher was executed in this attempt. D1 shell diagnosis is
+NOT_EXECUTED, its hypothesis remains untested, and the D1 production correction
+must not be applied blind. This is an environment admission stop, not Runtime
+success. Candidate seal and publication are pending the remaining gates.
+
+
+## Owner ruling: revised session-cache precondition
+
+The owner prepares `$HOME/.cache`; the tool rechecks its existing canonical,
+non-symlink, session-owned, writable/searchable and executable-mount properties
+and writes only inside its exclusive scratch directory, with no fallback or
+parent/cache permission changes and with launcher chdir to `/` before dropping
+identity (superseding the earlier parent-traversal interpretation).
+
+
+## Amendment H: actual transport diagnosis and bounded mitigation
+
+Both INVENTORY and ADMIT operation-body echoes matched (786/786 and 1472/1472
+bytes after the existing CRLF normalization); zero changed bytes or character
+classes were observed. A post-drop IMAGE_MISMATCH with missing BOOT/UID prevented
+valid metadata and producer replay, so the original and three variants are not
+native PASS evidence. Apply only the authorized producer mitigation and strict
+pre-execution receipt correction. Status is MITIGATED_ROOT_CAUSE_UNREPRODUCED,
+not resolved. No transport encoding change or trust relaxation is justified by
+these echoes. Do not fix this further device-flow blocker in the remaining
+session; record it and keep Runtime UNKNOWN with zero executed plan items if
+admission remains blocked. Final publication still requires all release gates.
+
+The preserved native malformed replies, replayed offline under their historical
+wire contract, now yield valid all-NOT_EXECUTED receipts in both phases with
+ADMISSION_INVENTORY_PROTOCOL (28 items each) and zero executions. They are marked
+SYNTHETIC_ONLY and earn no current launch-policy or device-execution credit.
+The maximum rendered request using preserved authorization lengths is 1831
+bytes; the 1900-byte limit is unchanged. Original report/response evidence stays
+read-only and private.

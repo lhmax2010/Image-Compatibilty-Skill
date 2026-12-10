@@ -22,7 +22,9 @@ class FakeTransport:
                      'LOADER='+self.plan['image_binding'][side+'_loader_sha256'],'CAPS=0000',
                      'LOADER_ELF='+' '.join(map(str,b'\x7fELF'+bytes([1 if arch=='armv7l' else 2,1])+bytes(12)+bytes([40 if arch=='armv7l' else 183,0])))]
             if self.auth.get('launch_policy')=='NO_NEW_PRIVS_ZERO_CAPS':
-                rows+=['CAPS_PRM=0000','CAPS_INH=0000','CAPS_AMB=0000','NO_NEW_PRIVS=1']
+                rows+=['CAPS_PRM=0000','CAPS_INH=0000','CAPS_AMB=0000','NO_NEW_PRIVS=1',
+                       'EUID=1000','SUID=1000','GID=1000','EGID=1000','SGID=1000',
+                       'GROUP_COUNT=0','SESSION_UID_CLASS=NON_ROOT']
         elif operation==wire.INVENTORY:
             for path,target in self.paths.items():
                 if path.startswith(str(args[2]).rstrip('/')+'/') and target['size']==args[3]:

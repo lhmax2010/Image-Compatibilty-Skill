@@ -1,10 +1,10 @@
 # Owner work-machine device runbook
 
-These instructions are for an owner-approved attempt. No device was contacted during development. Static findings, headed/headless scope and product Runtime verdicts remain unchanged. Never execute the target on the analysis host.
+These instructions are for an owner-approved attempt. Initial protocol development used synthetic fixtures; later owner-authorized diagnostic observations are recorded separately. Static findings, headed/headless scope and product Runtime verdicts remain unchanged. Never execute the target on the analysis host.
 
 ## 1. Prerequisites and input pins
 
-For a real attempt, install/provide trusted `sdb` on PATH, select exactly the owner-authorized connection, and independently confirm that the board is visible and `sdb -s "$SERIAL" shell` works as a non-root user. Do not discover other boards. No root, deployment, mount-policy changes or writable product directories are needed by this protocol. The device must provide the fixed read-only tools checked by admission, including `od`, `sha256sum`, `timeout`, `find`, `stat`, `base64` and `env`.
+For a real attempt, install/provide trusted `sdb` on PATH, select exactly the owner-authorized connection, and independently confirm that the board is visible and `sdb -s "$SERIAL" shell` uses the existing session state. The session may be root or non-root; the launched test process never is. Do not discover other boards or change SDB state. Only the separately enrolled static launcher may be deployed into the tool-owned scratch; no mount-policy changes or writable product directories are permitted. The device must provide the fixed read-only tools checked by admission, including `od`, `sha256sum`, `timeout`, `find`, `stat`, `base64` and `env`.
 
 Save the canonical PLAN_EXCHANGE_BEGIN block locally as `plan-exchange.json`. Preserve its exact bytes and the printed complete-block SHA256. Inspect image pins, architecture, categories, allowed test types and every expected feature. `plan_sha256` hashes the items; the separately printed block SHA256 also binds the header. They are different pins. A regenerated plan requires a newly approved owner authorization; never reuse mismatched pins.
 
@@ -159,3 +159,51 @@ remove only that launcher with noninteractive `rm -f --`, remove its empty
 directory and independently confirm absence. Do not use recursive cleanup or
 alter image files, file capabilities, mounts or policies. Preserve failures and
 stop if the exact owned resources cannot be accounted for.
+
+
+### Owner-approved session identity boundary
+
+The SDB session may be root or non-root; the measured inventory/test process
+never is. Record SESSION_UID_CLASS without changing the SDB state. The pinned
+launcher drops root identity irreversibly using setgroups, setresgid, then
+setresuid, before clearing capabilities and enabling NoNewPrivs. The private
+owner authorization may set unprivileged_identity; its default is 65534:65534.
+Both numbers must be nonzero. A non-root caller with supplementary groups is
+refused rather than elevated. Root with capabilities cleared is also refused.
+
+Before each fixed device operation the launcher path and SHA256 are pinned and
+the launched process is measured: real/effective/saved UID and GID nonzero,
+no supplementary groups, four zero capability sets and NoNewPrivs=1. Failed or
+missing measurements are not execution evidence. Keep the session identity
+separate from that launched-process identity. No capability fallback is allowed.
+
+The owner prepares `$HOME/.cache` with the required ownership and executable
+mount; the tool writes only inside its exclusive scratch directory, never creates
+or repairs the cache, never falls back elsewhere, and the launcher changes to
+`/` before dropping identity so fixed post-drop operations need no scratch or
+home-directory access.
+
+The earlier owner-only 0500/0700 enrollment paragraph applies to non-root session
+ownership. The session-root exception does not authorize root image probes,
+changes to security policy, or independently trusted Runtime conclusions.
+
+
+### Producer mitigation and pre-execution receipts
+
+The inventory, admission, identity and launcher-PIN producers split a checksum
+line with globbing disabled, then require exactly 64 lowercase hexadecimal
+characters. Invalid inventory fields become UNREADABLE; incoming ENTRY fields
+are never trimmed or repaired. An absolute nested shell avoids PATH selection.
+Native operation-body echoes matched, but a context-admission stop prevented a
+valid fixed-file replay: record MITIGATED_ROOT_CAUSE_UNREPRODUCED rather than
+claiming the original cause resolved. The operation-byte verification helper is
+used for the diagnostic echo gate, not a claim of authenticated normal transport.
+
+Before any plan item dispatch, admission/inventory/PIN/identity/transport failures
+remain NOT_EXECUTED with explicit reasons. The strict device-results schema is
+unchanged. device-run-receipt.json separately binds the result SHA256, stage,
+observed-operation and dispatch-attempt counts, session class and scratch cleanup
+status. A dispatch attempt is not proof of execution; an observed result is not
+compatibility. Missing results are DEVICE_RESULTS_RECEIPT_MISSING. External
+scratch cleanup remains NOT_VERIFIED until independent scoped cleanup evidence
+is supplied; a Controller assertion never upgrades that trust boundary.

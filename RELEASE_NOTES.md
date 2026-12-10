@@ -62,3 +62,15 @@ New RootFS content and target-only loader facts remain separate from original pr
 ## 1.9.0-rc6 published-baseline candidate
 
 Rebase the unchanged maintenance layers onto the PM-verified 1.8.0 final. Keep a single offline DEBUGINFOD isolation and render version-specific evidence boundaries in reports. R16 remains Preview; device verification is a bounded demo plan; baseline-consumer probes are Tier 2 / deferred. C12 keeps the existing 1800-second default Phase 2 budget and counted deferrals. D3 PARTIAL is accepted; no performance changes or new features. B3 is cancelled for this release. A native VD run may require about 60–70 minutes of scheduling time without changing any guard.
+
+
+## Current candidate Runtime limitation
+
+Runtime: **UNKNOWN**, **0 plan items executed** in the current authorized attempt.
+Admission is blocked with `IMAGE_MISMATCH` because the post-drop operation did
+not return BOOT/UID context. No product Runtime success is claimed. The malformed
+ENTRY digest has a fail-closed producer mitigation, with status
+**MITIGATED_ROOT_CAUSE_UNREPRODUCED**; normal transport was not changed because
+the INVENTORY and ADMIT body echoes matched. The native fixed-file replay and
+variants could not pass the context gate and remain NOT_EXECUTED. Input identity,
+strict ENTRY parsing and the service length limit remain mandatory.

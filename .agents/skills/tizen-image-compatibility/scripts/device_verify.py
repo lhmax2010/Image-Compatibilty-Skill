@@ -15,7 +15,7 @@ def make_transport(auth,raw):
     tools.raw.chmod(0o700)
     if auth.get('launch_policy')=='NO_NEW_PRIVS_ZERO_CAPS':
         from compat.device_launch import ZeroCapsTransport
-        return ZeroCapsTransport(tools,executable,auth['sdb_serial'],auth['launch_wrapper_path'],auth['launch_wrapper_sha256'])
+        return ZeroCapsTransport(tools,executable,auth['sdb_serial'],auth['launch_wrapper_path'],auth['launch_wrapper_sha256'],auth.get('unprivileged_identity','65534:65534'))
     return SdbTransport(tools,executable,auth['sdb_serial'])
 
 

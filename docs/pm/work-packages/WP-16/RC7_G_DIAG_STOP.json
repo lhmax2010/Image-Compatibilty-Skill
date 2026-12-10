@@ -1,0 +1,89 @@
+{
+  "status": "STOP",
+  "reason_code": "D1_DIAG_HYPOTHESIS_REJECTED",
+  "ruling": "Amendment D step 2 requires STOP when the different-shell hypothesis is rejected; G changes the harness, not this gate.",
+  "harness_static_check": "PASS",
+  "product_static_check": "PASS",
+  "SESSION_UID_CLASS": "ROOT",
+  "SCRATCH_BASE_CLASS": "SESSION_CACHE",
+  "launched_process": {
+    "nonzero_uids_gids": true,
+    "group_count": 0,
+    "capabilities": {
+      "CAP_INH": "0000000000000000",
+      "CAP_PRM": "0000000000000000",
+      "CAP_EFF": "0000000000000000",
+      "CAP_AMB": "0000000000000000"
+    },
+    "NoNewPrivs": 1
+  },
+  "path_shell_equals_bin_sh": true,
+  "shell_bytes_identical": true,
+  "four_combinations": {
+    "BIN_DIRECT": {
+      "STRIP_LEN": 3,
+      "SPLIT_LEN": 64,
+      "SPLIT_HEX": true
+    },
+    "PATH_DIRECT": {
+      "STRIP_LEN": 3,
+      "SPLIT_LEN": 64,
+      "SPLIT_HEX": true
+    },
+    "BIN_NESTED": {
+      "STRIP_LEN": 3,
+      "SPLIT_LEN": 64,
+      "SPLIT_HEX": true
+    },
+    "PATH_NESTED": {
+      "STRIP_LEN": 3,
+      "SPLIT_LEN": 64,
+      "SPLIT_HEX": true
+    }
+  },
+  "find_context": {
+    "observed": false,
+    "strip_length": null,
+    "split_length": null,
+    "resolved_matches_path_shell": false
+  },
+  "find_context_status": "NOT_VERIFIED_EMPTY_OUTPUT",
+  "diagnostic_wall_seconds": 2.645,
+  "scratch_cleanup": "VERIFIED",
+  "cache_identity_and_mode_unchanged": true,
+  "launcher_two_builds_identical": true,
+  "launcher_digest": "KEPT_PRIVATE",
+  "F_host_tests": {
+    "run": 5,
+    "failures": 0,
+    "errors": 0
+  },
+  "E_host_tests": {
+    "run": 6,
+    "failures": 0,
+    "errors": 0
+  },
+  "accepted_adjacent_host_tests": {
+    "run": 50,
+    "pass": 49,
+    "skip": 1,
+    "failures": 0,
+    "errors": 0
+  },
+  "D1_production_fix": "NOT_APPLIED",
+  "D2_production_fix": "NOT_APPLIED",
+  "session_2": "NOT_STARTED",
+  "plan_item_executions": 0,
+  "final_G1_G5": "NOT_RUN_AFTER_E_F_G",
+  "final_rc7_archive": "NOT_SEALED",
+  "commit_or_push_this_attempt": false,
+  "product_and_prior_work_unchanged_during_G": true,
+  "sdb_state_changed": false,
+  "other_device_accessed": false,
+  "workspace_write_audit": "NO_OUTSIDE_HOST_FILE_OUTPUTS_FOUND_IN_TRACED_COMMANDS",
+  "PM_DECISIONS_NEEDED": [
+    "Authorize investigation of the actual malformed digest producer/transport path; the shell-variant hypothesis was disproven.",
+    "Rule on the D1/D2 repair and remaining release sequence; do not treat the original defect as fixed or resolved."
+  ],
+  "evidence_scope": "Counts-only projection; original private evidence retained locally."
+}
