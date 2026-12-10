@@ -1,5 +1,32 @@
 # Changelog
 
+## 1.9.0
+
+Version and documentation release from rc7; no functionality, tests or kit changes.
+The PM-reported VD system run retains 5,227 INCOMPATIBLE findings (4,122 / 1,104 / 1),
+zero rc6 transitions with VERIFIED attribution, requirements failed 0 / checked
+583,953 / unknown 16,412, and a 97.8% baseline-pre-existing unknown share.
+Layer observations: RELRO 47/23; NODELETE/NOW removals 16/2; TLS LE-to-GD 6 and
+NONE-to-GD 3; COPY 809-to-73; .hash 881-to-174; LLD markers 37.
+The generated plan has 33 items / 16,138 bytes; the static run took about
+55 minutes / 5.7 GB peak memory / 19 GB working storage.
+
+C12 host-tool discovery retains explicit overrides and defaults to a qualifying
+host tool at least version 14: zero non-host-tool failures, 167 complete / 4,661
+partial candidate objects, about 79% decoded bytes. Baseline function comparison
+is NOT_EXECUTED; the unchanged 1,800-second budget left 61 object timeouts and
+summary tool-version provenance remains a follow-up. VDFS listing parsing works,
+but extraction exits 255 with attribute failures and zero regular files:
+EXTRACTOR_LISTING_MISMATCH, no partition result, SYSTEM_PRODUCT_DATA NOT_EXECUTED /
+ROOTFS_INCOMPLETE; only SYSTEM_ONLY is validated, with VDFS Preview.
+
+The separately measured launch boundary supports root sessions only after a
+nonzero-UID drop, zero Inh/Prm/Eff/Amb and NoNewPrivs=1. ENTRY remains
+MITIGATED_ROOT_CAUSE_UNREPRODUCED. Formal Runtime is UNKNOWN, zero plan items
+executed. Manifest reuse omits prior per-object DWARF UNKNOWNs and reports
+DIMENSION_NOT_EXECUTED without rerunning DWARF; fresh collection is unaffected.
+This is a limited static Skill delivery, not product compatibility certification.
+
 ## 1.9.0-rc6
 
 Rebase onto the published, independently verified 1.8.0 baseline. Preserve existing detectors, offline tool isolation, bounded consumer-first verification plans and all rc5 artifacts. Publish accurate 1.9.0 report limitations with per-declaration rendering tests. Accept D3 PARTIAL without budget, durability or resource changes; cancel B3 and retain R16 Preview until native confirmation.

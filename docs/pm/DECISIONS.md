@@ -879,3 +879,22 @@ commit; no earlier failed package is accepted or published.
 ## Final scoped enrollment and candidate seal
 
 G1-G4 pass on the fixed device-repair build; both package builds are byte-identical. The last scoped enrollment check stopped with AUTHORIZED_TARGET_NOT_LISTED before selecting any board, creating scratch or dispatching ADMIT. Session 2 was not consumed; zero plan items executed and Runtime remains UNKNOWN. Do not reconnect, select another device or apply another device-flow fix. G5 revision 8 synthetic and saved-native/legacy rehearsals passed. Under amendment D/H, proceed with the conditional static candidate seal/publication. The build-time H1 missing-context diagnostic and the final connection-state observation remain distinct; no later receipt or Runtime success is fabricated. The archived package is kept byte-identical to the accepted local build, with final outcome in the seal and repository release notes.
+
+
+## Owner-authorized 1.9.0 formal static release
+
+Release from the pushed rc7 baseline with version/documentation changes only.
+Do not change functionality, tests or revision 8 kits, import local next-stage
+work, contact devices or replay static analysis. Preserve earlier packages.
+The native counts in the release documents are PM-reported intranet rc7 data,
+identical to rc6 with VERIFIED attribution; this task does not claim a new run.
+Runtime remains UNKNOWN with zero plan items executed; the separately measured
+zero-capability launch path is process-admission evidence only. ENTRY remains
+MITIGATED_ROOT_CAUSE_UNREPRODUCED. VDFS product-data extraction is unsupported
+in the validated scope and stays Preview after EXTRACTOR_LISTING_MISMATCH.
+Document manifest-reuse DWARF omission, candidate-only decode scope, 1,800-second
+budget/61 timeouts and missing selected-tool version in summary as follow-ups.
+Publication is authorized only after G1-G5 and disclosure checks pass, by normal
+fast-forward main push with no branches, PRs, tags, Releases, Actions or API.
+
+The owner additionally authorizes documentation-only synchronization of the Skill version title, HQ README template and packaged User Guide, limited to version and the six release scope/limitation topics. Functional scripts, tests and revision 8 kits remain frozen. Next-stage local development begins only after the release outcome is recorded and is not pushed.

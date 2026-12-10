@@ -1,10 +1,10 @@
-# Tizen Image Compatibility v1.9.0-rc6 User Guide
+# Tizen Image Compatibility v1.9.0 User Guide
 
 Current release family: 1.9.0. See VERSION in the Skill for the exact release identifier.
 
 ## Install for Cline or use the CLI
 
-Download the archive and `SHA256SUMS` from the internal v1.9.0-rc6 candidate distribution. Verify the archive digest with `sha256sum` before extracting. Keep the complete extracted directory with its original name. For independent CLI use, follow the [Quick Start](QUICK_START.md) and point `SKILL` to that directory. There is no dependency on an agent API.
+Download the archive and `SHA256SUMS` from the internal v1.9.0 distribution. Verify the archive digest with `sha256sum` before extracting. Keep the complete extracted directory with its original name. For independent CLI use, follow the [Quick Start](QUICK_START.md) and point `SKILL` to that directory. There is no dependency on an agent API.
 
 For Cline, copy the complete directory into one of these locations in Cline's execution environment.
 
@@ -48,9 +48,9 @@ The default static run uses the Python standard library and read-only image coll
 
 VD flashing images: system partition (EROFS) via trusted extractor — Available, validated on the real VD images.
 
-/opt (VDFS) via trusted extractor — Preview: listing-reconciled security/system xattr restore failures can be accepted with explicit metadata loss and verified cleanup. Native confirmation of this policy is pending. Other extraction failures retain the independent system-only fallback and recorded reason.
+/opt (VDFS) via trusted extractor — Preview, not a supported completed scope in 1.9.0: the real vendor run exited 255 after attribute failures and yielded zero regular files. EXTRACTOR_LISTING_MISMATCH fails the partition; SYSTEM_PRODUCT_DATA is NOT_EXECUTED / ROOTFS_INCOMPLETE. Only SYSTEM_ONLY results are available. A parsed listing alone does not establish extraction success.
 
-The native validation kit continues its independent SYSTEM_ONLY report; the assembled-image comparison remains NOT_EXECUTED when required /opt extraction fails. A system-only result does not cover /opt. The local 1.9.0 candidate implements the R16 admission policy, while VDFS remains Preview until native success. The separately frozen 1.8.0 scope remains system-only. Vendor tools and images are not distributed. Generic standard EROFS remains fixture-tested Preview requiring matching local tools; that route is distinct from the validated matched trusted extractor.
+The native validation kit continues its independent SYSTEM_ONLY report; the assembled-image comparison remains NOT_EXECUTED when required /opt extraction fails. A system-only result does not cover /opt. The 1.9.0 release retains the fail-closed R16 admission policy; VDFS product-data support remains Preview without a listing-matched native extraction. The separately frozen 1.8.0 scope remains system-only. Vendor tools and images are not distributed. Generic standard EROFS remains fixture-tested Preview requiring matching local tools; that route is distinct from the validated matched trusted extractor.
 
 Unpack an operator-trusted bootstrap independently of all image and output directories. Explicitly opt in with a reviewed preparation configuration. The example paths are placeholders; select the actual program paths and supported arguments in that bootstrap.
 
@@ -191,3 +191,82 @@ to distinguish direct inventory from verified dependency closure.
 Mixed-family Findings identify evidence for further runtime review.
 RPM header changes report weak dependencies and script or trigger
 fingerprints. Read the original RPM evidence when reviewing a script.
+
+
+## 1.9.0 validated scope and limitations
+
+1.9.0 is a limited static Skill delivery, not product compatibility certification.
+The following native counts were supplied by the PM for the intranet rc7 run;
+this version-and-documentation release does not repeat that run or contact a device.
+
+### Static validation on the VD system partition
+
+Native rc7 and rc6 results are identical: 5,227 INCOMPATIBLE findings comprise
+4,122 EXPORT_REMOVED, 1,104 DEFAULT_VERSION_LOOKUP_LOST and one
+VERSION_DEFINITION_REMOVED. There are zero new and zero disappeared
+incompatibilities relative to rc6; attribution is VERIFIED.
+
+Requirements: failed 0; checked 583,953; unknown 16,412. Of the unknowns,
+16,057 (97.8%) were also unsatisfied in the baseline. This pre-existing share
+does not prove candidate Runtime compatibility or resolve the remaining unknowns.
+
+| Reported static observation | Count |
+| --- | --- |
+| RELRO | 47/23 |
+| NODELETE removals / NOW removals | 16 / 2 |
+| TLS LE to GD / NONE to GD | 6 / 3 |
+| COPY relocations | 809 to 73 |
+| Objects with `.hash` | 881 to 174 |
+| LLD markers | 37 |
+
+The native verification plan contains 33 items and 16,138 bytes; plan generation
+is separate from execution. The native static workflow took about 55 minutes,
+peaked at 5.7 GB memory and used 19 GB of working storage.
+
+### C12 candidate-side disassembly
+
+When the default `llvm-objdump` on PATH is not a host ELF, discovery selects
+another qualifying host version at least 14. An explicitly configured tool is
+never replaced. The native run recorded zero CODEGEN_TOOL_NOT_HOST_ELF cases,
+167 completely decoded candidate objects, 4,661 partially decoded objects and
+about 79% decoded bytes. These are byte-analysis observations, not target ISA
+or Runtime proof.
+
+Three follow-ups remain: baseline decoding is intentionally deferred, so
+function-level before/after comparison is NOT_EXECUTED and current statistics
+are candidate-side only; the decoder exhausted its unchanged 1,800-second
+budget and 61 objects timed out; the summary does not record the selected tool
+version. None is implemented or hidden by this release.
+
+### VDFS product-data scope is not supported by this release
+
+VDFS remains Preview. The listing parser recognized `files cnt` and
+`folders cnt` in the real vendor volume summary. Unprivileged vendor extraction
+failed to restore security and system attributes, exited 255, and yielded zero
+regular files in the extracted tree. Listing reconciliation therefore failed
+with EXTRACTOR_LISTING_MISMATCH. The partition is FAILED and supplies no
+analysis result; metadata-loss acceptance does not override a listing mismatch.
+
+SYSTEM_PRODUCT_DATA is NOT_EXECUTED with ROOTFS_INCOMPLETE. Only SYSTEM_ONLY
+results are available for these images; they do not cover `/opt`. No root,
+security-policy change or relaxed extraction gate is used to claim support.
+
+### Runtime status and launch-boundary evidence
+
+The launch boundary was separately measured on the board: after dropping
+privilege the process UID was nonzero, Inh/Prm/Eff/Amb were all zero and
+NoNewPrivs was 1. Root sessions are supported only through this privilege-drop
+path. This is process-admission evidence, not execution of the verification plan.
+
+The ENTRY digest anomaly is MITIGATED_ROOT_CAUSE_UNREPRODUCED. Formal Runtime
+compatibility remains UNKNOWN, with zero plan items executed. This release
+does not claim that its planned target tests ran on a device. Owner authorization,
+image/artifact identity and independent cleanup requirements remain unchanged.
+
+### Manifest reuse and DWARF
+
+Manifest reuse does not re-run DWARF ABI analysis. That dimension reports
+DIMENSION_NOT_EXECUTED; old per-object DWARF UNKNOWN findings are not carried
+into the reuse report. Their absence is not a resolution or a compatibility
+proof. Fresh collection is unaffected. Compare like-for-like analysis scopes;
+use a fresh collection when current per-object DWARF observations are required.
