@@ -87,6 +87,8 @@ class VendorSummaryTests(unittest.TestCase):
         self.assertEqual(listing_counts(summary().replace('- img inode cnt : 77\n',''),'vdfs-info'),(1,None))
         for label in ('Regular files','Files','File count','Total files'):
             self.assertEqual(listing_counts(label+': 1\nTotal regular file bytes: 4\n','vdfs-info'),(1,4))
+        self.assertEqual(listing_counts('Regular files: 1\n- img inode cnt : 77\n','vdfs-info'),(1,None))
+        self.assertEqual(listing_counts('Regular files: 1\n- folders cnt : 1\n','vdfs-info'),(1,None))
         self.assertEqual(listing_counts('{"files": 2, "bytes": 4}','json'),(2,4))
         self.assertEqual(listing_counts('-rw-r--r-- fixture 4 item\n','erofs-list'),(1,4))
         tree=self.run_fixture('Regular files: 1\nTotal regular file bytes: 4\n',errors='',code=0)

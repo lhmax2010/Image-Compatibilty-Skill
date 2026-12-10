@@ -257,7 +257,9 @@ def listing_counts(text,parser,*,details=False):
             if len(values)!=1:raise ValueError('Listing lacks a single complete count')
             return int(values[0])
         legacy=r'^\s*(?:regular files|files|file count|total files)\s*[:=]\s*(\d+)\s*$'
-        vendor=bool(re.search(r'^\s*-\s*(?:files cnt|folders cnt|img inode cnt)\b',text,re.M))
+        # Informational folder/inode labels may accompany a legacy counter.
+        # Only the primary volume-file label selects the new contract.
+        vendor=bool(re.search(r'^\s*-\s*files cnt\b',text,re.M))
         if vendor:
             def vendor_number(label,optional=False):
                 escaped=re.escape(label)
