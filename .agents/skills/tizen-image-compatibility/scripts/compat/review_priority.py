@@ -9,39 +9,74 @@ from .elf import dynamic_exports
 
 
 
+def _host_demangler_elf(path):
+    import platform
+    try:
+        with open(path,'rb') as stream:header=stream.read(20)
+        machine=int.from_bytes(header[18:20],'little' if len(header)>5 and header[5]==1 else 'big')
+        return len(header)==20 and header[:4]==b'\x7fELF' and machine=={
+            'x86_64':62,'aarch64':183,'armv7l':40,'i686':3}.get(platform.machine())
+    except OSError:return False
+
+
+def checked_demangler(tools,path):
+    """Never invoke a script or target-architecture candidate, including --version."""
+    from .core import hash_file
+    if not path:return {'status':'NOT_EXECUTED','reason_codes':['TOOL_UNAVAILABLE']}
+    if not _host_demangler_elf(path):
+        return {'status':'NOT_EXECUTED','reason_codes':['DEMANGLER_NOT_HOST_ELF']}
+    try:
+        sha=hash_file(Path(path));reply=tools.run([path,'--version'],max_capture_bytes=8192)
+        text=reply['stdout'];llvm=re.search(r'\bLLVM version (\d+(?:\.\d+)*)',text)
+        gnu=re.search(r'GNU[^\n]*?(\d+\.\d+(?:\.\d+)*)\b',text)
+        valid=(llvm and int(llvm[1].split('.')[0])>=14) or gnu
+        if (not valid or reply['returncode'] or reply.get('error') or reply.get('stdout_truncated')
+                or reply.get('stderr_truncated') or hash_file(Path(path))!=sha):
+            return {'status':'NOT_EXECUTED','reason_codes':['DEMANGLER_VERSION_UNVERIFIED']}
+        return dict(status='COMPLETE',path=path,sha256=sha,version=(llvm or gnu)[0],reason_codes=[])
+    except OSError:return {'status':'NOT_EXECUTED','reason_codes':['DEMANGLER_UNREADABLE']}
+
+
 def select_demangler(tools):
-    if tools is None:
-        return None
-    for key in ('demangler', 'c++filt'):
-        if key in tools.config['tools']:
-            return tools.path(key)
-    if binary := tools.path('llvm-cxxfilt'):
-        return binary
-    versions = set()
-    for directory in os.get_exec_path():
-        try:
-            versions.update(p.name for p in Path(directory or '.').glob('llvm-cxxfilt-*')
-                            if re.fullmatch(r'llvm-cxxfilt-[0-9]+',p.name))
-        except OSError:
-            continue
-    for name in sorted(versions,key=lambda n:int(n.rsplit('-',1)[1]),reverse=True):
-        if binary := tools.path(name):
-            return binary
-    return tools.path('c++filt')
+    if tools is None:return None
+    config=tools.config['tools'];explicit=next((k for k in ('demangler','c++filt') if k in config),None)
+    candidates=[]
+    if explicit:candidates=[(tools.path(explicit),'EXPLICIT')]
+    else:
+        candidates=[(tools.path('llvm-cxxfilt'),'DEFAULT')];versions=set()
+        for directory in os.get_exec_path():
+            try:
+                versions.update(p.name for p in Path(directory or '.').glob('llvm-cxxfilt-*')
+                                if re.fullmatch(r'llvm-cxxfilt-[0-9]+',p.name))
+            except OSError:continue
+        candidates.extend((tools.path(name),'DISCOVERED') for name in
+                          sorted(versions,key=lambda n:int(n.rsplit('-',1)[1]),reverse=True))
+        candidates.append((tools.path('c++filt'),'DISCOVERED'))
+    rejected=Counter();seen=set();result=dict(status='NOT_EXECUTED',source='EXPLICIT' if explicit else 'DEFAULT')
+    for path,source in candidates:
+        key=str(Path(path).resolve()) if path else None
+        if key in seen:continue
+        seen.add(key);current=checked_demangler(tools,path)
+        if current['status']=='COMPLETE':result=current|{'source':source};break
+        rejected.update(current['reason_codes']);result=current|{'source':source}
+    result['rejected_candidates_by_reason']=dict(sorted(rejected.items()))
+    tools.demangler_selection=result
+    return result.get('path')
 
 
 def fallback_demangler(tools, primary):
     if 'demangler_fallback' in tools.config['tools']:
         candidate=tools.path('demangler_fallback')
-    elif 'llvm' in Path(primary).name:
+        return candidate if checked_demangler(tools,candidate)['status']=='COMPLETE' and candidate and Path(candidate).resolve()!=Path(primary).resolve() else None
+    if 'llvm' in Path(primary).name:
         candidate=tools.path('c++filt')
-    else:
-        config={'tools':{k:v for k,v in tools.config['tools'].items() if k not in ('demangler','c++filt')}}
-        class LLVMTools:
-            def path(self,name):
-                return None if name=='c++filt' else tools.path(name)
-        chooser=LLVMTools();chooser.config=config
-        candidate=select_demangler(chooser)
+        return candidate if checked_demangler(tools,candidate)['status']=='COMPLETE' and candidate and Path(candidate).resolve()!=Path(primary).resolve() else None
+    config={'tools':{k:v for k,v in tools.config['tools'].items() if k not in ('demangler','c++filt')}}
+    class LLVMTools:
+        def path(self,name):return None if name=='c++filt' else tools.path(name)
+        def run(self,*a,**kw):return tools.run(*a,**kw)
+    chooser=LLVMTools();chooser.config=config
+    candidate=select_demangler(chooser)
     return candidate if candidate and Path(candidate).resolve()!=Path(primary).resolve() else None
 
 
@@ -71,7 +106,7 @@ def decode_batch(names, binary, tools, directory):
 def demangle(names, tools, directory):
     names=sorted(n for n in set(names) if n.startswith('_Z') and '\n' not in n and '\r' not in n)
     binary=select_demangler(tools)
-    info=dict(path=binary,version=[],status='NOT_EXECUTED',names=len(names),undemangled_names=len(names))
+    info=dict(path=binary,version=[],status='NOT_EXECUTED',names=len(names),undemangled_names=len(names),selection=getattr(tools,'demangler_selection',{}))
     if tools is not None:tools.review_demangler=info
     if not binary:return {},'Demangler unavailable; all review groups are tier 3.'
     decoded,primary=decode_batch(names,binary,tools,directory)

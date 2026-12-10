@@ -68,10 +68,15 @@ class RuntimeAuthorizationTests(Environment):
 
 
 class DemanglerFallbackTests(Environment):
+    def setUp(self):
+        super().setUp()
+        admission=patch("compat.review_priority._host_demangler_elf",return_value=True)
+        admission.start();self.addCleanup(admission.stop)
+
     def tool(self, name, labels):
         path=self.base/name
         path.write_text('#!/usr/bin/python3\nimport sys\nlabels='+repr(labels)+
-            '\nif "--version" in sys.argv: print("Synthetic '+name+' 1")\n'
+            '\nif "--version" in sys.argv: print("LLVM version 22.0.0")\n'
             'else:\n for line in sys.stdin:\n  text=line.rstrip("\\n");print(labels.get(text,text))\n')
         path.chmod(0o755)
         return str(path)
@@ -114,7 +119,7 @@ class DemanglerFallbackTests(Environment):
 
     def test_failed_fallback_keeps_valid_primary_observations(self):
         tools,_,fallback=self.decoder()
-        Path(fallback).write_text('#!/usr/bin/python3\nraise SystemExit(1)\n')
+        Path(fallback).write_text('#!/usr/bin/python3\nimport sys\nif "--version" in sys.argv: print("LLVM version 22.0.0")\nelse: raise SystemExit(1)\n')
         decoded,note=demangle({'_Zfirst','_Zsecond'},tools,self.base)
         self.assertEqual(decoded,{'_Zfirst':'sample::first()'})
         self.assertEqual(tools.review_demangler['status'],'PARTIAL')

@@ -19,6 +19,8 @@ NEW = '_ZN4demo3BoxC1IiTnNSt9enable_ifIXsr3std7is_sameIT_iEE5valueEiE4typeELi0EE
 class DemanglerTests(Environment):
     def setUp(self):
         super().setUp()
+        admission=patch('compat.review_priority._host_demangler_elf',return_value=True)
+        admission.start();self.addCleanup(admission.stop)
         # Primary-only fixtures must not acquire a decoder from the host PATH.
         # Per-name fallback itself has separate explicit two-tool fixtures.
         self.config['tools']['demangler_fallback']=False
@@ -31,7 +33,7 @@ class DemanglerTests(Environment):
         path.write_text('#!/usr/bin/python3\n' +
                         'import sys\n' +
                         'labels = '+repr(labels)+'\n' +
-                        'if "--version" in sys.argv:\n    print("Synthetic demangler 22")\n'
+                        'if "--version" in sys.argv:\n    print("LLVM version 22.0.0")\n'
                         'else:\n    for line in sys.stdin:\n        name = line.rstrip("\\n")\n        print(labels.get(name,name))\n')
         path.chmod(0o755)
         return str(path)
@@ -60,7 +62,7 @@ class DemanglerTests(Environment):
         self.assertIn('1 names could not be demangled',info['coverage_note'])
         self.assertIn('Install llvm-cxxfilt for full coverage.',info['coverage_note'])
         self.assertNotIn('mangling_change',rows[0])
-        self.assertIn('Synthetic demangler 22',info['priority_note'])
+        self.assertIn('LLVM version 22.0.0',info['priority_note'])
         rows,info,tools=self.run_priority(self.fake('raw',False,decode_old=False))
         self.assertEqual(info['demangler']['undemangled_names'],2)
         self.assertEqual(info['demangler']['undemangled_candidate_names'],1)
@@ -121,6 +123,6 @@ class DemanglerTests(Environment):
         save(tools.output,result['run_summary'])
         summary=json.loads((tools.output/'run-summary.json').read_text())
         self.assertEqual(summary['provenance']['demangler']['path'],config['tools']['demangler'])
-        self.assertEqual(summary['provenance']['demangler']['version'],['Synthetic demangler 22'])
+        self.assertEqual(summary['provenance']['demangler']['version'],['LLVM version 22.0.0'])
         self.assertIn('Demangler:',(tools.output/'summary.md').read_text())
         self.assertIn('Demangler:',(tools.output/'index.html').read_text())
