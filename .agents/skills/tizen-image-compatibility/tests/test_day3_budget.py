@@ -29,16 +29,18 @@ class BudgetReportTests(Environment):
                 value=matched_debug({'build_id':'12345678','path':'/fixture','structure':structure},SimpleNamespace(root=self.base),self.tools,'candidate')
                 self.assertIsNone(value);read.assert_not_called();run.assert_not_called()
 
-    def test_candidate_first_pipeline_keeps_partial_geometry_without_crash(self):
+    def test_changed_pair_pipeline_keeps_partial_geometry_without_crash(self):
         from compat.analysis_pipeline import run_codegen_phase
         from compat.core import hash_file
         from types import SimpleNamespace
         file=self.base/'fixture';file.write_bytes(b'\x7fELF'+bytes(60))
+        candidate=self.base/'candidate';candidate.write_bytes(b'\x7fELF'+bytes(59)+b'x')
         obj={'path':'/fixture','sha256':hash_file(file),'size':64,'build_id':'12345678',
              'structure':{'status':'PARTIAL','reason_codes':['ANALYSIS_STAGE_TIMEOUT']}}
         self.config['codegen']['enabled']=True
-        images=(SimpleNamespace(root=self.base,resolve=lambda _:file),)*2
-        manifests=({'elf_objects':[dict(obj)]},{'elf_objects':[dict(obj)]})
+        images=(SimpleNamespace(root=self.base,resolve=lambda _:file),
+                SimpleNamespace(root=self.base,resolve=lambda _:candidate))
+        manifests=({'elf_objects':[dict(obj)]},{'elf_objects':[dict(obj,sha256=hash_file(candidate))]})
         with patch('compat.codegen.llvm_tool',return_value={'status':'COMPLETE'}),patch.object(self.tools,'path',return_value='readelf'),patch.object(self.tools,'run') as run:
             run_codegen_phase(manifests,images,self.tools,'static')
         run.assert_not_called()
@@ -46,3 +48,4 @@ class BudgetReportTests(Environment):
             self.assertEqual(manifest['elf_objects'][0]['functions']['status'],'PARTIAL')
             self.assertEqual(manifest['elf_objects'][0]['functions']['reason_codes'],['FUNCTION_GEOMETRY_UNAVAILABLE'])
         self.assertEqual(file.read_bytes(),b'\x7fELF'+bytes(60))
+        self.assertEqual(candidate.read_bytes(),b'\x7fELF'+bytes(59)+b'x')
