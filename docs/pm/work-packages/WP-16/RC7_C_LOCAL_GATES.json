@@ -1,0 +1,323 @@
+{
+  "PM_DECISIONS_NEEDED": [
+    "Rule on the existing second-defect STOP before any device retry, rc7 seal or publication.",
+    "Arrange the intranet VDFS rerun; synthetic success cannot make VDFS Available."
+  ],
+  "VDFS": "Preview",
+  "build_commit": "3878005098c473051a611ed115d04e0cc101ff74",
+  "changed_files": {
+    ".agents/skills/tizen-image-compatibility/references/USER_GUIDE.md": "b17927eee1fd38b93a871da0f578d87abe265b7d1fb8cb3704b4717b9674f578",
+    ".agents/skills/tizen-image-compatibility/scripts/compat/collect.py": "b8e1d3b2bc74629caac9810ba809b620ca6799ff1c6390f06a8d75a92bfb6495",
+    ".agents/skills/tizen-image-compatibility/scripts/compat/layer_summary.py": "b6187a967712d7fcf0226238fd1248549c1f44205ba57deb23176b1e6541c0d9",
+    ".agents/skills/tizen-image-compatibility/scripts/compat/run_summary.py": "defbaf4eb235588af9a896e28455ea197fe2b3e512b8063bd10e35a7b81becbb",
+    ".agents/skills/tizen-image-compatibility/scripts/compat/trusted_extractor.py": "08cbadd70a5988f1116ef53e066b6f37563cc8037dbfab87814fe71a1adc4f04",
+    ".agents/skills/tizen-image-compatibility/scripts/vd_validate.py": "63d4b39f925754de29c3406e76874c84bcecb36a0c2b59adac20a8815ae9e873",
+    ".agents/skills/tizen-image-compatibility/tests/test_rc7_vdfs_summary.py": "ab91877aeacb48f3dbe03809da6068a77d155dc7a94a9640d47cfc4a890b1837",
+    "docs/pm/clinesr/wp15_vd_validate.sh": "289133a2aba87f0fba8766f7d3b612f03b50c76cc3d49ce8b61db9ff3095322c",
+    "docs/pm/clinesr/wp16_validate.sh": "8461242838e7ff3bbd426d0c2e5238f641e036c8989ea12b2d0f2f3da1d471e4",
+    "docs/pm/work-packages/WP-16/R190_RC7_AMENDMENT_C.md": "f592710ed2d6289b52be051575b143c32937dabedf240365b8301c5223d9f33a",
+    "docs/pm/work-packages/WP-16/RC7_B4_REVIEW.md": "4d493a7d09fed902a281a07952ca4d4274ee91b018be07c3a7297441265dbcbc"
+  },
+  "device_contacts_this_amendment": 0,
+  "gates": {
+    "G1": {
+      "build_commit": "3878005098c473051a611ed115d04e0cc101ff74",
+      "runs": [
+        {
+          "error": 0,
+          "fail": 0,
+          "pass": 853,
+          "run": 866,
+          "skip": 13,
+          "wall_seconds": 73.178
+        },
+        {
+          "error": 0,
+          "fail": 0,
+          "pass": 847,
+          "run": 866,
+          "skip": 19,
+          "wall_seconds": 69.555
+        }
+      ],
+      "snapshot_unchanged": true,
+      "status": "PASS"
+    },
+    "G2": {
+      "bash_n": 12,
+      "build_commit": "3878005098c473051a611ed115d04e0cc101ff74",
+      "compileall": true,
+      "diff_check": true,
+      "publication": true,
+      "status": "PASS"
+    },
+    "G3": {
+      "build_commit": "3878005098c473051a611ed115d04e0cc101ff74",
+      "bytes": 756930,
+      "checksum_and_disclosure_guards": "PASS",
+      "demo_scenarios_each": 12,
+      "files": 272,
+      "installed_suites": {
+        "a": [
+          {
+            "error": 0,
+            "fail": 0,
+            "pass": 838,
+            "run": 851,
+            "skip": 13,
+            "wall_seconds": 72.925
+          },
+          {
+            "error": 0,
+            "fail": 0,
+            "pass": 832,
+            "run": 851,
+            "skip": 19,
+            "wall_seconds": 67.696
+          }
+        ],
+        "b": [
+          {
+            "error": 0,
+            "fail": 0,
+            "pass": 838,
+            "run": 851,
+            "skip": 13,
+            "wall_seconds": 77.643
+          },
+          {
+            "error": 0,
+            "fail": 0,
+            "pass": 832,
+            "run": 851,
+            "skip": 19,
+            "wall_seconds": 67.47
+          }
+        ]
+      },
+      "markdown_clean_files": 16,
+      "script_byte_identity": true,
+      "scripts": 117,
+      "sha256": "260e53dfeabc18ad142f6f645e5be62383243b7ca702628ae549d066767fc3f3",
+      "status": "PASS",
+      "two_builds_byte_identical": true
+    },
+    "G4": {
+      "build_commit": "3878005098c473051a611ed115d04e0cc101ff74",
+      "d1": {
+        "by_category": {
+          "CPU_REQUIREMENTS": 1,
+          "EXPORT_IDENTITY": 1,
+          "NEW_RISKS": 11,
+          "UNKNOWN_REQUIREMENTS": 12
+        },
+        "by_test_type": {
+          "CPU_FEATURES": 1,
+          "FILE_IDENTITY": 1,
+          "LOADER_LIST": 9,
+          "LOADER_RELOCATE": 14
+        },
+        "bytes": 16288,
+        "items": 25,
+        "selection": {
+          "by_category": {
+            "CPU_REQUIREMENTS": 1,
+            "EXPORT_IDENTITY": 1,
+            "NEW_RISKS": 11,
+            "UNKNOWN_REQUIREMENTS": 12
+          },
+          "deferred_by_category": {
+            "CPU_REQUIREMENTS": 0,
+            "EXPORT_IDENTITY": 0,
+            "NEW_RISKS": 137,
+            "UNKNOWN_REQUIREMENTS": 103
+          },
+          "identity_objects_deferred": 60,
+          "identity_objects_sampled": 26,
+          "unknown_requirements_sampled": 12
+        },
+        "unknown_reason_counts": {
+          "ALSO_UNSATISFIED_IN_BASELINE": 5,
+          "CONSUMER_INVENTORY_INCOMPLETE": 7
+        }
+      },
+      "device_contacts": 0,
+      "fresh": {
+        "INCOMPATIBLE": 231,
+        "different_core_tuples": 0,
+        "records": 38994
+      },
+      "fresh_rc6": {
+        "integrity": {
+          "crc_sha_lengths_pass": 19877,
+          "plain_sha_pass": 5
+        },
+        "json_csv_exact_core_equal": true,
+        "records": 38994,
+        "source_sha256": {
+          "findings.csv": "df0453e204797a2758e900e292f6848bc016608e58ed896f84789fa001d7b1ab",
+          "results.json": "243bc638a1dda1e04e0d7e4763dd75eabea6e753a5b813e97383f94295afc4ad",
+          "run-summary.json": "7e4db741a56a86e16121a9a5bd990823b6d2e591cb97c95f8e34a043789a1172"
+        },
+        "status_counts": {
+          "COMPATIBLE": 22920,
+          "IDENTICAL": 464,
+          "INCOMPATIBLE": 231,
+          "NOT_APPLICABLE": 2,
+          "UNKNOWN": 15377
+        },
+        "unique_ids": 38994
+      },
+      "fresh_rc7": {
+        "integrity": {
+          "crc_sha_lengths_pass": 19877,
+          "plain_sha_pass": 5
+        },
+        "json_csv_exact_core_equal": true,
+        "records": 38994,
+        "source_sha256": {
+          "findings.csv": "df0453e204797a2758e900e292f6848bc016608e58ed896f84789fa001d7b1ab",
+          "results.json": "d42ac47aa89c835295600cb142776b0254ce9c7badddea7c89b26a9eaa725de8",
+          "run-summary.json": "f6f048f3c775d11e6ec4c5e39ac79f898fc62a2280610fcb6c8f6f9dcab7611c"
+        },
+        "status_counts": {
+          "COMPATIBLE": 22920,
+          "IDENTICAL": 464,
+          "INCOMPATIBLE": 231,
+          "NOT_APPLICABLE": 2,
+          "UNKNOWN": 15377
+        },
+        "unique_ids": 38994
+      },
+      "gate": "G4_AMENDMENT_B_AND_C",
+      "legacy": {
+        "INCOMPATIBLE": 231,
+        "different_core_tuples": 0,
+        "records": 38800
+      },
+      "legacy_rc6": {
+        "integrity": {
+          "crc_sha_lengths_pass": 8530,
+          "plain_sha_pass": 5
+        },
+        "json_csv_exact_core_equal": true,
+        "records": 38800,
+        "source_sha256": {
+          "findings.csv": "4fb0db6446c19f6bc9b219818cfa996c2f195d6f5173e561229dbf88094da150",
+          "results.json": "5c84b2a09a76cd09740e9fc81650a4ab2fa412611cc5f426353e019185a88dcf",
+          "run-summary.json": "e187c647c1ca9f353b931c692c385c755b505c6a636a36db0f771d593a0d3a9c"
+        },
+        "status_counts": {
+          "COMPATIBLE": 22920,
+          "IDENTICAL": 464,
+          "INCOMPATIBLE": 231,
+          "NOT_APPLICABLE": 2,
+          "UNKNOWN": 15183
+        },
+        "unique_ids": 38800
+      },
+      "legacy_rc7": {
+        "integrity": {
+          "crc_sha_lengths_pass": 8530,
+          "plain_sha_pass": 5
+        },
+        "json_csv_exact_core_equal": true,
+        "records": 38800,
+        "source_sha256": {
+          "findings.csv": "4fb0db6446c19f6bc9b219818cfa996c2f195d6f5173e561229dbf88094da150",
+          "results.json": "a413a1c0a8b010011f1a30d5b5ec81c50d42ab1f4558882adb0cc1603dbdc9d9",
+          "run-summary.json": "4849d09de846acc3e1a12c2709fa9d10535856a6057745d0af672a763bde9f39"
+        },
+        "status_counts": {
+          "COMPATIBLE": 22920,
+          "IDENTICAL": 464,
+          "INCOMPATIBLE": 231,
+          "NOT_APPLICABLE": 2,
+          "UNKNOWN": 15183
+        },
+        "unique_ids": 38800
+      },
+      "no_fresh_collection": true,
+      "sources_and_engine_unchanged": true,
+      "status": "PASS",
+      "target_executions": 0
+    },
+    "G5": {
+      "saved_native_and_legacy_reports": {
+        "archive_sha256": "260e53dfeabc18ad142f6f645e5be62383243b7ca702628ae549d066767fc3f3",
+        "device_contacts": 0,
+        "installed_tool": true,
+        "native_extraction": "NOT_VERIFIED",
+        "native_fresh": {
+          "canonical_exchange_and_hash_match": true,
+          "finding_counts": {
+            "COMPATIBLE": 22920,
+            "IDENTICAL": 464,
+            "INCOMPATIBLE": 231,
+            "NOT_APPLICABLE": 2,
+            "UNKNOWN": 15377
+          },
+          "inputs_unchanged": true
+        },
+        "native_kit_sha256": "289133a2aba87f0fba8766f7d3b612f03b50c76cc3d49ce8b61db9ff3095322c",
+        "native_legacy_reference": {
+          "canonical_exchange_and_hash_match": true,
+          "finding_counts": {
+            "COMPATIBLE": 22920,
+            "IDENTICAL": 464,
+            "INCOMPATIBLE": 231,
+            "NOT_APPLICABLE": 2,
+            "UNKNOWN": 15183
+          },
+          "inputs_unchanged": true
+        },
+        "scope": "SAVED_NATIVE_REPORT_AND_LEGACY_REPORT_NO_COLLECTION",
+        "status": "PASS",
+        "summary_kit_sha256": "8461242838e7ff3bbd426d0c2e5238f641e036c8989ea12b2d0f2f3da1d471e4",
+        "target_executions": 0
+      },
+      "status": "PASS",
+      "synthetic": {
+        "archive_sha256": "260e53dfeabc18ad142f6f645e5be62383243b7ca702628ae549d066767fc3f3",
+        "basis": "NON_DIRECTORY_UNIQUE_INODES",
+        "canonical_exchange_and_hash_match": true,
+        "device_contacts": 0,
+        "folder_rule": "ROOT_EXCLUDED",
+        "input_hashes_unchanged": true,
+        "installed_tool": true,
+        "native_extraction": "NOT_VERIFIED",
+        "native_kit_sha256": "289133a2aba87f0fba8766f7d3b612f03b50c76cc3d49ce8b61db9ff3095322c",
+        "scope": "SYNTHETIC_PLUS_NATIVE_WRAPPER_HELP",
+        "status": "PASS",
+        "summary_kit_sha256": "8461242838e7ff3bbd426d0c2e5238f641e036c8989ea12b2d0f2f3da1d471e4",
+        "target_executions": 0
+      }
+    }
+  },
+  "implementation_commits": [
+    "dad6aeccb971138175b65ea34f6cd81c9bdd96b0",
+    "3878005098c473051a611ed115d04e0cc101ff74"
+  ],
+  "known_limitations": [
+    "VDFS needs an intranet same-build listing/extracted-inventory match, classified losses and verified cleanup.",
+    "Manifest reuse does not re-run DWARF ABI analysis; prior per-object DWARF UNKNOWN findings are not carried over; DWARF is reported as DIMENSION_NOT_EXECUTED. Fresh collection is unaffected. To be documented in the user guide for 1.9.0 final.",
+    "The unchanged R16 special-file and system-xattr admission policies remain in force."
+  ],
+  "native_vendor_extraction": "NOT_VERIFIED",
+  "new_targeted_test_methods": 9,
+  "opt_product_data_support": "NOT_CLAIMED",
+  "parser_compatibility_followup": "Legacy regular-file counters with informational inode/folder labels retain the legacy basis.",
+  "pushed": false,
+  "red_errors": 6,
+  "red_failures": 2,
+  "red_fixture_methods": 8,
+  "release_blockers": [
+    "Prior Part-C inventory digest field framing is unresolved.",
+    "Prior ADMIT transport-error results violate their own schema and do not save the result receipt."
+  ],
+  "schema": "rc7-b4-local-acceptance/1",
+  "sealed": false,
+  "status": "B4_PASS_RELEASE_BLOCKED",
+  "target_executions_this_amendment": 0,
+  "version": "1.9.0-rc7"
+}
