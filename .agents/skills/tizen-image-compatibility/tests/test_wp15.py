@@ -95,6 +95,9 @@ class DemanglerFallbackTests(Environment):
         self.assertIsNone(note)
         self.assertEqual(tools.review_demangler['path'],primary)
         self.assertEqual(tools.review_demangler['fallback']['path'],fallback)
+        self.assertEqual(tools.review_demangler['selection']['source'],'EXPLICIT')
+        self.assertEqual(tools.review_demangler['fallback']['selection']['status'],'COMPLETE')
+        self.assertIn('rejected_candidates_by_reason',tools.review_demangler['fallback']['selection'])
         self.assertEqual(tools.review_demangler['primary_undemangled_names'],1)
         self.assertEqual(tools.review_demangler['undemangled_names'],0)
 

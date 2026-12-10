@@ -76,18 +76,24 @@ def select_demangler(tools):
 
 
 def fallback_demangler(tools, primary):
+    def admit(candidate,source):
+        checked=checked_demangler(tools,candidate)
+        tools.demangler_fallback_selection=checked|{'source':source,
+            'rejected_candidates_by_reason':dict(Counter(checked.get('reason_codes',[])))}
+        return candidate if checked['status']=='COMPLETE' and candidate and Path(candidate).resolve()!=Path(primary).resolve() else None
     if 'demangler_fallback' in tools.config['tools']:
         candidate=tools.path('demangler_fallback')
-        return candidate if checked_demangler(tools,candidate)['status']=='COMPLETE' and candidate and Path(candidate).resolve()!=Path(primary).resolve() else None
+        return admit(candidate,'EXPLICIT')
     if 'llvm' in Path(primary).name:
         candidate=tools.path('c++filt')
-        return candidate if checked_demangler(tools,candidate)['status']=='COMPLETE' and candidate and Path(candidate).resolve()!=Path(primary).resolve() else None
+        return admit(candidate,'DISCOVERED')
     config={'tools':{k:v for k,v in tools.config['tools'].items() if k not in ('demangler','c++filt')}}
     class LLVMTools:
         def path(self,name):return None if name=='c++filt' else tools.path(name)
         def run(self,*a,**kw):return tools.run(*a,**kw)
     chooser=LLVMTools();chooser.config=config
     candidate=select_demangler(chooser)
+    tools.demangler_fallback_selection=chooser.demangler_selection
     return candidate if candidate and Path(candidate).resolve()!=Path(primary).resolve() else None
 
 
@@ -133,6 +139,7 @@ def demangle(names, tools, directory):
         extra,secondary=decode_batch(remaining,fallback,tools,directory)
         info['fallback']=secondary
         if secondary['status']=='COMPLETE':decoded.update(extra)
+    info['fallback']['selection']=getattr(tools,'demangler_fallback_selection',{})
     info['undemangled_names']=len(names)-len(decoded)
     info['status'] = 'PARTIAL' if info['undemangled_names'] else 'COMPLETE'
     identity=binary+(' and '+fallback if remaining and fallback else '')
