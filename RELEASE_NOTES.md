@@ -1,5 +1,7 @@
 # Tizen Image Compatibility Skill v1.10.0-dev
 
+Published baseline: 1.9.0 final; this checkout contains local development only.
+
 ## 1.9.0 validated scope and limitations
 
 1.9.0 is a limited static Skill delivery, not product compatibility certification.

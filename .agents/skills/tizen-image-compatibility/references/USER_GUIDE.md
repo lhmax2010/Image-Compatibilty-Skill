@@ -270,3 +270,15 @@ DIMENSION_NOT_EXECUTED; old per-object DWARF UNKNOWN findings are not carried
 into the reuse report. Their absence is not a resolution or a compatibility
 proof. Fresh collection is unaffected. Compare like-for-like analysis scopes;
 use a fresh collection when current per-object DWARF observations are required.
+
+
+### Cheap-phase deadline and structural coverage
+
+When `analysis_phases.PHASE1_CHEAP.remaining_seconds` is zero, some objects'
+structural conclusions may be PARTIAL with `ANALYSIS_STAGE_TIMEOUT`. Inspect
+the corresponding per-object coverage gaps; an unmeasured structure is not a
+compatible structure. The local development scheduler collects both sides'
+structure, relocations, symtab and build evidence before interface/DWARF work
+and applies deadline disposition to both members of a pair. Later slow
+interface collection does not retroactively invalidate accepted structural
+evidence. Existing resource limits and compatibility rules are unchanged.

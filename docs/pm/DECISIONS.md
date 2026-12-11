@@ -960,3 +960,13 @@ symmetric per-object timeout disposition. No resource limit increase, historical
 record copying or compatibility inference is allowed. Two new saved-input fresh
 runs and the existing gates are required before closing B1. Development remains
 local only at 1.10.0-dev; no device contact or target execution is authorized.
+
+
+### WP-17 W2: queued documentation correction
+
+The local release-notes title identifies 1.10.0-dev without the stale release-
+candidate suffix and now explicitly names the published 1.9.0 final baseline.
+The root and shipped user guides explain zero remaining cheap-phase time,
+per-object ANALYSIS_STAGE_TIMEOUT and the need to inspect coverage gaps. These
+documentation updates wait for a future authorized push; this task does not
+change the published release clone, archive or kits.
