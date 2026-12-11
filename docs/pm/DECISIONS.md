@@ -1025,3 +1025,19 @@ controls and seven adjacent integrity tests pass. No compatibility policy,
 worker configuration, budget, VERSION, kit or extractor/ARM-management fsync
 changes are authorized. Validate two fresh saved-input runs and G1–G5; stop on
 any prescribed loss, incompatible-set difference or budget excess. Local only.
+
+## WP-17 B1-W4 mandatory native stop
+
+Batch durability source controls pass (946 tests per mode, 15/21 skips, zero
+failures/errors). Saved-input precollection took 233.685 seconds with zero
+per-evidence fsync; the diagnostic engine used five boundary/ledger fsyncs and
+one syncfs, with a 0.762-second bulk flush. The native original-COMPLETE guard
+then found one structure and one build-evidence loss per side. Read-only
+attribution shows W1's unchanged broad ANALYSIS_ pair rule propagating a
+pre-existing 128-MiB relocation-detail gap into unrelated layer summaries;
+the persisted COMPLETE geometry/build details equal the frozen bytes. The
+clock/RSS limits were not exhausted. Stop applies: no further W1 fix, cap
+increase, two-fresh comparison, package/replay/kit gate or push. M2 is preserved
+locally; B1 remains NOT READY pending a separately authorized W1 correction.
+See WP-17/W4_ACCEPTANCE.md and W4_ACCEPTANCE_COUNTS.json for precise scope,
+costs, historical test failures and evidence hashes.
