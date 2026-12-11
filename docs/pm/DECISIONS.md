@@ -984,3 +984,15 @@ dual-mode suites passed, but neither green synthetic tests nor symmetric partial
 coverage closes real acceptance. All changes and evidence remain local, with no
 limit increase, device contact, target execution or push. See the W1 acceptance
 for counts and PM_DECISIONS_NEEDED.
+
+
+### WP-17 W3: measure before optimizing structural precollection
+
+The PM accepts the previous STOP and authorizes bounded efficiency measurement,
+then only evidence-supported optimization if the M1 projection permits it. The
+1,200-second allowance, RSS/storage caps, validation and default workers are
+unchanged. A deterministic 500-pair two/four-worker comparison is reference
+only. Runtime format and extraction counts must verify the repository/payload
+hypothesis instead of assuming it. No product logic changes during M1; stop
+before M2 when optimistic removal of identified repeats still exceeds the
+allowance. All work remains local and no target/device execution is authorized.
