@@ -431,7 +431,7 @@ def collection_observed(obj):
     return obj.get('complete') is True or classified_malformed(obj)
 
 
-def collect_elf(path: Path, virtual: str, tools: Tools, mode: str, *, bounded=False) -> dict[str, Any]:
+def collect_elf(path: Path, virtual: str, tools: Tools, mode: str, *, bounded=False, structural_layers=None) -> dict[str, Any]:
     obj: dict[str, Any] = {'path': virtual, 'size': path.stat().st_size, 'complete': False, 'resolution_metadata_complete': False,
                            'local_anchor_rows': 0, 'local_placeholder_rows': 0,
                            'export_inventory_complete': False, 'export_inventory_status': 'UNKNOWN', 'elf_runtime_role': 'UNKNOWN'}
@@ -639,21 +639,29 @@ def collect_elf(path: Path, virtual: str, tools: Tools, mode: str, *, bounded=Fa
     obj['resource_bytes'] = elf_resource_bytes(result['stdout'] if tool else '',obj['size'],
                                               bool(tool and obj['complete'] and not result.get('stderr_truncated')))
     from .analysis_budget import blocked
-    if value:=blocked(tools,'additional_analysis'):
+    if structural_layers is None and (value:=blocked(tools,'additional_analysis')):
         for key in ('structure','symtab','relocations','build_evidence','functions'):obj[key]=dict(value)
         if mode=='quick' or not tools.config['codegen']['enabled']:
             obj['functions']={'status':'NOT_REQUESTED','reason_codes':['CODEGEN_QUICK_MODE' if mode=='quick' else 'CODEGEN_DISABLED'],'counts':{}}
         return obj
-    from .analysis_detail import collect_structure
-    obj['structure']=collect_structure(path,tools,result['stdout'] if tool else '')
-    from .symtab import collect_symtab
-    # New internal-symbol evidence is not added to the historical ABI evidence
-    # list: doing so would change otherwise unchanged Finding identities.
-    obj['symtab']=collect_symtab(path,tools,obj['structure'])
-    from .relocations import collect_relocations
-    obj['relocations']=collect_relocations(path,tools,obj['structure'],reply=relocations if tool else None)
-    from .build_evidence import collect_object
-    obj['build_evidence']=collect_object(path,tools,obj)
+    if structural_layers is None:
+        obj.update(collect_structural_layers(path,tools,obj=obj,readelf_text=result['stdout'] if tool else '',
+                                            relocation_reply=relocations if tool else None))
+    else:
+        obj.update(structural_layers)
+        # Keep the prior independent readelf/binary header-count check. A
+        # mismatch retains the full binary detail and cannot gain completeness.
+        structure=obj['structure']
+        if structure.get('detail_file') and tool:
+            mismatch=any(match and int(match[2] or match[1])!=structure.get(key)
+                for kind,key in (('section','section_count'),('program','program_header_count'))
+                for match in [re.search(r'^\s*Number of '+kind+r' headers:\s*(\d+)(?:\s+\((\d+)\))?',result['stdout'],re.M)])
+            if mismatch:
+                from .analysis_detail import read_detail,publish
+                detail=read_detail(tools.output,structure['detail_file'])
+                detail.update(status='PARTIAL',reason_codes=sorted(set(detail['reason_codes'])|{'STRUCTURE_PARSE_MISMATCH'}))
+                obj['structure']=structure|{'status':detail['status'],'reason_codes':detail['reason_codes'],
+                    'detail_file':publish(tools,'structure',detail)}
     if getattr(tools,'defer_codegen',False) and mode!='quick' and tools.config['codegen']['enabled']:
         obj['functions']={'status':'NOT_EXECUTED','reason_codes':['CODEGEN_PHASE_PENDING'],'counts':{}}
     elif mode!='quick':
@@ -662,6 +670,24 @@ def collect_elf(path: Path, virtual: str, tools: Tools, mode: str, *, bounded=Fa
     else:
         obj['functions']={'status':'NOT_REQUESTED','reason_codes':['CODEGEN_QUICK_MODE'],'counts':{}}
     return obj
+
+
+def collect_structural_layers(path,tools,*,obj=None,readelf_text='',relocation_reply=None):
+    """Byte-derived layers collected before the independent interface work."""
+    from .analysis_detail import collect_structure,read_detail
+    from .symtab import collect_symtab
+    from .relocations import collect_relocations
+    from .build_evidence import collect_object
+    structure=collect_structure(path,tools,readelf_text)
+    if obj is None:
+        sections=[]
+        if structure.get('detail_file'):
+            sections=read_detail(tools.output,structure['detail_file']).get('sections',[])
+        obj={'debug_info':any(s.get('name') in ('.debug_info','.zdebug_info') for s in sections)}
+    context=obj|{'structure':structure}
+    return {'structure':structure,'symtab':collect_symtab(path,tools,structure),
+            'relocations':collect_relocations(path,tools,structure,reply=relocation_reply),
+            'build_evidence':collect_object(path,tools,context)}
 
 
 def content_digest(obj):

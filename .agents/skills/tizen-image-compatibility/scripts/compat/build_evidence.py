@@ -125,7 +125,7 @@ def compact(row):
 
 
 def collect_object(path,tools,obj):
-    from .analysis_budget import blocked
+    from .analysis_budget import blocked,remaining
     if value:=blocked(tools,'build_evidence'):return value
     import os,stat,time
     from .analysis_detail import read_detail,publish,_record
@@ -163,7 +163,7 @@ def collect_object(path,tools,obj):
             sources['producer']='NOT_EXECUTED';reasons.append('BUILD_PRODUCER_TOOL_UNAVAILABLE')
         else:
             reply=tools.run([readelf,'-W','--debug-dump=info','--debug-dump=no-follow-links','--dwarf-depth=1',str(path)],
-                max_capture_bytes=tools.config['analysis']['max_readelf_bytes'],full_output=True)
+                timeout=max(.001,min(tools.config['analysis']['timeout_seconds'],remaining(tools,'build_evidence'))), max_capture_bytes=tools.config['analysis']['max_readelf_bytes'],full_output=True)
             evidence=[reply['stdout_evidence'],reply['stderr_evidence']]
             rows.extend(parse_producers(reply['stdout']))
             complete=not(reply['returncode'] or reply.get('error') or reply.get('stdout_truncated') or reply.get('stderr_truncated') or reply.get('stderr','').strip())

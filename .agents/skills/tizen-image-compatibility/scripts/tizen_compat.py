@@ -229,8 +229,11 @@ def main(argv: list[str] | None = None) -> int:
                 from compat.analysis_budget import phase
                 tools.defer_codegen=True
                 with phase(tools,'PHASE1_CHEAP'):
+                    from compat.analysis_pipeline import precollect_structural_pair
+                    precollect_structural_pair(roots,tools,args.mode)
                     a, b = (collect(image, config['comparison'][label + '_name'], label, args.mode, tools, workspace, args.cache)
                             for image, label in zip(roots, ('baseline', 'candidate')))
+                if hasattr(tools,'structural_precollection'):del tools.structural_precollection
                 tools.defer_codegen=False
                 if fallback_reason:
                     for manifest in (a,b):

@@ -948,3 +948,15 @@ development, but its own substantial timing-related loss means this does not
 close B1. Local acceptance is NOT_READY; neither byte identity nor partial
 function matching is Runtime compatibility. No development push is authorized
 or performed. See the count-only Overnight-3 acceptance and its decision list.
+
+
+### WP-17 W1: preserve original structural evidence before interface work
+
+The PM accepts B0/B2/B4/B5 as local results and B3 as PARTIAL, and rules that B1
+is a pre-existing scheduling starvation problem. The approved repair orders
+both sides' original ELF structural layers before interface/DWARF work inside
+the unchanged cheap-phase budget, using deterministic changed-first pairs and
+symmetric per-object timeout disposition. No resource limit increase, historical
+record copying or compatibility inference is allowed. Two new saved-input fresh
+runs and the existing gates are required before closing B1. Development remains
+local only at 1.10.0-dev; no device contact or target execution is authorized.

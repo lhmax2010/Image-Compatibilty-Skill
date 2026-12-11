@@ -94,6 +94,7 @@ def collect(image: Image, name: str, label: str, mode: str, tools: Tools,
             workspace: Path, cache: Path | None = None) -> dict[str, Any]:
     from .analysis_detail import checkpoint,finish_image
     measurement_start=checkpoint(tools)
+    structural_measurements=getattr(tools,'image_measurements',{}).get(label,{})
     m: dict[str, Any] = {'schema_version': SCHEMA, 'report_schema':REPORT_SCHEMA,'collector_version': VERSION,
         'image': {'name': name, 'source': str(image.source), 'format': image.format,
                   'toolchain': tools.config['comparison'][label + '_toolchain'], 'architecture': [], 'os_version': '', 'kernel_version': ''},
@@ -299,7 +300,9 @@ def collect(image: Image, name: str, label: str, mode: str, tools: Tools,
                 return stored | {'sha256':content_sha256}
             except (OSError, ValueError):
                 pass
-        obj = collect_elf(path, virtual, tools, mode)
+        from .analysis_pipeline import precollected_layers
+        prepared=precollected_layers(tools,label,virtual,path,content_sha256)
+        obj = collect_elf(path, virtual, tools, mode, **({'structural_layers':prepared} if prepared is not None else {}))
         if stamp(path) == before:
             obj['sha256'] = content_sha256
         else:
@@ -330,6 +333,14 @@ def collect(image: Image, name: str, label: str, mode: str, tools: Tools,
 
     def path_record(obj, path, virtual, before):
         obj['path'] = virtual
+        from .analysis_pipeline import precollected_layers
+        layers=precollected_layers(tools,label,virtual,path,obj.get('sha256'),consume=True)
+        if layers is not None:
+            # The interface parser's independent header-count disagreement is
+            # content-scoped and must also survive same-content alias expansion.
+            mismatch=obj.get('structure',{})
+            if 'STRUCTURE_PARSE_MISMATCH' in mismatch.get('reason_codes',[]):layers['structure']=copy.deepcopy(mismatch)
+            obj.update(layers)
         if stamp(path) != before:
             obj = obj | dict(complete=False,resolution_metadata_complete=False,export_inventory_complete=False,
                              export_inventory_status='UNKNOWN',export_inventory_reason_code='OBJECT_INCOMPLETE',
@@ -459,4 +470,5 @@ def collect(image: Image, name: str, label: str, mode: str, tools: Tools,
         if isinstance(value, list):
             value.sort(key=canonical)
     finish_image(tools,label,measurement_start)
+    tools.image_measurements[label]=structural_measurements|tools.image_measurements.get(label,{})
     return m

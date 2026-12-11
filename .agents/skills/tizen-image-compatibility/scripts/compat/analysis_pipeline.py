@@ -6,6 +6,107 @@ from .analysis_budget import phase,remaining,current_rss
 from .core import hash_file
 
 
+STRUCTURAL_LAYERS=('structure','relocations','symtab','build_evidence')
+
+
+def source_stamp(path):
+    info=path.stat()
+    return info.st_dev,info.st_ino,info.st_size,info.st_mtime_ns,info.st_ctime_ns
+
+
+def precollect_structural_pair(roots,tools,mode):
+    """Spend the existing cheap-phase allowance before interface collection.
+
+    Admission and deadline disposition are pair-scoped. A partly observed pair
+    retains its evidence, but neither member receives completeness credit when
+    the shared deadline expires. No historical result or cross-image cache is
+    used. Repository payloads keep their existing per-archive collection scope.
+    """
+    from .core import expected_collectors
+    if ('readelf' not in expected_collectors(tools.config)
+            or any(image.format=='rpm-collection' for image in roots)):return
+    from collections import Counter
+    from .elf import collect_structural_layers
+    from .analysis_budget import gate
+    import copy,threading
+    from .analysis_detail import stage_measurements
+    side_tools=[copy.copy(tools) for _ in roots]
+    for observer in side_tools:
+        observer.analysis_measurements={}
+        observer.analysis_budget_reasons={}
+        observer.analysis_stage_limits={}
+    jobs=[];tables=[];memo=[{},{}];locks=[{},{}];guard=threading.Lock()
+    tools.structural_precollection={side:{} for side in ('baseline','candidate')}
+    for image in roots:
+        table={}
+        for virtual,path,metadata in image.walk():
+            if metadata['type']=='symlink':
+                target=image.resolve(virtual)
+                if not (target and target.is_file() and ('/include/' in virtual or virtual.startswith('/etc/')
+                        or '/systemd/' in virtual or '/dbus-1/interfaces/' in virtual and Path(virtual).suffix=='.xml')):continue
+                path=target
+            elif metadata['type']!='file':continue
+            try:
+                with path.open('rb') as stream:magic=stream.read(4)
+                if magic!=b'\x7fELF':continue
+                before=source_stamp(path);sha=hash_file(path)
+                table[virtual]=(path,before,sha)
+            except OSError:continue  # The ordinary inventory records unreadable entries.
+        tables.append(table)
+    for virtual in sorted(tables[0].keys()|tables[1].keys()):
+        left,right=(t.get(virtual) for t in tables)
+        changed=left is not None and right is not None and left[2]!=right[2]
+        jobs.append((0 if changed else 1 if left and right else 2,virtual,left,right))
+    jobs.sort(key=lambda row:row[:2])
+    def incomplete(layers,code):
+        return {key:copy.deepcopy(layers.get(key,{}))|{'status':'PARTIAL',
+            'reason_codes':sorted(set(layers.get(key,{}).get('reason_codes',[]))|{code})}
+                for key in STRUCTURAL_LAYERS}
+    def observe(index,entry):
+        path,before,sha=entry
+        with guard:lock=locks[index].setdefault(sha,threading.Lock())
+        with lock:
+            if sha not in memo[index]:memo[index][sha]=collect_structural_layers(path,side_tools[index])
+            layers=copy.deepcopy(memo[index][sha])
+        if source_stamp(path)!=before:layers=incomplete(layers,'STRUCTURE_INPUT_CHANGED')
+        return layers
+    def collect_pair(job):
+        _,virtual,*entries=job;values=[{},{}];code=gate(tools,'structural_pair')
+        if not code:
+            for index,entry in enumerate(entries):
+                if entry is not None:
+                    code=gate(tools,'structural_pair')
+                    if code:break
+                    values[index]=observe(index,entry)
+            code=gate(tools,'structural_pair') or next((reason for value in values for record in value.values()
+                for reason in record.get('reason_codes',[]) if reason.startswith('ANALYSIS_')),None)
+        for index,entry in enumerate(entries):
+            if entry is None:continue
+            layers=incomplete(values[index],code) if code else values[index]
+            tools.structural_precollection[('baseline','candidate')[index]][virtual]={
+                'sha256':entry[2],'stamp':entry[1],'layers':layers}
+    with ThreadPoolExecutor(max_workers=tools.config['analysis']['workers']) as pool:
+        for _ in pool.map(collect_pair,jobs):pass
+    if not hasattr(tools,'image_measurements'):tools.image_measurements={}
+    for index,side in enumerate(('baseline','candidate')):
+        tools.image_measurements[side]=stage_measurements(side_tools[index])
+    tools.structural_pair_counts={side:dict(Counter(record['layers']['structure']['status']
+        for record in rows.values())) for side,rows in tools.structural_precollection.items()}
+
+
+def precollected_layers(tools,label,virtual,path,sha,*,consume=False):
+    import copy
+    if not hasattr(tools,'structural_precollection'):return None
+    rows=tools.structural_precollection.get(label,{})
+    record=rows.pop(virtual,None) if consume else rows.get(virtual)
+    try:unchanged=record is not None and record['sha256']==sha and record['stamp']==source_stamp(path)
+    except OSError:unchanged=False
+    if unchanged:
+        return copy.deepcopy(record['layers'])
+    code='STRUCTURE_INPUT_CHANGED' if record else 'STRUCTURE_PRECOLLECTION_UNAVAILABLE'
+    return {key:{'status':'PARTIAL','reason_codes':[code],'counts':{}} for key in STRUCTURAL_LAYERS}
+
+
 def priority_paths(findings):
     # Do not let ordinary matched/identical inventory drown out actual risks.
     result={}

@@ -99,7 +99,7 @@ def loader_support(kind,machine,glibc):
 
 
 def collect_relocations(path,tools,structure,*,reply=None):
-    from .analysis_budget import blocked
+    from .analysis_budget import blocked,remaining
     if value:=blocked(tools,'relocations'):return value
     start=time.monotonic();tool=tools.path('readelf')
     if not tool:
@@ -108,7 +108,7 @@ def collect_relocations(path,tools,structure,*,reply=None):
         if reply is None:
             args=[tool,'-W','-r']
             if structure.get('section_count')==0 and structure.get('dynamic_status')=='COMPLETE':args+=['--use-dynamic']
-            reply=tools.run([*args,str(path)],max_capture_bytes=tools.config['analysis']['max_readelf_bytes'],full_output=True)
+            reply=tools.run([*args,str(path)],timeout=max(.001,min(tools.config['analysis']['timeout_seconds'],remaining(tools,'relocations'))), max_capture_bytes=tools.config['analysis']['max_readelf_bytes'],full_output=True)
         complete=not (reply['returncode'] or reply.get('error') or reply.get('stdout_truncated')
                       or reply.get('stderr_truncated') or reply.get('stderr','').strip())
         relr={};extra=[];word=None;formats={}
