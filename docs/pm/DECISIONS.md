@@ -996,3 +996,18 @@ only. Runtime format and extraction counts must verify the repository/payload
 hypothesis instead of assuming it. No product logic changes during M1; stop
 before M2 when optimistic removal of identified repeats still exceeds the
 allowance. All work remains local and no target/device execution is authorized.
+
+## WP-17 B1-W3 measured stop before optimization
+
+Count-only M1 observed durable evidence I/O as the dominant structural cost;
+the saved entry used normalized Rootfs TARs, each extracted once, with zero
+Phase 1 archive extractions. Full Phase 1 was 1,768.410 seconds with structural
+precollection budget-exhausted. Full completion projects to 1,935.917 seconds;
+optimistically deleting all identified repeat worker seconds still projects to
+1,645.198 seconds, above the unchanged 1,200-second allowance. The prescribed
+M1 STOP applies: no M2, no two-fresh acceptance, no compatibility success claim.
+The first 500 pairs took 153.840 / 125.040 seconds with two / four reference
+workers; the default stays two. W1/W2 remain preserved and B1 remains open for
+PM decisions. No product logic, version, kit or resource limit changed; no push,
+device contact or target execution. See WP-17/W3_M1_ACCEPTANCE.md and
+W3_M1_COUNTS.json for counts, uncertainty, provenance and gate status.
