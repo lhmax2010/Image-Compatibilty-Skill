@@ -18,7 +18,7 @@ import threading
 import time
 from typing import Any
 
-from .artifacts import write_gzip
+from .artifacts import write_gzip, ArtifactBatch
 from .packed_rows import encode_packed_rows
 from .test_scope import TEST_PATH_PATTERNS
 
@@ -407,14 +407,16 @@ def live_group_members(group):
 
 class Tools:
     """Never uses a shell. Tool output is persisted even on error or timeout."""
-    def __init__(self, output: Path, config: dict[str, Any], *, compress_evidence=False):
+    def __init__(self, output: Path, config: dict[str, Any], *, compress_evidence=False, batch_evidence=False):
+        if batch_evidence and not compress_evidence:
+            raise ValueError('Batch durability requires compressed report evidence')
         self.output = output
         self.compress_evidence = compress_evidence
         self.raw = output / 'evidence'
         self.raw.mkdir(parents=True, exist_ok=True)
         self.config = config
         self.lock = threading.Lock()
-        self.artifact_integrity = {}
+        self.artifact_integrity = ArtifactBatch(output) if batch_evidence else {}
         self.evidence_locks = tuple(threading.Lock() for _ in range(64))
         self.records: list[dict[str, Any]] = []
         self.versions: dict[str, Any] = {}

@@ -159,7 +159,7 @@ def main(argv: list[str] | None = None) -> int:
         claimed = True
         stage = 'collection'
         save(output, blocked_summary(args.objective, 'RUNNING', 'Analysis is in progress; no completion receipt yet.'))
-        tools = Tools(output, config, compress_evidence=True)
+        tools = Tools(output, config, compress_evidence=True, batch_evidence=True)
         tools.discover()
         if args.list_tools:
             print(json.dumps(tools.versions, indent=2))
@@ -432,7 +432,8 @@ def main(argv: list[str] | None = None) -> int:
                     save(output, receipt)
                 except ArtifactIntegrityError as ledger_error:
                     # A corrupt ledger cannot prevent the independent failure receipt.
-                    receipt.pop('artifact_integrity',None)
+                    from compat.artifacts import pending_integrity
+                    receipt['artifact_integrity']=pending_integrity()
                     receipt['errors']=[{'reason':str(ledger_error),'reason_code':ledger_error.reason_code,
                                         'artifact_kind':ledger_error.kind}]
                     receipt['manifests_reusable']=False

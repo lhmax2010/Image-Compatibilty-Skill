@@ -1011,3 +1011,17 @@ workers; the default stays two. W1/W2 remain preserved and B1 remains open for
 PM decisions. No product logic, version, kit or resource limit changed; no push,
 device contact or target execution. See WP-17/W3_M1_ACCEPTANCE.md and
 W3_M1_COUNTS.json for counts, uncertainty, provenance and gate status.
+
+## WP-17 B1-W4 authorized batch durability
+
+The PM accepts M1 and the absence of repeated Phase 1 archive extraction. Batch
+durability is the only M2 change: defer report evidence fsync until a successful
+syncfs barrier (or explicit per-file/unique-directory fallback), then durably
+publish the byte-compatible integrity ledger. Preserve streamed CRC/SHA/length
+checks and the rewrite rule. A durable pending pointer makes a pre-ledger crash
+fail closed through unchanged readers; barrier failure cannot publish a ledger
+or be retried into success by the failure receipt. Fifteen new synthetic
+controls and seven adjacent integrity tests pass. No compatibility policy,
+worker configuration, budget, VERSION, kit or extractor/ARM-management fsync
+changes are authorized. Validate two fresh saved-input runs and G1–G5; stop on
+any prescribed loss, incompatible-set difference or budget excess. Local only.

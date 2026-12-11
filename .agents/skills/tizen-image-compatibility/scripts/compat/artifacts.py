@@ -1,5 +1,7 @@
 """Durable gzip publication and streamed compressed artifact verification."""
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
+import ctypes
+import errno
 import gzip
 import hashlib
 import io
@@ -8,6 +10,9 @@ import os
 from pathlib import Path
 import re
 import tempfile
+import stat
+import threading
+import time
 import zlib
 
 
@@ -29,15 +34,222 @@ DETAIL_NAME = re.compile(r'(structure|relocations|functions|symbols)/[a-f0-9]{64
 
 def publish_integrity(root, records):
     """Keep the agent handoff small; the full ledger remains independently verifiable."""
+    with records.publication() if isinstance(records, ArtifactBatch) else nullcontext():
+        return _publish_integrity(root, records)
+
+
+def _publish_integrity(root, records):
+    if isinstance(records, ArtifactBatch) and Path(root).resolve() != records.root.resolve():
+        raise ArtifactIntegrityError('artifact_integrity','batch output mismatch')
+    if isinstance(records, ArtifactBatch) and records.published is not None:
+        return dict(records.published)
     payload = json.dumps({'schema':'tizen-artifact-integrity/1','records':records},
                          sort_keys=True,separators=(',',':')).encode()
+    if isinstance(records, ArtifactBatch):
+        measurement = flush_artifacts(root, records)
+        records.flush_metrics.append(measurement)
     record = write_gzip(root/INTEGRITY_FILE, lambda stream: stream.write(payload))
     verified = sum(r.get('crc_ok') is True or ('bytes' in r and bool(r.get('sha256')))
                    for r in records.values())
     failed = len(records)-verified
-    return dict(file=INTEGRITY_FILE,sha256=record['sha256'],files=len(records),verified=verified,
+    result = dict(file=INTEGRITY_FILE,sha256=record['sha256'],files=len(records),verified=verified,
                 failed=failed,total_bytes=sum(r.get('compressed_bytes',r.get('bytes',0)) or 0
                                              for r in records.values()),status='FAILED' if failed else 'VERIFIED')
+    if isinstance(records, ArtifactBatch):
+        records.published = dict(result)
+    return result
+
+
+def pending_integrity():
+    """Use the existing pointer contract so legacy readers reject an unsealed run."""
+    return dict(file=INTEGRITY_FILE,sha256=None,files=0,verified=0,failed=0,
+                total_bytes=0,status='INCOMPLETE')
+
+
+class ArtifactBatch(dict):
+    """One report's producers, followed by one durable ledger publication.
+
+    Only the writer lifetime changes; serialized records and reader rules do not.
+    A durable pending pointer precedes all deferred evidence. Active producers
+    prevent publication; publication/sealing prevents subsequent producers.
+    """
+    def __init__(self, root):
+        super().__init__()
+        self.root = Path(root)
+        self.lock = threading.RLock()
+        self.active = 0
+        self.publishing = False
+        self.failure = None
+        self.published = None
+        self.flush_metrics = []
+        # Keep the syncfs error cursor from before any deferred writes, rather
+        # than opening a fresh descriptor after a possible writeback failure.
+        self.sync_fd = os.open(self.root, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+        try:
+            from .run_summary import blocked_summary, save
+            receipt = self.root/'run-summary.json'
+            summary = json.loads(receipt.read_bytes()) if receipt.exists() else blocked_summary(
+                None, 'RUNNING', 'Evidence publication is pending; no completion receipt yet.')
+            summary['artifact_integrity'] = pending_integrity()
+            save(self.root, summary)
+            with receipt.open('rb') as stream:
+                os.fsync(stream.fileno())
+            sync_directory(self.root)
+            sync_directory(self.root.parent)
+        except BaseException:
+            self.close()
+            raise
+
+    def close(self):
+        fd = getattr(self, 'sync_fd', None)
+        if fd is not None:
+            self.sync_fd = None
+            os.close(fd)
+
+    def __del__(self):
+        self.close()
+
+    def __deepcopy__(self, memo):
+        import copy
+        return copy.deepcopy(dict(self), memo)
+
+    def __setitem__(self, key, value):
+        with self.lock:
+            if self.publishing or self.published is not None or self.failure:
+                raise ArtifactIntegrityError('artifact_integrity','batch is not writable')
+            super().__setitem__(key, value)
+
+    @contextmanager
+    def writer(self):
+        with self.lock:
+            if self.publishing or self.published is not None or self.failure:
+                raise ArtifactIntegrityError('artifact_integrity','batch is not writable')
+            self.active += 1
+        try:
+            yield
+        finally:
+            with self.lock:
+                self.active -= 1
+
+    @contextmanager
+    def publication(self):
+        with self.lock:
+            if self.failure:
+                raise self.failure
+            if self.active or self.publishing:
+                raise ArtifactIntegrityError('artifact_integrity','evidence producers are active')
+            self.publishing = True
+        try:
+            yield
+        except (ArtifactIntegrityError, OSError) as exc:
+            failure = exc if isinstance(exc, ArtifactIntegrityError) else ArtifactIntegrityError(
+                'artifact_integrity', 'durability barrier '+type(exc).__name__)
+            with self.lock:
+                self.failure = failure
+            raise failure from (None if failure is exc else exc)
+        except BaseException as exc:
+            # Preserve operator interruption, but prevent a finally handler
+            # from retrying publication after an uncompleted barrier.
+            with self.lock:
+                self.failure = ArtifactIntegrityError('artifact_integrity',
+                    'publication interrupted '+type(exc).__name__)
+            raise
+        finally:
+            with self.lock:
+                self.publishing = False
+                if self.published is not None or self.failure:
+                    self.close()
+
+
+def sync_filesystem(fd):
+    """Return False only when syncfs is unavailable; I/O errors fail closed."""
+    native = getattr(os, 'syncfs', None)
+    if native is not None:
+        try:
+            native(fd)
+        except OSError as exc:
+            if exc.errno == errno.ENOSYS:
+                return False
+            raise
+        return True
+    try:
+        call = ctypes.CDLL(None, use_errno=True).syncfs
+    except AttributeError:
+        return False
+    call.argtypes = [ctypes.c_int]
+    call.restype = ctypes.c_int
+    if call(fd) != 0:
+        code = ctypes.get_errno()
+        if code == errno.ENOSYS:
+            return False
+        raise OSError(code, 'syncfs failed')
+    return True
+
+
+def flush_artifacts(root, records):
+    """Sync the output filesystem, or each recorded file and unique directory.
+
+    Refuse links, special files and cross-filesystem artifacts. Directory handles
+    are opened component by component, with no symlink traversal. No ledger can
+    be emitted until this returns successfully.
+    """
+    start = time.monotonic()
+    descriptors = {}
+    files = []
+    result = dict(method=None,syncfs_calls=0,file_fsync_calls=0,directory_fsync_calls=0)
+    flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
+    try:
+        descriptors[()] = os.dup(records.sync_fd) if isinstance(records, ArtifactBatch) else os.open(root, flags)
+        current = os.stat(root, follow_symlinks=False)
+        opened = os.fstat(descriptors[()])
+        if (current.st_dev,current.st_ino) != (opened.st_dev,opened.st_ino):
+            raise ArtifactIntegrityError('artifact_integrity','batch output changed')
+        device = os.fstat(descriptors[()]).st_dev
+        for relative in records:
+            parts = relative.split('/')
+            if any(p in ('', '.', '..') for p in parts):
+                raise ArtifactIntegrityError('artifact_integrity','invalid artifact path')
+            for i in range(1, len(parts)):
+                key = tuple(parts[:i])
+                if key not in descriptors:
+                    fd = os.open(parts[i-1], flags, dir_fd=descriptors[key[:-1]])
+                    descriptors[key] = fd
+                    if os.fstat(fd).st_dev != device:
+                        raise ArtifactIntegrityError('artifact_integrity','cross-filesystem artifact')
+            parent = descriptors[tuple(parts[:-1])]
+            info = os.stat(parts[-1], dir_fd=parent, follow_symlinks=False)
+            if not stat.S_ISREG(info.st_mode) or info.st_dev != device:
+                raise ArtifactIntegrityError('artifact_integrity','invalid artifact file')
+            files.append((parent, parts[-1], info.st_dev, info.st_ino))
+        sync_start = time.monotonic()
+        synced = sync_filesystem(descriptors[()])
+        result['syncfs_seconds'] = time.monotonic()-sync_start
+        if synced:
+            result.update(method='SYNCFS',syncfs_calls=1)
+        else:
+            result['method'] = 'FSYNC_FALLBACK'
+            for parent, name, device, inode in files:
+                fd = os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=parent)
+                try:
+                    info = os.fstat(fd)
+                    if (info.st_dev,info.st_ino) != (device,inode) or not stat.S_ISREG(info.st_mode):
+                        raise ArtifactIntegrityError('artifact_integrity','artifact changed during flush')
+                    os.fsync(fd)
+                    result['file_fsync_calls'] += 1
+                finally:
+                    os.close(fd)
+            for key, fd in sorted(descriptors.items(), key=lambda row:len(row[0]), reverse=True):
+                os.fsync(fd)
+                result['directory_fsync_calls'] += 1
+            sync_directory(root.parent)
+            result['directory_fsync_calls'] += 1
+    except OSError as exc:
+        raise ArtifactIntegrityError('artifact_integrity','durability barrier '+type(exc).__name__) from exc
+    finally:
+        for fd in descriptors.values():
+            os.close(fd)
+    result['wall_seconds'] = time.monotonic()-start
+    return result
 
 
 def load_integrity(root, recorded):
@@ -167,7 +379,12 @@ def sync_directory(path):
 
 
 def write_gzip(path, emit, *, records=None, relative=None, expected_payload=None):
-    """Publish, sync and read back a gzip artifact. Replay the original input once."""
+    """Stage/replace/read back; a report batch defers durability to its ledger."""
+    with records.writer() if isinstance(records, ArtifactBatch) else nullcontext():
+        return _write_gzip(path, emit, records=records, relative=relative, expected_payload=expected_payload)
+
+
+def _write_gzip(path, emit, *, records=None, relative=None, expected_payload=None):
     for attempt in (1, 2):
         pending = None
         try:
@@ -178,12 +395,14 @@ def write_gzip(path, emit, *, records=None, relative=None, expected_payload=None
                     writer = PayloadWriter(compressed)
                     emit(writer)
                 staging.flush()
-                os.fsync(staging.fileno())
+                if not isinstance(records, ArtifactBatch):
+                    os.fsync(staging.fileno())
             expected_hash = writer.sha.hexdigest()
             if expected_payload is not None and expected_hash != expected_payload:
                 raise ArtifactIntegrityError(artifact_kind(path), 'source evidence SHA-256 mismatch')
             pending.replace(path)
-            sync_directory(path.parent)
+            if not isinstance(records, ArtifactBatch):
+                sync_directory(path.parent)
             expected = dict(sha256=packed.sha.hexdigest(), compressed_bytes=packed.size,
                             uncompressed_bytes=writer.size, crc_ok=True)
             record = verify_gzip(path, expected=expected, payload_sha256=expected_hash)
