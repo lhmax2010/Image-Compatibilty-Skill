@@ -970,3 +970,17 @@ The root and shipped user guides explain zero remaining cheap-phase time,
 per-object ANALYSIS_STAGE_TIMEOUT and the need to inspect coverage gaps. These
 documentation updates wait for a future authorized push; this task does not
 change the published release clone, archive or kits.
+
+
+### WP-17 W1 real-input mandatory STOP
+
+The first fresh structural precollection exhausted the unchanged 1,200-second
+allowance (1,200.421759 seconds observed). Both sides had 2,496 COMPLETE and 543
+PARTIAL structure objects, plus two parse errors. Compared with the frozen
+reference, original COMPLETE structure losses were 543 / 540. The private
+acceptance guard stopped before comparison; the second fresh run and further
+replay/kit gates were not executed. B1 remains NOT_READY. Source and installed
+dual-mode suites passed, but neither green synthetic tests nor symmetric partial
+coverage closes real acceptance. All changes and evidence remain local, with no
+limit increase, device contact, target execution or push. See the W1 acceptance
+for counts and PM_DECISIONS_NEEDED.

@@ -1,0 +1,176 @@
+{
+  "status": "STOP",
+  "acceptance": "NOT_READY",
+  "reason": "PM_DECISIONS_NEEDED_NEW_COMPLETE_LOSS",
+  "start_commit": "d158c680e692b07d431ddeed4c6446c3111c84e4",
+  "w1_commits": [
+    "c73bbe0a183e1a3abab88b70a1ebbdd41562ed8c",
+    "52b4d51dd5ace36e2480c72364fda1dcfba8a9a8"
+  ],
+  "w2_commit": "d4b3e3c7f7e403528cb5ca3d61162629d0a4e5e9",
+  "version": "1.10.0-dev",
+  "published": false,
+  "fresh_attempts": [
+    {
+      "attempt": "fresh-1",
+      "exit": 2,
+      "wall_seconds": 1282.109,
+      "peak_tree_rss_bytes": 341344256,
+      "guard_stop": null,
+      "report_status": "NOT_COMPLETE",
+      "stop": "PM_DECISIONS_NEEDED"
+    }
+  ],
+  "structural_prepass": {
+    "wall_seconds": 1200.421759,
+    "counts": {
+      "baseline": {
+        "structure": {
+          "COMPLETE": 2496,
+          "PARSE_ERROR": 2,
+          "PARTIAL": 543
+        },
+        "relocations": {
+          "COMPLETE": 2497,
+          "PARTIAL": 544
+        },
+        "symtab": {
+          "ABSENT_STRIPPED": 2496,
+          "COMPLETE": 2,
+          "PARTIAL": 543
+        },
+        "build_evidence": {
+          "COMPLETE": 2496,
+          "PARTIAL": 545
+        }
+      },
+      "candidate": {
+        "structure": {
+          "COMPLETE": 2496,
+          "PARSE_ERROR": 2,
+          "PARTIAL": 543
+        },
+        "relocations": {
+          "COMPLETE": 2497,
+          "PARTIAL": 544
+        },
+        "symtab": {
+          "ABSENT_STRIPPED": 2496,
+          "COMPLETE": 2,
+          "PARTIAL": 543
+        },
+        "build_evidence": {
+          "COMPLETE": 2496,
+          "PARTIAL": 545
+        }
+      }
+    },
+    "lost_complete": {
+      "baseline": {
+        "structure": 543,
+        "relocations": 542,
+        "build_evidence": 543,
+        "symtab": 1
+      },
+      "candidate": {
+        "structure": 540,
+        "relocations": 539,
+        "build_evidence": 540,
+        "symtab": 1
+      }
+    },
+    "input_identity_mismatches": 0,
+    "budget_seconds": 1200
+  },
+  "phase1": {
+    "budget_seconds": 1200,
+    "full_phase_wall_seconds": null,
+    "full_phase_wall_status": "NOT_RECORDED_AFTER_EARLY_ABORT",
+    "observed_structural_wall_seconds": 1200.421759,
+    "remaining_seconds": 0
+  },
+  "second_fresh": "NOT_EXECUTED_STOP_RULE",
+  "comparison": {
+    "incompatible_set": "NOT_VERIFIED_COMPARISON_NOT_EXECUTED",
+    "reference_incompatible": 573,
+    "reference_by_reason": {
+      "EXPORT_REMOVED": 572,
+      "DATA_SIZE_INCREASED": 1
+    },
+    "restored_216": "NOT_VERIFIED",
+    "unknown_missing_by_reason": "NOT_VERIFIED_FINDINGS_NOT_GENERATED",
+    "two_fresh_core": "NOT_EXECUTED"
+  },
+  "gates": {
+    "G1": "PASS",
+    "G2": "PASS",
+    "G3": "PASS_LOCAL_DEVELOPMENT_ONLY",
+    "G4": "FAIL_NEW_COMPLETE_LOSS",
+    "G5": "NOT_EXECUTED_STOP_RULE"
+  },
+  "tests": {
+    "source_each_mode": 931,
+    "source_normal": {
+      "pass": 916,
+      "skip": 15,
+      "fail": 0,
+      "error": 0
+    },
+    "source_restricted": {
+      "pass": 910,
+      "skip": 21,
+      "fail": 0,
+      "error": 0
+    },
+    "installed_each_mode_each_build": 916,
+    "installed_normal": {
+      "pass": 901,
+      "skip": 15,
+      "fail": 0,
+      "error": 0
+    },
+    "installed_restricted": {
+      "pass": 895,
+      "skip": 21,
+      "fail": 0,
+      "error": 0
+    },
+    "new_scheduling_tests": 6,
+    "pre_fix_slow_interface_test": "FAILED_AS_EXPECTED"
+  },
+  "development_archive": {
+    "sha256": "fb8f38423841287ae894cf0f9dda19401454272332d12a31dd93d3048243a710",
+    "bytes": 796823,
+    "two_builds_identical": true,
+    "files": 291,
+    "inner_checksum_entries": 290,
+    "shipped_script_byte_equality": 122,
+    "build_commit": "52b4d51dd5ace36e2480c72364fda1dcfba8a9a8",
+    "private_development_version_adapter_only": true,
+    "published": false
+  },
+  "kit": {
+    "revision": 9,
+    "changed": false,
+    "sha256": "6e680e422aab1b9c18044810378571a5ff7286b078d01cdeb5eefb6a2d46f4dd"
+  },
+  "partial_artifact_integrity_writer_receipt": {
+    "files": 12568,
+    "verified": 12568,
+    "failed": 0,
+    "total_bytes": 82987236,
+    "status": "VERIFIED"
+  },
+  "receipt_explanation": "Private acceptance observer intentionally raised STOP_NEW_COMPLETE_LOSS before interface collection; CLI mapped it to exit 2 INPUT_ERROR. This is an aborted validation, not a completed compatibility result or evidence of corrupt input.",
+  "budget_increases": 0,
+  "rss_limit_increases": 0,
+  "storage_limit_increases": 0,
+  "historical_results_copied_into_analysis": false,
+  "device_contacts": 0,
+  "target_executions": 0,
+  "pushes": 0,
+  "pm_decisions_needed": [
+    "Authorize a measured efficiency investigation or another bounded scheduling implementation while retaining all evidence and the existing limits. The current implementation cannot complete all structural objects in the allotted time.",
+    "Do not interpret symmetric partial coverage, green synthetic/package tests or preserved partial artifacts as B1 acceptance. No second fresh run or subsequent analysis gate is authorized after this STOP."
+  ]
+}
