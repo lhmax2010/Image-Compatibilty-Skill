@@ -38,8 +38,11 @@ def precollect_structural_pair(roots,tools,mode):
     jobs=[];tables=[];memo=[{},{}];locks=[{},{}];guard=threading.Lock()
     tools.structural_precollection={side:{} for side in ('baseline','candidate')}
     for image in roots:
+        # This preliminary walk must not duplicate the ordinary inventory's
+        # traversal errors or modify its exclusion bookkeeping.
+        scanner=copy.copy(image);scanner.errors=[]
         table={}
-        for virtual,path,metadata in image.walk():
+        for virtual,path,metadata in scanner.walk():
             if metadata['type']=='symlink':
                 target=image.resolve(virtual)
                 if not (target and target.is_file() and ('/include/' in virtual or virtual.startswith('/etc/')

@@ -93,3 +93,18 @@ class StructureSchedulingTests(Environment):
         result=precollected_layers(self.tools,'candidate','/fixture',path,hash_file(path),consume=True)
         for record in result.values():self.assertEqual(record['reason_codes'],['STRUCTURE_INPUT_CHANGED'])
         self.assertEqual(self.tools.structural_precollection['candidate'],{})
+
+    def test_preliminary_walk_does_not_duplicate_original_traversal_errors(self):
+        from compat.analysis_pipeline import precollect_structural_pair
+        from compat.analysis_budget import phase
+        from compat.images import Image
+        roots=[]
+        for side in ('baseline','candidate'):
+            root=self.base/side;root.mkdir()
+            roots.append(Image(root,self.workspace,self.tools,side))
+        def walk(root,**kwargs):
+            kwargs['onerror'](PermissionError('synthetic unreadable directory'))
+            return iter(())
+        with patch('compat.images.os.walk',side_effect=walk):
+            with phase(self.tools,'PHASE1_CHEAP'):precollect_structural_pair(roots,self.tools,'static')
+        self.assertEqual([image.errors for image in roots],[[],[]])
