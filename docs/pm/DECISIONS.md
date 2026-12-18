@@ -1051,3 +1051,8 @@ reasons stay on their own layer/side; all ceilings and the batch durability
 contract remain fixed. Four synthetic regressions accompany the change.
 Complete B1 saved-input and G1–G5 acceptance before beginning B6; local commits
 only, VERSION 1.10.0-dev, no target/device execution or push.
+
+
+## WP-17 B1-W5 local acceptance
+
+W5 is PASS after two fresh runs: 117083 identical core records, 573 unchanged INCOMPATIBLE, all 216 frozen observations restored, no old core records or original COMPLETE objects lost. Phase 1 is 459.487/922.686 seconds within the unchanged 1200-second budget; G1–G5 pass. Phase 2 remains PARTIAL and supplies no runtime conclusion. Evidence: `work-packages/WP-17/W5_ACCEPTANCE.md` and `W5_ACCEPTANCE.json`. B6 starts only after this separate acceptance commit; no push is authorized.
