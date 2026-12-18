@@ -1071,3 +1071,8 @@ B6 passes scoped host validation at `d5c095e4247719363d4f280f599f3cfaf5c2888a`: 
 ## 1.10.0-rc1 candidate packaging and authorized fast-forward publication
 
 The PM accepts B1-W5 and closes B1. Independent B6 rerun is 18/18 and its BPF rule table is accepted; VDFS remains Preview pending native validation. The previous read-only public-source lookup deviation is accepted; future external access must be raised in the report first. The owner authorizes this candidate-only fast-forward push to main after G1–G5 and privacy checks, with no branch/tag/Release/PR/API/force push. Freeze functionality, tests, limits and both kits at the accepted development source; change only version and documentation. Clarify that formats replaces the complete default map and program paths must match the selected bootstrap, including the /usr/sbin EROFS layout. Preserve all earlier packages.
+
+
+## 1.10.0-rc1 packaging STOP at G5
+
+G1–G4 pass; two fixed-commit archives are byte-identical and all source/installed tests pass. G5 stops because the private rehearsal harness supplied a nonexistent packaged example report path, yielding exit 3 / LAYER_SUMMARY_UNAVAILABLE FileNotFoundError. Packaged examples contain no run-summary.json. This is an acceptance-input error; no production defect is established. Follow the owner stop rule: retain the local unaccepted candidate and evidence, perform no retry and no push. See hq-package/v1.10.0-rc1/ACCEPTANCE.md.
