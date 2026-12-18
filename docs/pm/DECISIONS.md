@@ -1066,3 +1066,8 @@ After the separate B1-W5 acceptance, implement the owner-approved `xattr_restore
 ## WP-17 B6 local host acceptance
 
 B6 passes scoped host validation at `d5c095e4247719363d4f280f599f3cfaf5c2888a`: 18 new tests, full suite 968 in each mode with zero failures/errors; real bwrap fixture exits 255 with zero files by default and exits zero with three files under suppression, cleanup VERIFIED. Metadata-loss propagation and both entry points pass. DEFAULTS and the kit remain unchanged; native VDFS remains Preview. See `work-packages/WP-17/B6_ACCEPTANCE.md` and JSON for evidence, limits and recorded process deviations. All commits remain local, with no device contact, target execution or package build.
+
+
+## 1.10.0-rc1 candidate packaging and authorized fast-forward publication
+
+The PM accepts B1-W5 and closes B1. Independent B6 rerun is 18/18 and its BPF rule table is accepted; VDFS remains Preview pending native validation. The previous read-only public-source lookup deviation is accepted; future external access must be raised in the report first. The owner authorizes this candidate-only fast-forward push to main after G1–G5 and privacy checks, with no branch/tag/Release/PR/API/force push. Freeze functionality, tests, limits and both kits at the accepted development source; change only version and documentation. Clarify that formats replaces the complete default map and program paths must match the selected bootstrap, including the /usr/sbin EROFS layout. Preserve all earlier packages.

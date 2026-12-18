@@ -3,7 +3,9 @@ name: tizen-image-compatibility
 description: Compare two local Tizen root filesystems, flashing images, RPM repositories or existing manifests for ELF exports, ABI changes and package risks. Summarize evidence and verification gaps without running image binaries.
 ---
 
-# Tizen Image Compatibility v1.10.0-dev
+# Tizen Image Compatibility v1.10.0-rc1
+
+Release candidate for scoped intranet validation. B1 coverage scheduling and evidence durability are accepted. The explicit VDFS `xattr_restore: suppress` content-only option remains Preview pending native validation; it establishes no security-metadata or runtime compatibility.
 
 Resolve scripts relative to this file. The baseline is the existing build and the candidate is the proposed build. Ask only for missing input locations or the direction if unclear.
 

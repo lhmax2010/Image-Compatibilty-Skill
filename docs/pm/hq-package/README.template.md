@@ -1,5 +1,7 @@
 # Tizen Image Compatibility Skill v@VERSION@
 
+This is a **release candidate** for scoped intranet validation, not a product compatibility certification. B1 is accepted; explicit VDFS content-only xattr suppression is **Preview**, pending native validation, and does not restore security metadata.
+
 Compare a baseline build with a candidate on Linux. The offline workflow examines what baseline consumers need, what the candidate supplies, and which conclusions the evidence supports. Run commands below from the extracted package directory.
 
 ## 1. Package contents
@@ -87,12 +89,12 @@ Unresolved cases remain UNKNOWN. Review applies to eligible weak C++ copies, uni
 | ELF, RPM payload and metadata, resource summaries, owner review, local images and resumable batches | Available |
 | Known standard EROFS layouts | Preview. Fixture-tested. Real-image validation is pending. Requires matching local extraction tools. |
 | VD flashing images: system partition (EROFS) via trusted extractor | Available, validated on the real VD images. |
-| /opt (VDFS) via trusted extractor | Preview: listing-reconciled security/system xattr restore failures can be accepted with explicit metadata loss and verified cleanup. Native confirmation of this policy is pending. Other extraction failures retain the independent system-only fallback and recorded reason. |
+| /opt (VDFS) via trusted extractor | Preview. Explicit `xattr_restore: suppress` can permit content-only extraction with strict regular-file/folder listing, clean exit and verified cleanup. Host-fixture validated; native vendor validation is pending. Xattrs, SMACK, ACL and capabilities are NOT_RESTORED. Other failures retain system-only fallback. |
 | Permission and security metadata fidelity in non-root batch extraction | Per-entry mode and input-bound original ownership when evidenced; unavailable fields stay explicit. Capabilities, ACL and security labels need independent evidence. |
 | HTTPS archive inputs | In development. Provide local verified inputs. |
 | Loader simulation and on-device runtime probes | Preview. Require matched loader evidence or separately authorized device execution. |
 
-The fallback is the native kit's independent system-only report, excluding /opt. Required partition failure still blocks the assembled-image comparison. The local 1.9.0 candidate implements the R16 admission policy, while VDFS remains Preview until native success. The separately frozen 1.8.0 scope remains system-only. No vendor tools are shipped.
+The fallback is the native kit's independent system-only report, excluding /opt. Required partition failure still blocks the assembled-image comparison. The accepted 1.9.0 delivery retains its recorded scope. This candidate adds explicitly enabled content-only suppression, while VDFS remains Preview until native success. The separately frozen 1.8.0 scope remains system-only. No vendor tools are shipped.
 
 ## 8. Known limitations
 

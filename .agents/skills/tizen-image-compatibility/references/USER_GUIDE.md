@@ -284,9 +284,9 @@ interface collection does not retroactively invalidate accepted structural
 evidence. Existing resource limits and compatibility rules are unchanged.
 
 
-## Development opt-in: VDFS content-only xattr suppression
+## Candidate opt-in: VDFS content-only xattr suppression
 
-This development option is disabled by default and only accepts `"xattr_restore": "suppress"` in the trusted `vdfs` format specification. Other formats reject the field. Existing extraction without the field retains its previous behavior; EROFS defaults and the validation kit are unchanged. Vendor `/opt` remains Preview until a listing-matched native extraction is independently accepted. Host fixtures do not prove vendor image support.
+This candidate option is disabled by default and only accepts `"xattr_restore": "suppress"` in the trusted `vdfs` format specification. Other formats reject the field. Existing extraction without the field retains its previous behavior; EROFS defaults and the validation kit are unchanged. Vendor `/opt` remains Preview until a listing-matched native extraction is independently accepted. Host fixtures do not prove vendor image support.
 
 Use this only when a reviewed VDFS extractor aborts while trying to restore metadata that an unprivileged sandbox cannot set. The sandbox supplies a sealed, in-memory classic BPF filter to Bubblewrap `--seccomp FD` for the **extraction invocation only**. Version probing and listing receive no filter. The filter checks the admitted host ELF architecture, kills architecture mismatch and x32 syscall numbers, and returns success without executing `setxattr`, `lsetxattr`, `fsetxattr` or `setxattrat`. Every other syscall retains its existing sandbox behavior. Reviewed maps cover ELF64 little-endian x86-64 and AArch64; unsupported machines, unavailable sealed FDs or missing Bubblewrap seccomp support fail closed with `EXTRACTOR_SECCOMP_UNAVAILABLE`. The real host integration was verified on x86-64; AArch64 has filter-interpreter coverage only.
 
@@ -294,13 +294,15 @@ Suppression affects all xattr names, including user attributes. No xattr syscall
 
 Admission is stricter with suppression: listing must be COMPLETE and include regular-file and folder counts. Regular-path count must match exactly (symlink/inode-only matches are insufficient); folders must match exactly with or without the extracted root, and bytes must match when provided. JSON listings can supply `files`, `bytes` and `folders`; vendor `vdfs-info` volume summaries supply file/folder counts without inventing bytes. Exit code must be zero and there must be no `[VDFS-ERROR]` line, including known metadata errors. Existing timeout, output-cap, byte/entry, cleanup and input/program hash checks remain unchanged. No root privilege, namespace-map adjustment or `-g` option is needed or allowed by this mode.
 
+The `formats` object **replaces the complete default format map**; it is not merged with auto-discovered entries. Include every format needed by the selected partition set. Program paths are relative to the actual trusted bootstrap and must match its files: use `"program": "/usr/sbin/fsck.erofs"` when that is where its EROFS tool resides; use `/usr/bin/fsck.erofs` only if that path exists in that bootstrap. The example below uses the `/usr/sbin/` layout. This documentation does not change extractor discovery or executable behavior.
+
 Example for `vd_validate.py --preparation-config`: program paths below are relative to the separately supplied trusted bootstrap. Verify those programs and their supported arguments first. If its listing utility is named `vdfs-info`, select that reviewed program instead of `info.vdfs`; the parser name remains `vdfs-info`.
 
 ```json
 {
   "formats": {
     "erofs": {
-      "program": "/usr/bin/fsck.erofs",
+      "program": "/usr/sbin/fsck.erofs",
       "args": [
         "--extract={output}",
         "{input}"

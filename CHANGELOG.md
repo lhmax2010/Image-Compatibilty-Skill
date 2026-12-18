@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.10.0-rc1
+
+Candidate for intranet validation. Close B1 with deterministic paired structural scheduling, layer-local failure isolation and batch evidence durability before verified ledger publication, retaining unchanged limits. Add explicit VDFS-only `xattr_restore: suppress` for content extraction; Preview pending native validation, with strict listing/exit/cleanup gates and NOT_RESTORED security metadata. No behavior changes in this packaging step; kits remain unchanged.
+
 ## 1.9.0
 
 Version and documentation release from rc7; no functionality, tests or kit changes.

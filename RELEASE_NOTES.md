@@ -1,6 +1,12 @@
-# Tizen Image Compatibility Skill v1.10.0-dev
+# Tizen Image Compatibility Skill v1.10.0-rc1
 
-Published baseline: 1.9.0 final; this checkout contains local development only.
+Release candidate for scoped intranet validation; published baseline remains 1.9.0 final.
+
+## 1.10.0-rc1 candidate
+
+B1 is closed: deterministic, changed-pair-first structural precollection and an explicit shared-stop whitelist preserve original coverage without increasing budgets or workers. Evidence files retain read-back CRC/SHA checks; a successful durability barrier precedes integrity-ledger publication. Two accepted fresh runs retain 573 INCOMPATIBLE records, restore all 216 frozen observations and lose no original COMPLETE objects.
+
+B6 introduces the explicit trusted-VDFS `xattr_restore: suppress` option. Its extraction-only, architecture-checked seccomp filter suppresses xattr writes while retaining strict listing, clean-exit, input-identity, resource and cleanup gates. This is **Preview**, verified with host fixtures and independently reviewed; native vendor validation is pending. Xattrs, SMACK, ACL and file capabilities remain NOT_RESTORED, with no invented suppressed-call counts or security/runtime conclusion. EROFS and default extraction behavior are unchanged. The two kits are unchanged by this candidate packaging task.
 
 ## 1.9.0 validated scope and limitations
 

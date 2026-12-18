@@ -2,6 +2,8 @@
 
 Internal Developer Release for Linux. Compare the public interfaces required by applications built for a baseline Tizen image against a candidate image. The default Python CLI runs offline and records findings, coverage and reviewable evidence. The same directory works as an Agent Skill in Cline.
 
+Candidate **v1.10.0-rc1** is prepared for scoped intranet validation: [candidate archive and acceptance](docs/pm/hq-package/v1.10.0-rc1/). B1 restores original structural coverage within unchanged budgets and batches evidence durability before ledger publication. B6 adds explicitly enabled VDFS xattr suppression for content analysis only; it remains **Preview**, pending native validation. Security metadata remains NOT_RESTORED.
+
 Release 1.9.0 is a limited static Skill delivery based on the accepted rc7 code. It is not product compatibility certification. The [formal package and acceptance](docs/pm/hq-package/v1.9.0/) (archive SHA-256 `c83ec5e472c37a33da815c01a7ca1e8c4f77da291bdd074c23bae9b6b42d582c`) retain UNKNOWN Runtime and Preview VDFS boundaries; earlier archives remain unchanged.
 
 Published baseline release is v1.8.0. The final package is locally sealed under [HQ archive and checksum](docs/pm/hq-package/v1.8.0/). The 1.8.0 final release was published to main after PM independent verification. Archive SHA-256 `703edad20d89c532b199793cf62bcf994d6f54641866c1c1a19ca419e021ba57`. Earlier candidate archives remain unchanged.
@@ -41,7 +43,7 @@ Recommend `llvm-cxxfilt` for current constrained-template encodings. Discovery p
 
 ## Start here
 
-1. Get the [v1.9.0 archive and checksum](docs/pm/hq-package/v1.9.0/). Verify the archive against its accompanying `SHA256SUMS`, then extract the complete `tizen-image-compatibility` directory. The formal package is published only after its recorded local acceptance gates pass.
+1. For intranet candidate validation, get the [v1.10.0-rc1 archive and checksum](docs/pm/hq-package/v1.10.0-rc1/). The accepted v1.9.0 archive remains available unchanged. Verify the archive against its accompanying `SHA256SUMS`, then extract the complete `tizen-image-compatibility` directory. The formal package is published only after its recorded local acceptance gates pass.
 2. Use the [Quick Start](QUICK_START.md) for your first static comparison. Python 3.10+ on Linux is required. Use Linux, WSL or a remote Linux shell with Cline.
 3. Use the [User Guide](USER_GUIDE.md) for project/user Cline installation, report navigation, SDKs and authorized Runtime. See the [release notes](RELEASE_NOTES.md) and [verification record](RELEASE_ACCEPTANCE.md).
 

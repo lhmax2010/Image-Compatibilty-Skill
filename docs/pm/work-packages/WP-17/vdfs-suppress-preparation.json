@@ -1,7 +1,7 @@
 {
   "formats": {
     "erofs": {
-      "program": "/usr/bin/fsck.erofs",
+      "program": "/usr/sbin/fsck.erofs",
       "args": [
         "--extract={output}",
         "{input}"
