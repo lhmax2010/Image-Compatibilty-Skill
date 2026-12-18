@@ -138,6 +138,7 @@ class Image:
         if self.extraction_manifest:
             prepared=json.loads(self.extraction_manifest.read_text())
             lost_security=any(prepared.get('metadata_loss',{}).get(k,0)>0 for k in ('security_xattrs_unset','system_xattrs_unset'))
+            lost_security=lost_security or prepared.get('metadata_loss',{}).get('xattr_restore')=='SUPPRESSED_BY_SANDBOX'
             observed = prepared.get('coverage',{}).get('evidence_scope',{})
             for key in fields:
                 if observed.get(key) in ('UNKNOWN','NOT_RESTORED'):

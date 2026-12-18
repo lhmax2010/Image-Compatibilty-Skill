@@ -1,0 +1,30 @@
+{
+  "formats": {
+    "erofs": {
+      "program": "/usr/bin/fsck.erofs",
+      "args": [
+        "--extract={output}",
+        "{input}"
+      ],
+      "preserves_mode": true
+    },
+    "vdfs": {
+      "program": "/usr/bin/unpack.vdfs",
+      "args": [
+        "-o",
+        "{output}",
+        "{input}"
+      ],
+      "version_args": [],
+      "preserves_mode": false,
+      "xattr_restore": "suppress",
+      "listing": {
+        "program": "/usr/bin/info.vdfs",
+        "args": [
+          "{input}"
+        ],
+        "parser": "vdfs-info"
+      }
+    }
+  }
+}

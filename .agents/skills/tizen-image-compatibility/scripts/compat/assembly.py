@@ -11,7 +11,7 @@ from .core import canonical, digest, hash_file, write_json
 from .flash import PreparationError, copy_partition, decompress_xz, gpt_partitions
 from .preparation import (MANIFEST, METADATA, SCHEMA, file_format, identity,
                           looks_like_root, prepared_input)
-from .trusted_extractor import admit_program, extract, inventory, validate
+from .trusted_extractor import admit_program, extract, inventory, validate, merge_metadata_loss
 
 
 def mount_path(value):
@@ -68,7 +68,8 @@ def plan_identity(source,tools):
             'configuration_sha256':digest(canonical({'preparation':tools.config['preparation'],
                 'limits':{k:tools.config['analysis'][k] for k in ('max_extract_bytes','max_extract_files','extract_timeout_seconds','max_text_bytes')}}).encode()),
             'implementation_sha256':digest(''.join(hash_file(Path(__file__).parent/name) for name in
-                ('assembly.py','trusted_extractor.py','preparation.py','flash.py')).encode())}
+                ('assembly.py','trusted_extractor.py','preparation.py','flash.py',
+                 *(('xattr_filter.py',) if any(item.get('xattr_restore')=='suppress' for item in spec.get('formats',{}).values()) else ()))).encode())}
 
 
 def _system_file(root,virtual,limit=1024*1024):
@@ -315,14 +316,7 @@ def prepare_assembled(source,output,tools,*,inspect_only=False):
             scope['uid_gid_mode']='ARCHIVE_METADATA'
         losses=[item['metadata_loss'] for item in record['partitions'] if item.get('metadata_loss') and item.get('assembly_status')=='INCLUDED']
         if losses:
-            labels=Counter();system_labels=Counter()
-            for loss in losses:
-                for label in loss['xattr_names']:labels[label['name']]+=label['count']
-                for label in loss.get('system_xattr_names',[]):system_labels[label['name']]+=label['count']
-            record['metadata_loss']={'security_xattrs_unset':sum(loss['security_xattrs_unset'] for loss in losses),
-                'system_xattrs_unset':sum(loss.get('system_xattrs_unset',0) for loss in losses),
-                'xattr_names':[{'name':name,'count':count} for name,count in sorted(labels.items())],
-                'system_xattr_names':[{'name':name,'count':count} for name,count in sorted(system_labels.items())]}
+            record['metadata_loss']=merge_metadata_loss(losses)
             scope.update(xattrs='NOT_RESTORED',acl='NOT_RESTORED',smack='NOT_RESTORED',file_capabilities='NOT_RESTORED')
         record['coverage'].update(complete=complete,evidence_scope=scope,included_partitions=included,
                                   scope_note='Only the explicitly mapped partition set; excluded inputs are not product-wide proof')

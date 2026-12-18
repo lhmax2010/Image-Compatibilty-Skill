@@ -499,13 +499,13 @@ class Tools:
             return result
 
     @staticmethod
-    def capture_bounded(argv, env, stdout, stderr, timeout, limit, cwd=None, *, stdin=None, keep_running=None):
+    def capture_bounded(argv, env, stdout, stderr, timeout, limit, cwd=None, *, stdin=None, keep_running=None, pass_fds=()):
         deadline = time.monotonic() + timeout
         proc, clean = None, False
         try:
             with defer_console_interrupt() as launching:
                 proc = subprocess.Popen(argv, stdin=subprocess.DEVNULL if stdin is None else stdin, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-                                        env=env, cwd=cwd, start_new_session=True)
+                                        env=env, cwd=cwd, start_new_session=True, **({'pass_fds':pass_fds} if pass_fds else {}))
             if launching():
                 raise KeyboardInterrupt
             with selectors.DefaultSelector() as selector:

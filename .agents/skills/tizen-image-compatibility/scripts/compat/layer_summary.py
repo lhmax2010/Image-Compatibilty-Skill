@@ -122,6 +122,7 @@ KEYS.update(('deferred_by_category unknown_requirements_sampled identity_objects
     'EXTRACTED EXTRACTED_WITH_METADATA_LOSS READY NOT_PROVIDED paths file_contents uid_gid_mode xattrs acl smack '
     'file_capabilities hardlinks ramdisk special_files').split())
 KEYS.update(('listing listing_records count_basis_matched folder_count_rule bytes_status REGULAR_PATHS NON_DIRECTORY_PATHS NON_DIRECTORY_UNIQUE_INODES ROOT_INCLUDED ROOT_EXCLUDED MEASURED UNAVAILABLE').split())
+KEYS.update(('xattr_restore observed_restore_errors').split())
 KEYS.update(name+'_'+direction for name in ('NODELETE','NOW','ORIGIN','INITFIRST','NOOPEN','GLOBAL') for direction in ('ADDED','REMOVED'))
 TLS_CODE=re.compile(r'TLS_DIRECTION_(?:NONE|GD|LD|IE|LE|DESC|OTHER)(?:_AND_(?:GD|LD|IE|LE|DESC|OTHER))*_TO_(?:NONE|GD|LD|IE|LE|DESC|OTHER)(?:_AND_(?:GD|LD|IE|LE|DESC|OTHER))*\Z')
 
@@ -133,7 +134,7 @@ PREFIXES=('ANALYSIS_','ELF_','STRUCTURE_','RELR_','RELOCATION_','SYMTAB_','OBJEC
 KEYS.update(('unknown_requirement_population unknown baseline_preexisting other_unknown baseline_preexisting_percent IMAGE_DEFAULT_CONTEXT_REFINEMENT_CANCELLED_FOR_RELEASE').split())
 
 STATUS_VALUES={'COMPLETE','PARTIAL','NOT_EXECUTED','NOT_REQUESTED','NOT_APPLICABLE','UNKNOWN',
-               'OBSERVABLE','ARCHIVE_METADATA','NOT_RESTORED','INCLUDED_DECLARED','NOT_PROVIDED','EXTRACTED','EXTRACTED_WITH_METADATA_LOSS','RISK_OBSERVED','NO_FAILURES_OBSERVED','OBSERVED_DIFFERENCE','MATCHED','FAILED','SUCCESS'}
+               'OBSERVABLE','ARCHIVE_METADATA','NOT_RESTORED','INCLUDED_DECLARED','NOT_PROVIDED','EXTRACTED','EXTRACTED_WITH_METADATA_LOSS','RISK_OBSERVED','NO_FAILURES_OBSERVED','OBSERVED_DIFFERENCE','MATCHED','FAILED','SUCCESS','SUPPRESSED_BY_SANDBOX'}
 
 
 def numeric(value,depth=0):

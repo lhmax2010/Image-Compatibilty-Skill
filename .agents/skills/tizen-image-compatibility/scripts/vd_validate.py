@@ -307,6 +307,8 @@ def execute(args):
         records[side]=record
         print(json.dumps({'side':side,'preparation_status':record['status'],'reused':reused}),flush=True)
         for ordinal,part in enumerate(record['partitions']):
+            metadata_fields=('uid_gid_mode','xattrs','acl','smack')
+            if (part.get('metadata_loss') or {}).get('xattr_restore')=='SUPPRESSED_BY_SANDBOX':metadata_fields+=('file_capabilities',)
             print(json.dumps({'side':side,'partition':ordinal,'format':part['format'],'files':part.get('files'),
                 'bytes':part.get('bytes'),'mount':'rootfs:'+part['mount_point'] if part.get('mount_point') else None,
                 'extraction_status':part['status'],'assembly_status':part['assembly_status'],
@@ -315,7 +317,7 @@ def execute(args):
                 'extractor_diagnostics':part.get('extractor',{}).get('diagnostics',[]),
                 'metadata_loss':part.get('metadata_loss'),
                 'listing':listing_projection(part.get('extractor',{}).get('listing',{})),
-                'metadata_availability':{k:part.get('evidence_scope',{}).get(k,'UNKNOWN') for k in ('uid_gid_mode','xattrs','acl','smack')},
+                'metadata_availability':{k:part.get('evidence_scope',{}).get(k,'UNKNOWN') for k in metadata_fields},
                 'entry_failure_counts':dict(Counter(e['reason_code'] for e in part.get('entry_errors',[]))),
                 'layout_source':part.get('layout_source'),
                 'layout_file_sha256':part.get('layout_file_sha256')}),flush=True)

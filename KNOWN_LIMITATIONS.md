@@ -17,3 +17,7 @@ Search paths, RPATH/RUNPATH ordering, interposition and dynamic loading require
 additional evidence. The closure counters describe that scope. Module checks
 cover the classic import CRC layout. Missing or unsupported sections leave a
 measurement gap.
+
+## Development VDFS content-only extraction
+
+Opt-in trusted VDFS `xattr_restore: suppress` can avoid metadata-restore aborts by suppressing all four xattr-setting syscall forms in the extraction sandbox. It is host-fixture validated, not a native vendor `/opt` acceptance; VDFS remains Preview. Success requires exit zero, no VDFS error lines, COMPLETE matched regular-file/folder listing and all existing guards. Xattrs, SMACK, ACL and file capabilities are NOT_RESTORED; suppressed calls are uncounted. This is for static content analysis only and supplies no security or runtime compatibility conclusion. The real bwrap fixture was verified on x86-64; the AArch64 map has interpreter tests only. Unsupported machines or missing seccomp/sealed-FD support fail closed. See the development option in USER_GUIDE.

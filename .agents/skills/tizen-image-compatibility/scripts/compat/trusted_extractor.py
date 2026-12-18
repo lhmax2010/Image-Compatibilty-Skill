@@ -14,6 +14,7 @@ import sys
 import tempfile
 import unicodedata
 from collections import Counter
+from contextlib import ExitStack
 
 from .core import Tools, canonical, digest, hash_file
 from .flash import PreparationError
@@ -35,9 +36,11 @@ def validate(spec):
         raise PreparationError('TRUSTED_EXTRACTOR_CONFIG','Unknown extractor format')
     if spec.get('enabled') and (not Path(spec.get('root','')).is_absolute() or not formats):
         raise PreparationError('TRUSTED_EXTRACTOR_CONFIG','Enabled extraction needs an absolute bootstrap root and formats')
-    for item in formats.values():
-        if not isinstance(item,dict) or set(item)-{'program','args','version_args','listing','metadata_receipt','preserves_mode'}:
+    for kind,item in formats.items():
+        if not isinstance(item,dict) or set(item)-{'program','args','version_args','listing','metadata_receipt','preserves_mode','xattr_restore'}:
             raise PreparationError('TRUSTED_EXTRACTOR_CONFIG','Invalid format fields')
+        if 'xattr_restore' in item and (kind!='vdfs' or item['xattr_restore']!='suppress'):
+            raise PreparationError('TRUSTED_EXTRACTOR_CONFIG','xattr_restore accepts suppress only for VDFS')
         command_spec(item,extract=True)
         if type(item.get('preserves_mode',True)) is not bool:
             raise PreparationError('TRUSTED_EXTRACTOR_CONFIG','Invalid mode-preservation declaration')
@@ -94,7 +97,7 @@ def admit_program(root,program):
             'sha256':hash_file(path),'bytes':info.st_size,'e_machine':host,'elf_class':header[4]}
 
 
-def sandbox(root,program,args,work,tools,source=None):
+def sandbox(root,program,args,work,tools,source=None,*,seccomp_fd=None):
     binary=tools.path('bwrap')
     if not binary:raise PreparationError('TOOL_UNAVAILABLE','Trusted extraction requires bubblewrap')
     # A read-only bind of / cannot create a mount point absent from the source.
@@ -109,6 +112,7 @@ def sandbox(root,program,args,work,tools,source=None):
     argv+=['--proc','/proc','--dev','/dev','--dir','/run/compat','--bind',str(work),GUEST_WORK,
            '--symlink',GUEST_WORK,'/tmp','--remount-ro','/']
     if source is not None:argv+=['--ro-bind',str(source),GUEST_WORK+'/in.img']
+    if seccomp_fd is not None:argv+=['--seccomp',str(seccomp_fd)]
     return argv+['--chdir',GUEST_WORK,'--clearenv','--setenv','PATH','/usr/bin:/bin:/usr/sbin:/sbin',
                  '--setenv','HOME',GUEST_WORK,'--setenv','TMPDIR',GUEST_WORK,'--setenv','LC_ALL','C','--',program,*args]
 
@@ -202,13 +206,17 @@ def stderr_preview(text,work):
     return re.sub(r'''(["'])(/[^"'\r\n]*)\1|(?<![\w])(/[^\s"'<>`]+)''',redact,text)[:300]
 
 
-def invoke(root,program,args,work,tools,source=None,guard=None):
-    argv=sandbox(root,program,args,work,tools,source)
+def invoke(root,program,args,work,tools,source=None,guard=None,*,seccomp_filter=None):
     env={'PATH':'/usr/bin:/bin','LC_ALL':'C','HOME':'/tmp','TMPDIR':'/tmp'}
     limit=tools.config['analysis']['max_text_bytes']
-    with tempfile.TemporaryFile(dir=work) as out,tempfile.TemporaryFile(dir=work) as err:
+    with tempfile.TemporaryFile(dir=work) as out,tempfile.TemporaryFile(dir=work) as err,ExitStack() as stack:
+        fd=None
+        if seccomp_filter is not None:
+            from .xattr_filter import filter_fd
+            fd=stack.enter_context(filter_fd(seccomp_filter))
+        argv=sandbox(root,program,args,work,tools,source,seccomp_fd=fd)
         code,error,cleanup=Tools.capture_bounded(argv,env,out,err,tools.config['analysis']['extract_timeout_seconds'],
-                                               limit,work,keep_running=guard)
+                                               limit,work,keep_running=guard,**({'pass_fds':(fd,)} if fd is not None else {}))
         values={}
         for key,stream in (('stdout',out),('stderr',err)):
             stream.seek(0);data=stream.read(limit+1)
@@ -245,11 +253,12 @@ def working_copy(source,destination):
     return {'method':method,'bytes':destination.stat().st_size,'sha256':hash_file(destination),'deleted':False}
 
 
-def listing_counts(text,parser,*,details=False):
+def listing_counts(text,parser,*,details=False,require_folders=False):
     """Parse exact counters; preserve the historical two-value return by default."""
     extra={}
     if parser=='json':
         value=json.loads(text);counts=(value['files'],value['bytes'])
+        if require_folders:extra['folders']=value.get('folders')
     elif parser=='vdfs-info':
         def number(pattern,optional=False):
             values=re.findall(pattern,text,re.I|re.M)
@@ -277,6 +286,7 @@ def listing_counts(text,parser,*,details=False):
             # Legacy counters have the established regular-path/logical-byte
             # contract. A volume summary determines its basis from actual nodes.
             counts=(number(legacy),number(r'^\s*(?:total regular file bytes|uncompressed bytes|file bytes|total file bytes)\s*[:=]\s*(\d+)\s*$',optional=True))
+            if require_folders:extra['folders']=number(r'^\s*(?:folders|directories|folder count)\s*[:=]\s*(\d+)\s*$')
     else:
         rows=[line for line in text.splitlines() if line.strip()]
         sizes=[]
@@ -286,21 +296,22 @@ def listing_counts(text,parser,*,details=False):
             sizes.append(int(match[1]) if line.startswith('-') else 0)
         counts=(len(rows),sum(sizes))
     if any((n is None and not (parser=='vdfs-info' and i==1)) or (n is not None and (type(n) is not int or n<0)) for i,n in enumerate(counts)):raise ValueError('Invalid listing counters')
+    if require_folders and (type(extra.get('folders')) is not int or extra['folders']<0):raise ValueError('A strict VDFS listing requires a folder count')
     if details:return {'files':counts[0],'bytes':counts[1],
         'bytes_status':'MEASURED' if counts[1] is not None else 'NOT_PROVIDED',**extra}
     return counts
 
 
-def match_vdfs_listing(tree,listing):
+def match_vdfs_listing(tree,listing,*,strict=False):
     """No inferred inode/byte totals: require exact observed paths and folders."""
     observed={'REGULAR_PATHS':tree['regular_files'],
               'NON_DIRECTORY_PATHS':tree['non_directory_paths'],
               'NON_DIRECTORY_UNIQUE_INODES':tree['non_directory_unique_inodes']}
     vendor=listing.get('listing_format')=='VDFS_VOLUME_SUMMARY'
-    basis=next((key for key,value in observed.items() if value==listing['files']),None) if vendor else (
+    basis=next((key for key,value in observed.items() if value==listing['files']),None) if vendor and not strict else (
         'REGULAR_PATHS' if tree['regular_files']==listing['files'] else None)
     rule='NOT_PROVIDED'
-    if vendor:
+    if vendor or strict:
         # directories includes the extracted root. Prefer exact equality before
         # the one explicit root-exclusion allowance; never use img inode cnt.
         rule='ROOT_INCLUDED' if listing['folders']==tree['directories'] else (
@@ -387,6 +398,21 @@ def source_metadata(spec,work,source_sha,tree,tools):
         raise PreparationError('EXTRACTOR_METADATA_INVALID','Metadata receipt is invalid or belongs to another input') from exc
 
 
+def merge_metadata_loss(losses):
+    """Keep measured error counts distinct from uncounted suppressed syscalls."""
+    observed=[loss for loss in losses if loss.get('xattr_restore')!='SUPPRESSED_BY_SANDBOX']
+    labels=Counter();system_labels=Counter()
+    for loss in observed:
+        for label in loss['xattr_names']:labels[label['name']]+=label['count']
+        for label in loss.get('system_xattr_names',[]):system_labels[label['name']]+=label['count']
+    result={'security_xattrs_unset':sum(loss['security_xattrs_unset'] for loss in observed),
+        'system_xattrs_unset':sum(loss.get('system_xattrs_unset',0) for loss in observed),
+        'xattr_names':[{'name':name,'count':count} for name,count in sorted(labels.items())],
+        'system_xattr_names':[{'name':name,'count':count} for name,count in sorted(system_labels.items())]}
+    if len(observed)==len(losses):return result
+    return {'xattr_restore':'SUPPRESSED_BY_SANDBOX',**({'observed_restore_errors':result} if observed else {})}
+
+
 def extract(source,kind,work,tools,*,record=None):
     source,work=Path(source).resolve(),Path(work).resolve()
     config=tools.config['preparation'].get('trusted_extractor',{})
@@ -401,6 +427,11 @@ def extract(source,kind,work,tools,*,record=None):
         raise PreparationError('EXTRACTOR_ROOT_OVERLAP','Bootstrap, image and work storage overlap')
     info=admit_program(root,spec['program'])
     if record is not None:record['extractor']=info
+    suppress=spec.get('xattr_restore')=='suppress';seccomp_filter=None
+    if suppress:
+        from .xattr_filter import admit_filter
+        info['xattr_restore']='suppress'
+        seccomp_filter,info['seccomp']=admit_filter(info,tools)
     work.mkdir(parents=True,exist_ok=True,mode=0o700)
     if any(work.iterdir()):raise PreparationError('EXTRACTOR_OUTPUT_EXISTS','Extraction needs an empty private work directory')
     work.chmod(0o700)
@@ -437,7 +468,7 @@ def extract(source,kind,work,tools,*,record=None):
                                    'Listing capture failed or did not clean up')
         try:
             if result['returncode'] or result['error']:raise ValueError('Listing failed')
-            counters=listing_counts(result['stdout'],listing.get('parser','json'),details=True)
+            counters=listing_counts(result['stdout'],listing.get('parser','json'),details=True,require_folders=suppress)
             count,size=counters['files'],counters['bytes']
             info['listing'].update({'status':'COMPLETE','count_basis':'REGULAR_FILES' if kind=='vdfs' else 'ENTRIES',**counters})
             if (count>tools.config['analysis']['max_extract_files']
@@ -448,6 +479,8 @@ def extract(source,kind,work,tools,*,record=None):
             raise
         except (ValueError,KeyError,TypeError) as exc:
             info['listing'].update(status='UNKNOWN',reason_code='EXTRACTOR_LISTING_UNMEASURED')
+    if suppress and info['listing']['status']!='COMPLETE':
+        raise PreparationError('EXTRACTOR_LISTING_UNVERIFIED','Suppressed metadata restoration requires complete file and folder counts')
     stopped=[]
     def guard():
         try:
@@ -457,7 +490,8 @@ def extract(source,kind,work,tools,*,record=None):
             if shutil.disk_usage(work).free<RESERVE:raise PreparationError('EXTRACTOR_STORAGE_LIMIT','Private space reserve exhausted')
             return True
         except PreparationError as exc:stopped.append(exc.code);return False
-    result=invoke(root,spec['program'],args(spec['args']),work,tools,ro,guard)
+    result=invoke(root,spec['program'],args(spec['args']),work,tools,ro,guard,
+                  **({'seccomp_filter':seccomp_filter} if suppress else {}))
     observe(info,result,'EXTRACTION',work)
     info.update(exit_code=result['returncode'],cleanup=result['cleanup'],
                 evidence=[result['stdout_evidence'],result['stderr_evidence']])
@@ -473,6 +507,8 @@ def extract(source,kind,work,tools,*,record=None):
             or result['returncode']<0 or classified['by_reason'].get('OTHER')
             or (result['returncode'] and not loss)):
         raise PreparationError('TRUSTED_EXTRACTION_FAILED','Extractor or namespace cleanup failed; see evidence')
+    if suppress and (result['returncode']!=0 or classified['by_reason']):
+        raise PreparationError('TRUSTED_EXTRACTION_FAILED','Suppressed extraction requires exit zero and no VDFS error lines')
     if loss and info['listing']['status']!='COMPLETE':
         raise PreparationError('EXTRACTOR_LISTING_UNVERIFIED','Metadata-loss admission requires a complete matched listing')
     modes,access_errors=readable_copy(work/'rootfs',tools.config['analysis']['max_extract_bytes'],tools.config['analysis']['max_extract_files'])
@@ -480,26 +516,29 @@ def extract(source,kind,work,tools,*,record=None):
     tree['entry_errors']=access_errors+tree['entry_errors'];tree['complete']=not tree['entry_errors']
     if not tree['files']:raise PreparationError('ROOTFS_EMPTY','Trusted extractor returned no files')
     if kind=='vdfs' and info['listing']['status']=='COMPLETE':
-        if not match_vdfs_listing(tree,info['listing']):
+        if not match_vdfs_listing(tree,info['listing'],strict=suppress):
             raise PreparationError('EXTRACTOR_LISTING_MISMATCH','Extracted file basis, folders or bytes differ from the listing')
     if hash_file(source)!=source_sha or admit_program(root,spec['program'])['sha256']!=info['sha256']:
         raise PreparationError('INPUT_CHANGED','Read-only input or trusted program changed')
     original_metadata,proof=source_metadata(spec,work,source_sha,tree,tools)
     if proof:info['metadata_receipt']=proof
-    tree['extraction_status']='EXTRACTED_WITH_METADATA_LOSS' if loss else 'EXTRACTED'
-    if loss:
-        tree['metadata_loss']=info['metadata_loss']={'security_xattrs_unset':security_loss,'system_xattrs_unset':system_loss,
-            'xattr_names':classified['xattr_names'],'system_xattr_names':classified['system_xattr_names']}
+    tree['extraction_status']='EXTRACTED_WITH_METADATA_LOSS' if loss or suppress else 'EXTRACTED'
+    if loss or suppress:
+        tree['metadata_loss']=info['metadata_loss']=({'xattr_restore':'SUPPRESSED_BY_SANDBOX'} if suppress else
+            {'security_xattrs_unset':security_loss,'system_xattrs_unset':system_loss,
+             'xattr_names':classified['xattr_names'],'system_xattr_names':classified['system_xattr_names']})
         for row in tree['metadata'].values():row['metadata_available'].update(security_xattrs=False,smack=False,file_capabilities=False,xattrs=False,acl=False)
         info['status']='EXTRACTED_WITH_METADATA_LOSS'
         info['diagnostics'].append({'stage':'EXTRACTION','exit_code':result['returncode'],
-            'reason_code':'XATTR_RESTORE_METADATA_LOSS','count':loss,'by_reason':classified['by_reason'],
-            'stderr_preview':'Known security/system xattrs were not restored; listing inventory matched.'})
+            'reason_code':'XATTR_RESTORE_SUPPRESSED' if suppress else 'XATTR_RESTORE_METADATA_LOSS',
+            **({} if suppress else {'count':loss,'by_reason':classified['by_reason']}),
+            'stderr_preview':'Xattr restoration was suppressed; call counts are unavailable.' if suppress else
+                             'Known security/system xattrs were not restored; listing inventory matched.'})
     if writable:
         (work/'in.img').unlink();info['writable_copy']['deleted']=True
     else:(work/'in.img').unlink()
     return tree|{'root':work/'rootfs','extractor':info,'input_sha256':source_sha,
                  'evidence_scope':dict(paths='OBSERVABLE',file_contents='OBSERVABLE',uid_gid_mode='ARCHIVE_METADATA' if original_metadata else 'NOT_RESTORED',
-                      xattrs='NOT_RESTORED' if loss else 'UNKNOWN',acl='NOT_RESTORED' if loss else 'UNKNOWN',smack='NOT_RESTORED' if loss else 'UNKNOWN',
-                      file_capabilities='NOT_RESTORED' if loss else 'UNKNOWN',hardlinks='UNKNOWN',
+                      xattrs='NOT_RESTORED' if loss or suppress else 'UNKNOWN',acl='NOT_RESTORED' if loss or suppress else 'UNKNOWN',smack='NOT_RESTORED' if loss or suppress else 'UNKNOWN',
+                      file_capabilities='NOT_RESTORED' if loss or suppress else 'UNKNOWN',hardlinks='UNKNOWN',
                       ramdisk='UNKNOWN',special_files='NOT_RESTORED')}
