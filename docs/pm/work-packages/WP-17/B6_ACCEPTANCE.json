@@ -1,0 +1,195 @@
+{
+  "status": "PASS_LOCAL_HOST_VALIDATION",
+  "implementation_commit": "d5c095e4247719363d4f280f599f3cfaf5c2888a",
+  "prerequisite": {
+    "B1_W5": "PASS",
+    "acceptance_commit": "f955cbdc33d6460b43bcf2e16a9838838c65dfc6",
+    "source_commit": "8085c2b3b42d685f3f4761a9474ece0178f3f89d"
+  },
+  "version": "1.10.0-dev",
+  "configuration_field": "formats.vdfs.xattr_restore",
+  "configuration_value": "suppress",
+  "default": "ABSENT_UNCHANGED",
+  "scope": "CONTENT_ONLY",
+  "tests": {
+    "status": "PASS",
+    "source": [
+      {
+        "mode": "normal",
+        "run": 968,
+        "pass": 953,
+        "skip": 15,
+        "fail": 0,
+        "error": 0,
+        "seconds": 90.156
+      },
+      {
+        "mode": "restricted",
+        "run": 968,
+        "pass": 945,
+        "skip": 23,
+        "fail": 0,
+        "error": 0,
+        "seconds": 87.795
+      }
+    ],
+    "B1_source_tests": 950,
+    "new_tests": 18,
+    "directed": {
+      "run": 18,
+      "pass": 18,
+      "skip": 0,
+      "fail": 0,
+      "error": 0,
+      "final_source_log_sha256": "c40d93107369be8e90f2e06a328394b5195de2c72cbb6ec20b80d292811ab353"
+    },
+    "source_snapshot_identical": true,
+    "snapshot_files": 890,
+    "real_bwrap_host_fixture": "PASS",
+    "source_log_sha256": "db927a9bf4ed61474a9c3a9684be0c9dc749254a55f667e3f02643941d3e8fc2"
+  },
+  "real_bwrap": {
+    "status": "PASS",
+    "host_machine": "x86_64",
+    "host_uid_nonzero": true,
+    "normal": {
+      "exit": 255,
+      "regular_files": 0,
+      "cleanup": "VERIFIED",
+      "reason_code": "TRUSTED_EXTRACTION_FAILED"
+    },
+    "suppress": {
+      "exit": 0,
+      "regular_files": 3,
+      "directories": 5,
+      "cleanup": "VERIFIED",
+      "count_basis_matched": "REGULAR_PATHS",
+      "folder_count_rule": "ROOT_EXCLUDED",
+      "metadata_loss": {
+        "xattr_restore": "SUPPRESSED_BY_SANDBOX"
+      },
+      "evidence_scope": {
+        "paths": "OBSERVABLE",
+        "file_contents": "OBSERVABLE",
+        "uid_gid_mode": "NOT_RESTORED",
+        "xattrs": "NOT_RESTORED",
+        "acl": "NOT_RESTORED",
+        "smack": "NOT_RESTORED",
+        "file_capabilities": "NOT_RESTORED",
+        "hardlinks": "UNKNOWN",
+        "ramdisk": "UNKNOWN",
+        "special_files": "NOT_RESTORED"
+      }
+    },
+    "filter": {
+      "status": "COMPLETE",
+      "sha256": "5d4d8cd8df93983af474bba386c41277d1ab6e1cf54897c7bf3ab24cfa657c8e",
+      "bytes": 120,
+      "e_machine": 62,
+      "audit_arch": 3221225534,
+      "syscalls": {
+        "setxattr": 188,
+        "lsetxattr": 189,
+        "fsetxattr": 190,
+        "setxattrat": 463
+      },
+      "action": "SECCOMP_RET_ERRNO_0"
+    },
+    "input_and_program_unchanged": true,
+    "retained_independent_proof": true
+  },
+  "config_example": {
+    "file": "vdfs-suppress-preparation.json",
+    "sha256": "fe9deb52fe5a62be8a279ea5058c4c7f8343c7febef7dbb2057afa92c1c784b1",
+    "bytes": 564
+  },
+  "G2": {
+    "compileall": "PASS",
+    "diff_check": "PASS",
+    "publication": "PASS"
+  },
+  "compatibility": {
+    "default_arguments_unchanged": true,
+    "default_VDFS_EROFS_SquashFS_controls": "PASS",
+    "legacy_metadata_loss_rollup_unchanged": true,
+    "new_field_bound_in_plan_and_receipt": true,
+    "changed_field_invalidates_resume": true,
+    "suppression_cannot_be_overridden_by_declared_security_scope": true,
+    "B1_DEFAULTS_AST_identical": true,
+    "kit_scripts_unchanged": 6,
+    "kit_revision": 9,
+    "kit_sha256": "6e680e422aab1b9c18044810378571a5ff7286b078d01cdeb5eefb6a2d46f4dd"
+  },
+  "propagation": [
+    "assembly",
+    "system_only",
+    "resume",
+    "collection_manifest",
+    "native_validator",
+    "run_summary",
+    "count_only_layer_summary"
+  ],
+  "remaining_limits": [
+    "No native vendor VDFS extraction was performed; VDFS remains Preview.",
+    "The AArch64 filter map is interpreter-tested, not real-host tested.",
+    "No security-metadata fidelity or target runtime compatibility is established."
+  ],
+  "process_deviations": [
+    "Public syscall-map verification used a read-only GitHub raw-source retrieval outside the required Git-only interaction path; no upload or GitHub API call occurred.",
+    "An initial backup overlapped commit completion, was rejected by the stronger consistency check and retained; the accepted replacement backup matches refs, index and HEAD."
+  ],
+  "evidence_root": ".local-work/wp17-b6/",
+  "evidence_sha256": {
+    "TEST_RESULTS.json": "f7cbda4d0ac488337e98140aec9766cc33bdada885ea435286bb16f5ee9070c6",
+    "REAL_BWRAP_VALIDATION.json": "75bcd28925d56620e9753fbd5ae67c9c74d18f8fd222b00ae75171e0fb18c5ef",
+    "source-final.private.log": "db927a9bf4ed61474a9c3a9684be0c9dc749254a55f667e3f02643941d3e8fc2",
+    "BACKUP_IMPLEMENTATION_VERIFIED.json": "6ee533892c151983776660241f5fd5be8609ce59c4faff137347ba8394b86190",
+    "EXAMPLE_SHA256.json": "5e9f78de10817b702f01ed3977064df3074922c1ee2a45a62bac1b7d9077eab8",
+    "targeted-final.private.log": "c40d93107369be8e90f2e06a328394b5195de2c72cbb6ec20b80d292811ab353"
+  },
+  "target_executions": 0,
+  "device_contacts": 0,
+  "root_or_mapping_changes": false,
+  "analysis_limits_changed": false,
+  "rc_packages_built": 0,
+  "pushes": 0,
+  "skip_reasons": {
+    "normal": {
+      "Set COMPAT_TEST_ABIDIFF to run real libabigail integration": 1,
+      "Set COMPAT_TEST_CLANG to run real Clang semantic/ARM integration": 1,
+      "Non-root host cannot remove supplementary groups; synthetic identity cases cover admission": 1,
+      "Needs real GCC/Clang compile tools": 1,
+      "Needs actual Clang ARM compiler": 1,
+      "Standard EROFS extraction requires local mkfs.erofs and fsck.erofs": 1,
+      "Needs real Clang": 1,
+      "BLOCKED: missing llvm-readelf (WP1_LLVM_READELF)": 1,
+      "BLOCKED: missing clang (WP1_CLANG)": 1,
+      "BLOCKED: missing SR ARM GCC fixture wrapper (WP1_ARM_GCC)": 1,
+      "BLOCKED: missing SR ARM CLANG fixture wrapper (WP1_ARM_CLANG)": 1,
+      "Optional real ARM/Thumb fixture requires Clang and llvm-objdump; text-shaped controls still run": 1,
+      "BLOCKED: missing SR ARMv7 GCC fixture wrapper": 1,
+      "BLOCKED: missing Clang": 1,
+      "clang unavailable": 1
+    },
+    "restricted": {
+      "Set COMPAT_TEST_ABIDIFF to run real libabigail integration": 1,
+      "Set COMPAT_TEST_CLANG to run real Clang semantic/ARM integration": 1,
+      "Host-only kit integration needs GCC, bubblewrap and readelf": 5,
+      "Non-root host cannot remove supplementary groups; synthetic identity cases cover admission": 1,
+      "Needs real GCC/Clang compile tools": 1,
+      "Needs actual Clang ARM compiler": 1,
+      "Requires bwrap and tar for command fixture": 1,
+      "Standard EROFS extraction requires local mkfs.erofs and fsck.erofs": 1,
+      "Needs real Clang": 1,
+      "B6_HOST_GCC_OR_BWRAP_UNAVAILABLE": 2,
+      "BLOCKED: missing llvm-readelf (WP1_LLVM_READELF)": 1,
+      "BLOCKED: missing clang (WP1_CLANG)": 1,
+      "BLOCKED: missing SR ARM GCC fixture wrapper (WP1_ARM_GCC)": 1,
+      "BLOCKED: missing SR ARM CLANG fixture wrapper (WP1_ARM_CLANG)": 1,
+      "Optional real ARM/Thumb fixture requires Clang and llvm-objdump; text-shaped controls still run": 1,
+      "BLOCKED: missing SR ARMv7 GCC fixture wrapper": 1,
+      "BLOCKED: missing Clang": 1,
+      "clang unavailable": 1
+    }
+  }
+}

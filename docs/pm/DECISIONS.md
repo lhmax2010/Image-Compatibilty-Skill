@@ -1061,3 +1061,8 @@ W5 is PASS after two fresh runs: 117083 identical core records, 573 unchanged IN
 ## WP-17 B6 — explicit VDFS content-only suppression
 
 After the separate B1-W5 acceptance, implement the owner-approved `xattr_restore: suppress` option only for trusted VDFS extraction. The sealed in-memory BPF filter applies only to extraction, with architecture/x32 rejection and success-without-execution for xattr setters; default VDFS and all other formats retain their previous behavior. A suppressed extraction requires clean exit zero, no VDFS error lines, exact regular-file/folder listing and existing integrity/resource/cleanup guards. Mark all affected security metadata NOT_RESTORED, preserve the marker through every report path, and never invent syscall counts. Keep VERSION at 1.10.0-dev, the kit unchanged, and all commits local; no rc package, device contact or target execution.
+
+
+## WP-17 B6 local host acceptance
+
+B6 passes scoped host validation at `d5c095e4247719363d4f280f599f3cfaf5c2888a`: 18 new tests, full suite 968 in each mode with zero failures/errors; real bwrap fixture exits 255 with zero files by default and exits zero with three files under suppression, cleanup VERIFIED. Metadata-loss propagation and both entry points pass. DEFAULTS and the kit remain unchanged; native VDFS remains Preview. See `work-packages/WP-17/B6_ACCEPTANCE.md` and JSON for evidence, limits and recorded process deviations. All commits remain local, with no device contact, target execution or package build.
