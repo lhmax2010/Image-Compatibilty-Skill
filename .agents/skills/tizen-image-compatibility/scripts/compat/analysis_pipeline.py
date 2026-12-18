@@ -7,6 +7,7 @@ from .core import hash_file
 
 
 STRUCTURAL_LAYERS=('structure','relocations','symtab','build_evidence')
+PAIR_SHARED_STOP_REASONS=frozenset(('ANALYSIS_STAGE_TIMEOUT','ANALYSIS_RSS_BUDGET_EXCEEDED'))
 
 
 def source_stamp(path):
@@ -82,7 +83,7 @@ def precollect_structural_pair(roots,tools,mode):
                     if code:break
                     values[index]=observe(index,entry)
             code=gate(tools,'structural_pair') or next((reason for value in values for record in value.values()
-                for reason in record.get('reason_codes',[]) if reason.startswith('ANALYSIS_')),None)
+                for reason in record.get('reason_codes',[]) if reason in PAIR_SHARED_STOP_REASONS),None)
         for index,entry in enumerate(entries):
             if entry is None:continue
             layers=incomplete(values[index],code) if code else values[index]

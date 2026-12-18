@@ -7,6 +7,45 @@ from test_framework import Environment
 
 
 class StructureSchedulingTests(Environment):
+    def local_gap(self, reason, layer='relocations'):
+        from compat.analysis_pipeline import precollect_structural_pair,STRUCTURAL_LAYERS
+        from compat.analysis_budget import phase
+        roots=self.roots([('fixture',(b'a',b'b'))]);self.config['analysis']['workers']=1
+        def observe(path,tools):
+            layers={k:{'status':'COMPLETE','reason_codes':[],'evidence':['evidence/fixed.txt']} for k in STRUCTURAL_LAYERS}
+            if path.parent.name=='baseline':layers[layer].update(status='PARTIAL',reason_codes=[reason])
+            return layers
+        with patch('compat.elf.collect_structural_layers',side_effect=observe):
+            with phase(self.tools,'PHASE1_CHEAP'):precollect_structural_pair(roots,self.tools,'static')
+        return {side:self.tools.structural_precollection[side]['/fixture']['layers'] for side in ('baseline','candidate')}
+
+    def test_detail_byte_cap_is_local_to_one_layer_and_one_side(self):
+        rows=self.local_gap('ANALYSIS_DETAIL_BUDGET_EXCEEDED')
+        for side,layers in rows.items():
+            for name,row in layers.items():
+                self.assertEqual(row['status'],'PARTIAL' if side=='baseline' and name=='relocations' else 'COMPLETE')
+                self.assertEqual(row['reason_codes'],['ANALYSIS_DETAIL_BUDGET_EXCEEDED'] if side=='baseline' and name=='relocations' else [])
+                self.assertEqual(row['evidence'],['evidence/fixed.txt'])
+
+    def test_unlisted_analysis_reason_does_not_invalidate_pair(self):
+        rows=self.local_gap('ANALYSIS_SYNTHETIC_LOCAL_FAILURE')
+        self.assertEqual(rows['baseline']['structure']['status'],'COMPLETE')
+        self.assertTrue(all(row['status']=='COMPLETE' for row in rows['candidate'].values()))
+        self.assertEqual(rows['baseline']['relocations']['reason_codes'],['ANALYSIS_SYNTHETIC_LOCAL_FAILURE'])
+
+    def test_local_parse_reason_stays_on_its_layer(self):
+        rows=self.local_gap('STRUCTURE_PARSE_MISMATCH',layer='structure')
+        self.assertEqual(rows['baseline']['structure']['status'],'PARTIAL')
+        self.assertTrue(all(row['status']=='COMPLETE' for name,row in rows['baseline'].items() if name!='structure'))
+        self.assertTrue(all(row['status']=='COMPLETE' for row in rows['candidate'].values()))
+
+    def test_shared_rss_stop_still_invalidates_both_members(self):
+        rows=self.local_gap('ANALYSIS_RSS_BUDGET_EXCEEDED')
+        for layers in rows.values():
+            for row in layers.values():
+                self.assertEqual(row['status'],'PARTIAL')
+                self.assertIn('ANALYSIS_RSS_BUDGET_EXCEEDED',row['reason_codes'])
+
     def test_slow_interfaces_do_not_starve_precollected_layers(self):
         from test_elf_structure import image32
         from compat.core import read_manifest

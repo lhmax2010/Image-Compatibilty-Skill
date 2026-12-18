@@ -1041,3 +1041,13 @@ increase, two-fresh comparison, package/replay/kit gate or push. M2 is preserved
 locally; B1 remains NOT READY pending a separately authorized W1 correction.
 See WP-17/W4_ACCEPTANCE.md and W4_ACCEPTANCE_COUNTS.json for precise scope,
 costs, historical test failures and evidence hashes.
+
+## WP-17 B1-W5 explicit shared-stop whitelist
+
+PM accepts W4 M2 and authorizes correction of W1's broad ANALYSIS_ propagation.
+Pair symmetry is restricted to ANALYSIS_STAGE_TIMEOUT and
+ANALYSIS_RSS_BUDGET_EXCEEDED. Detail caps and other local parse/collection
+reasons stay on their own layer/side; all ceilings and the batch durability
+contract remain fixed. Four synthetic regressions accompany the change.
+Complete B1 saved-input and G1–G5 acceptance before beginning B6; local commits
+only, VERSION 1.10.0-dev, no target/device execution or push.
