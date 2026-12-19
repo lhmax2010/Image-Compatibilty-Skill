@@ -1076,3 +1076,8 @@ The PM accepts B1-W5 and closes B1. Independent B6 rerun is 18/18 and its BPF ru
 ## 1.10.0-rc1 packaging STOP at G5
 
 G1–G4 pass; two fixed-commit archives are byte-identical and all source/installed tests pass. G5 stops because the private rehearsal harness supplied a nonexistent packaged example report path, yielding exit 3 / LAYER_SUMMARY_UNAVAILABLE FileNotFoundError. Packaged examples contain no run-summary.json. This is an acceptance-input error; no production defect is established. Follow the owner stop rule: retain the local unaccepted candidate and evidence, perform no retry and no push. See hq-package/v1.10.0-rc1/ACCEPTANCE.md.
+
+
+## 1.10.0-rc1 authorized G5 completion
+
+The PM accepts the previous missing-report-path stop as an acceptance-input error. In the separately authorized continuation, retain the exact original rc1 archive and build commit, freshly unpack it and run its demo to generate a real full report before the kit call. G5 passes: 12 demo scenarios / 16 Markdown surfaces; summary revision 9 exits zero with matching canonical plan SHA and 82 unchanged report files; native revision 8 host-only fresh and resume runs exit zero with both scopes COMPLETE, and changed input is rejected with exit 3 at RESUME_VALIDATION. Reference and prepared-output hashes are preserved on resume. G1–G4 are retained; the package is not rebuilt and both kit hashes remain unchanged. G1–G5 PASS supports the owner-authorized ordinary fast-forward push after privacy and remote-head checks. VDFS remains Preview pending native intranet validation; no device or target execution. Evidence: hq-package/v1.10.0-rc1/ACCEPTANCE.md and workspace-local G5_FINAL.json (SHA-256 `1df1a2036c6eec3cee03da6bce05f91c38066b3dd6c2b1f07fd94d01d2bca929`).
