@@ -1096,3 +1096,10 @@ The PM accepts host namespace evidence for DAC_OVERRIDE alone (CapEff 2), NoNewP
 ## 1.10.0-rc2 candidate preparation
 
 The owner authorizes rc2 packaging and ordinary fast-forward main publication only after G1–G5, fixed-commit reproducibility, privacy checks and the unchanged remote-main precondition pass. VDFS remains Preview pending native validation. Keep both kits and earlier archives unchanged. EROFS and non-suppressed sandbox arguments retain their previous behavior; no UID override, namespace-map change, additional capability or limit increase is used. G5 must consume a newly generated full demo report from the freshly unpacked rc2 package.
+
+
+## 1.10.0-rc2 accepted local gates and conditional publication
+
+G1–G5 PASS from fixed build `60b0897e80c0210a152ae9a2c54f5eea20967233`. Source: 975 tests per mode, normal 960 PASS / 15 SKIP and restricted 950 PASS / 25 SKIP. Installed: 960 tests per mode in each of two identical builds, 945 PASS / 15 SKIP and 935 PASS / 25 SKIP. Zero failures/errors in this authorized continuation. Directed 25/25 normal and 21 PASS / 4 named SKIP restricted. Archive SHA-256 `5b2628b135b39320392cb9d54bb2b9bb271fceef57b34398f220cd3b665075d0`, 816710 bytes, 296 files; 295 inner checksums pass and 124 scripts equal the fixed source.
+
+G5 uses a newly generated full static report from the freshly unpacked rc2 demo, confirmed COMPLETE before the kit call. Summary revision 9 exits zero and preserves 82 report-file hashes; native revision 8 host-only fresh/resume exits 0/0 and changed input is refused with 3 at RESUME_VALIDATION. Both kit hashes are unchanged. Preserve the original B6B_STOP.md record and its authorized continuation. The minimal probe-directory readback fix and final-limit control close the local stop; vendor VDFS stays Preview pending intranet validation. Final privacy/disclosure checks and unchanged remote-main identity remain mandatory before the owner-authorized ordinary fast-forward push. No device, target program, other-format behavior, UID map, additional capability or analysis limit is changed.
