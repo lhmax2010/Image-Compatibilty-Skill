@@ -13,3 +13,9 @@ After the bounded namespace process has exited, the ordinary host process attemp
 Minimal proposed correction, **not applied**: restore owner traversal on that newly created private probe directory after VERIFIED process cleanup and before host canary-content verification. Keep the in-sandbox 0644 test, exact capability/NoNewPrivs validation, read-only canary proof and every existing extraction guard unchanged. This requires neither another capability nor any change to an image, bootstrap or outside-workspace path.
 
 The owner explicitly requires stopping on any test failure. No fix/retry, full-suite run, rc2 version bump, archive build or push followed the failed suite. VERSION remains 1.10.0-rc1. Earlier archives and both kits are untouched. Raw measurement, test logs and the count-only STOP.json remain under `.local-work/wp17-b6b-rc2/`.
+
+## PM-authorized continuation
+
+The original stop above is preserved as historical evidence. The PM independently accepts the namespace measurement and authorizes the one-directory readback fix: only after VERIFIED child cleanup and valid capability observation, restore the newly created private probe directory to 0700 before reading the canaries. No UID override or additional capability is introduced.
+
+Directed continuation tests: normal 25 run / 25 PASS; optional-tools-absent 25 run / 21 PASS / 4 named SKIP; zero failures/errors. The real host fixture additionally holds a 0644 directory through live polls: EXTRACTOR_ENTRY_UNREADABLE is recorded, final normalization succeeds for allowed content, and hidden oversized content is refused by the unchanged final byte limit. These results supersede the readback stop for this authorized continuation; the initial failures and their raw evidence are not erased. Full release gates and any subsequent publication are recorded separately in the rc2 acceptance. Native vendor extraction remains Preview / NOT_VERIFIED.

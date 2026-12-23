@@ -1086,3 +1086,8 @@ The PM accepts the previous missing-report-path stop as an acceptance-input erro
 ## B6b stop on directed-test failure
 
 The real namespace measurement proves only DAC_OVERRIDE (CapEff 2), NoNewPrivs 1, private 0644-directory creation and read-only denial, without a selected UID override. The draft then fails its host-side canary readback because owner traversal is restored only in the later cleanup block. Directed results are 24 run / 21 PASS / 1 FAIL / 2 ERROR. Follow the owner stop rule: retain the draft and evidence locally; do not apply the proposed probe-directory readback correction, retry, bump rc2, build or push. No additional capability or EROFS/non-suppressed change is justified. See work-packages/WP-17/B6B_STOP.md.
+
+
+## B6b authorized probe-readback correction
+
+The PM accepts host namespace evidence for DAC_OVERRIDE alone (CapEff 2), NoNewPrivs 1 and read-only EROFS denial without a UID override. Apply only the newly created private probe directory chmod 0700 after VERIFIED process cleanup and before canary readback. Preserve the earlier STOP record and failure counts. Directed tests pass in both modes: 25/25 normal; 21 PASS and 4 named SKIP without optional tools. Record live unreadable-entry observations for suppressed extraction; inaccessible content is excluded from live totals and remains subject to unchanged final inventory limits. No device, target execution, other-format change or increased limit is authorized.

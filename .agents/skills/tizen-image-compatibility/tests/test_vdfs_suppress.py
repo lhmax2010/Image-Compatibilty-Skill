@@ -352,6 +352,30 @@ class RealSuppressTests(Environment):
         self.assertEqual(json.loads(result['stdout']),{'CapEff':'0000000000000002','NoNewPrivs':1,'readonly_denied':True})
         self.assertEqual(hash_file(self.bootstrap/'readonly-control'),before)
 
+    def test_live_guard_records_0644_gap_and_final_scan_enforces_limits(self):
+        from compat.trusted_extractor import extract
+        if os.geteuid()==0:self.skipTest('B6B_NONROOT_LIVE_INVENTORY_OBSERVER_REQUIRED')
+        ending=' return 0;\n}\n'
+        self.assertEqual(HOST_FIXTURE.count(ending),1)
+        # Keep the known private 0644 directory present for multiple real guard
+        # polls. Only this reviewed host fixture waits; production is unchanged.
+        delayed=HOST_FIXTURE.replace(ending,' usleep(300000);return 0;\n}\n')
+        with patch(__name__+'.HOST_FIXTURE',delayed):self.fixture()
+        self.spec['xattr_restore']='suppress';record={}
+        tree=extract(self.image,'vdfs',self.base/'live-readable',self.tools,record=record)
+        self.assertEqual(tree['regular_files'],3)
+        self.assertGreater(record['extractor']['live_inventory']['by_scope']['rootfs']['EXTRACTOR_ENTRY_UNREADABLE'],0)
+        self.assertTrue(any(d['reason_code']=='EXTRACTOR_ENTRY_UNREADABLE' for d in record['extractor']['diagnostics']))
+        self.assertEqual(tree['entry_errors'],[])
+        # Two visible files are 16 bytes; the hidden file makes the total 24.
+        # Live observation may omit it, but the final normalized scan must fail.
+        self.config['analysis']['max_extract_bytes']=20;limited={}
+        with self.assertRaisesRegex(PreparationError,'EXTRACT_LIMIT_EXCEEDED'):
+            extract(self.image,'vdfs',self.base/'live-oversize',self.tools,record=limited)
+        self.assertEqual(limited['extractor']['exit_code'],0)
+        self.assertEqual(limited['extractor']['cleanup'],'VERIFIED')
+        self.assertGreater(limited['extractor']['live_inventory']['by_scope']['rootfs']['EXTRACTOR_ENTRY_UNREADABLE'],0)
+
     def test_native_entrypoints_assembly_resume_views_collection_and_summary(self):
         from test_framework import SKILL
         from compat.assembly import plan_identity,resume

@@ -81,6 +81,7 @@ def admit_dac(work,tools,payload,*,record=None):
                 if code!=0 or error or cleanup!='VERIFIED' or len(out.getvalue())+len(err.getvalue())>=limit:
                     raise ValueError('Capability probe execution or cleanup failed')
                 observed=validate_observation(json.loads(out.getvalue()))
+                directory.chmod(0o700)
                 if control.read_bytes()!=b'admission' or (directory/'item').read_bytes()!=b'probe':
                     raise ValueError('Capability canary identity mismatch')
                 proof.update(status='VERIFIED',retained_capabilities=[CAPABILITY],observed=observed,

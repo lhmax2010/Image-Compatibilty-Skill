@@ -490,12 +490,18 @@ def extract(source,kind,work,tools,*,record=None):
             raise PreparationError('INPUT_CHANGED','Sandbox program changed between filter and capability admission')
         info['capability_admission']=admission
         info['retained_capabilities']=admission['retained_capabilities']
-    stopped=[]
+    stopped=[];live_errors={}
     def guard():
         try:
-            inventory(work/'rootfs',tools.config['analysis']['max_extract_bytes'],tools.config['analysis']['max_extract_files'])
-            inventory(work,tools.config['analysis']['max_extract_bytes']+(source.stat().st_size if writable else 0)+RESERVE,
+            root_inventory=inventory(work/'rootfs',tools.config['analysis']['max_extract_bytes'],tools.config['analysis']['max_extract_files'])
+            work_inventory=inventory(work,tools.config['analysis']['max_extract_bytes']+(source.stat().st_size if writable else 0)+RESERVE,
                       tools.config['analysis']['max_extract_files']+16)
+            if suppress:
+                for scope,snapshot in (('rootfs',root_inventory),('work',work_inventory)):
+                    counts=Counter(e['reason_code'] for e in snapshot.get('entry_errors',[]))
+                    if counts:
+                        saved=live_errors.setdefault(scope,{})
+                        for code,count in counts.items():saved[code]=max(saved.get(code,0),count)
             if shutil.disk_usage(work).free<RESERVE:raise PreparationError('EXTRACTOR_STORAGE_LIMIT','Private space reserve exhausted')
             return True
         except PreparationError as exc:stopped.append(exc.code);return False
@@ -504,6 +510,12 @@ def extract(source,kind,work,tools,*,record=None):
     observe(info,result,'EXTRACTION',work)
     info.update(exit_code=result['returncode'],cleanup=result['cleanup'],
                 evidence=[result['stdout_evidence'],result['stderr_evidence']])
+    if suppress and live_errors:
+        info['live_inventory']={'counting':'PEAK_ENTRY_ERROR_OBSERVATIONS_PER_SCAN','by_scope':live_errors}
+        info['diagnostics'].append({'stage':'LIVE_INVENTORY','exit_code':result['returncode'],
+            'reason_code':'EXTRACTOR_ENTRY_UNREADABLE',
+            'count':max(counts.get('EXTRACTOR_ENTRY_UNREADABLE',0) for counts in live_errors.values()),
+            'stderr_preview':'Some private entries were not traversable during extraction; final inventory is required.'})
     if stopped:raise PreparationError(stopped[0],'Live extraction guard stopped the extractor')
     if result['error']=='timeout':raise PreparationError('TOOL_TIMEOUT','Trusted extractor deadline expired')
     if result['error']=='interrupted':raise KeyboardInterrupt
