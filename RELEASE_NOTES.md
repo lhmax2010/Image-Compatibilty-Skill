@@ -1,6 +1,12 @@
-# Tizen Image Compatibility Skill v1.10.0-rc1
+# Tizen Image Compatibility Skill v1.10.0-rc2
 
 Release candidate for scoped intranet validation; published baseline remains 1.9.0 final.
+
+## 1.10.0-rc2 candidate
+
+B6b retains only CAP_DAC_OVERRIDE inside the existing user namespace for explicitly suppressed VDFS EXTRACTION and its bounded host admission probe. It uses no UID override. Admission requires CapEff 2, NoNewPrivs 1, read-only EROFS denial and VERIFIED cleanup. Probe canary readback restores only its own private directory after child cleanup. Version/listing, non-suppressed extraction, EROFS, both kits and all limits retain their behavior. Vendor VDFS remains Preview pending native validation; unexplained vendor file-open failures are not resolved by host fixtures.
+
+Live unreadable-directory observations are recorded as EXTRACTOR_ENTRY_UNREADABLE. Hidden content is absent from live counters; final private access normalization and full inventory enforce unchanged limits. VDFS mode preservation remains false; restored security metadata and Runtime compatibility are not claimed.
 
 ## 1.10.0-rc1 candidate
 

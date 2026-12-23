@@ -1,6 +1,6 @@
 # Tizen Image Compatibility Skill v@VERSION@
 
-This is a **release candidate** for scoped intranet validation, not a product compatibility certification. B1 is accepted; explicit VDFS content-only xattr suppression is **Preview**, pending native validation, and does not restore security metadata.
+This is a **release candidate** for scoped intranet validation, not a product compatibility certification. B1 is accepted; explicit VDFS content-only xattr suppression is **Preview**, pending native validation, and does not restore security metadata. The opted-in VDFS extraction retains only namespace DAC_OVERRIDE after a fail-closed host admission probe; other calls still drop all capabilities. Inaccessible live content is checked by the final full inventory with unchanged limits.
 
 Compare a baseline build with a candidate on Linux. The offline workflow examines what baseline consumers need, what the candidate supplies, and which conclusions the evidence supports. Run commands below from the extracted package directory.
 

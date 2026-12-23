@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.10.0-rc2
+
+Confine namespace CAP_DAC_OVERRIDE to opted-in VDFS suppressed extraction and its admission probe, requiring capability-only, NoNewPrivs, read-only and cleanup evidence. Correct private probe canary readback ordering. Count live unreadable-entry observations and retain final limits. VDFS remains Preview; no other-format, kit, UID-map or budget changes.
+
 ## 1.10.0-rc1
 
 Candidate for intranet validation. Close B1 with deterministic paired structural scheduling, layer-local failure isolation and batch evidence durability before verified ledger publication, retaining unchanged limits. Add explicit VDFS-only `xattr_restore: suppress` for content extraction; Preview pending native validation, with strict listing/exit/cleanup gates and NOT_RESTORED security metadata. No behavior changes in this packaging step; kits remain unchanged.

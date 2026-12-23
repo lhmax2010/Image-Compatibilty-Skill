@@ -1091,3 +1091,8 @@ The real namespace measurement proves only DAC_OVERRIDE (CapEff 2), NoNewPrivs 1
 ## B6b authorized probe-readback correction
 
 The PM accepts host namespace evidence for DAC_OVERRIDE alone (CapEff 2), NoNewPrivs 1 and read-only EROFS denial without a UID override. Apply only the newly created private probe directory chmod 0700 after VERIFIED process cleanup and before canary readback. Preserve the earlier STOP record and failure counts. Directed tests pass in both modes: 25/25 normal; 21 PASS and 4 named SKIP without optional tools. Record live unreadable-entry observations for suppressed extraction; inaccessible content is excluded from live totals and remains subject to unchanged final inventory limits. No device, target execution, other-format change or increased limit is authorized.
+
+
+## 1.10.0-rc2 candidate preparation
+
+The owner authorizes rc2 packaging and ordinary fast-forward main publication only after G1–G5, fixed-commit reproducibility, privacy checks and the unchanged remote-main precondition pass. VDFS remains Preview pending native validation. Keep both kits and earlier archives unchanged. EROFS and non-suppressed sandbox arguments retain their previous behavior; no UID override, namespace-map change, additional capability or limit increase is used. G5 must consume a newly generated full demo report from the freshly unpacked rc2 package.
