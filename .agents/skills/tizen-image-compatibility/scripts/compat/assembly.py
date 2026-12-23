@@ -69,7 +69,7 @@ def plan_identity(source,tools):
                 'limits':{k:tools.config['analysis'][k] for k in ('max_extract_bytes','max_extract_files','extract_timeout_seconds','max_text_bytes')}}).encode()),
             'implementation_sha256':digest(''.join(hash_file(Path(__file__).parent/name) for name in
                 ('assembly.py','trusted_extractor.py','preparation.py','flash.py',
-                 *(('xattr_filter.py',) if any(item.get('xattr_restore')=='suppress' for item in spec.get('formats',{}).values()) else ()))).encode())}
+                 *(('xattr_filter.py','extractor_capability.py') if any(item.get('xattr_restore')=='suppress' for item in spec.get('formats',{}).values()) else ()))).encode())}
 
 
 def _system_file(root,virtual,limit=1024*1024):

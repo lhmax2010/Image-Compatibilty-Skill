@@ -97,13 +97,15 @@ def admit_program(root,program):
             'sha256':hash_file(path),'bytes':info.st_size,'e_machine':host,'elf_class':header[4]}
 
 
-def sandbox(root,program,args,work,tools,source=None,*,seccomp_fd=None):
+def sandbox(root,program,args,work,tools,source=None,*,seccomp_fd=None,dac_override=False):
     binary=tools.path('bwrap')
     if not binary:raise PreparationError('TOOL_UNAVAILABLE','Trusted extraction requires bubblewrap')
     # A read-only bind of / cannot create a mount point absent from the source.
     # Project the bootstrap entries into a fresh namespace root, then remount
     # that root read-only. The bootstrap itself is never changed.
-    argv=[binary,'--unshare-all','--die-with-parent','--cap-drop','ALL','--tmpfs','/']
+    argv=[binary,'--unshare-all','--die-with-parent','--cap-drop','ALL']
+    if dac_override:argv+=['--cap-add','CAP_DAC_OVERRIDE']
+    argv+=['--tmpfs','/']
     for child in sorted(Path(root).iterdir()):
         if child.name in ('tmp','proc','dev','run'):continue
         if child.is_symlink():argv+=['--symlink',os.readlink(child),'/'+child.name]
@@ -206,7 +208,7 @@ def stderr_preview(text,work):
     return re.sub(r'''(["'])(/[^"'\r\n]*)\1|(?<![\w])(/[^\s"'<>`]+)''',redact,text)[:300]
 
 
-def invoke(root,program,args,work,tools,source=None,guard=None,*,seccomp_filter=None):
+def invoke(root,program,args,work,tools,source=None,guard=None,*,seccomp_filter=None,dac_override=False):
     env={'PATH':'/usr/bin:/bin','LC_ALL':'C','HOME':'/tmp','TMPDIR':'/tmp'}
     limit=tools.config['analysis']['max_text_bytes']
     with tempfile.TemporaryFile(dir=work) as out,tempfile.TemporaryFile(dir=work) as err,ExitStack() as stack:
@@ -214,7 +216,7 @@ def invoke(root,program,args,work,tools,source=None,guard=None,*,seccomp_filter=
         if seccomp_filter is not None:
             from .xattr_filter import filter_fd
             fd=stack.enter_context(filter_fd(seccomp_filter))
-        argv=sandbox(root,program,args,work,tools,source,seccomp_fd=fd)
+        argv=sandbox(root,program,args,work,tools,source,seccomp_fd=fd,dac_override=dac_override)
         code,error,cleanup=Tools.capture_bounded(argv,env,out,err,tools.config['analysis']['extract_timeout_seconds'],
                                                limit,work,keep_running=guard,**({'pass_fds':(fd,)} if fd is not None else {}))
         values={}
@@ -481,6 +483,13 @@ def extract(source,kind,work,tools,*,record=None):
             info['listing'].update(status='UNKNOWN',reason_code='EXTRACTOR_LISTING_UNMEASURED')
     if suppress and info['listing']['status']!='COMPLETE':
         raise PreparationError('EXTRACTOR_LISTING_UNVERIFIED','Suppressed metadata restoration requires complete file and folder counts')
+    if suppress:
+        from .extractor_capability import admit_dac
+        admission=admit_dac(work,tools,seccomp_filter,record=info)
+        if admission['bwrap_sha256']!=info['seccomp']['bwrap_sha256']:
+            raise PreparationError('INPUT_CHANGED','Sandbox program changed between filter and capability admission')
+        info['capability_admission']=admission
+        info['retained_capabilities']=admission['retained_capabilities']
     stopped=[]
     def guard():
         try:
@@ -491,7 +500,7 @@ def extract(source,kind,work,tools,*,record=None):
             return True
         except PreparationError as exc:stopped.append(exc.code);return False
     result=invoke(root,spec['program'],args(spec['args']),work,tools,ro,guard,
-                  **({'seccomp_filter':seccomp_filter} if suppress else {}))
+                  **({'seccomp_filter':seccomp_filter,'dac_override':True} if suppress else {}))
     observe(info,result,'EXTRACTION',work)
     info.update(exit_code=result['returncode'],cleanup=result['cleanup'],
                 evidence=[result['stdout_evidence'],result['stderr_evidence']])

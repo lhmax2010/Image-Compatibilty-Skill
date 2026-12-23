@@ -50,7 +50,7 @@ class SuppressTests(Environment):
             return {'stdout':text,'stderr':'','returncode':0,'error':'','cleanup':'VERIFIED',
                 'stdout_evidence':'evidence/fixture','stderr_evidence':'evidence/fixture','capture_at_limit':False}
         self.record={}
-        with patch('compat.trusted_extractor.invoke',side_effect=invoke),patch('compat.xattr_filter.admit_filter',return_value=(b'filter',{'status':'COMPLETE'})) as admission:
+        with patch('compat.trusted_extractor.invoke',side_effect=invoke),patch('compat.xattr_filter.admit_filter',return_value=(b'filter',{'status':'COMPLETE','bwrap_sha256':'fixture'})) as admission,patch('compat.extractor_capability.admit_dac',return_value={'status':'VERIFIED','bwrap_sha256':'fixture','retained_capabilities':['CAP_DAC_OVERRIDE']}):
             result=extract(self.source,kind,self.work,self.tools,record=self.record)
             self.admission_count=admission.call_count
             return result
@@ -72,11 +72,13 @@ class SuppressTests(Environment):
         self.assertEqual(tree['extraction_status'],'EXTRACTED_WITH_METADATA_LOSS')
         self.assertEqual(tree['metadata_loss'],{'xattr_restore':'SUPPRESSED_BY_SANDBOX'})
         self.assertEqual(self.record['extractor']['xattr_restore'],'suppress')
+        self.assertEqual(self.record['extractor']['retained_capabilities'],['CAP_DAC_OVERRIDE'])
         for key in ('xattrs','smack','acl','file_capabilities'):
             self.assertEqual(tree['evidence_scope'][key],'NOT_RESTORED')
             self.assertFalse(tree['metadata']['/etc/item']['metadata_available'][key])
         self.assertFalse((self.work/'in.img').exists())
         self.assertEqual([bool(kw.get('seccomp_filter')) for _,kw in self.calls],[False,False,True])
+        self.assertEqual([bool(kw.get('dac_override')) for _,kw in self.calls],[False,False,True])
 
     def test_listing_missing_or_unknown_is_not_admitted(self):
         for listing in ('','- folders cnt : 1\n','- files cnt : 1\n'):
@@ -234,6 +236,14 @@ int main(int argc,char **argv){
  if(argc==3&&!strcmp(argv[1],"--list")){
   puts("- files cnt : 3\n- folders cnt : 4");return 0;
  }
+ if(argc==2&&!strcmp(argv[1],"--cap-check")){
+  unsigned long long eff=0;unsigned nnp=0;char line[512];
+  FILE*f=fopen("/proc/self/status","r");if(!f)return 94;
+  while(fgets(line,sizeof line,f)){sscanf(line,"CapEff: %llx",&eff);sscanf(line,"NoNewPrivs: %u",&nnp);}fclose(f);
+  int fd=open("/readonly-control",O_WRONLY);int denied=fd<0&&errno==EROFS;if(fd>=0)close(fd);
+  printf("{\"CapEff\":\"%016llx\",\"NoNewPrivs\":%u,\"readonly_denied\":%s}\n",eff,nnp,denied?"true":"false");
+  return eff==2&&nnp==1&&denied?0:95;
+ }
  if(argc!=4||strcmp(argv[1],"-o"))return 2;
  char path[4096];int failures=0;
  if(mkdir(argv[2],0700))return 3;
@@ -254,9 +264,10 @@ int main(int argc,char **argv){
  if(syscall(463,0,0,0,0,0,0)!=0){failures++;fputs("[VDFS-ERROR]: fixture setxattrat failed\n",stderr);}
 #endif
  if(failures)return 255;
+ snprintf(path,sizeof path,"%s/etc/d0",argv[2]);if(chmod(path,0644))return 9;
  for(int i=0;i<3;i++){
   snprintf(path,sizeof path,"%s/etc/d%d/item",argv[2],i);
-  FILE*f=fopen(path,"w");if(!f)return 7;fputs("fixture\n",f);if(fclose(f))return 8;
+  FILE*f=fopen(path,"w");if(!f)return 233;fputs("fixture\n",f);if(fclose(f))return 8;
  }
  return 0;
 }
@@ -281,7 +292,9 @@ class RealSuppressTests(Environment):
         if compiled.returncode:self.skipTest('B6_HOST_STATIC_C_RUNTIME_UNAVAILABLE')
         admitted=admit_program(self.bootstrap,'/bin/extract-fixture')
         self.assertIn(admitted['e_machine'],(62,183))
+        (self.bootstrap/'readonly-control').write_bytes(b'read-only fixture')
         self.spec={'program':'/bin/extract-fixture','args':['-o','{output}','{input}'],
+            'preserves_mode':False,
             'listing':{'program':'/bin/extract-fixture','args':['--list','{input}'],'parser':'vdfs-info'}}
         self.config['preparation']['trusted_extractor']={'enabled':True,'root':str(self.bootstrap),'formats':{'vdfs':self.spec}}
         data=bytearray(8192);data[1024:1032]=b'VDFS0004'
@@ -290,7 +303,8 @@ class RealSuppressTests(Environment):
         return binary
 
     def test_real_bwrap_failure_without_suppression_and_success_with_it(self):
-        from compat.trusted_extractor import extract
+        from compat.trusted_extractor import extract,invoke,GUEST_WORK,admit_program
+        from compat.xattr_filter import build_filter
         from compat.core import hash_file
         binary=self.fixture();before=(hash_file(binary),hash_file(self.image))
         failed={}
@@ -298,10 +312,21 @@ class RealSuppressTests(Environment):
         self.assertEqual(failed['extractor']['exit_code'],255)
         self.assertEqual(failed['extractor']['cleanup'],'VERIFIED')
         self.assertEqual(list((self.base/'normal/rootfs').rglob('item')),[])
+        # Isolate the permission failure: seccomp alone cannot traverse 0644.
+        control=self.base/'filter-without-dac';control.mkdir()
+        try:
+            result=invoke(self.bootstrap,'/bin/extract-fixture',['-o',GUEST_WORK+'/rootfs',GUEST_WORK+'/in.img'],
+                          control,self.tools,seccomp_filter=build_filter(admit_program(self.bootstrap,'/bin/extract-fixture')['e_machine'],2))
+            self.assertEqual(result['returncode'],233);self.assertEqual(result['cleanup'],'VERIFIED')
+        finally:
+            if (control/'rootfs/etc/d0').exists():(control/'rootfs/etc/d0').chmod(0o700)
         self.spec['xattr_restore']='suppress'
         tree=extract(self.image,'vdfs',self.base/'suppressed',self.tools)
         self.assertEqual(tree['extractor']['exit_code'],0)
         self.assertEqual(tree['extractor']['cleanup'],'VERIFIED')
+        self.assertEqual(tree['extractor']['retained_capabilities'],['CAP_DAC_OVERRIDE'])
+        self.assertEqual(tree['extractor']['capability_admission']['observed']['CapEff'],'0000000000000002')
+        self.assertEqual(tree['extractor']['capability_admission']['observed']['NoNewPrivs'],1)
         self.assertEqual(tree['regular_files'],3);self.assertEqual(tree['directories'],5)
         self.assertEqual(tree['extractor']['listing']['folder_count_rule'],'ROOT_EXCLUDED')
         self.assertEqual(tree['metadata_loss'],{'xattr_restore':'SUPPRESSED_BY_SANDBOX'})
@@ -311,7 +336,21 @@ class RealSuppressTests(Environment):
             self.assertNotIn('security.SMACK64',os.listxattr(path))
             self.assertNotIn('system.posix_acl_access',os.listxattr(path))
         self.assertEqual(before,(hash_file(binary),hash_file(self.image)))
-        self.assertEqual(sorted(p.name for p in self.bootstrap.iterdir()),['bin'])
+        self.assertEqual(sorted(p.name for p in self.bootstrap.iterdir()),['bin','readonly-control'])
+
+    def test_real_retained_capability_still_cannot_write_read_only_mount(self):
+        from compat.trusted_extractor import invoke,admit_program
+        from compat.xattr_filter import build_filter
+        from compat.extractor_capability import admit_dac
+        from compat.core import hash_file
+        self.fixture();work=self.base/'readonly-check';work.mkdir()
+        payload=build_filter(admit_program(self.bootstrap,'/bin/extract-fixture')['e_machine'],2)
+        proof=admit_dac(work,self.tools,payload);self.assertEqual(proof['status'],'VERIFIED')
+        before=hash_file(self.bootstrap/'readonly-control')
+        result=invoke(self.bootstrap,'/bin/extract-fixture',['--cap-check'],work,self.tools,seccomp_filter=payload,dac_override=True)
+        self.assertEqual(result['returncode'],0);self.assertEqual(result['cleanup'],'VERIFIED')
+        self.assertEqual(json.loads(result['stdout']),{'CapEff':'0000000000000002','NoNewPrivs':1,'readonly_denied':True})
+        self.assertEqual(hash_file(self.bootstrap/'readonly-control'),before)
 
     def test_native_entrypoints_assembly_resume_views_collection_and_summary(self):
         from test_framework import SKILL
