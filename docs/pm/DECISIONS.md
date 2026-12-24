@@ -1158,3 +1158,8 @@ Write incompatible and unknown CSV projections in the same pass and with exactly
 ## WP-18 B7 observable stage progress
 
 Publish bounded atomic run-progress.json with stage, completed/total jobs, counting unit and the unchanged phase budget. Throttle counter publication; log each stage transition in run.log without per-object durability work. Status retains the final receipt exit code and also exposes progress. Job completion counts include attempted work with gaps and are not coverage or compatibility credit. Batch counts pairs; collection counts content groups or archives. No deadline, worker, RSS or storage limit changes.
+
+
+## WP-18 B8 directional dependency observations
+
+Keep the existing DT_NEEDED_CHANGED Finding identity and UNKNOWN grading; add needed_added/needed_removed, a dedicated CSV and separate entry/object counters. This deliberately changes the dependency-statistics presentation only; no availability conclusion is added.

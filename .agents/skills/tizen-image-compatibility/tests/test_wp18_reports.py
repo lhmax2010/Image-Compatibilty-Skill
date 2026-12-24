@@ -49,3 +49,14 @@ class TriageTests(ReplayFixture):
         for value in (0,201,True):
             self.config['report']['high_risk_findings']=value
             with self.assertRaises(InputError):validate_config(self.config)
+
+    def test_needed_add_remove_fields_preserve_existing_identity(self):
+        from compat.compare import compare_elf
+        from compat.core import finding
+        a=self.manifest(elf(needed=['old','shared']));b=self.manifest(elf(needed=['new','shared']))
+        changes=compare_elf(a,b)
+        row=next(f for f in changes if f['interface']=='DT_NEEDED')
+        self.assertEqual(row['needed_added'],['new']);self.assertEqual(row['needed_removed'],['old'])
+        self.assertEqual(row['status'],'UNKNOWN');self.assertEqual(row['reason_code'],'DT_NEEDED_CHANGED')
+        original=finding('linking','/bin/app','DT_NEEDED',['old','shared'],['new','shared'],'UNKNOWN','MEDIUM',evidence=[],impact='Runtime implementation/dependency changed; dependency availability is checked separately.')
+        self.assertEqual(row['id'],original['id'])

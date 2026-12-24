@@ -208,7 +208,9 @@ def compare_elf(a: dict[str, Any], b: dict[str, Any], *, importers=None, dynamic
                     item['potential_impact']='Export inventory evidence is incomplete on at least one side; the observed difference cannot confirm an incompatible contract.'
         if obj.get('needed') != other.get('needed'):
             findings.append(finding('linking', path, 'DT_NEEDED', obj.get('needed'), other.get('needed'), 'UNKNOWN', 'MEDIUM', evidence=ev,
-                impact='Runtime implementation/dependency changed; dependency availability is checked separately.'))
+                impact='Runtime implementation/dependency changed; dependency availability is checked separately.') |
+                {'needed_added':sorted(set(other.get('needed') or [])-set(obj.get('needed') or [])),
+                 'needed_removed':sorted(set(obj.get('needed') or [])-set(other.get('needed') or []))})
         before_runtime, after_runtime = runtime_requirements(obj), runtime_requirements(other)
         if before_runtime != after_runtime and any(before_runtime[k] or after_runtime[k] for k in ('libraries', 'imports')):
             findings.append(finding('compiler_runtime', path, 'C++ runtime boundary requirements', before_runtime, after_runtime,

@@ -195,3 +195,7 @@ HTTP is disabled by default. Configure an exact lowercase host allowlist at runt
 ```
 
 Point a workflow baseline/candidate at a repository URL and set its `engine_config` to the policy file. Supported repositories have `repodata/repomd.xml`, SHA256-verified primary metadata and relative RPM locations such as `packages/armv7l/` and `packages/noarch/`; repository roots that themselves end in `packages/` are supported. Missing repodata there may resolve at its parent on the same admitted host. Acquisition verifies every RPM checksum and resumes bounded partial downloads with the existing snapshot limits. With local public keys, signatures are checked against a private RPM database without installation or scriptlets. The report records HTTP_UNVERIFIED: byte integrity is not source authentication. No unknown host or TLS downgrade is implicitly trusted.
+
+## Dependency-change counters
+
+DT_NEEDED changes keep the existing Finding ID, UNKNOWN status and DT_NEEDED_CHANGED reason. New needed_added and needed_removed fields distinguish directed set differences; dt-needed-changes.csv carries both and run-summary.needed_changes counts objects plus added/removed entries. Entry counts can exceed object counts; reordering alone has two empty directional sets and remains an existing change observation. These counters do not claim installed-provider or runtime availability.

@@ -245,6 +245,8 @@ def generate(output: Path, a: dict[str, Any], b: dict[str, Any], results: dict[s
     waivers.apply(results,config['waivers']['entries'])
     if report['csv']:
         from .report_triage import confirmed_rows
+        csv_rows(output/'dt-needed-changes.csv',('id','component','status','reason_code','needed_added','needed_removed'),
+                 (f for f in results['findings'] if f.get('interface')=='DT_NEEDED'))
         csv_rows(output/'confirmed-risk.csv',('finding_id','reason_code','symbol','library','baseline_importer_count','example_importers'),confirmed_rows(results['findings'],a,b))
         waivers.write(output,results)
     from . import package_attribution

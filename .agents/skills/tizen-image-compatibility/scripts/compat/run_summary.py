@@ -384,6 +384,8 @@ def make_summary(a, b, result, config, objective=None, reused=False):
                            'candidate_self_consistency':candidate_verdict(b,config,
                                result.get('linking_detail_counts',{}).get('candidate_by_status'))}
     incompatible=[f for f in result['findings'] if f['status']=='INCOMPATIBLE']
+    needed=[f for f in result['findings'] if f.get('interface')=='DT_NEEDED']
+    summary['needed_changes']={'objects_changed':len(needed),'added_entries':sum(len(f.get('needed_added',[])) for f in needed),'removed_entries':sum(len(f.get('needed_removed',[])) for f in needed)}
     summary['incompatible_by_reason']=dict(Counter(f.get('reason_code') or 'UNSPECIFIED' for f in incompatible))
     summary['incompatible_with_observed_importers']=sum(bool(f.get('removal_context',{}).get('observed_importers',{}).get('baseline')) for f in incompatible)
     summary['incompatible_importer_population']='ALL_INCOMPATIBLE_FINDINGS'
