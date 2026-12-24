@@ -1189,3 +1189,6 @@ The next documentation gate exposed additional root Quick Start/release-family h
 
 
 For running/blocked reports, the leading confirmed_risk_count is null (unmeasured), rather than a fabricated zero. Complete report counts retain the evidence-filtered definition.
+
+
+Preparation resume identity also pins the new EXT implementation and shared sandbox module, so stale extraction logic cannot be reused after either changes. Input/tree validation and all limits remain required; no historical prepared artifact is rewritten.

@@ -68,7 +68,7 @@ def plan_identity(source,tools):
             'configuration_sha256':digest(canonical({'preparation':tools.config['preparation'],
                 'limits':{k:tools.config['analysis'][k] for k in ('max_extract_bytes','max_extract_files','extract_timeout_seconds','max_text_bytes')}}).encode()),
             'implementation_sha256':digest(''.join(hash_file(Path(__file__).parent/name) for name in
-                ('assembly.py','trusted_extractor.py','preparation.py','flash.py',
+                ('assembly.py','trusted_extractor.py','preparation.py','flash.py','ext_extract.py','release_stages.py',
                  *(('xattr_filter.py','extractor_capability.py') if any(item.get('xattr_restore')=='suppress' for item in spec.get('formats',{}).values()) else ()))).encode())}
 
 

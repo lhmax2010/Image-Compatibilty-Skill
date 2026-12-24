@@ -89,3 +89,13 @@ class ErofsHintTests(unittest.TestCase):
         with self.assertRaisesRegex(PreparationError,'--preparation-config') as caught:
             extract(None,None,None,{},info)
         self.assertEqual(caught.exception.code,'EROFS_FEATURE_UNSUPPORTED')
+
+class ExtResumeIdentityTests(test_framework.Environment):
+    def test_ext_extractor_and_sandbox_source_are_pinned_in_preparation_identity(self):
+        from compat.assembly import plan_identity
+        from compat.core import hash_file
+        source=self.base/'image.img';source.write_bytes(b'synthetic image identity')
+        before=plan_identity(source,self.tools)
+        for name in ('ext_extract.py','release_stages.py'):
+            with patch('compat.assembly.hash_file',side_effect=lambda p:('0'*64 if p.name==name else hash_file(p))):
+                self.assertNotEqual(before['implementation_sha256'],plan_identity(source,self.tools)['implementation_sha256'])
