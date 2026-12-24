@@ -1210,3 +1210,8 @@ The signature-receipt correction adds one more permanent test after the earlier 
 ## WP-18 original-checkout continuation onto rc3
 
 Verify and preserve the requested original checkout, its partial HTTP work and the completed local donor. Finish HTTP as one local commit before rebasing the five unpublished commits onto accepted rc3; preserve published history. Reuse separately committed existing items 5–11 and resolve documentation/test additions without losing either scope. VERSION stays 1.11.0-dev. Exact source/test union verification retains rc3 VDFS source and controls byte-for-byte; all other scripts/tests equal the previously verified development source. Current full suites and saved-input reconciliation remain mandatory before refreshed acceptance. No push, package, device, target execution, higher limit or kit modification.
+
+
+## WP-18 post-rc3 local acceptance
+
+At tested source `afbf00c3329e97250969da50c0cb2c26f74b4ce1` on accepted rc3 `79ad36f66cd3a114f17b5bea1b532fceb1ebde6a`, both complete suites pass: 1009 run, normal 994 PASS / 15 named SKIP; restricted 982 PASS / 27 named SKIP; zero failures/errors. Frozen rc3/development replays retain 114043 Findings and 573 INCOMPATIBLE (572 export removals, one data-size increase), 91 with observed importers, zero core changes and byte-identical manifests/main CSV. All 34 quantitative sections plus independent ledger/JSON–CSV checks pass. Fresh/reuse DWARF omission is documented, never resolved. Research gives zero confirmed downgrades. Original/donor state preserved; retain rc3 VDFS, old packages and kits. No higher limit, package, push, device or target execution. Updated FINAL_REPORT/EVIDENCE_SUMMARY supersede the pre-rebase checkpoint for current acceptance.

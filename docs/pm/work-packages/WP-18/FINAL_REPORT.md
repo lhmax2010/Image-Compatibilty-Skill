@@ -1,8 +1,10 @@
-# WP-18 local acceptance — 1.11.0-dev
+# WP-18 rc3 continuation — final local acceptance
 
-PASS for the requested local static-development scope. No push, release package, branch, tag, API, device contact or target-binary execution. Work is on main in `.local-work/wp18`; evidence, logs, test temp areas and verified backups stay in `.local-work/wp18-implementation/`. The original workspace and the pre-existing development draft are preserved. Before reuse, the earlier local A1–A3 progress was reviewed and backed up; the new checkout was synchronized from the authorized repository with a fast-forward-only pull. Starting VERSION was exactly 1.10.0-rc2 at `18293858b0579a4c47601383c14bd2101b7303cd`.
+PASS for local static development on main in `.local-work/wp17-dev`, VERSION 1.11.0-dev. Published base `79ad36f66cd3a114f17b5bea1b532fceb1ebde6a`; tested source `afbf00c3329e97250969da50c0cb2c26f74b4ce1`. Final handoff SHA is returned separately. No push, package, branch, tag, API, device contact or target execution.
 
-Tested functional source: `1d8e90a27b07f40c3534085e3f3bc643ee1f53ad`. VERSION remains 1.11.0-dev. This document's commit is the final local handoff; the table below lists its preceding commits. Historical packages are unchanged.
+The requested original four commits and five modified/two untracked HTTP files were present. Verified backups preserve them and the unchanged completed donor. Finish HTTP and its eleven passing loopback controls as one commit before rebasing five unpublished commits onto accepted rc3. Replay separate existing items 5–11 rather than develop them again. Preserve both decision histories and rc3 release records. See [rebase mapping](RC3_REBASE_MAP.json).
+
+Byte-level union verification proves all scripts/tests equal the verified WP-18 donor except trusted_extractor.py and test_vdfs_suppress.py, which equal accepted rc3 exactly. Guides retain its strict-count contract. No published history, old archive, kit, limit, worker or integrity/cleanup gate changes.
 
 ## Design and permanent regression references
 
@@ -22,55 +24,41 @@ Tested functional source: `1d8e90a27b07f40c3534085e3f3bc643ee1f53ad`. VERSION re
 
 The signature receipt review corrected a new implementation issue: exact filename-prefix removal plus verified signature records replace substring recognition. Unsigned digest-only output is NOT_PRESENT; missing, negative or unrecognized signature output fails closed. Tests distinguish synthetic receipt validation from real unsigned RPM transport/Payload execution. RPMs are queried/extracted, never installed; scriptlet canaries remain absent.
 
-## Automated regression
+## Post-rebase regression
 
 | Mode | Run | PASS | SKIP | FAIL | ERROR |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Normal | 1006 | 991 | 15 | 0 | 0 |
-| Without bwrap and LLVM demangler on PATH | 1006 | 979 | 27 | 0 | 0 |
+| normal | 1009 | 994 | 15 | 0 | 0 |
+| restricted | 1009 | 982 | 27 | 0 | 0 |
 
-31 tests added over the accepted 975-test baseline. New permanent cases:
+31 WP-18 additions over the 978-test rc3 baseline: HTTP 11, inputs 9, reports 7 and progress 4. Three net B6c tests explain 1006 to 1009 versus the previous local checkpoint. Source read-only and unchanged in both modes; original 4 GiB test temp namespace retained. Named skips identify unavailable optional host prerequisites. Compileall, publication and full-diff whitespace checks pass. Pre-rebase acceptance remains historical in the donor and Git history.
 
-| File | Test methods |
-| --- | ---: |
-| test_wp18_http.py | 11 |
-| test_wp18_inputs.py | 9 |
-| test_wp18_progress.py | 4 |
-| test_wp18_reports.py | 7 |
+## Saved SR replay
 
-Both suites run against read-only source; before/after source bytes match. Temporary test namespace size remains 4 GiB. Compileall, publication and whitespace checks accompany the final handoff. No analysis budget, worker count, RSS/storage ceiling, evidence CRC/SHA or production durability barrier is raised or removed. Earlier fixture/context/arity and version-documentation failures are corrected and retained in local logs; the final suite has no unexplained failure.
+Use unchanged B1-W5 manifests/configuration with no dimension exclusion, download or extraction. Frozen rc3 control package has verified checksums and 124 scripts identical to published main.
 
-## Real saved-input revalidation
-
-No images are downloaded or extracted again. Both engines reuse the same accepted saved manifests with the same static configuration and full original dimension range. The control is the frozen unpacked rc2 tool; the candidate is the local development engine.
-
-| Metric | rc2 reuse | development reuse |
+| Metric | Frozen rc3 reuse | Rebased development reuse |
 | --- | ---: | ---: |
 | Findings | 114043 | 114043 |
-| IDENTICAL | 436 | 436 |
-| COMPATIBLE static observations | 60646 | 60646 |
 | INCOMPATIBLE | 573 | 573 |
-| UNKNOWN | 52386 | 52386 |
-| NOT_APPLICABLE | 2 | 2 |
 | EXPORT_REMOVED | 572 | 572 |
 | DATA_SIZE_INCREASED | 1 | 1 |
+| UNKNOWN | 52386 | 52386 |
 | With observed baseline importers | 91 | 91 |
 
-Full ID/status/reason/component sets match: 0 lost, 0 added, 0 changed. Both manifests and findings.csv are byte-identical between control and candidate. All 19 checked quantitative summary sections agree, including requirements/statistics, review, package/resource/runtime families, inventory gaps, structure, symtab, relocations and requested checks.
+Full ID/status/reason/component sets: zero lost, added or changed. Both manifests and findings.csv are byte-identical. All 34 checked quantitative sections remain unchanged, including review, coverage, linking, package/resource/runtime observations and inventory/check counters. New projections: confirmed-risk 91; split rows 573 incompatible / 52386 unknown; DT_NEEDED 1366 changed objects, 1041 additions and 672 removals. Split rows equal main CSV filters; confirmed risks have positive importer counts and actual examples.
 
-Both reports independently pass JSON–CSV all-column reconciliation, unique-ID checks and every ledger artifact: per report 26392 gzip CRC/SHA records and 5 plain-file hashes. Original source hashes remain unchanged. The split CSVs exactly match filtered original cells: 573 incompatible and 52386 unknown. Confirmed-risk has 91 rows with positive counts and importer examples. Directed dependency statistics are 1366 changed objects, 1041 added entries and 672 removed entries. The two saved SR sides have NOT_OBSERVED sanitizer evidence; positive sanitizer controls are synthetic.
+Each report independently verifies all-column JSON/CSV equality, unique IDs, 26392 gzip CRC/SHA records and 5 plain-file hashes. Source hashes remain unchanged. Fresh has 117083 Findings: existing reuse omits 3041 per-object DWARF_ABI_UNAVAILABLE UNKNOWNs and adds one DIMENSION_NOT_EXECUTED UNKNOWN; common records stay unchanged. These observations are not resolved or compatible. No unexplained count change.
 
-Fresh-to-reuse is a pre-existing contract difference, not a resolved risk: the fresh report has 117083 records; 3041 per-object DWARF_ABI_UNAVAILABLE UNKNOWNs are not carried and one aggregate DIMENSION_NOT_EXECUTED UNKNOWN is added. Every common core record is unchanged. An initial rehearsal also excluded two performance UNKNOWNs through an unnecessary legacy option; both corrected final replays include them. The initial rehearsal/output is retained. No record is relabelled compatible to reconcile counts.
+Wall times: control 319.198s / development 210.515s on shared storage, without a performance claim. Reuse does not execute fresh Phase 1 or increase its budget. Both actual SR sides have NOT_OBSERVED sanitizer evidence; positive controls are synthetic.
 
-Control/development replay wall times were about 1300.262 / 235.051 seconds on the shared storage. This is not a performance improvement claim: storage/cache conditions differ. Manifest reuse does not execute the fresh-collection Phase 1; total replay wall time must not be confused with its unchanged 1200-second budget. Production integrity and persistence requirements remain in force.
+## Recomputed alternative-provider research
 
-## Alternative-provider research
+573 incompatible observations: 572 export removals and one data-size increase. Of the removals, 113 have another same-symbol/version candidate available object. Of 91 with observed importers, 90 have possible alternatives in every observed name-based dependency graph; one has all such graphs uniquely resolved and inventory-complete. All 8672 consumer associations lack proven root context; 8669 have possible alternatives across 179 distinct consumers. Loader environment/cache are incomplete. Confirmed downgrades: zero. All counts and method exactly reconcile to the preserved prior research.
 
-Of 573 incompatible observations, 113 export removals have another same-symbol/version candidate available object. Of 91 removals with observed importers, 90 have a possible alternative for every observed importer's name-based dependency graph; one has all such graphs uniquely resolved and inventory-complete. All 8672 consumer associations are DSOs without proven root execution context; there are 179 distinct consumers. Loader environment/cache completeness are false. Confirmed downgrades: zero.
+Exact symbol/version and ABI-filtered transitive graphs prove possibilities, not actual Loader binding. Preserve provider export-removal contracts. Future consumer-specific grading requires complete root/search/cache/version/ABI/security context and separate owner policy. No resolver/grading change here. See [full count-only method](ALTERNATIVE_PROVIDER_RESEARCH.md).
 
-Retain provider export-removal Findings: another object exporting the same name does not restore that provider contract or establish external-consumer compatibility. A future consumer-scoped refinement needs complete root/search/cache/version/ABI/security context and a separately approved policy. No such behavior is implemented here.
-
-## Publication boundaries and remaining validation
+## Publication boundaries and remaining validation after rc3
 
 Raw images, manifests, names, full CSV/JSON, keys and logs stay local. The native-object wordlist produced three lexical matches to public host-tool names/ordinary terminology already in the published source; context was verified against the starting commit. No private hostname, product/device identity, personal path, native-input name or build-identity value is committed. Review is contextual, not suppression of a real private-data hit.
 
@@ -81,31 +69,31 @@ Both kits are byte-identical to the starting commit:
 - Summary revision 9: `6e680e422aab1b9c18044810378571a5ff7286b078d01cdeb5eefb6a2d46f4dd`.
 - Native revision 8: `289133a2aba87f0fba8766f7d3b612f03b50c76cc3d49ce8b61db9ff3095322c`.
 
-## Local commits before this handoff
+Raw evidence/backups and full outputs remain in `.local-work/wp18-rc3-continuation/`. Both kits and old archives equal accepted rc3; no packaging/publication is authorized.
+
+## Local commits after rc3, before final handoff
 
 | Commit | Change |
 | --- | --- |
-| `01269041942b03d806f1e923b17e542e2a0a3a59` | docs: start WP-18 local development from accepted rc2 |
-| `08c2a02760c0f81ff0e861f6a24b7d7e3f8d66f4` | feat: select recognized TAR partition members explicitly |
-| `863362b21bfa4bbd8cad1326ccaff6ea1efffcfa` | feat: verify EXT extraction against bounded debugfs inventory |
-| `1ff97fa356a509a86889dd66ad2a9cb898f1b3a1` | docs: explain trusted bootstrap recovery for EROFS features |
-| `f280da6c2ed334a26b122371a31f69cd3319d292` | feat: admit explicit bounded HTTP repository acquisition |
-| `b560560788cf12758138ea81c98d826125a4837b` | feat: project risks with observed baseline importers |
-| `a2a31b4c077bd9934638b167ff3c1701060b7b26` | test: supply complete synthetic removal context |
-| `8795378255b9c29d6000fccba13a39c136bb9110` | feat: emit status CSV projections and bounded risk preview |
-| `ba695cb80f607faeaeb77e44f345bfdff7c0d9fb` | feat: expose throttled phase progress and stage logs |
-| `06952d31cfb8c180af034c38ce87e95349a2505d` | feat: distinguish added and removed dependency entries |
-| `a773b82f627950ace38afc6410b987c91825600a` | docs: explain same-build package inventory fallback |
-| `76ce74f1e91b5f2a514d660aafa10d406b92ff0a` | feat: isolate sanitizer observations and size caveats |
-| `549610039df967225f0506eada6a73b9f65cde5a` | test: exercise risk preview beyond the default bound |
-| `758b0f85f654484a71c7b24e7a775125b2f017cb` | docs: synchronize unpublished development version labels |
-| `191a482ebff9380c85ba3e29f74950a946b021ba` | docs: quantify alternative-provider evidence without changing grading |
-| `ad8fd3828a6be91c742e5e0fcfe3c3a4c461aaa6` | docs: align remaining development-family markers |
-| `7dc6e84b2d90c3b324a5c0a0c735b7811225c44d` | fix: bound repository metadata before building full trees |
-| `e76673348705d7fd470442ac57f3aeeb8a1f4b36` | fix: leave unexecuted confirmed-risk counts unmeasured |
-| `85e0661ac2c6dfe60ae33761c5d67c9a0332dc54` | fix: accept canonical RPM URL names independently of snapshots |
-| `a5296c52cb7abac304ef2a420960f8c78bea8e84` | test: verify real RPM payload workflow over loopback HTTP |
-| `68338dc2ccdfbdd2d480a71c807fcd2c1fb6db68` | fix: bind EXT preparation resume to extractor implementation |
-| `4011345a8d321c0f371bfddb1ad0e4d4e3302599` | feat: expose acquisition progress before analysis starts |
-| `8ba54ee97ef6104299ed311d405adf1ee9b24e0f` | docs: describe input selection and verified local regressions |
-| `1d8e90a27b07f40c3534085e3f3bc643ee1f53ad` | fix: require explicit verified RPM signature records |
+| `b241b3759db78d3ead8e8aed32c22bba97100a68` | docs: start WP-18 local development from accepted rc2 |
+| `d0fb7db7f5935633c3a3ecbef5b76635423cbd3b` | feat: select recognized TAR partition members explicitly |
+| `55403bda35dc32dd95583e065521e95c248d87ca` | feat: verify EXT extraction against bounded debugfs inventory |
+| `97ff251a80c03f27ff89dc2d1f51951486cb9959` | docs: explain trusted bootstrap recovery for EROFS features |
+| `6d8e14227767201550d981d8c8d49e1027497415` | feat: complete bounded allowlisted HTTP repository acquisition |
+| `a94abed4a2d676453d4185b842622e5c53c493a0` | feat: project risks with observed baseline importers |
+| `2204d4629a404ad3798cc117d3a6ec9caa16099a` | test: supply complete synthetic removal context |
+| `b0359bda8684a6568ca3a79fc2ea18cbe69f0293` | feat: emit status CSV projections and bounded risk preview |
+| `5d1f81bd2eab1122abf14666417b1765dfaa1338` | feat: expose throttled phase progress and stage logs |
+| `bdf2c0b9780945fa4810d4be1ff43621fdb72c65` | feat: distinguish added and removed dependency entries |
+| `a86d64d3c03eebd9e2cb07aa706f65034173ae39` | docs: explain same-build package inventory fallback |
+| `720291a19a7521adb08c4dee7f3644036c9f52a3` | feat: isolate sanitizer observations and size caveats |
+| `a4c20d236957a3d7643ad9d484a3bfdb723d87fc` | test: exercise risk preview beyond the default bound |
+| `9dea336a23181dbeaf95819b9ca45336ade127fc` | docs: synchronize unpublished development version labels |
+| `d4d143e41b0bbad451589a33dedda8288619ff45` | docs: quantify alternative-provider evidence without changing grading |
+| `ef1b31adbb3cb50d450a9cb9721e8833a3151430` | docs: align remaining development-family markers |
+| `ab864ba29099feb7faa11a4490c8b600daf3a4ef` | fix: leave unexecuted confirmed-risk counts unmeasured |
+| `aea03233d80d3c23b354a8c72abbb826aa1dd155` | fix: bind EXT preparation resume to extractor implementation |
+| `479f956a9c44ebd26dc4ecab8a46c85d804c5dc7` | feat: expose acquisition progress before analysis starts |
+| `b3327a7c976dd93e8f5d946d0d397d2e73aa3a1b` | docs: describe input selection and verified local regressions |
+| `bbd7a073afc9d3b945f8afd8c594ab29f2faabb7` | docs: record WP-18 local acceptance and saved-input reconciliation |
+| `afbf00c3329e97250969da50c0cb2c26f74b4ce1` | docs: record local rc3 rebase and preserved extraction scope |

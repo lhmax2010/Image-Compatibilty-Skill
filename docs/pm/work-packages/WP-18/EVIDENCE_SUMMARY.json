@@ -1,33 +1,46 @@
 {
   "status": "PASS_LOCAL_SCOPE",
   "version": "1.11.0-dev",
-  "baseline_commit": "18293858b0579a4c47601383c14bd2101b7303cd",
-  "tested_source_commit": "1d8e90a27b07f40c3534085e3f3bc643ee1f53ad",
+  "published_base": "79ad36f66cd3a114f17b5bea1b532fceb1ebde6a",
+  "tested_source_commit": "afbf00c3329e97250969da50c0cb2c26f74b4ce1",
   "tests": {
     "status": "PASS",
-    "source_commit": "1d8e90a27b07f40c3534085e3f3bc643ee1f53ad",
+    "source_commit": "afbf00c3329e97250969da50c0cb2c26f74b4ce1",
     "modes": [
       {
         "mode": "normal",
-        "run": 1006,
-        "pass": 991,
+        "run": 1009,
+        "pass": 994,
         "skip": 15,
         "failures": 0,
         "errors": 0,
-        "seconds": 93.834
+        "seconds": 91.266
       },
       {
         "mode": "restricted",
-        "run": 1006,
-        "pass": 979,
+        "run": 1009,
+        "pass": 982,
         "skip": 27,
         "failures": 0,
         "errors": 0,
-        "seconds": 86.739
+        "seconds": 86.034
       }
     ]
   },
-  "new_tests": 31,
+  "new_wp18_tests": 31,
+  "rc3_net_tests_retained": 3,
+  "source_union": {
+    "status": "PASS",
+    "wp18_source_and_tests_equal_verified_donor_except_rc3": true,
+    "rc3_vdfs_source_and_regressions_equal_main": true,
+    "expected_rc3_differences": [
+      ".agents/skills/tizen-image-compatibility/scripts/compat/trusted_extractor.py",
+      ".agents/skills/tizen-image-compatibility/tests/test_vdfs_suppress.py"
+    ],
+    "version": "1.11.0-dev",
+    "published_base": "79ad36f66cd3a114f17b5bea1b532fceb1ebde6a",
+    "no_target_execution": true
+  },
   "replay": {
     "status": "PASS",
     "baseline": 114043,
@@ -68,27 +81,44 @@
       "finding_counts": true,
       "incompatible_by_reason": true,
       "incompatible_with_observed_importers": true,
+      "incompatible_importer_population": true,
       "statistics": true,
       "removed_exports": true,
       "review": true,
+      "review_by_kind": true,
       "test_scope": true,
+      "test_binaries": true,
+      "test_paths": true,
       "compiler_runtime_summary": true,
       "resource": true,
       "build_profile": true,
       "comparison_validity": true,
       "guarded_findings": true,
+      "objects_with_incomplete_inventory": true,
       "export_incomplete_by_reason": true,
+      "identical_objects": true,
+      "identical_objects_with_incomplete_inventory": true,
+      "informational_inventory_diagnostics": true,
+      "local_anchor_rows": true,
+      "local_placeholder_rows": true,
+      "local_placeholder_objects": true,
       "structure": true,
       "symtab": true,
       "relocations": true,
+      "relocation_totals": true,
       "kernel_modules": true,
-      "checks": true
+      "checks": true,
+      "header_inputs": true,
+      "linking_summary": true,
+      "linking_detail_counts": true,
+      "coverage": true
     },
     "manifest_and_main_csv_byte_identity": {
       "baseline-manifest.json.gz": true,
       "candidate-manifest.json.gz": true,
       "findings.csv": true
-    }
+    },
+    "control": "FROZEN_RC3_PACKAGE"
   },
   "independent_verification": {
     "baseline": {
@@ -135,8 +165,8 @@
       "EXPORT_REMOVED": 91
     },
     "name_graph_gaps_over_observed_associations": {
-      "AMBIGUOUS_PROVIDER": 292,
-      "PROVIDER_NOT_OBSERVED": 833
+      "PROVIDER_NOT_OBSERVED": 833,
+      "AMBIGUOUS_PROVIDER": 292
     },
     "distinct_observed_consumers": 179,
     "candidate_loader_environment_complete": false,
@@ -156,6 +186,7 @@
     "wp15_vd_validate.sh": "289133a2aba87f0fba8766f7d3b612f03b50c76cc3d49ce8b61db9ff3095322c"
   },
   "kits_changed": false,
+  "published_history_rewritten": false,
   "pushed": false,
   "new_package_built": false,
   "device_contacts": 0,
@@ -165,10 +196,10 @@
     "public_vocabulary_lexical_matches_reviewed": 3
   },
   "remaining_gaps": [
-    "Vendor EXT images and intranet HTTP repositories were not accessed.",
-    "Real signed repository/key-chain integration was not executed; signature protocol positive/negative controls were synthetic.",
-    "The actual SR pair has no observed sanitizer evidence; positive detection is tested with synthetic ELF contracts.",
-    "Manifest reuse does not rerun DWARF analysis.",
-    "Name-based alternative-provider graphs do not prove Loader or Runtime compatibility."
+    "Vendor EXT/intranet HTTP were not accessed.",
+    "Real signed repository/key-chain integration unverified; signature receipt controls synthetic.",
+    "Real sanitizer input and Runtime unverified.",
+    "Reuse does not rerun DWARF analysis.",
+    "Alternative name graphs do not prove Loader binding or justify a grading downgrade."
   ]
 }
