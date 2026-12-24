@@ -1186,3 +1186,6 @@ The saved 573 incompatible observations comprise 572 export removals and one siz
 
 
 The next documentation gate exposed additional root Quick Start/release-family headers still naming the prior family. Synchronize every file checked by that existing gate, retaining historical package identities and acceptance claims. No test is relaxed; all prior failure logs remain local and both full modes must pass before completion.
+
+
+For running/blocked reports, the leading confirmed_risk_count is null (unmeasured), rather than a fabricated zero. Complete report counts retain the evidence-filtered definition.

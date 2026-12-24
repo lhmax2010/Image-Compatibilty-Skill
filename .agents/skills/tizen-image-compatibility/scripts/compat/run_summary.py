@@ -489,7 +489,7 @@ def blocked_summary(objective, phase, reason):
     from .observation import valid_reason_code
     prefix=message.partition(':')[0]
     error.setdefault('reason_code',prefix if valid_reason_code(prefix) else 'ANALYSIS_BLOCKED')
-    return {'schema':SCHEMA, 'report_status':'INCOMPLETE', 'scope':None, 'requested_objective':objective, 'objective_completion':'BLOCKED',
+    return {'confirmed_risk_count':None, 'schema':SCHEMA, 'report_status':'INCOMPLETE', 'scope':None, 'requested_objective':objective, 'objective_completion':'BLOCKED',
             'execution_status':phase, 'compatibility_status':'UNKNOWN', 'coverage_status':'NOT_EXECUTED',
             'execution':{'status':phase,'partial_reasons':{} if phase=='COMPLETE' else {
                 'blocker':{'status':phase,'by_reason':{error['reason_code']:1}}}},

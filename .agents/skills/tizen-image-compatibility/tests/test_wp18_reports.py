@@ -85,3 +85,9 @@ class TriageTests(ReplayFixture):
         self.assertIn('SANITIZER BUILD EVIDENCE',(self.output/'summary.md').read_text())
         with (self.output/'sanitizer-symbols.csv').open() as f:self.assertEqual(len(list(csv.DictReader(f))),2)
         self.assertEqual(snapshot,[(f['id'],f['status'],f['reason_code']) for f in rows])
+
+    def test_unexecuted_confirmed_risk_count_is_unmeasured(self):
+        from compat.run_summary import blocked_summary
+        row=blocked_summary('STATIC_REPORT','RUNNING','synthetic')
+        self.assertEqual(next(iter(row)),'confirmed_risk_count');self.assertIsNone(row['confirmed_risk_count'])
+        self.assertEqual(row['compatibility_status'],'UNKNOWN')
