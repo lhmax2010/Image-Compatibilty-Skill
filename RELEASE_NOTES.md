@@ -1,4 +1,8 @@
-# Tizen Image Compatibility Skill v1.10.0-rc3
+# Tizen Image Compatibility Skill v1.11.0-dev
+
+Current release family: 1.11.0. See VERSION in the Skill for the exact release identifier.
+
+Unpublished WP-18 development rebased onto the accepted rc3 baseline. Existing candidate notes and packages below remain unchanged.
 
 Release candidate for scoped intranet validation; published baseline remains 1.9.0 final.
 

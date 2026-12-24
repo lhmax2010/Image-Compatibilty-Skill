@@ -1,0 +1,117 @@
+{
+  "published_base": "79ad36f66cd3a114f17b5bea1b532fceb1ebde6a",
+  "published_history_rewritten": false,
+  "pre_rebase_unpublished_commits": [
+    {
+      "old": "01269041942b03d806f1e923b17e542e2a0a3a59",
+      "rebased": "b241b3759db78d3ead8e8aed32c22bba97100a68"
+    },
+    {
+      "old": "08c2a02760c0f81ff0e861f6a24b7d7e3f8d66f4",
+      "rebased": "d0fb7db7f5935633c3a3ecbef5b76635423cbd3b"
+    },
+    {
+      "old": "863362b21bfa4bbd8cad1326ccaff6ea1efffcfa",
+      "rebased": "55403bda35dc32dd95583e065521e95c248d87ca"
+    },
+    {
+      "old": "1ff97fa356a509a86889dd66ad2a9cb898f1b3a1",
+      "rebased": "97ff251a80c03f27ff89dc2d1f51951486cb9959"
+    },
+    {
+      "old": "b095b1d329a0818aa086b8de61a2a3aaf362aa97",
+      "rebased": "6d8e14227767201550d981d8c8d49e1027497415"
+    }
+  ],
+  "existing_feature_commits_replayed": [
+    {
+      "donor": "b560560788cf12758138ea81c98d826125a4837b",
+      "local": "a94abed4a2d676453d4185b842622e5c53c493a0",
+      "subject": "feat: project risks with observed baseline importers"
+    },
+    {
+      "donor": "a2a31b4c077bd9934638b167ff3c1701060b7b26",
+      "local": "2204d4629a404ad3798cc117d3a6ec9caa16099a",
+      "subject": "test: supply complete synthetic removal context"
+    },
+    {
+      "donor": "8795378255b9c29d6000fccba13a39c136bb9110",
+      "local": "b0359bda8684a6568ca3a79fc2ea18cbe69f0293",
+      "subject": "feat: emit status CSV projections and bounded risk preview"
+    },
+    {
+      "donor": "ba695cb80f607faeaeb77e44f345bfdff7c0d9fb",
+      "local": "5d1f81bd2eab1122abf14666417b1765dfaa1338",
+      "subject": "feat: expose throttled phase progress and stage logs"
+    },
+    {
+      "donor": "06952d31cfb8c180af034c38ce87e95349a2505d",
+      "local": "bdf2c0b9780945fa4810d4be1ff43621fdb72c65",
+      "subject": "feat: distinguish added and removed dependency entries"
+    },
+    {
+      "donor": "a773b82f627950ace38afc6410b987c91825600a",
+      "local": "a86d64d3c03eebd9e2cb07aa706f65034173ae39",
+      "subject": "docs: explain same-build package inventory fallback"
+    },
+    {
+      "donor": "76ce74f1e91b5f2a514d660aafa10d406b92ff0a",
+      "local": "720291a19a7521adb08c4dee7f3644036c9f52a3",
+      "subject": "feat: isolate sanitizer observations and size caveats"
+    },
+    {
+      "donor": "549610039df967225f0506eada6a73b9f65cde5a",
+      "local": "a4c20d236957a3d7643ad9d484a3bfdb723d87fc",
+      "subject": "test: exercise risk preview beyond the default bound"
+    },
+    {
+      "donor": "758b0f85f654484a71c7b24e7a775125b2f017cb",
+      "local": "9dea336a23181dbeaf95819b9ca45336ade127fc",
+      "subject": "docs: synchronize unpublished development version labels"
+    },
+    {
+      "donor": "191a482ebff9380c85ba3e29f74950a946b021ba",
+      "local": "d4d143e41b0bbad451589a33dedda8288619ff45",
+      "subject": "docs: quantify alternative-provider evidence without changing grading"
+    },
+    {
+      "donor": "ad8fd3828a6be91c742e5e0fcfe3c3a4c461aaa6",
+      "local": "ef1b31adbb3cb50d450a9cb9721e8833a3151430",
+      "subject": "docs: align remaining development-family markers"
+    },
+    {
+      "donor": "e76673348705d7fd470442ac57f3aeeb8a1f4b36",
+      "local": "ab864ba29099feb7faa11a4490c8b600daf3a4ef",
+      "subject": "fix: leave unexecuted confirmed-risk counts unmeasured"
+    },
+    {
+      "donor": "68338dc2ccdfbdd2d480a71c807fcd2c1fb6db68",
+      "local": "aea03233d80d3c23b354a8c72abbb826aa1dd155",
+      "subject": "fix: bind EXT preparation resume to extractor implementation"
+    },
+    {
+      "donor": "4011345a8d321c0f371bfddb1ad0e4d4e3302599",
+      "local": "479f956a9c44ebd26dc4ecab8a46c85d804c5dc7",
+      "subject": "feat: expose acquisition progress before analysis starts"
+    },
+    {
+      "donor": "8ba54ee97ef6104299ed311d405adf1ee9b24e0f",
+      "local": "b3327a7c976dd93e8f5d946d0d397d2e73aa3a1b",
+      "subject": "docs: describe input selection and verified local regressions"
+    },
+    {
+      "donor": "ca1afc7ddff2701ab7bd7a034100342953c126ed",
+      "local": "bbd7a073afc9d3b945f8afd8c594ab29f2faabb7",
+      "subject": "docs: record WP-18 local acceptance and saved-input reconciliation"
+    }
+  ],
+  "http_hardening_consolidated_from": [
+    "f280da6",
+    "7dc6e84",
+    "85e0661",
+    "a5296c5",
+    "1d8e90a"
+  ],
+  "donor_preserved_at": "ca1afc7ddff2701ab7bd7a034100342953c126ed",
+  "pushed": false
+}
