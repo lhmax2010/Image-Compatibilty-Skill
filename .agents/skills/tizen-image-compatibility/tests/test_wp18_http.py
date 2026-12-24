@@ -127,6 +127,7 @@ class RepositoryHTTPTests(unittest.TestCase):
         self.assertGreater(summary['finding_counts']['INCOMPATIBLE'],0)
         self.assertTrue((report/'elf-symbol-summary.csv').is_file());self.assertTrue((report/'symbol-differences.csv').is_file())
         self.assertFalse((self.base/'SCRIPTLET-RAN').exists())
+        log=(report/'run.log').read_text();self.assertIn('STAGE REPOSITORY_BASELINE_PACKAGES',log);self.assertIn('STAGE REPOSITORY_CANDIDATE_PACKAGES',log)
 
     def test_signature_proof_uses_verified_records_not_filename_text(self):
         key=self.base/'public.key';key.write_bytes(b'synthetic public key')

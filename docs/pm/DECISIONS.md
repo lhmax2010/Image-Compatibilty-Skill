@@ -1192,3 +1192,6 @@ For running/blocked reports, the leading confirmed_risk_count is null (unmeasure
 
 
 Preparation resume identity also pins the new EXT implementation and shared sandbox module, so stale extraction logic cannot be reused after either changes. Input/tree validation and all limits remain required; no historical prepared artifact is rewritten.
+
+
+Progress includes repository metadata, verified package transfers and snapshot archive transfers before analysis begins. Transfer counters distinguish verified archives from ELF jobs; stages without an existing aggregate time budget show null rather than inventing one. Existing per-request/download deadlines and traffic/count ceilings remain unchanged. The real loopback RPM workflow checks both sides' acquisition-stage log entries.

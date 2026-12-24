@@ -86,7 +86,9 @@ def verify_signature(path,keys,directory,config):
     return {'status':'VERIFIED' if signatures else 'NOT_PRESENT','key_sha256':[hash_file(Path(k)) for k in keys]}
 
 
-def acquire(url,work,config):
+def acquire(url,work,config,*,progress=None,label=None):
+    prefix='REPOSITORY_'+label.upper() if label in ('baseline','candidate') else 'REPOSITORY'
+    if progress:progress.stage(prefix+'_METADATA',unit='metadata_steps')
     work=Path(work)
     if work.is_symlink():raise InputError('REPOSITORY_CACHE_UNSAFE')
     work.mkdir(parents=True,mode=0o700,exist_ok=True);work=work.resolve()
@@ -122,6 +124,7 @@ def acquire(url,work,config):
     target=work/'rpms'
     if target.is_symlink():raise InputError('REPOSITORY_CACHE_UNSAFE')
     target.mkdir(exist_ok=True);records=[]
+    if progress:progress.stage(prefix+'_PACKAGES',len(entries),unit='verified_archives')
     for entry in entries:
         path,action=download(client,entry,work/'cache')
         destination=target/entry['sha256']/(PurePosixPath(entry['location']).name)
@@ -133,6 +136,7 @@ def acquire(url,work,config):
         else:os.link(path,destination)
         signature=verify_signature(destination,config['rpm_repository']['public_keys'],work,config)
         records.append({**entry,'action':action,'signature':signature})
+        if progress:progress.advance(prefix+'_PACKAGES')
     provenance={'kind':'RPM_REPOSITORY','url':base,'transport':'HTTP_UNVERIFIED' if urlsplit(base).scheme=='http' else 'HTTPS_VERIFIED',
         'repomd_sha256':hashlib.sha256(repomd).hexdigest(),'primary_sha256':checksum,'packages':len(entries),'bytes':total,
         'authentication':'NOT_PROVEN_BY_CHECKSUM','status':'COMPLETE'}

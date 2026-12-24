@@ -177,9 +177,11 @@ def run(data, workflow_id=None):
             from compat.repository_download import acquire
             from compat.core import write_json
             config=load_config(data.get('engine_config'))
+            from compat.progress import Progress
+            observer=Progress(data['output'],workflow_id) if workflow_id else None
             work=(data.get('cache') or data['output'].parent/(data['output'].name+'-inputs')).resolve()
             for side in remote:
-                effective[side],source=acquire(data[side],work/side,config)
+                effective[side],source=acquire(data[side],work/side,config,progress=observer,label=side)
                 config['analysis']['source_snapshots'][side]=source
             generated=work/'repository-engine.json';write_json(generated,config)
             effective['engine_config']=generated

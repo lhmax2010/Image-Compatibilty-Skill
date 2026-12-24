@@ -471,12 +471,16 @@ def batch(snapshot_plan, output, config, engine_config=None, max_download_bytes=
         if need>shutil.disk_usage(cache).free:
             save(output/'snapshot-batch.json',dict(state='FAILED',reason='INSUFFICIENT_DOWNLOAD_SPACE',download_bytes=need,snapshot_plan=snapshot_plan))
             raise InputError('Insufficient download space for selected snapshot pairs')
+        from .progress import Progress
+        observer=Progress(output,(output/'.workflow-lock').read_text() if (output/'.workflow-lock').is_file() else None)
+        observer.stage('SNAPSHOT_DOWNLOADS',sum(len(r['inputs']) for r in selected),unit='verified_archives')
         ready = []
         try:
             for row in selected:
                 try:
                     for side,entry in row['inputs'].items():
                         path,action = download(client,entry,cache)
+                        observer.advance('SNAPSHOT_DOWNLOADS')
                         events.append(dict(profile=row['profile'],side=side,action=action,sha256=entry['sha256'],bytes=entry['bytes']))
                     ready.append(row)
                 except Exception as exc:failed(row,exc,'download')
