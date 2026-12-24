@@ -7,7 +7,7 @@ import io
 import hashlib
 import json
 import os
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 import re
 import selectors
 import shutil
@@ -50,7 +50,7 @@ DEFAULTS: dict[str, Any] = {
     'rpm_payload': {'mode': 'payload', 'max_bytes': 1073741824, 'max_elf_bytes': 268435456,
                     'max_files': 100000, 'max_packages': 100000, 'timeout_seconds': 3600,
                     'max_metadata_bytes': 128 * 1024**2},
-    'preparation': {'platform_partition': 'pltf_t.img', 'xz_memory_mib': 256,
+    'preparation': {'platform_partition': 'pltf_t.img', 'tar_member':'', 'xz_memory_mib': 256,
                     'adapter_timeout_seconds': 1800, 'vdfs_adapter': {}, 'erofs_adapter': {},
                     'erofs_scratch_mib': 1024, 'system_partition':'', 'partition_layout':{}, 'optional_partitions':[],
                     'partition_layout_sha256':'',
@@ -253,6 +253,8 @@ def validate_config(c: dict[str, Any]) -> None:
                          'max_packages': 250000, 'timeout_seconds': 7200, 'max_metadata_bytes': 1024**3}.items():
         require(type(rpm_payload[key]) is int and 1 <= rpm_payload[key] <= maximum, 'Invalid RPM payload limit: '+key)
     prep = c['preparation']
+    member=prep['tar_member']
+    require(isinstance(member,str) and (not member or (not member.startswith('/') and '..' not in member.split('/') and str(PurePosixPath(member))==member)), 'preparation.tar_member must be a canonical relative TAR member')
     from .trusted_extractor import validate as validate_trusted
     from .assembly import validate_layout
     validate_trusted(prep['trusted_extractor'])

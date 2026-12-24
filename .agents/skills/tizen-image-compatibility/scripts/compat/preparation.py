@@ -50,7 +50,7 @@ def looks_like_root(path):
     return directory('etc') or (directory('usr') and any(directory(name) for name in ('bin', 'lib', 'var', 'usr/bin')))
 
 
-def tar_payload(image, layer=None):
+def tar_payload(image, layer=None, member=None):
     """A recognized embedded format, not a suffix, distinguishes a flash TAR."""
     if looks_like_root(image.root):
         return None
@@ -72,14 +72,24 @@ def tar_payload(image, layer=None):
         if platform_seen:
             raise PreparationError('FLASH_PAYLOAD_UNRECOGNIZED', 'platform.img has no supported container or filesystem signature')
         return None
-    # platform.img is a role hint only after a byte signature has been observed.
-    for choices in ([p for p in candidates if p[0].name == 'platform.img'],
-                    [p for p in candidates if p[1] == 'gpt'], candidates):
-        if len(choices) == 1:
-            return choices[0]
-        if choices:
-            raise PreparationError('FLASH_PAYLOAD_AMBIGUOUS', 'Several recognized disk payloads; provide a verified replacement')
-    return None
+    names = [p.relative_to(image.root).as_posix() for p, _ in candidates]
+    if member:
+        choices = [entry for entry, name in zip(candidates, names) if name == member]
+        if len(choices) != 1:
+            raise PreparationError('FLASH_PAYLOAD_AMBIGUOUS',
+                'Configured preparation.tar_member does not select one recognized member; available: '+', '.join(names[:256]))
+        if layer is not None:layer['selection'] = 'CONFIGURED_MEMBER'
+        return choices[0]
+    defaults = [entry for entry in candidates if entry[1] == 'ext' and entry[0].name == 'rootfs.img']
+    if len(defaults) == 1:
+        if layer is not None:layer['selection'] = 'DEFAULT_ROLE'
+        return defaults[0]
+    if len(candidates) == 1:
+        if layer is not None:layer['selection'] = 'UNIQUE_PAYLOAD'
+        return candidates[0]
+    raise PreparationError('FLASH_PAYLOAD_AMBIGUOUS',
+        'Several recognized payloads; set preparation.tar_member to an exact relative TAR member name; available: '+', '.join(names[:256]))
+
 
 
 def _stamp(path):
@@ -323,7 +333,7 @@ def prepare(source, output, tools, *, inspect_only=False, staged=None, replaceme
                     outer_compression = next((name for prefix, name in signature if outer.startswith(prefix)), 'none')
                     record['layers'].append({'format': 'tar', 'members_seen': len(legacy.metadata), 'compression': outer_compression})
                     try:
-                        payload = tar_payload(legacy, record['layers'][0])
+                        payload = tar_payload(legacy, record['layers'][0], tools.config['preparation'].get('tar_member'))
                     except PreparationError as exc:
                         if not inspect_only:
                             raise

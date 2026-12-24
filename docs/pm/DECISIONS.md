@@ -1118,3 +1118,8 @@ B6c G1–G5 PASS at fixed build `5bb2e8362077ed624666806d8fe215795ce742dc`. Sour
 ## WP-18 development authorization
 
 Start from accepted 1.10.0-rc2, fast-forward synchronized before editing; develop 1.11.0-dev as separate local commits per item. No push, device access, target execution, increased limit or kit change is authorized. Implement deterministic TAR-member selection, bounded trusted EXT extraction, actionable EROFS diagnostics, explicitly allowlisted HTTP repository inputs, focused risk exports, progress, dependency-delta reporting and sanitizer observations. Research alternative closure providers without changing grading. Synthetic tests use only loopback services. Native revalidation and count-only research outputs stay workspace-local; unexpected replay changes require explanation or a stop.
+
+
+## WP-18 A1: explicit TAR payload identity
+
+Use preparation.tar_member as an exact canonical relative member name, independently of GPT partition names. A uniquely recognized EXT rootfs.img has DEFAULT_ROLE; a sole recognized payload retains automatic selection. Other multi-payload archives fail with bounded member candidates and configuration guidance. Normal Rootfs TAR handling remains unchanged; filenames never establish format.
