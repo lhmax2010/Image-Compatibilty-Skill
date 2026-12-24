@@ -1,6 +1,10 @@
-# Tizen Image Compatibility Skill v1.10.0-rc2
+# Tizen Image Compatibility Skill v1.10.0-rc3
 
 Release candidate for scoped intranet validation; published baseline remains 1.9.0 final.
+
+## 1.10.0-rc3 candidate
+
+B6c corrects strict VDFS_VOLUME_SUMMARY admission to accept an exact REGULAR_PATHS or NON_DIRECTORY_PATHS count, including symlinks to files and directories. NON_DIRECTORY_UNIQUE_INODES alone cannot admit suppressed extraction. The actual basis remains in the receipt; folder/root matching, complete observation, optional bytes, zero exit, no error lines and all existing identity, cleanup and resource gates are unchanged. This is a narrow count-contract correction; VDFS remains Preview pending native rc3 validation. No device or target execution is repeated for this package.
 
 ## 1.10.0-rc2 candidate
 

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.10.0-rc3
+
+Correct strict VDFS volume-summary file counts: accept exact regular paths or exact non-directory paths including file/directory symlinks, but never a unique-inode-only match. Keep folder/root, byte, complete-tree, clean-exit, error, identity, cleanup and resource gates unchanged. Record the matched basis. VDFS remains Preview pending native rc3 validation; kits and other formats are unchanged.
+
 ## 1.10.0-rc2
 
 Confine namespace CAP_DAC_OVERRIDE to opted-in VDFS suppressed extraction and its admission probe, requiring capability-only, NoNewPrivs, read-only and cleanup evidence. Correct private probe canary readback ordering. Count live unreadable-entry observations and retain final limits. VDFS remains Preview; no other-format, kit, UID-map or budget changes.
