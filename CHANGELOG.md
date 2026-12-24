@@ -2,6 +2,8 @@
 
 ## 1.11.0-dev (local development)
 
+C09-06: Add both available-set dependency graphs, edge changes, missing/ambiguous records and cycle-safe direct/transitive potential impacts in four separate CSVs. Preserve all provider candidates and existing linking Finding references. Search order, cache, namespace, secure execution and dynamic loading are explicitly unverified; graph reachability is not observed Runtime binding. Existing output and grading remain unchanged.
+
 C03-03: Separate original mode, owner, special-bit, virtual-target and original link-topology observations in filesystem-metadata-observations.csv and hardlink-groups.csv. Resolve symlinks inside the image inventory only; incomplete/excluded scopes and lost ownership/link metadata remain UNKNOWN. Existing Findings and permissions are unchanged; access-policy and runtime behavior remain unverified.
 
 Add C05-04 measured ELF/package/image deltas and ratios with union ranges, evidenced unique-file accounting and explicit unknown identity/coverage; preserve existing resource gates and CSVs.
