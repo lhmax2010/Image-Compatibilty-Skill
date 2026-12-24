@@ -1245,3 +1245,8 @@ The preceding rc1 task is closed as stopped with private evidence and no package
 ## B-group X02-05 general exception observations
 
 Use an optional bounded local exception file, separate from legacy waiver entries, with exact rule/object scopes, owner rationale and approval record, pinned input identities and explicit expiry/input-change invalidation. Reject blanket or unsupported selectors/conditions. APPROVED_EXCEPTION is an independent observation retaining the original Finding ID/status/reason; unsigned owner text grants neither execution authority nor reduced CI grading. Expired, mismatched, malformed and unavailable entries remain visible. No additional real input is required for implementation or tests.
+
+
+## B-group C07-07 separated symbol views
+
+Reuse verified A-group inventories and existing ABI/resolver outputs for five separate views. Internal rows require complete tables on both sides for observational differences; missing/stripped tables, unnamed rows and duplicate-name ambiguity never imply removals or identity equivalence. FUNC/OBJECT/TLS statistics preserve unknown counts rather than zero. No new ABI or loader verdict, original Finding mutation, SQLite dependency or source input is introduced. Matrix remains PARTIAL for stripped evidence, ambiguity and actual loader behavior.
