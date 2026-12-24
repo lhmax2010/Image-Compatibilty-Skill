@@ -29,3 +29,23 @@ class TriageTests(ReplayFixture):
         self.assertEqual(len(rows),1);self.assertEqual(rows[0]['baseline_importer_count'],'1');self.assertIn('/bin/consumer',rows[0]['example_importers'])
         summary=result['run_summary'];self.assertEqual(next(iter(summary)),'confirmed_risk_count');self.assertEqual(summary['confirmed_risk_count'],1)
         self.assertTrue((self.output/'summary.md').read_text().startswith('**Confirmed risks with observed baseline importers: 1**'))
+
+    def test_pre_split_csvs_reconcile_with_original_cells(self):
+        self.render()
+        def rows(name):
+            with (self.output/name).open() as f:return list(csv.DictReader(f))
+        all_rows=rows('findings.csv')
+        for status in ('INCOMPATIBLE','UNKNOWN'):
+            self.assertEqual(rows('findings-'+status.lower()+'.csv'),[r for r in all_rows if r['status']==status])
+    def test_high_risk_limit_default_override_and_bounds(self):
+        from compat.core import validate_config,InputError,load_config
+        a,b,rows=self.sample();rows=rows*4
+        for count in (5,1,200):
+            self.config['report']['high_risk_findings']=count
+            result={'findings':rows}
+            # Reuse distinct findings from the rendered fixture for the summary.
+            a,b,actual=self.render()
+            self.assertEqual(len(actual['run_summary']['high_risk_findings']),min(count,3))
+        for value in (0,201,True):
+            self.config['report']['high_risk_findings']=value
+            with self.assertRaises(InputError):validate_config(self.config)

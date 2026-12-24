@@ -265,15 +265,19 @@ def generate(output: Path, a: dict[str, Any], b: dict[str, Any], results: dict[s
     if report['csv']:
         if scope_objects and results.get('test_binaries')!='exclude':
             csv_rows(output/'test-scope-objects.csv',('component','path','findings','by_original_reason'),scope_objects)
-        with (output / 'findings.csv').open('w', newline='') as stream:
+        from contextlib import ExitStack
+        with ExitStack() as streams:
             columns = FINDING_DETAIL_COLUMNS + (('text_ref',) if compact else ())
             if any(f.get('scope')=='TEST' for f in results['findings']):
                 columns += FINDING_SCOPE_COLUMNS
-            writer = csv.DictWriter(stream, fieldnames=columns)
-            writer.writeheader()
-            for index, finding in enumerate(results['findings']):
-                writer.writerow(report_compact.compact_csv_cells(finding,serialized[index],columns) if compact
-                                else finding_cells(finding,columns))
+            writers={}
+            for key,name in (('all','findings.csv'),('INCOMPATIBLE','findings-incompatible.csv'),('UNKNOWN','findings-unknown.csv')):
+                stream=streams.enter_context((output/name).open('w',newline=''))
+                writers[key]=csv.DictWriter(stream,fieldnames=columns);writers[key].writeheader()
+            for index, item in enumerate(results['findings']):
+                cells=report_compact.compact_csv_cells(item,serialized[index],columns) if compact else finding_cells(item,columns)
+                writers['all'].writerow(cells)
+                if item['status'] in writers:writers[item['status']].writerow(cells)
         test_columns = ('id', 'logical_id', 'name', 'compiler', 'image', 'kind', 'status', 'compile_status',
                         'link_status', 'deployment_status', 'execution_status', 'behavior_status', 'reference_image',
                         'returncode', 'runtime_reason', 'evidence')

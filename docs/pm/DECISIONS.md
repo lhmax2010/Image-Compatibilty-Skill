@@ -1148,3 +1148,8 @@ Resume the preserved original development checkout. Reuse reviewed local HTTP im
 ## WP-18 B5 observed-importer risk projection
 
 Publish confirmed-risk.csv for INCOMPATIBLE findings carrying observed baseline-importer evidence, with symbol/provider/count and bounded importer examples. Put its count first in the compact summary and human report. This is an evidence-filtered projection, not new grading or proof of actual loader binding; IDs, statuses and reasons remain unchanged.
+
+
+## WP-18 B6 bounded report triage files
+
+Write incompatible and unknown CSV projections in the same pass and with exactly the main findings CSV cells/schema; do not depend on SQLite. Configure compact high-risk preview length at report.high_risk_findings, default 5 and maximum 200. No detector outcome, underlying Finding or analysis resource limit changes.

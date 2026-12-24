@@ -249,7 +249,7 @@ def make_summary(a, b, result, config, objective=None, reused=False):
             stats[side].update(detail[side])
         stats['symbol_differences'] = detail['symbol_differences']
     high = islice((f for f in result['findings'] if f['severity'] in ('CRITICAL','HIGH') and
-                   f['status'] in ('INCOMPATIBLE','UNKNOWN')), 12)
+                   f['status'] in ('INCOMPATIBLE','UNKNOWN')), config['report']['high_risk_findings'])
     paths = {name: name for option, name in (('json','results.json'),('markdown','summary.md'),('html','index.html'),
                                              ('csv','findings.csv'),('csv','packages.csv')) if config['report'][option]}
     if repo and config['report']['csv']:
@@ -275,7 +275,7 @@ def make_summary(a, b, result, config, objective=None, reused=False):
         paths[filename] = filename
     if detail_file := result.get('coverage_details_file'):
         paths[detail_file] = detail_file
-    if config['report']['csv']:paths['confirmed-risk.csv']='confirmed-risk.csv'
+    if config['report']['csv']:paths.update({n:n for n in ('confirmed-risk.csv','findings-incompatible.csv','findings-unknown.csv')})
     paths.update({'run-summary.json':'run-summary.json','evidence':'evidence/'})
     from .plan_selection import unknown_population
     from .report_triage import confirmed
