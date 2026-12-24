@@ -6,11 +6,14 @@ from .analysis_detail import publish,read_detail
 class Collector:
     def __init__(self,tools,image,scope):
         self.tools=tools;self.image=image;self.scope=scope;self.pending=[];self.pages=[];self.counts=Counter();self.reasons=set()
+        self.last=None
         self.limit=tools.config['analysis']['max_extract_files']
 
     def add(self,path,metadata):
+        self.last=None
         self.counts['seen']+=1
         if self.counts['seen']>self.limit:self.reasons.add('FILE_FACT_LIMIT');return
+        if len(self.pending)>=1000:self.flush()
         virtual,info=getattr(self.image,'_last_entry_stat',(None,None))
         if virtual!=path:info=None
         kind=metadata.get('type');group=None;source='UNAVAILABLE'
@@ -24,14 +27,18 @@ class Collector:
             link_count=info.st_nlink if info is not None else None,
             original_link_status='OBSERVED' if source=='TAR_HEADERS' or self.image.format=='directory' and not getattr(self.image,'extraction_manifest',None) else 'UNKNOWN',
             ownership_scope=self.scope.get('uid_gid_mode','UNKNOWN'))
-        self.pending.append(row)
-        if len(self.pending)>=1000:self.flush()
+        self.pending.append(row);self.last=row
+
+    def header(self,path,magic):
+        # Reuse the four bytes already read by the legacy collector; no extra I/O.
+        if self.last is not None and self.last['path']==path:
+            self.last['header_kind']='ELF' if magic==b'\x7fELF' else 'SCRIPT' if magic.startswith(b'#!') else 'OTHER'
 
     def flush(self):
         if not self.pending:return
         detail={'format':'FILE_FACTS','status':'COMPLETE','reason_codes':[],'records':self.pending,'counts':{'records':len(self.pending)}}
         self.pages.append(publish(self.tools,'structure',detail));self.counts['stored']+=len(detail.get('records',[]))
-        self.reasons.update(detail.get('reason_codes',[]));self.pending=[]
+        self.reasons.update(detail.get('reason_codes',[]));self.pending=[];self.last=None
 
     def finish(self,complete):
         self.flush()

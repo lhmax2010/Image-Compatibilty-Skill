@@ -194,6 +194,7 @@ def collect(image: Image, name: str, label: str, mode: str, tools: Tools,
         try:
             with path.open('rb') as stream:
                 magic = stream.read(4)
+            file_facts.header(virtual,magic)
             if magic == b'\x7fELF':
                 elf_jobs.append((path, virtual))
             else:
