@@ -5,16 +5,17 @@ from test_static_fixes import elf,symbol
 from compat.core import finding
 from compat.report import build_results,generate
 from compat.run_summary import make_summary
+from compat.observation import Importers
 
 class TriageTests(ReplayFixture):
     def sample(self):
         provider=elf('/lib/synthetic.so',exports=[symbol('sample')]);consumer=elf('/bin/consumer',imports=[symbol('sample')])
         a=self.manifest(provider,consumer);b=self.manifest(elf('/lib/synthetic.so'),consumer)
         first=finding('abi','/lib/synthetic.so','sample',symbol('sample'),None,'INCOMPATIBLE','HIGH',reason_code='EXPORT_REMOVED')
-        first['removal_context']={'observed_importers':{'baseline':1,'candidate':1}}
+        first['removal_context']=Importers(a['elf_objects'],b['elf_objects']).removal(symbol('sample'),provider['path'],provider['path'])
         other=finding('abi','/lib/synthetic.so','unused',symbol('unused'),None,'INCOMPATIBLE','HIGH',reason_code='EXPORT_REMOVED')
         unknown=finding('abi','/lib/synthetic.so','partial',None,None,'UNKNOWN','HIGH',reason_code='EXPORT_INVENTORY_INCOMPLETE')
-        unknown['removal_context']={'observed_importers':{'baseline':2}}
+        unknown['removal_context']=dict(first['removal_context'],observed_importers={'baseline':2,'candidate':0})
         return a,b,[first,other,unknown]
     def render(self):
         a,b,rows=self.sample();snapshot=copy.deepcopy(rows)
