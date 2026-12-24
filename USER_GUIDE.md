@@ -205,3 +205,17 @@ DT_NEEDED changes keep the existing Finding ID, UNKNOWN status and DT_NEEDED_CHA
 The opening report identifies observed sanitizer runtime dependencies and dynamic import/export prefixes per side. Absence is NOT_OBSERVED, not proof of an unsanitized build. sanitizer-symbols.csv groups the evidence separately. When instrumentation evidence is present, size differences are marked NOT_DIRECTLY_COMPARABLE: use a matching build configuration for an attributable size comparison. This presentation does not automatically change compatibility grading or resource gates.
 
 confirmed-risk.csv selects INCOMPATIBLE findings with existing observed baseline-importer evidence; this is not proof of runtime binding. findings-incompatible.csv and findings-unknown.csv preserve the main CSV cells. report.high_risk_findings controls the compact preview (default 5, maximum 200). status exposes phase job counts and budgets; run.log records stage switches. Attempted jobs and final receipt exit codes must be read separately from evidence completeness. An absent RPM database can be supplemented with a repository from the same build, whose available set does not establish installed packages.
+
+## TAR member selection and standard EXT preparation
+
+For a flashing TAR with several recognized payloads, select one exact relative member in the engine configuration:
+
+```json
+{"preparation":{"tar_member":"parts/system.img"}}
+```
+
+The member must have a recognized byte signature; a suffix does not establish its format. platform_partition retains its GPT partition role; tar_member selects the TAR layer. With no member configured, one unique EXT payload named rootfs.img is selected with selection DEFAULT_ROLE. A single remaining recognized payload is accepted as UNIQUE_PAYLOAD. Other multiple-payload cases stay FLASH_PAYLOAD_AMBIGUOUS and identify selectable members plus the config field. Ordinary Rootfs TAR inputs retain their processing.
+
+Standard EXT preparation uses trusted host bwrap, debugfs and e2fsck with a read-only image, no installation, no mounting and no image-program execution. It enumerates debugfs paths/types/file sizes independently before extraction and requires an exact extracted inventory match. Existing byte/file/time/output/storage, cleanup and source/tool hash guards remain required. Missing tools or unmatched inventories fail closed. Ownership is NOT_RESTORED; security attributes and unsupported metadata receive no fidelity credit. The standard EXT4 host fixture is tested; this does not assert validation of a particular vendor image. Resume identity pins the EXT and shared sandbox implementation.
+
+Progress identifies structural object pairs, content groups, verified archives or batch pairs according to the stage. A stage without a known total or existing aggregate budget shows null; per-tool/download limits still apply. Attempted jobs and verified evidence coverage are separate.

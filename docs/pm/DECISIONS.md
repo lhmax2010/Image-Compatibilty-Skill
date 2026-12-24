@@ -1195,3 +1195,8 @@ Preparation resume identity also pins the new EXT implementation and shared sand
 
 
 Progress includes repository metadata, verified package transfers and snapshot archive transfers before analysis begins. Transfer counters distinguish verified archives from ELF jobs; stages without an existing aggregate time budget show null rather than inventing one. Existing per-request/download deadlines and traffic/count ceilings remain unchanged. The real loopback RPM workflow checks both sides' acquisition-stage log entries.
+
+
+## WP-18 full source regression
+
+The final functional source passes both complete modes: 1005 run, normal 990 PASS / 15 named SKIP and restricted 978 PASS / 27 named SKIP, zero failures/errors. This is 30 added tests over the accepted 975-test rc2 baseline. Preserve initial synthetic-fixture and version-documentation failure logs as corrected development evidence. The source is bound read-only with before/after byte hashes; test temp space remains the original 4 GiB namespace limit. Production evidence CRC/SHA, syncfs/fsync and ledger publication remain unchanged. No package is built and neither kit is changed.
