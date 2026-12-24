@@ -1183,3 +1183,6 @@ The initial full source suite ran 1000 tests and found two version-documentation
 ## WP-18 C11 alternative-provider research only
 
 The saved 573 incompatible observations comprise 572 export removals and one size increase. Other candidate available objects export the same symbol/version for 113 removals. Of 91 removals with observed importers, 90 have alternatives in every observed consumer's name-based dependency graph; only one has all such graphs uniquely resolved and inventory-complete. All 8672 consumer associations are DSOs without a proven root context; Loader environment/cache completeness are false. Confirmed downgrades remain zero. Preserve provider contract Findings and resolver gates. Any future consumer-satisfaction refinement needs complete Loader, version, ABI and execution-context evidence and an explicit policy. See ALTERNATIVE_PROVIDER_RESEARCH.md; raw data and names remain local.
+
+
+The next documentation gate exposed additional root Quick Start/release-family headers still naming the prior family. Synchronize every file checked by that existing gate, retaining historical package identities and acceptance claims. No test is relaxed; all prior failure logs remain local and both full modes must pass before completion.

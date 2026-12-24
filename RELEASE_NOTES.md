@@ -98,7 +98,7 @@ use a fresh collection when current per-object DWARF observations are required.
 
 ## Historical releases and candidates
 
-Current release family: 1.10.0. See VERSION in the Skill for the exact release identifier.
+Current release family: 1.11.0. See VERSION in the Skill for the exact release identifier.
 
 **Internal Developer Release**
 
