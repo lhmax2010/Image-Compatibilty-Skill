@@ -2,6 +2,8 @@
 
 ## 1.11.0-dev (local development)
 
+Keep unpaired non-ELF archive members explicitly unknown instead of presenting archive namespaces as installed-file changes.
+
 Register all nineteen additive CSV families for existing fail-closed reuse integrity verification; retain legacy reports.
 
 C03-03 explicitly reports absent tree metadata instead of allowing an empty CSV to suggest coverage.

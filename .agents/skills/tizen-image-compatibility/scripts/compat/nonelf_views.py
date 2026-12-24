@@ -44,7 +44,9 @@ def rows(root,a,b):
         if all((r or {}).get('type')!='file' for r in (old,new)):continue
         before,after=(left['hashes'].get(path,(old or {}).get('sha256')),right['hashes'].get(path,(new or {}).get('sha256')))
         change='ADDED' if old is None and left['complete'] else 'REMOVED' if new is None and right['complete'] else 'UNKNOWN' if old is None or new is None or not before or not after else 'CONTENT_CHANGED' if before!=after else 'CONTENT_UNCHANGED'
-        classes={};domains=set();uncertain=False
+        archive_scope=bool(a.get('repository') or b.get('repository'))
+        if archive_scope and (old is None or new is None):change='UNPAIRED_ARCHIVE_MEMBER'
+        classes={};domains=set();uncertain=change=='UNPAIRED_ARCHIVE_MEMBER'
         for name,side,row in (('baseline',left,old),('candidate',right,new)):
             if not row:continue
             kind,impact,basis=classification(path,row,side['headers'].get(path));domains.update(impact)
@@ -53,6 +55,7 @@ def rows(root,a,b):
                     for side,values in (('baseline',left),('candidate',right))}
         yield {'component':path,'status':'UNKNOWN' if uncertain or change=='UNKNOWN' else 'OBSERVATION',
             'reason_code':'NON_ELF_FILE_OBSERVATION','change':change,'classification':classes,
+            'scope':'RPM_AVAILABLE_ARCHIVES' if archive_scope else 'IMAGE_INVENTORY',
             'potential_change_domains':sorted(domains) if change!='CONTENT_UNCHANGED' or (old or {}).get('mode')!=(new or {}).get('mode') else [],
             'observed_directive_keys':directives,'mode_change_observed':bool(old and new and old.get('mode')!=new.get('mode')),
             'policy':'Path classes and directive keys are candidates; no boot, privilege, plugin or Runtime outcome is inferred.'}

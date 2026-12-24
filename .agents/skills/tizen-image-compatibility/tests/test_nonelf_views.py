@@ -36,3 +36,11 @@ class NonelfTests(Environment):
         for i in range(1000):c.add('/synthetic'+str(i),{'type':'directory'})
         result=c.finish(True);first=read_detail(self.output,result['detail_files'][0])['records'][0]
         self.assertEqual(first['header_kind'],'SCRIPT');self.assertEqual(result['counts']['stored'],1001)
+
+    def test_unpaired_archive_members_do_not_claim_installed_file_addition_or_removal(self):
+        def m(identity):
+            return self.blank()|{'collection_complete':True,'repository':{'archives':[{'id':identity,'package':{'name':'fixture','arch':'noarch'},
+                'payload_files':[{'path':'/etc/fixture.conf','type':'file','sha256':'a'*64,'mode':'0644'}]}]}}
+        values=list(rows(self.output,m('fixture-left'),m('fixture-right')))
+        self.assertEqual(len(values),2)
+        self.assertTrue(all(v['change']=='UNPAIRED_ARCHIVE_MEMBER' and v['status']=='UNKNOWN' for v in values))
