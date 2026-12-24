@@ -1128,3 +1128,8 @@ Use preparation.tar_member as an exact canonical relative member name, independe
 ## WP-18 A2: trusted EXT content extraction
 
 Reuse the release preparation read-only bwrap projection with admitted host debugfs/e2fsck. A single unchanged extraction deadline covers version, read-only filesystem check, strict recursive ls -p inventory and rdump. Bound captures, live bytes/entries, disk reserve, VERIFIED process cleanup and final source/tool identities remain mandatory. Independently match all extracted paths/types and regular-file sizes against the listing, not an assumed inode total. Ownership and security metadata are NOT_RESTORED. Real synthetic EXT4 extraction and a listing mismatch/size-limit rejection pass without root or image execution.
+
+
+## WP-18 A3: actionable EROFS unsupported-feature diagnostic
+
+Keep EROFS_FEATURE_UNSUPPORTED and feature validation unchanged. Explain the explicitly trusted matching-bootstrap fsck.erofs alternative through the native validator preparation config, and document the complete formats override and its replacement semantics. Extra-device restrictions remain unchanged.

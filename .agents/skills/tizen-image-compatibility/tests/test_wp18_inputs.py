@@ -81,3 +81,11 @@ class RealExtTests(Environment):
         self.config['analysis']['max_extract_bytes']=4
         with self.assertRaisesRegex(PreparationError,'EXTRACT_LIMIT_EXCEEDED'):
             extract(image,self.base/'limited',self.tools,{})
+
+class ErofsHintTests(unittest.TestCase):
+    def test_unknown_feature_retains_code_and_actionable_bootstrap_hint(self):
+        from compat.erofs import extract
+        info={'extra_devices':0,'unknown_compat_mask':0,'unknown_incompat_mask':1,'unknown_compression_mask':0}
+        with self.assertRaisesRegex(PreparationError,'--preparation-config') as caught:
+            extract(None,None,None,{},info)
+        self.assertEqual(caught.exception.code,'EROFS_FEATURE_UNSUPPORTED')

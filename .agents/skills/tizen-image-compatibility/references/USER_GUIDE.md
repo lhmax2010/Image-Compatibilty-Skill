@@ -340,3 +340,22 @@ These results permit static analysis of extracted **content only**. They do not 
 Only opted-in VDFS suppressed EXTRACTION retains CAP_DAC_OVERRIDE in the existing user namespace, following cap-drop ALL with cap-add CAP_DAC_OVERRIDE. There is no UID override or mapping change. Version probes, listings and non-suppressed calls still drop all capabilities. A bounded reviewed host probe must demonstrate CapEff 2, no other capability bits, NoNewPrivs 1, creation below its own 0644 directory, read-only-write denial with EROFS and VERIFIED process cleanup; otherwise EXTRACTOR_CAPABILITY_UNAVAILABLE refuses extraction. The receipt records retained_capabilities and the capability_admission observation. After cleanup, only that newly created probe directory is restored to 0700 for host canary readback.
 
 VDFS preserves_mode remains false. This capability permits content extraction in private directories; it does not establish original file modes, ownership, security labels or Runtime compatibility. Live host scans cannot traverse some extracted directories and record EXTRACTOR_ENTRY_UNREADABLE instead of measuring hidden content. Hidden descendants are outside live byte/entry totals; final private owner-access normalization and a full inventory enforce the original limits before acceptance. Disk reserve, clean exit, complete matched listing, immutable inputs, output limits and cleanup remain required. Vendor VDFS is Preview; remaining vendor file-open errors need native validation.
+
+## Unsupported EROFS feature recovery
+
+EROFS_FEATURE_UNSUPPORTED keeps the unknown-feature guard closed. A matching, reviewed host fsck.erofs from the same trusted bootstrap can be explicitly selected; this is not permission to ignore feature bits or execute image programs. For the native validator, save this complete preparation override as preparation.json and pass `vd_validate.py --preparation-config preparation.json` together with the already required input/bootstrap/work arguments:
+
+```json
+{
+  "formats": {
+    "erofs": {
+      "program": "/usr/sbin/fsck.erofs",
+      "args": ["--extract={output}", "{input}"],
+      "version_args": ["--version"],
+      "preserves_mode": true
+    }
+  }
+}
+```
+
+The formats map replaces defaults, so include every selected format; use /usr/bin/fsck.erofs instead only if that is its real path in the bootstrap. With prepare_image.py --config, put this formats object under preparation.trusted_extractor, add enabled=true and set root to the absolute authorized bootstrap directory. All existing listing, input identity, time, output, storage and cleanup gates remain required. Extra device requirements remain blocked; a different build's tool or Rootfs is not an equivalent input.

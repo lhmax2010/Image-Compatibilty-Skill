@@ -65,7 +65,7 @@ def blocker(info,tools):
 def extract(source,work,tools,record,info):
     blocked = blocker(info,tools)
     if blocked:
-        raise PreparationError(blocked,'Use a reviewed EROFS adapter or a verified same-build input. See the EROFS layer for feature and device details')
+        raise PreparationError(blocked, ('Use the matching trusted bootstrap fsck.erofs through vd_validate.py --preparation-config; see USER_GUIDE for the complete formats example. Unknown features remain blocked without an explicitly trusted extractor.' if blocked=='EROFS_FEATURE_UNSUPPORTED' else 'Use a reviewed EROFS adapter or a verified same-build input. See the EROFS layer for feature and device details'))
     binary = Path(tools.path('fsck.erofs')).resolve()
     if binary == source or binary.is_relative_to(work.parent):
         raise PreparationError('EROFS_EXTRACTOR_INVALID','Host tool must be outside the image and scratch output')
