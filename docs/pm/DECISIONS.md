@@ -1200,3 +1200,8 @@ Progress includes repository metadata, verified package transfers and snapshot a
 ## WP-18 full source regression
 
 The final functional source passes both complete modes: 1005 run, normal 990 PASS / 15 named SKIP and restricted 978 PASS / 27 named SKIP, zero failures/errors. This is 30 added tests over the accepted 975-test rc2 baseline. Preserve initial synthetic-fixture and version-documentation failure logs as corrected development evidence. The source is bound read-only with before/after byte hashes; test temp space remains the original 4 GiB namespace limit. Production evidence CRC/SHA, syncfs/fsync and ledger publication remain unchanged. No package is built and neither kit is changed.
+
+
+## WP-18 final local acceptance
+
+The signature-receipt correction adds one more permanent test after the earlier 1005-test checkpoint. Final source: 1006 run in each mode, 991 PASS / 15 named SKIP and 979 PASS / 27 named SKIP, zero failures/errors; 31 additions over rc2. Exact-scope rc2/development manifest replays each retain 114043 Findings and 573 INCOMPATIBLE (572 export removals, one data-size increase), with 91 observed-importer risks. Entire core sets, both manifest byte streams, main CSV and 19 quantitative summary sections are unchanged. Both reports pass all-column JSON/CSV and full-ledger verification (26392 gzip records plus five plain files each). Fresh/reuse differs only by 3041 omitted per-object DWARF UNKNOWNs and one aggregate unexecuted limitation; they are not resolved or compatible. No budget/kit/grading change, device contact, target execution, new package or push. See WP-18/FINAL_REPORT.md and EVIDENCE_SUMMARY.json; raw data stay local.

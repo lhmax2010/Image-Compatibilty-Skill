@@ -1,0 +1,174 @@
+{
+  "status": "PASS_LOCAL_SCOPE",
+  "version": "1.11.0-dev",
+  "baseline_commit": "18293858b0579a4c47601383c14bd2101b7303cd",
+  "tested_source_commit": "1d8e90a27b07f40c3534085e3f3bc643ee1f53ad",
+  "tests": {
+    "status": "PASS",
+    "source_commit": "1d8e90a27b07f40c3534085e3f3bc643ee1f53ad",
+    "modes": [
+      {
+        "mode": "normal",
+        "run": 1006,
+        "pass": 991,
+        "skip": 15,
+        "failures": 0,
+        "errors": 0,
+        "seconds": 93.834
+      },
+      {
+        "mode": "restricted",
+        "run": 1006,
+        "pass": 979,
+        "skip": 27,
+        "failures": 0,
+        "errors": 0,
+        "seconds": 86.739
+      }
+    ]
+  },
+  "new_tests": 31,
+  "replay": {
+    "status": "PASS",
+    "baseline": 114043,
+    "candidate": 114043,
+    "old_only": 0,
+    "new_only": 0,
+    "changed": 0,
+    "core_fields": [
+      "id",
+      "status",
+      "reason_code",
+      "component"
+    ],
+    "fresh_reference": 117083,
+    "fresh_to_reuse_missing_by_reason": {
+      "DWARF_ABI_UNAVAILABLE": 3041
+    },
+    "fresh_to_reuse_new_by_reason": {
+      "DIMENSION_NOT_EXECUTED": 1
+    },
+    "fresh_to_reuse_common_changed": 0,
+    "split_csv_counts": {
+      "INCOMPATIBLE": 573,
+      "UNKNOWN": 52386
+    },
+    "split_rows_byte_value_equivalent": true,
+    "confirmed_risks": 91,
+    "importer_examples_present": true,
+    "needed_changes": {
+      "objects_changed": 1366,
+      "added_entries": 1041,
+      "removed_entries": 672
+    },
+    "source_hashes_unchanged": true,
+    "incompatible": 573,
+    "target_executions": 0,
+    "quantitative_sections_unchanged": {
+      "finding_counts": true,
+      "incompatible_by_reason": true,
+      "incompatible_with_observed_importers": true,
+      "statistics": true,
+      "removed_exports": true,
+      "review": true,
+      "test_scope": true,
+      "compiler_runtime_summary": true,
+      "resource": true,
+      "build_profile": true,
+      "comparison_validity": true,
+      "guarded_findings": true,
+      "export_incomplete_by_reason": true,
+      "structure": true,
+      "symtab": true,
+      "relocations": true,
+      "kernel_modules": true,
+      "checks": true
+    },
+    "manifest_and_main_csv_byte_identity": {
+      "baseline-manifest.json.gz": true,
+      "candidate-manifest.json.gz": true,
+      "findings.csv": true
+    }
+  },
+  "independent_verification": {
+    "baseline": {
+      "status": "PASS",
+      "findings": 114043,
+      "json_csv_all_columns_equal": true,
+      "unique_ids": true,
+      "artifact_checks": {
+        "gzip": 26392,
+        "plain": 5
+      }
+    },
+    "development": {
+      "status": "PASS",
+      "findings": 114043,
+      "json_csv_all_columns_equal": true,
+      "unique_ids": true,
+      "artifact_checks": {
+        "gzip": 26392,
+        "plain": 5
+      }
+    }
+  },
+  "research": {
+    "status": "RESEARCH_ONLY",
+    "counts": {
+      "incompatible": 573,
+      "other_available_provider": 113,
+      "with_observed_importers": 91,
+      "observed_consumer_associations": 8672,
+      "consumer_associations_with_alternative": 8669,
+      "dso_consumer_associations_without_root_context": 8672,
+      "some_importer_name_closure_has_alternative": 90,
+      "every_importer_name_closure_has_alternative": 90,
+      "every_importer_unique_complete_name_graph_has_alternative": 1,
+      "no_observed_importers": 481,
+      "not_an_export_removal": 1
+    },
+    "incompatible_by_reason": {
+      "EXPORT_REMOVED": 572,
+      "DATA_SIZE_INCREASED": 1
+    },
+    "with_importers_by_reason": {
+      "EXPORT_REMOVED": 91
+    },
+    "name_graph_gaps_over_observed_associations": {
+      "AMBIGUOUS_PROVIDER": 292,
+      "PROVIDER_NOT_OBSERVED": 833
+    },
+    "distinct_observed_consumers": 179,
+    "candidate_loader_environment_complete": false,
+    "candidate_loader_cache_complete": false,
+    "confirmed_downgrades": 0,
+    "grading_changed": false,
+    "target_executions": 0,
+    "method": "Strict symbol/version export inventory plus ABI-matched unique-SONAME/basename transitive DT_NEEDED graph; graph is a possibility bound, not validated loader resolution.",
+    "limitations": [
+      "Search paths/cache/root scope/namespace/secure execution/runtime interposition remain required; DSO name graphs do not establish a root consumer.",
+      "A same-name export outside the graph cannot justify a downgrade.",
+      "All consumers, version contracts and complete inventories must be proven before any future grading change."
+    ]
+  },
+  "kit_sha256": {
+    "wp16_validate.sh": "6e680e422aab1b9c18044810378571a5ff7286b078d01cdeb5eefb6a2d46f4dd",
+    "wp15_vd_validate.sh": "289133a2aba87f0fba8766f7d3b612f03b50c76cc3d49ce8b61db9ff3095322c"
+  },
+  "kits_changed": false,
+  "pushed": false,
+  "new_package_built": false,
+  "device_contacts": 0,
+  "target_executions": 0,
+  "privacy": {
+    "private_information_hits": 0,
+    "public_vocabulary_lexical_matches_reviewed": 3
+  },
+  "remaining_gaps": [
+    "Vendor EXT images and intranet HTTP repositories were not accessed.",
+    "Real signed repository/key-chain integration was not executed; signature protocol positive/negative controls were synthetic.",
+    "The actual SR pair has no observed sanitizer evidence; positive detection is tested with synthetic ELF contracts.",
+    "Manifest reuse does not rerun DWARF analysis.",
+    "Name-based alternative-provider graphs do not prove Loader or Runtime compatibility."
+  ]
+}
