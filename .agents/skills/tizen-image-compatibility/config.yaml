@@ -119,3 +119,7 @@ severity_overrides: {} # Example: {performance: MEDIUM}
 # Optional scoped owner annotations; compatibility and CI grading remain unchanged.
 waivers:
   entries: []
+
+# Optional independent exception observations; original Findings and gates remain unchanged.
+observation_review:
+  waiver_file: ""

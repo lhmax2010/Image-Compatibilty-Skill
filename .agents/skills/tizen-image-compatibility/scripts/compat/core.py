@@ -57,6 +57,7 @@ DEFAULTS: dict[str, Any] = {
                     'partition_layout_sha256':'',
                     'trusted_extractor':{'enabled':False,'root':'','formats':{}}},
     'waivers': {'entries': []},
+    'observation_review': {'waiver_file': ''},
     'policy': {'weak_cxx_export_removal': 'review', 'unique_cxx_export_removal': 'review',
                'executable_export_removal': 'review'},
     'scope': {'test_paths':list(TEST_PATH_PATTERNS), 'test_binaries':'report'},
@@ -159,6 +160,9 @@ def load_config(path: Path | None) -> dict[str, Any]:
                     raise InputError(f'Unknown {section} keys: {sorted(unknown)}')
             conf[section].update(values)
     validate_config(conf)
+    waiver_file=conf['observation_review']['waiver_file']
+    if waiver_file and path and not Path(waiver_file).is_absolute():
+        conf['observation_review']['waiver_file']=os.path.abspath(path.parent/waiver_file)
     return conf
 
 

@@ -45,7 +45,7 @@ Recommend `llvm-cxxfilt` for current constrained-template encodings. Discovery p
 
 ## Start here
 
-1. For intranet candidate validation, get the [v1.11.0-rc1 archive and checksum](docs/pm/hq-package/v1.11.0-rc1/). The accepted v1.9.0 archive remains available unchanged. Verify the archive against its accompanying `SHA256SUMS`, then extract the complete `tizen-image-compatibility` directory. The formal package is published only after its recorded local acceptance gates pass.
+1. The current local development is unpublished and its preceding rc1 packaging stopped. For the preserved candidate, get the [v1.10.0-rc3 archive and checksum](docs/pm/hq-package/v1.10.0-rc3/). The accepted v1.9.0 archive remains available unchanged. Verify the archive against its accompanying `SHA256SUMS`, then extract the complete `tizen-image-compatibility` directory. The formal package is published only after its recorded local acceptance gates pass.
 2. Use the [Quick Start](QUICK_START.md) for your first static comparison. Python 3.10+ on Linux is required. Use Linux, WSL or a remote Linux shell with Cline.
 3. Use the [User Guide](USER_GUIDE.md) for project/user Cline installation, report navigation, SDKs and authorized Runtime. See the [release notes](RELEASE_NOTES.md) and [verification record](RELEASE_ACCEPTANCE.md).
 

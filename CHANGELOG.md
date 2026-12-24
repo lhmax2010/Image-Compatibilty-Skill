@@ -2,6 +2,8 @@
 
 ## 1.11.0-dev (local development)
 
+Add X02-05 independent exception files with exact selectors, input identities, approval records and expiry. APPROVED_EXCEPTION observations never suppress original Findings; invalid/unmatched records remain visible.
+
 Add X01-06 specialist-referral observations and a separate CSV; never grant specialty PASS or change original Finding grading.
 
 C04 identity reporting: bounded header/Build ID/PT_INTERP and ARM/AArch64 attribute observations, explicit unknown/failure records, and field-level architecture CSVs. Supplemental content-addressed evidence preserves legacy structural payloads and Finding grading. Matrix C04-02/03/04 is PARTIAL; no native/runtime certification.

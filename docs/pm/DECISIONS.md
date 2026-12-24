@@ -1240,3 +1240,8 @@ PM accepts the A-group local implementation: all 15 independently rerun tests pa
 ## B-group X01-06 specialist referrals
 
 The preceding rc1 task is closed as stopped with private evidence and no package or push. Start local development at its preserved documentation commit and retain the native VDFS acceptance boundaries. Specialist performance/security/endurance/product testing is EXTERNAL_REFERRAL, never auto-PASS; separate observation files and summary counts preserve existing Findings and CI rules. The matrix remains PARTIAL because independent specialist acceptance is external. No new input, higher limit, kit change, target/device action or publication.
+
+
+## B-group X02-05 general exception observations
+
+Use an optional bounded local exception file, separate from legacy waiver entries, with exact rule/object scopes, owner rationale and approval record, pinned input identities and explicit expiry/input-change invalidation. Reject blanket or unsupported selectors/conditions. APPROVED_EXCEPTION is an independent observation retaining the original Finding ID/status/reason; unsigned owner text grants neither execution authority nor reduced CI grading. Expired, mismatched, malformed and unavailable entries remain visible. No additional real input is required for implementation or tests.
