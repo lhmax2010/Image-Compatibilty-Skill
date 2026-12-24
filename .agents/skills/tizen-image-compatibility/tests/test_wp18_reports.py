@@ -39,13 +39,13 @@ class TriageTests(ReplayFixture):
             self.assertEqual(rows('findings-'+status.lower()+'.csv'),[r for r in all_rows if r['status']==status])
     def test_high_risk_limit_default_override_and_bounds(self):
         from compat.core import validate_config,InputError,load_config
-        a,b,rows=self.sample();rows=rows*4
+        a,b,rows=self.sample()
+        for index in range(8):rows.append(finding('abi','/lib/synthetic.so','extra_'+str(index),None,None,'UNKNOWN','HIGH',reason_code='SYNTHETIC_COVERAGE_GAP'))
         for count in (5,1,200):
             self.config['report']['high_risk_findings']=count
-            result={'findings':rows}
-            # Reuse distinct findings from the rendered fixture for the summary.
-            a,b,actual=self.render()
-            self.assertEqual(len(actual['run_summary']['high_risk_findings']),min(count,3))
+            result=build_results(a,b,copy.deepcopy(rows),[],[],self.config);result['scope']='RUNTIME_ROOTFS'
+            summary=make_summary(a,b,result,self.config)
+            self.assertEqual(len(summary['high_risk_findings']),min(count,len(rows)))
         for value in (0,201,True):
             self.config['report']['high_risk_findings']=value
             with self.assertRaises(InputError):validate_config(self.config)
