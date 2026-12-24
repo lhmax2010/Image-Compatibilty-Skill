@@ -1,10 +1,10 @@
 # Tizen Image Compatibility Skill
 
-Release candidate **v1.11.0-rc1** for scoped intranet validation.
+Local development **v1.11.0-dev** (unpublished). The preceding rc1 packaging attempt stopped before builds at its privacy gate; its local documentation commit is preserved.
 
 Internal Developer Release for Linux. Compare the public interfaces required by applications built for a baseline Tizen image against a candidate image. The default Python CLI runs offline and records findings, coverage and reviewable evidence. The same directory works as an Agent Skill in Cline.
 
-Candidate **v1.11.0-rc1**: [archive and acceptance](docs/pm/hq-package/v1.11.0-rc1/). A-group local acceptance is approved; its six matrix rows remain PARTIAL. PM-confirmed native rc3 VDFS suppress extraction passed on both sides as EXTRACTED_WITH_METADATA_LOSS with exact NON_DIRECTORY_PATHS listing matches; this content-only route is Available. Assembled-image archives, HTTP repositories and sanitizer identification await rc1 native validation. SR original TAR/EXT4 validation is NOT_EXECUTED because the matching original packages are unavailable; no download is authorized. Security metadata remains NOT_RESTORED.
+Unsealed candidate **v1.11.0-rc1**: packaging stopped; no archive or package acceptance exists. A-group local acceptance is approved; its six matrix rows remain PARTIAL. PM-confirmed native rc3 VDFS suppress extraction passed on both sides as EXTRACTED_WITH_METADATA_LOSS with exact NON_DIRECTORY_PATHS listing matches; this content-only route is Available. Assembled-image archives, HTTP repositories and sanitizer identification await rc1 native validation. SR original TAR/EXT4 validation is NOT_EXECUTED because the matching original packages are unavailable; no download is authorized. Security metadata remains NOT_RESTORED.
 
 Release 1.9.0 is a limited static Skill delivery based on the accepted rc7 code. It is not product compatibility certification. The [formal package and acceptance](docs/pm/hq-package/v1.9.0/) (archive SHA-256 `c83ec5e472c37a33da815c01a7ca1e8c4f77da291bdd074c23bae9b6b42d582c`) retain UNKNOWN Runtime and Preview VDFS boundaries; earlier archives remain unchanged.
 

@@ -1,4 +1,4 @@
-# Tizen Image Compatibility Skill v1.11.0-rc1
+# Tizen Image Compatibility Skill v1.11.0-dev
 
 Current release family: 1.11.0. See VERSION in the Skill for the exact release identifier.
 
@@ -6,7 +6,7 @@ C04 identity reporting: bounded header/Build ID/PT_INTERP and ARM/AArch64 attrib
 
 C07 reporting adds separate dynamic/internal symbol rows, definition/binding/type axes and candidate-only alias/ICF/LTO observations with non-additive range-union bytes. Supplemental data do not alter ABI matching, Finding grading or old symbol payloads. Matrix C07-01/03/05 is PARTIAL; incomplete evidence is explicit.
 
-Release candidate based on accepted rc3, with the locally accepted A-group observations and unchanged compatibility grading. PM-confirmed VDFS suppress extraction is Available for content only: both native rc3 sides are EXTRACTED_WITH_METADATA_LOSS and match NON_DIRECTORY_PATHS. Assembled-image archives, allowlisted HTTP repositories and sanitizer identification await rc1 native validation. SR original TAR/EXT4 is NOT_EXECUTED because the matching originals are unavailable; no download is authorized. The VD operator layout is {"do_not_use.img": "/opt", "prd_t.img": "/prd"}, recorded as OPERATOR_DECLARED rather than image-proven. Original security metadata and Runtime compatibility remain unverified. Existing candidate notes and packages below are historical and unchanged.
+Local B-group development follows the stopped, unsealed rc1 documentation checkpoint. Prior candidate scope was based on accepted rc3, with the locally accepted A-group observations and unchanged compatibility grading. PM-confirmed VDFS suppress extraction is Available for content only: both native rc3 sides are EXTRACTED_WITH_METADATA_LOSS and match NON_DIRECTORY_PATHS. Assembled-image archives, allowlisted HTTP repositories and sanitizer identification await rc1 native validation. SR original TAR/EXT4 is NOT_EXECUTED because the matching originals are unavailable; no download is authorized. The VD operator layout is {"do_not_use.img": "/opt", "prd_t.img": "/prd"}, recorded as OPERATOR_DECLARED rather than image-proven. Original security metadata and Runtime compatibility remain unverified. Existing candidate notes and packages below are historical and unchanged.
 
 Release candidate for scoped intranet validation; published baseline remains 1.9.0 final.
 

@@ -324,6 +324,8 @@ def generate(output: Path, a: dict[str, Any], b: dict[str, Any], results: dict[s
             if identity['kind']=='collection_manifest':
                 identity['sha256'] = hash_file(output/results['manifest_files'][side])
         results['provenance']['ended_at'] = now()
+    from . import observation_reports
+    results['observation_reports']=observation_reports.write(output,a,b,results,config,artifacts)
     if results.get('scope'):
         from .run_summary import make_summary
         results['run_summary'] = make_summary(a, b, results, config, objective, reused)
@@ -400,6 +402,7 @@ def generate(output: Path, a: dict[str, Any], b: dict[str, Any], results: dict[s
             lines[2:2] = [line for label, answer in answers for line in (f"**{label}:** {answer}", '')]
             lines += [f'- **{label}** {markdown_text(handoff[key])}' for label, key in headline] + ['']
             lines += ['See `run-summary.json` for the compact machine-readable handoff.', '']
+        lines += observation_reports.markdown(results['observation_reports'])
         lines += root_cause.markdown(results['root_cause_groups'])
         lines += [waivers.note(results['waivers']),'']
         linking = results.get('linking_summary', {})

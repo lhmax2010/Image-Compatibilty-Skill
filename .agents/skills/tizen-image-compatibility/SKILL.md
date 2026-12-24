@@ -3,9 +3,9 @@ name: tizen-image-compatibility
 description: Compare two local Tizen root filesystems, flashing images, RPM repositories or existing manifests for ELF exports, ABI changes and package risks. Summarize evidence and verification gaps without running image binaries.
 ---
 
-# Tizen Image Compatibility v1.11.0-rc1
+# Tizen Image Compatibility v1.11.0-dev
 
-Release candidate for scoped native validation; not product compatibility certification. B1 and the six PARTIAL A-group local implementations are accepted. PM-confirmed rc3 VDFS `xattr_restore: suppress` extraction on both sides is Available for content only: EXTRACTED_WITH_METADATA_LOSS, exact NON_DIRECTORY_PATHS listing matches, security metadata NOT_RESTORED. Assembled-image archives, HTTP repositories and sanitizer identification await rc1 native validation. SR original TAR/EXT4 is NOT_EXECUTED because matching originals are unavailable; no download is authorized for this validation. Use the operator-declared VD layout in the user guide. Historical rc3 packages remain unchanged; no Runtime compatibility is established.
+Local development; no release package or publication. Not product compatibility certification. B1 and the six PARTIAL A-group local implementations are accepted. PM-confirmed rc3 VDFS `xattr_restore: suppress` extraction on both sides is Available for content only: EXTRACTED_WITH_METADATA_LOSS, exact NON_DIRECTORY_PATHS listing matches, security metadata NOT_RESTORED. Assembled-image archives, HTTP repositories and sanitizer identification await rc1 native validation. SR original TAR/EXT4 is NOT_EXECUTED because matching originals are unavailable; no download is authorized for this validation. Use the operator-declared VD layout in the user guide. Historical rc3 packages remain unchanged; no Runtime compatibility is established.
 
 Resolve scripts relative to this file. The baseline is the existing build and the candidate is the proposed build. Ask only for missing input locations or the direction if unclear.
 

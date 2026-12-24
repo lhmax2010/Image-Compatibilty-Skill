@@ -400,6 +400,7 @@ def make_summary(a, b, result, config, objective=None, reused=False):
                                                     for f in prebuilt_export_findings(result)))
     summary['review_by_kind']=result.get('review',{}).get('by_kind',{})
     summary['waivers']=result.get('waivers',{'status':'NOT_REQUESTED','waived':0})
+    summary['observation_reports']=result.get('observation_reports',{})
     requested=dict(summary['checks'])
     if objective!='STATIC_REPORT' and completion!='COMPLETE':
         name='export_inventory' if objective=='EXPORT_SYMBOLS' else 'installed_package_inventory'

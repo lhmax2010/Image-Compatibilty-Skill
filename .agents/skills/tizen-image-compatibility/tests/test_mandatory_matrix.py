@@ -44,8 +44,12 @@ class MatrixTests(unittest.TestCase):
                'C14-01','C14-06','C15-05','X01-01','X01-02','X01-03','X01-06','X02-03','X02-05')
         implemented={'X01-01','X01-02','X01-03','C02-01','C02-04','C09-04','C12-04','C12-05','C12-06','C09-05','X02-03','C08-07'}
         group_a={'C04-02','C04-03','C04-04','C07-01','C07-03','C07-05'}
+        group_b={'X01-06':'tests/test_external_referral.py'}
         for ident in tier2:
-            if ident in group_a:
+            if ident in group_b:
+                self.assertIn('| PARTIAL |',rows[ident],ident)
+                self.assertIn(group_b[ident],rows[ident],ident)
+            elif ident in group_a:
                 self.assertIn('| PARTIAL |',rows[ident],ident)
                 self.assertIn('tests/test_wp18_c04.py' if ident.startswith('C04-') else 'tests/test_wp18_c07.py',rows[ident],ident)
             elif ident in implemented:
