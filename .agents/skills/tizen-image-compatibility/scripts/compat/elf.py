@@ -662,6 +662,9 @@ def collect_elf(path: Path, virtual: str, tools: Tools, mode: str, *, bounded=Fa
                 detail.update(status='PARTIAL',reason_codes=sorted(set(detail['reason_codes'])|{'STRUCTURE_PARSE_MISMATCH'}))
                 obj['structure']=structure|{'status':detail['status'],'reason_codes':detail['reason_codes'],
                     'detail_file':publish(tools,'structure',detail)}
+    from .symtab import collect_symbol_inventory
+    obj['symbol_inventory']=collect_symbol_inventory(obj,result['stdout'] if tool else '',tools,
+        capture_complete=bool(tool and (obj.get('complete') or obj.get('export_inventory_complete'))))
     if getattr(tools,'defer_codegen',False) and mode!='quick' and tools.config['codegen']['enabled']:
         obj['functions']={'status':'NOT_EXECUTED','reason_codes':['CODEGEN_PHASE_PENDING'],'counts':{}}
     elif mode!='quick':

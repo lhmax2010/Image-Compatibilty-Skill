@@ -91,7 +91,7 @@ def package_summary(a,b):
                    {key.removeprefix('class_'):n for key,n in sorted(row.items()) if key.startswith('class_')})
 
 
-def write_csvs(output,a,b,artifacts=None,*,findings=(),repository=None):
+def write_csvs(output,a,b,artifacts=None,*,findings=(),repository=None,config=None):
     counts={}
     for kind,tables in TABLES.items():
         targets=(obj for m in (a,b) for _,obj in objects(m))
@@ -112,6 +112,7 @@ def write_csvs(output,a,b,artifacts=None,*,findings=(),repository=None):
                                detail['status'],index,row)
         counts['structure-static-members.csv.gz']=gzip_csv(output,'structure-static-members.csv.gz',COLUMNS,members,artifacts)
     counts.update(identity_csvs(output,a,b,artifacts,repository))
+    counts.update(symbol_inventory_csvs(output,a,b,artifacts,config))
     if not counts:return counts
     if any(obj.get('functions',{}).get('detail_file') for m in (a,b) for _,obj in objects(m)):
         from .codegen import function_pairs
@@ -292,4 +293,25 @@ def identity_csvs(output,a,b,artifacts,repository=None):
             for row in differences(x,y):yield (component,row['field'],row['observation'],row['baseline'],row['candidate'])
     name='structure-architecture-diff.csv.gz'
     result[name]=gzip_csv(output,name,('component','field','observation','baseline','candidate'),changes,artifacts)
+    return result
+
+
+def symbol_inventory_csvs(output,a,b,artifacts,config=None):
+    from .symtab import for_object
+    if not any(m.get('elf_objects') for m in (a,b)):return {}
+    def rows(table_kind):
+        for side,m in (('baseline',a),('candidate',b)):
+            for scope,obj in objects(m):
+                limit=min(4*1024**2,(config or {}).get('analysis',{}).get('max_readelf_bytes',4*1024**2))
+                detail=for_object(output,obj,limit=limit);summary=obj.get('symbol_inventory',{})
+                for name,table in detail['tables'].items():
+                    records=table['symbols'] if table_kind=='rows' else table['candidates'] if table_kind=='candidates' else [
+                        {'counts':table['counts'],'reason_codes':table['reason_codes'],'counts_scope':table['counts_scope'],
+                         'classification_axes':table['classification_axes'],'byte_scope':table['byte_scope'],
+                         'byte_summary':detail['byte_summary']}]
+                    for index,row in enumerate(records):
+                        yield (side,scope,obj['path'],[],obj.get('sha256'),summary.get('detail_file'),table['status'],index,{'table':name,**row})
+    result={}
+    for name,kind in (('structure-symbol-inventory.csv.gz','rows'),('structure-symbol-counts.csv.gz','counts'),('structure-symbol-candidates.csv.gz','candidates')):
+        result[name]=gzip_csv(output,name,COLUMNS,lambda kind=kind:rows(kind),artifacts)
     return result

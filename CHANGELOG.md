@@ -4,6 +4,8 @@
 
 C04 identity reporting: bounded header/Build ID/PT_INTERP and ARM/AArch64 attribute observations, explicit unknown/failure records, and field-level architecture CSVs. Supplemental content-addressed evidence preserves legacy structural payloads and Finding grading. Matrix C04-02/03/04 is PARTIAL; no native/runtime certification.
 
+C07 reporting adds separate dynamic/internal symbol rows, definition/binding/type axes and candidate-only alias/ICF/LTO observations with non-additive range-union bytes. Supplemental data do not alter ABI matching, Finding grading or old symbol payloads. Matrix C07-01/03/05 is PARTIAL; incomplete evidence is explicit.
+
 Explicit TAR payload selection, independently verified EXT extraction, trusted EROFS recovery guidance and opt-in HTTP repository transport. Add evidence-filtered risk/status CSVs, bounded previews, observable progress, directed dependency counters, package inventory guidance and independent sanitizer observations. Existing compatibility grading and analysis limits are retained. No package or publication is produced.
 
 ## 1.10.0-rc3

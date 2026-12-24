@@ -229,7 +229,7 @@ def generate(output: Path, a: dict[str, Any], b: dict[str, Any], results: dict[s
                 artifacts[name] = record_report_artifact(output/name)
     if report['csv']:
         from .structured_report import write_csvs
-        results['structure_files']=write_csvs(output,a,b,artifacts,findings=chain(results['findings'],observation_rows),repository=results.get('repository'))
+        results['structure_files']=write_csvs(output,a,b,artifacts,findings=chain(results['findings'],observation_rows),repository=results.get('repository'),config=config)
         if results.get('verification_plans'):
             from .verification_plan import write_csv
             results['structure_files']['verification-plans.csv.gz']=write_csv(output,results['verification_plans'],artifacts)

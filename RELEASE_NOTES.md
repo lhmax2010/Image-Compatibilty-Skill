@@ -4,6 +4,8 @@ Current release family: 1.11.0. See VERSION in the Skill for the exact release i
 
 C04 identity reporting: bounded header/Build ID/PT_INTERP and ARM/AArch64 attribute observations, explicit unknown/failure records, and field-level architecture CSVs. Supplemental content-addressed evidence preserves legacy structural payloads and Finding grading. Matrix C04-02/03/04 is PARTIAL; no native/runtime certification.
 
+C07 reporting adds separate dynamic/internal symbol rows, definition/binding/type axes and candidate-only alias/ICF/LTO observations with non-additive range-union bytes. Supplemental data do not alter ABI matching, Finding grading or old symbol payloads. Matrix C07-01/03/05 is PARTIAL; incomplete evidence is explicit.
+
 Unpublished WP-18 development rebased onto the accepted rc3 baseline. Existing candidate notes and packages below remain unchanged.
 
 Release candidate for scoped intranet validation; published baseline remains 1.9.0 final.

@@ -141,7 +141,7 @@ def collect_structure(path,tools,readelf_text=''):
 def restore_details(manifest,source,tools):
     """Restore only fixed-family content hashes, never paths from image data."""
     for obj in manifest.get('elf_objects',[]):
-        for key in ('structure','relocations','symtab','functions','build_evidence'):
+        for key in ('structure','relocations','symtab','functions','build_evidence','symbol_inventory'):
             record=obj.get(key,{})
             if not isinstance(record,dict):raise ValueError('Invalid analysis summary')
             if key=='structure' and record.get('inventory_file'):
@@ -193,7 +193,7 @@ def read_detail(root,ref,*,limit=128*1024**2):
 
 
 def detail_references(obj):
-    for kind in ('structure','symtab','relocations','functions','build_evidence'):
+    for kind in ('structure','symtab','relocations','functions','build_evidence','symbol_inventory'):
         record=obj.get(kind,{})
         if not isinstance(record,dict):raise ValueError('Invalid analysis summary')
         ref=record.get('detail_file')
