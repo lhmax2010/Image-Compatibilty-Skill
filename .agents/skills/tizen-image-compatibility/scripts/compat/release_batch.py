@@ -117,6 +117,9 @@ def batch(plan,output,engine_config=None):
         raise InputError('Use a dedicated batch directory')
     with marker.open('a+') as lock:
         fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+        from .progress import Progress
+        observer=Progress(output,(output/'.workflow-lock').read_text() if (output/'.workflow-lock').is_file() else None)
+        observer.stage('BATCH_PAIRS',len(plan['pairs']),unit='pairs')
         rows = []
         engine_error = None
         try:engine=engine_identity()
@@ -135,6 +138,7 @@ def batch(plan,output,engine_config=None):
                                stages={},failure_stage='pair',reason=str(exc))
                     record_failure(output,row,exc)
                     rows.append(row)
+                observer.advance('BATCH_PAIRS')
         finally:
             # An interrupted batch must not appear complete merely because prior pairs succeeded.
             completed={r['profile'] for r in rows}

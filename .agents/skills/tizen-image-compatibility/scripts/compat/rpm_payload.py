@@ -251,6 +251,9 @@ def collect_repository(image, manifest, tools, workspace, mode, collectors):
     except (OSError,ValueError) as exc:
         paths = []
         errors.append({'archive':'*','stage':'inventory','reason':str(exc),'evidence':[]})
+    from .progress import stage,advance
+    progress_name='COLLECT_RPM_'+('BASELINE' if manifest['image'].get('name')==tools.config['comparison']['baseline_name'] else 'CANDIDATE')
+    stage(tools,progress_name,len(paths),tools.config['analysis']['phase1_budget_seconds'],'archives')
     rpm_tool = tools.path('rpm')
     for path in paths:
         relative = path.name if image.root.is_file() else path.relative_to(image.root).as_posix()
@@ -310,6 +313,7 @@ def collect_repository(image, manifest, tools, workspace, mode, collectors):
             if row.get('reason_code'):
                 error.update(reason_code=row['reason_code'], tool=row['tool'])
             errors.append(error)
+        advance(tools,progress_name)
     meta_ok = sum(r['metadata_status']=='COMPLETE' for r in rows)
     extracted = sum(r['extraction_status']=='COMPLETE' for r in rows)
     objects = manifest['elf_objects']

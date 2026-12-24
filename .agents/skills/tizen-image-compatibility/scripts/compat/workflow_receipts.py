@@ -33,7 +33,7 @@ def managed(output,command,work):
     entries=list(output.iterdir()) if output.exists() else []
     resumed=command=='batch' and any((output/p).is_file() and not (output/p).is_symlink()
                                   for p in ('.compat-batch','.snapshot-batch'))
-    if command=='batch' and not resumed and entries and {p.name for p in entries}<={'run.log','.workflow-lock','run-summary.json',FILE}:
+    if command=='batch' and not resumed and entries and {p.name for p in entries}<={'run.log','.workflow-lock','run-summary.json',FILE,'run-progress.json'}:
         try:resumed=read(output/FILE).get('schema')==SCHEMA_RECEIPT and read(output/FILE).get('command')=='batch'
         except (OSError,ValueError,InputError):pass
     if entries and not resumed and any(p.name!='run.log' or p.is_symlink() or not p.is_file()
@@ -52,7 +52,10 @@ def managed(output,command,work):
         write(output/FILE,dict(schema=SCHEMA_RECEIPT,attempt_id=attempt,command=command,
               exit={'code':None,'meaning':'RUNNING'},end_state='RUNNING',wall_seconds=0))
         failure=None
-        try:code=work(attempt)
+        from .progress import Progress
+        observer=Progress(output,attempt)
+        try:
+            observer.stage('WORKFLOW_START');code=work(attempt)
         except KeyboardInterrupt:code=130;failure='Workflow interrupted.'
         except SystemExit as exc:code=exc.code if type(exc.code) is int else 2;failure='Workflow arguments were refused.'
         except Exception as exc:code=3;failure=type(exc).__name__+': '+str(exc)
@@ -75,6 +78,7 @@ def managed(output,command,work):
         save(output,summary)
         receipt=dict(schema=SCHEMA_RECEIPT,attempt_id=attempt,command=command,exit=summary['exit'],
                      end_state=state,wall_seconds=elapsed,summary_sha256=hash_file(output/'run-summary.json'))
+        observer.stage(state)
         write(output/FILE,receipt)
         return code
 
@@ -92,6 +96,11 @@ def status(output):
                 or receipt.get('attempt_id')!=summary.get('attempt_id')):
             raise InputError('Workflow receipt and summary identities differ')
         value.update({key:receipt[key] for key in ('exit','end_state','wall_seconds')})
+    progress=output/'run-progress.json'
+    if progress.exists():
+        row=read(progress)
+        if row.get('schema')!='tizen-run-progress/1':raise InputError('Unsupported progress record')
+        if not (output/FILE).exists() or row.get('attempt_id')==receipt.get('attempt_id'):value['progress']=row
     return value
 
 
@@ -120,7 +129,7 @@ def active_metadata(output):
         token=lock.read_text()
         receipt=read(output/FILE)
         if receipt.get('schema')!=SCHEMA_RECEIPT or receipt.get('attempt_id')!=token or receipt.get('end_state')!='RUNNING':return set()
-        names={'.workflow-lock',FILE,'run-summary.json','run.log'}
+        names={'.workflow-lock',FILE,'run-summary.json','run.log','run-progress.json'}
         return {p.name for p in output.iterdir() if p.name in names and p.is_file() and not p.is_symlink()
                 and p.stat().st_uid==os.getuid() and p.stat().st_nlink==1}
     except (OSError,ValueError,InputError):return set()

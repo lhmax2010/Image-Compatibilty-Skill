@@ -1153,3 +1153,8 @@ Publish confirmed-risk.csv for INCOMPATIBLE findings carrying observed baseline-
 ## WP-18 B6 bounded report triage files
 
 Write incompatible and unknown CSV projections in the same pass and with exactly the main findings CSV cells/schema; do not depend on SQLite. Configure compact high-risk preview length at report.high_risk_findings, default 5 and maximum 200. No detector outcome, underlying Finding or analysis resource limit changes.
+
+
+## WP-18 B7 observable stage progress
+
+Publish bounded atomic run-progress.json with stage, completed/total jobs, counting unit and the unchanged phase budget. Throttle counter publication; log each stage transition in run.log without per-object durability work. Status retains the final receipt exit code and also exposes progress. Job completion counts include attempted work with gaps and are not coverage or compatibility credit. Batch counts pairs; collection counts content groups or archives. No deadline, worker, RSS or storage limit changes.

@@ -62,6 +62,8 @@ def precollect_structural_pair(roots,tools,mode):
         changed=left is not None and right is not None and left[2]!=right[2]
         jobs.append((0 if changed else 1 if left and right else 2,virtual,left,right))
     jobs.sort(key=lambda row:row[:2])
+    from .progress import stage,advance
+    stage(tools,'STRUCTURAL_PRECOLLECTION',len(jobs),tools.config['analysis']['phase1_budget_seconds'],'object_pairs')
     def incomplete(layers,code):
         return {key:copy.deepcopy(layers.get(key,{}))|{'status':'PARTIAL',
             'reason_codes':sorted(set(layers.get(key,{}).get('reason_codes',[]))|{code})}
@@ -90,7 +92,7 @@ def precollect_structural_pair(roots,tools,mode):
             tools.structural_precollection[('baseline','candidate')[index]][virtual]={
                 'sha256':entry[2],'stamp':entry[1],'layers':layers}
     with ThreadPoolExecutor(max_workers=tools.config['analysis']['workers']) as pool:
-        for _ in pool.map(collect_pair,jobs):pass
+        for _ in pool.map(collect_pair,jobs):advance(tools,'STRUCTURAL_PRECOLLECTION')
     if not hasattr(tools,'image_measurements'):tools.image_measurements={}
     for index,side in enumerate(('baseline','candidate')):
         tools.image_measurements[side]=stage_measurements(side_tools[index])
@@ -182,7 +184,9 @@ def run_codegen_phase(manifests,roots,tools,mode,*,priorities=(),repository=None
             memo[key]=dict(obj['functions'])
     def collect_pair(job):
         for index,obj in enumerate(job[1:]):decode(index,obj)
+    from .progress import stage,advance
     with phase(tools,'PHASE2_CODEGEN'):
+        stage(tools,'PHASE2_CODEGEN',len(jobs),tools.config['codegen']['budget_seconds'],'object_pairs')
         tool=llvm_tool(tools)
         for manifest in manifests:manifest['analysis_codegen_tool']=dict(tool)
         workers=tools.config['codegen']['workers'] or tools.config['analysis']['workers']
@@ -190,7 +194,7 @@ def run_codegen_phase(manifests,roots,tools,mode,*,priorities=(),repository=None
             # A barrier retains risk priority even with bounded concurrent pairs.
             for wanted in (True,False):
                 batch=(p for p in jobs if any(o['path'] in priorities for o in p[1:])==wanted)
-                for _ in pool.map(collect_pair,batch):pass
+                for _ in pool.map(collect_pair,batch):advance(tools,'PHASE2_CODEGEN')
         counts=Counter();reasons=Counter()
         for _,left,right in pairs:
             if left is None or right is None:counts['unpaired']+=1;continue

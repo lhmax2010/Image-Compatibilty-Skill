@@ -93,6 +93,9 @@ def parse_dbus(text: str) -> list[dict[str, Any]]:
 def collect(image: Image, name: str, label: str, mode: str, tools: Tools,
             workspace: Path, cache: Path | None = None) -> dict[str, Any]:
     from .analysis_detail import checkpoint,finish_image
+    from .progress import stage,advance
+    progress_name='COLLECT_'+label.upper()
+    stage(tools,progress_name,budget=tools.config['analysis']['phase1_budget_seconds'])
     measurement_start=checkpoint(tools)
     structural_measurements=getattr(tools,'image_measurements',{}).get(label,{})
     m: dict[str, Any] = {'schema_version': SCHEMA, 'report_schema':REPORT_SCHEMA,'collector_version': VERSION,
@@ -330,8 +333,10 @@ def collect(image: Image, name: str, label: str, mode: str, tools: Tools,
         content, entries = group
         path, virtual, before = entries[0]
         facts = collect_content(path, virtual, before, content)
-        return [path_record(facts if index == 0 else copy.deepcopy(facts), *entry)
+        result=[path_record(facts if index == 0 else copy.deepcopy(facts), *entry)
                 for index, entry in enumerate(entries)]
+        advance(tools,progress_name)
+        return result
 
     def path_record(obj, path, virtual, before):
         obj['path'] = virtual
@@ -358,6 +363,7 @@ def collect(image: Image, name: str, label: str, mode: str, tools: Tools,
         for path, virtual in elf_jobs:
             before = stamp(path)
             groups.setdefault(hash_file(path), []).append((path, virtual, before))
+        stage(tools,progress_name,len(groups),tools.config['analysis']['phase1_budget_seconds'],'content_groups')
         pool = ThreadPoolExecutor(max_workers=tools.config['analysis']['workers'])
         try:
             m['elf_objects'] = sorted((obj for rows in pool.map(collect_group, consume_groups(groups))

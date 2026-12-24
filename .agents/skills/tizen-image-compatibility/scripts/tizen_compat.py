@@ -143,7 +143,7 @@ def main(argv: list[str] | None = None) -> int:
                 import re
                 allowed=bool(re.fullmatch('[a-f0-9]{32}',args.workflow_id))
                 allowed &= read(output/'run-receipt.json').get('attempt_id')==args.workflow_id
-                allowed &= all(p.name in ('run.log','.workflow-lock','run-summary.json','run-receipt.json')
+                allowed &= all(p.name in ('run.log','.workflow-lock','run-summary.json','run-receipt.json','run-progress.json')
                                and p.is_file() and not p.is_symlink() and p.stat().st_uid==os.getuid()
                                and p.stat().st_nlink==1 for p in output.iterdir())
             if not allowed:raise InputError('Output directory must be empty; use a new report directory (cache can be reused).')
@@ -160,7 +160,11 @@ def main(argv: list[str] | None = None) -> int:
         stage = 'collection'
         save(output, blocked_summary(args.objective, 'RUNNING', 'Analysis is in progress; no completion receipt yet.'))
         tools = Tools(output, config, compress_evidence=True, batch_evidence=True)
+        from compat.progress import Progress
+        tools.progress=Progress(output,args.workflow_id)
+        tools.progress.stage('TOOL_DISCOVERY',budget=config['analysis']['timeout_seconds'])
         tools.discover()
+        tools.progress.stage('INPUT_PREPARATION',budget=config['analysis']['extract_timeout_seconds'])
         if args.list_tools:
             print(json.dumps(tools.versions, indent=2))
             receipt = blocked_summary(None, 'NOT_EXECUTED', 'Tool discovery only.')
@@ -180,6 +184,7 @@ def main(argv: list[str] | None = None) -> int:
             roots = None
             if args.baseline_manifest:
                 stage = 'reuse_integrity'
+                tools.progress.stage('REUSE_INTEGRITY')
                 reuse_integrity((args.baseline_manifest, args.candidate_manifest))
                 a, b = read_manifest(args.baseline_manifest), read_manifest(args.candidate_manifest)
                 for label, manifest_path, manifest in zip(('baseline', 'candidate'),
@@ -245,10 +250,12 @@ def main(argv: list[str] | None = None) -> int:
             if any(repo_inputs) and not all(repo_inputs):
                 raise InputError('Compare two RPM repositories or two runtime Rootfs inputs; their scopes differ')
             stage = 'manifest_checkpoint'
+            tools.progress.stage('MANIFEST_CHECKPOINT')
             if all(repo_inputs):
                 a['cross_matrix'] = b['cross_matrix'] = []
             checkpoint_manifests = save_manifests(output, a, b, artifacts=tools.artifact_integrity)
             stage = 'comparison'
+            tools.progress.stage('COMPARISON')
             test_scope = TestScope(config)
             image_reqs = None
             if all(repo_inputs):
@@ -327,6 +334,7 @@ def main(argv: list[str] | None = None) -> int:
             if repo is not None:reconcile_repository(repo,findings)
             a['cross_matrix'] = b['cross_matrix'] = matrix
             stage = 'coverage'
+            tools.progress.stage('COVERAGE')
             result = build_results(a, b, findings, tests, matrix, config, repository=repo, linking_details=linking_details, test_scope=test_scope)
             if modules is not None:
                 result['kernel_modules'] = modules
@@ -380,6 +388,7 @@ def main(argv: list[str] | None = None) -> int:
             if metric:=stage_measurements(tools).get('verification_plans'):
                 result['measurements']['postprocessing']={'verification_plans':metric}
             stage = 'report'
+            tools.progress.stage('REPORT')
             generate(output, a, b, result, config, objective=args.objective, reused=bool(args.baseline_manifest),
                      tools=tools, checkpoint_manifests=checkpoint_manifests if repo is not None and config['report']['compress_manifests'] else None)
             result['run_summary']['artifact_integrity'] = tools.artifact_integrity
@@ -417,6 +426,7 @@ def main(argv: list[str] | None = None) -> int:
         return 130
     finally:
         if tools:
+            if hasattr(tools,'progress'):tools.progress.stage('COMPLETE' if finalized else 'FAILED')
             tools.flush()
         if claimed and not finalized:
             phase, reason = failure or ('FAILED', 'Analysis ended without a completion receipt.')
