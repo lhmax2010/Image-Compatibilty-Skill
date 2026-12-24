@@ -2,6 +2,8 @@
 
 ## 1.11.0-dev (local development)
 
+C14-01: Add static-toolchain-edges.csv and static-toolchain-matrix.csv: four side contexts and four observed GCC/LLVM compiler-marker cells plus UNKNOWN, distinct related Finding counts and explicit evidence grades. Linker-only/image labels/conflicting or missing compiler markers never determine a toolchain. All edges remain available-set candidates, ABI is not regraded and Runtime is NOT_VERIFIED. Authenticated complete provenance and dynamic binding remain outside this PARTIAL scope.
+
 C03-05: Add nonelf-change-observations.csv for configuration, script, systemd, IPC, firmware, loader and plugin candidates and potential startup/permission/search/load impact. Reuse existing four-byte reads and verified content hashes without new source I/O. Missing magic, content or inventories remain UNKNOWN; path-only classes are candidates, not format or Runtime assertions. Original filesystem Findings and CSVs remain unchanged.
 
 C02-03: Expose RPM header Provides/Requires, versions, file/capability/rich expressions, Conflicts/Obsoletes and weak declarations in rpm-contract-declarations.csv and rpm-contract-differences.csv. Preserve numeric flags and distinguish runtime/script phases using recorded RPM flags; missing headers, unknown flags and parallel-version pairing remain UNKNOWN. Archive provenance is AVAILABLE, never installation proof. Existing package grading and script execution remain unchanged; dependency solving is not claimed.
