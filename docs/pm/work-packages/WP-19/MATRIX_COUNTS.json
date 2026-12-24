@@ -1,0 +1,42 @@
+{
+  "status": "PASS",
+  "identifiers_preserved": 114,
+  "changes": {
+    "C02-03": {
+      "before": "DEFERRED_POST_DEMO",
+      "after": "PARTIAL"
+    },
+    "C03-03": {
+      "before": "DEFERRED_POST_DEMO",
+      "after": "PARTIAL"
+    },
+    "C03-05": {
+      "before": "DEFERRED_POST_DEMO",
+      "after": "PARTIAL"
+    },
+    "C05-04": {
+      "before": "DEFERRED_POST_DEMO",
+      "after": "PARTIAL"
+    },
+    "C07-07": {
+      "before": "DEFERRED_POST_DEMO",
+      "after": "PARTIAL"
+    },
+    "C09-06": {
+      "before": "DEFERRED_POST_DEMO",
+      "after": "PARTIAL"
+    },
+    "C14-01": {
+      "before": "DEFERRED_POST_DEMO",
+      "after": "PARTIAL"
+    },
+    "X01-06": {
+      "before": "DEFERRED_POST_DEMO",
+      "after": "PARTIAL"
+    },
+    "X02-05": {
+      "before": "DEFERRED_POST_DEMO",
+      "after": "PARTIAL"
+    }
+  }
+}

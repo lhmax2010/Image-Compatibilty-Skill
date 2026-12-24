@@ -1,0 +1,25 @@
+{
+  "status": "PASS",
+  "checks": [
+    {
+      "check": "compileall",
+      "returncode": 0,
+      "wall_seconds": 0.21509977599635022
+    },
+    {
+      "check": "diff_check",
+      "returncode": 0,
+      "wall_seconds": 0.006974445997911971
+    },
+    {
+      "check": "publication",
+      "returncode": 0,
+      "wall_seconds": 0.06788332699943567
+    },
+    {
+      "check": "local_policy",
+      "returncode": 0,
+      "wall_seconds": 0.06607834900205489
+    }
+  ]
+}

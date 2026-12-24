@@ -69,3 +69,5 @@ The VD `/opt` VDFS trusted extractor remains **Preview**. Native extraction fail
 ## Structured static detail
 
 Read [structured analysis](references/structured_analysis.md) for verified section, segment, relocation and internal/container inventory outputs, explicit target configuration, bounded offline pages and incomplete-evidence semantics. These are static observations, not target execution results.
+
+For additional specialist referrals, scoped owner exception annotations, symbol/resource/metadata/dependency observations and static compiler-marker quadrants, read [additional observation reports](references/observation_reports.md). These CSVs do not alter original Findings or establish Runtime compatibility.

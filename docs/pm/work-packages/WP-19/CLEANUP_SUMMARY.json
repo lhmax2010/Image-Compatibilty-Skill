@@ -1,0 +1,15 @@
+{
+  "status": "PASS",
+  "scope": "Only task-created stopped-attempt duplicates, matched against independently verified final artifact SHA256 records. Historical inputs and previous reports are untouched.",
+  "removed_duplicate_files_by_family": {
+    "evidence": 11705,
+    "structure": 5481,
+    "relocations": 5051,
+    "functions": 4125,
+    "symbols": 7
+  },
+  "removed_duplicate_bytes": 223965612,
+  "unique_or_report_family_files_retained": 0,
+  "all_full_suite_disposable_trees_removed_after_pass": true,
+  "raw_logs_identity_receipts_and_final_report_preserved": true
+}

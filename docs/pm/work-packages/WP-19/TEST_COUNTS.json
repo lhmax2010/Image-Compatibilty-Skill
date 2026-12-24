@@ -1,0 +1,354 @@
+{
+  "status": "PASS",
+  "requirements": [
+    {
+      "requirement": "X01-06",
+      "matrix_status": "PARTIAL",
+      "module": "external_referral",
+      "modes": [
+        {
+          "mode": "normal",
+          "run": 1028,
+          "pass": 1013,
+          "skip": 15,
+          "failures": 0,
+          "errors": 0,
+          "seconds": 91.754
+        },
+        {
+          "mode": "restricted",
+          "run": 1028,
+          "pass": 1001,
+          "skip": 27,
+          "failures": 0,
+          "errors": 0,
+          "seconds": 84.333
+        }
+      ],
+      "source_identity_verified": true,
+      "log_sha256": "f10ae319ba1a04f9fd9cbe4bdb65191dbd77bc7d4bc0fbbbaafb6a6511273f68"
+    },
+    {
+      "requirement": "X02-05",
+      "matrix_status": "PARTIAL",
+      "module": "exception_review",
+      "modes": [
+        {
+          "mode": "normal",
+          "run": 1032,
+          "pass": 1017,
+          "skip": 15,
+          "failures": 0,
+          "errors": 0,
+          "seconds": 92.714
+        },
+        {
+          "mode": "restricted",
+          "run": 1032,
+          "pass": 1005,
+          "skip": 27,
+          "failures": 0,
+          "errors": 0,
+          "seconds": 84.812
+        }
+      ],
+      "source_identity_verified": true,
+      "log_sha256": "94beaeeac52d1f077f5d71a566bfb5aa5ee54b3b5dded1072ae7ffd14957ac73"
+    },
+    {
+      "requirement": "C07-07",
+      "matrix_status": "PARTIAL",
+      "module": "symbol_views",
+      "modes": [
+        {
+          "mode": "normal",
+          "run": 1038,
+          "pass": 1023,
+          "skip": 15,
+          "failures": 0,
+          "errors": 0,
+          "seconds": 91.833
+        },
+        {
+          "mode": "restricted",
+          "run": 1038,
+          "pass": 1011,
+          "skip": 27,
+          "failures": 0,
+          "errors": 0,
+          "seconds": 83.935
+        }
+      ],
+      "source_identity_verified": true,
+      "log_sha256": "b57d18cbfd89fdcded378c58e71910b598be9c1e38950b18954421a72291cdd5"
+    },
+    {
+      "requirement": "C05-04",
+      "matrix_status": "PARTIAL",
+      "module": "resource_levels",
+      "modes": [
+        {
+          "mode": "normal",
+          "run": 1043,
+          "pass": 1028,
+          "skip": 15,
+          "failures": 0,
+          "errors": 0,
+          "seconds": 91.648
+        },
+        {
+          "mode": "restricted",
+          "run": 1043,
+          "pass": 1016,
+          "skip": 27,
+          "failures": 0,
+          "errors": 0,
+          "seconds": 85.307
+        }
+      ],
+      "source_identity_verified": true,
+      "log_sha256": "ecfa2802e3a935972a12742f27a46fe25513689a1d911870dd40f67be8194311"
+    },
+    {
+      "requirement": "C03-03",
+      "matrix_status": "PARTIAL",
+      "module": "filesystem_metadata",
+      "modes": [
+        {
+          "mode": "normal",
+          "run": 1048,
+          "pass": 1033,
+          "skip": 15,
+          "failures": 0,
+          "errors": 0,
+          "seconds": 93.461
+        },
+        {
+          "mode": "restricted",
+          "run": 1048,
+          "pass": 1021,
+          "skip": 27,
+          "failures": 0,
+          "errors": 0,
+          "seconds": 85.761
+        }
+      ],
+      "source_identity_verified": true,
+      "log_sha256": "f13014f587f520eeb0af7d337bcc420785dba5fb4cf21105d1214163787584ff"
+    },
+    {
+      "requirement": "C09-06",
+      "matrix_status": "PARTIAL",
+      "module": "dependency_graph",
+      "modes": [
+        {
+          "mode": "normal",
+          "run": 1051,
+          "pass": 1036,
+          "skip": 15,
+          "failures": 0,
+          "errors": 0,
+          "seconds": 94.125
+        },
+        {
+          "mode": "restricted",
+          "run": 1051,
+          "pass": 1024,
+          "skip": 27,
+          "failures": 0,
+          "errors": 0,
+          "seconds": 85.814
+        }
+      ],
+      "source_identity_verified": true,
+      "log_sha256": "8ad0c87d33ce8ec69bec5ad32ca0714398399ec1abc079c81c703920269c7788"
+    },
+    {
+      "requirement": "C02-03",
+      "matrix_status": "PARTIAL",
+      "module": "rpm_contracts",
+      "modes": [
+        {
+          "mode": "normal",
+          "run": 1055,
+          "pass": 1040,
+          "skip": 15,
+          "failures": 0,
+          "errors": 0,
+          "seconds": 93.509
+        },
+        {
+          "mode": "restricted",
+          "run": 1055,
+          "pass": 1028,
+          "skip": 27,
+          "failures": 0,
+          "errors": 0,
+          "seconds": 85.913
+        }
+      ],
+      "source_identity_verified": true,
+      "log_sha256": "1f4aef022ae85cca02aaae1257ce182c4bcafcace93f6a1bb262920d1183d29a"
+    },
+    {
+      "requirement": "C03-05",
+      "matrix_status": "PARTIAL",
+      "module": "nonelf_views",
+      "modes": [
+        {
+          "mode": "normal",
+          "run": 1058,
+          "pass": 1043,
+          "skip": 15,
+          "failures": 0,
+          "errors": 0,
+          "seconds": 92.525
+        },
+        {
+          "mode": "restricted",
+          "run": 1058,
+          "pass": 1031,
+          "skip": 27,
+          "failures": 0,
+          "errors": 0,
+          "seconds": 85.372
+        }
+      ],
+      "source_identity_verified": true,
+      "log_sha256": "2a06246418dc46e6d27933c6b69f8ef8444100dcc7c8bce63972fa0d5520a5c7"
+    },
+    {
+      "requirement": "C14-01",
+      "matrix_status": "PARTIAL",
+      "module": "toolchain_matrix",
+      "modes": [
+        {
+          "mode": "normal",
+          "run": 1064,
+          "pass": 1049,
+          "skip": 15,
+          "failures": 0,
+          "errors": 0,
+          "seconds": 92.713
+        },
+        {
+          "mode": "restricted",
+          "run": 1064,
+          "pass": 1037,
+          "skip": 27,
+          "failures": 0,
+          "errors": 0,
+          "seconds": 84.941
+        }
+      ],
+      "source_identity_verified": true,
+      "log_sha256": "2f4e3a5653e617b339569598b1ccec3e4910867d71f8bfe0535565b1de747d5c"
+    }
+  ],
+  "followups": [
+    {
+      "label": "10-c03meta",
+      "modes": [
+        {
+          "mode": "normal",
+          "run": 1065,
+          "pass": 1050,
+          "skip": 15,
+          "failures": 0,
+          "errors": 0,
+          "seconds": 93.639
+        },
+        {
+          "mode": "restricted",
+          "run": 1065,
+          "pass": 1038,
+          "skip": 27,
+          "failures": 0,
+          "errors": 0,
+          "seconds": 86.669
+        }
+      ],
+      "source_identity_verified": true,
+      "log_sha256": "2987d6555e944d25c321b98181b7b71bca3eb077c8c609f1110b6618b118819b"
+    },
+    {
+      "label": "11-c14",
+      "modes": [
+        {
+          "mode": "normal",
+          "run": 1067,
+          "pass": 1052,
+          "skip": 15,
+          "failures": 0,
+          "errors": 0,
+          "seconds": 94.206
+        },
+        {
+          "mode": "restricted",
+          "run": 1067,
+          "pass": 1040,
+          "skip": 27,
+          "failures": 0,
+          "errors": 0,
+          "seconds": 85.045
+        }
+      ],
+      "source_identity_verified": true,
+      "log_sha256": "42f62f714845a039ad0cc31b8e41e0e49cdd8ba28f8f36e3bfea65c8d4ed10de"
+    },
+    {
+      "label": "12-c03class",
+      "modes": [
+        {
+          "mode": "normal",
+          "run": 1068,
+          "pass": 1053,
+          "skip": 15,
+          "failures": 0,
+          "errors": 0,
+          "seconds": 94.14
+        },
+        {
+          "mode": "restricted",
+          "run": 1068,
+          "pass": 1041,
+          "skip": 27,
+          "failures": 0,
+          "errors": 0,
+          "seconds": 85.732
+        }
+      ],
+      "source_identity_verified": true,
+      "log_sha256": "574b4c4d45af28751949673fb1b21a71ccc9d0af9c951c5e4a4831afbd1cce21"
+    },
+    {
+      "label": "12-c03class",
+      "modes": [
+        {
+          "mode": "normal",
+          "run": 1068,
+          "pass": 1053,
+          "skip": 15,
+          "failures": 0,
+          "errors": 0,
+          "seconds": 94.14
+        },
+        {
+          "mode": "restricted",
+          "run": 1068,
+          "pass": 1041,
+          "skip": 27,
+          "failures": 0,
+          "errors": 0,
+          "seconds": 85.732
+        }
+      ],
+      "source_identity_verified": true,
+      "log_sha256": "574b4c4d45af28751949673fb1b21a71ccc9d0af9c951c5e4a4831afbd1cce21"
+    }
+  ],
+  "source_baseline_run": 1024,
+  "source_final_run": 1068,
+  "new_tests": 44,
+  "repaired_development_failures_retained_privately": true
+}

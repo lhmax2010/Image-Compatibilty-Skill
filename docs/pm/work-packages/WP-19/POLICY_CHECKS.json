@@ -1,0 +1,23 @@
+{
+  "status": "PASS",
+  "checks": {
+    "personal_paths": true,
+    "host_identity_absent": true,
+    "literal_build_assignment_absent": true,
+    "non_loopback_ip_absent": true,
+    "private_paths_untracked": true,
+    "no_workflow": true,
+    "version": true
+  },
+  "kits": {
+    "docs/pm/clinesr/wp15_vd_validate.sh": {
+      "sha256": "289133a2aba87f0fba8766f7d3b612f03b50c76cc3d49ce8b61db9ff3095322c",
+      "unchanged": true
+    },
+    "docs/pm/clinesr/wp16_validate.sh": {
+      "sha256": "6e680e422aab1b9c18044810378571a5ff7286b078d01cdeb5eefb6a2d46f4dd",
+      "unchanged": true
+    }
+  },
+  "scope": "Added task lines and actual host identity; unchanged historical native-token publication review is not certified."
+}
