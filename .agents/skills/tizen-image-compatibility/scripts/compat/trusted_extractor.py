@@ -310,8 +310,11 @@ def match_vdfs_listing(tree,listing,*,strict=False):
               'NON_DIRECTORY_PATHS':tree['non_directory_paths'],
               'NON_DIRECTORY_UNIQUE_INODES':tree['non_directory_unique_inodes']}
     vendor=listing.get('listing_format')=='VDFS_VOLUME_SUMMARY'
-    basis=next((key for key,value in observed.items() if value==listing['files']),None) if vendor and not strict else (
-        'REGULAR_PATHS' if tree['regular_files']==listing['files'] else None)
+    # Vendor file totals may count symlinks, including links to directories.
+    # Suppressed extraction never accepts a unique-inode-only match.
+    bases=('REGULAR_PATHS','NON_DIRECTORY_PATHS') if vendor and strict else (
+        tuple(observed) if vendor else ('REGULAR_PATHS',))
+    basis=next((key for key in bases if observed[key]==listing['files']),None)
     rule='NOT_PROVIDED'
     if vendor or strict:
         # directories includes the extracted root. Prefer exact equality before

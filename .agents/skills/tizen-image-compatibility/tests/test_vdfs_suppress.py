@@ -42,6 +42,7 @@ class SuppressTests(Environment):
             if '--list' not in args and '--version' not in args:
                 out=work/'rootfs';(out/'etc').mkdir(parents=True);(out/'etc/item').write_bytes(b'data')
                 if symlink:(out/'alias').symlink_to('etc/item')
+                if symlink=='both':(out/'directory-alias').symlink_to('etc',target_is_directory=True)
                 if mutate:self.source.write_bytes(b'changed input')
                 if mutate_program:
                     with (self.bootstrap/'bin/extract-fixture').open('ab') as stream:stream.write(b'changed program')
@@ -95,9 +96,37 @@ class SuppressTests(Environment):
             with self.subTest(files=files,folders=folders),self.assertRaisesRegex(PreparationError,'EXTRACTOR_LISTING_MISMATCH'):
                 self.extracted(listing=volume(files,folders))
 
-    def test_non_regular_basis_is_not_enough_for_suppression(self):
+    def test_volume_summary_counts_file_and_directory_symlinks_as_paths(self):
+        tree=self.extracted(listing=volume(3,1),symlink='both')
+        self.assertEqual(tree['extractor']['listing']['count_basis_matched'],'NON_DIRECTORY_PATHS')
+        self.assertEqual(tree['extractor']['listing']['folder_count_rule'],'ROOT_EXCLUDED')
+        self.assertEqual(tree['regular_files'],1)
+        self.assertEqual(tree['non_directory_paths'],3)
+        self.assertEqual(tree['directories'],2)
+
+    def test_volume_summary_symlink_count_off_by_one_is_rejected(self):
         with self.assertRaisesRegex(PreparationError,'EXTRACTOR_LISTING_MISMATCH'):
-            self.extracted(listing=volume(2,1),symlink=True)
+            self.extracted(listing=volume(4,1),symlink='both')
+
+    def test_strict_volume_summary_rejects_unique_inode_only_match(self):
+        from compat.trusted_extractor import inventory,listing_counts,match_vdfs_listing
+        root=self.base/'hardlink-tree';(root/'folder').mkdir(parents=True)
+        (root/'file-a').write_bytes(b'data')
+        os.link(root/'file-a',root/'file-b');os.link(root/'file-a',root/'file-c')
+        (root/'file-alias').symlink_to('file-a');(root/'folder-alias').symlink_to('folder',target_is_directory=True)
+        (root/'second-alias').symlink_to('file-a')
+        tree=inventory(root,1024,20,metadata=True);tree['complete']=True
+        listing=listing_counts(volume(4,1),'vdfs-info',details=True,require_folders=True)
+        self.assertEqual((tree['regular_files'],tree['non_directory_paths'],tree['non_directory_unique_inodes']),(3,6,4))
+        self.assertFalse(match_vdfs_listing(tree,listing,strict=True))
+        self.assertIsNone(listing['count_basis_matched'])
+        self.assertTrue(match_vdfs_listing(tree,listing,strict=False))
+        self.assertEqual(listing['count_basis_matched'],'NON_DIRECTORY_UNIQUE_INODES')
+
+    def test_legacy_listing_still_requires_regular_paths_with_symlinks(self):
+        self.spec['listing']['parser']='json'
+        with self.assertRaisesRegex(PreparationError,'EXTRACTOR_LISTING_MISMATCH'):
+            self.extracted(listing=json.dumps({'files':3,'bytes':4,'folders':1}),symlink='both')
 
     def test_legacy_json_listing_can_supply_strict_folder_and_byte_counts(self):
         self.spec['listing']['parser']='json'
