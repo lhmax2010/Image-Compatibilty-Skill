@@ -1113,3 +1113,8 @@ PM native evidence for both sides shows exit zero, no VDFS errors and verified s
 ## 1.10.0-rc3 local acceptance and authorized publication
 
 B6c G1–G5 PASS at fixed build `5bb2e8362077ed624666806d8fe215795ce742dc`. Source 978 tests per mode (963 PASS / 15 SKIP; 953 PASS / 25 SKIP). Each of two byte-identical packages runs 963 installed tests per mode (948 PASS / 15 SKIP; 938 PASS / 25 SKIP), zero failures/errors. Archive `527cde64919f8caa56102159b7975a236b8bb9169f580d24272168969e769820`, 817314 bytes / 296 files; 295 internal checksums and 124 script identities pass. Fresh installed demo and both unchanged kits pass; host fresh/resume succeeds and input mutation fails closed. VDFS stays Preview pending native rc3 validation. Only the exact vendor strict-count contract changes; no other gate, format, limit, kit, device or target execution change. Final privacy and unchanged-remote fast-forward checks remain required.
+
+
+## WP-18 development authorization
+
+Start from accepted 1.10.0-rc2, fast-forward synchronized before editing; develop 1.11.0-dev as separate local commits per item. No push, device access, target execution, increased limit or kit change is authorized. Implement deterministic TAR-member selection, bounded trusted EXT extraction, actionable EROFS diagnostics, explicitly allowlisted HTTP repository inputs, focused risk exports, progress, dependency-delta reporting and sanitizer observations. Research alternative closure providers without changing grading. Synthetic tests use only loopback services. Native revalidation and count-only research outputs stay workspace-local; unexpected replay changes require explanation or a stop.
