@@ -14,15 +14,15 @@ class Collector:
         virtual,info=getattr(self.image,'_last_entry_stat',(None,None))
         if virtual!=path:info=None
         kind=metadata.get('type');group=None;source='UNAVAILABLE'
-        if kind=='file' and self.image.format=='tar':
+        if kind=='file' and self.image.format=='tar' and path not in getattr(self.image,'_uncertain_original_links',()):
             group='tar:'+getattr(self.image,'_original_link_groups',{}).get(path,path);source='TAR_HEADERS'
-        elif kind=='file' and info is not None:
+        elif kind!='directory' and info is not None and self.image.format!='tar':
             group='inode:'+str(info.st_dev)+':'+str(info.st_ino);source='OBSERVED_REPRESENTATION'
         row={k:metadata.get(k) for k in ('path','type','mode','uid','gid','target')}
         row.update(path=path,record_type='METADATA',file_identity=group,identity_source=source,
             size=info.st_size if info is not None and kind=='file' else metadata.get('size'),
             link_count=info.st_nlink if info is not None else None,
-            original_link_status='OBSERVED' if self.image.format=='tar' or not getattr(self.image,'extraction_manifest',None) else 'UNKNOWN',
+            original_link_status='OBSERVED' if source=='TAR_HEADERS' or self.image.format=='directory' and not getattr(self.image,'extraction_manifest',None) else 'UNKNOWN',
             ownership_scope=self.scope.get('uid_gid_mode','UNKNOWN'))
         self.pending.append(row)
         if len(self.pending)>=1000:self.flush()

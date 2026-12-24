@@ -257,7 +257,13 @@ class Image:
                 shutil.copyfile(resolved, path)
                 if not hasattr(self,'_original_link_groups'):self._original_link_groups={}
                 old='/' + resolved.relative_to(self.root).as_posix()
-                self._original_link_groups['/'+path.relative_to(self.root).as_posix()]=self._original_link_groups.get(old,old)
+                virtual='/'+path.relative_to(self.root).as_posix()
+                declared='/'+target.lstrip('/')
+                if self.metadata.get(declared,{}).get('type')=='file':
+                    self._original_link_groups[virtual]=self._original_link_groups.get(old,old)
+                else:
+                    if not hasattr(self,'_uncertain_original_links'):self._uncertain_original_links=set()
+                    self._uncertain_original_links.add(virtual)
             else:
                 # Absolute links are left intact; resolve() never follows host roots.
                 path.symlink_to(target)

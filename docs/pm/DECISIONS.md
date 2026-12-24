@@ -1255,3 +1255,8 @@ Reuse verified A-group inventories and existing ABI/resolver outputs for five se
 ## B-group C05-04 scoped resource observations
 
 Keep existing resource totals/gates untouched. Add independent per-level deltas/ratios, zero-baseline N/A, interval unions and evidence-based inode/TAR-header deduplication through a bounded companion inventory. Original filesystem records and Finding inputs remain unchanged. Missing or inconsistent geometry/identity/ownership is unmeasured, not a duplicated or fabricated zero-byte success. Per-object raw extents are non-additive with aliases; package/image subtotals charge representatives once, distinguish header scope, and claim neither allocated disk size nor Runtime RSS. Matrix PARTIAL covers missing legacy evidence and whole-product accounting. No worker, budget, guard, target or kit change.
+
+
+## B-group C03-03 local observation decision
+
+Separate original mode, owner, special-bit, virtual-target and original link-topology observations in filesystem-metadata-observations.csv and hardlink-groups.csv. Resolve symlinks inside the image inventory only; incomplete/excluded scopes and lost ownership/link metadata remain UNKNOWN. Existing Findings and permissions are unchanged; access-policy and runtime behavior remain unverified.

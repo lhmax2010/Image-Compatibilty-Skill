@@ -25,3 +25,8 @@ internal-symbol-differences.csv compares named internal rows only when both inve
 resource-level-deltas.csv separates ELF, package and declared-input image axes with absolute_delta and percent_delta. Baseline zero gives ratio_status N_A_ZERO_BASELINE and a null ratio. Unknown measurements are not zero. Totals are measured subtotals with measured/unmeasured counts and path-scope flags. Section/file and LOAD ranges use interval unions; NOBITS adds no file extent. Axes and levels must not be summed together.
 
 A bounded, verified file_facts companion records collection-time inode identities and original TAR hardlink groups, without changing legacy filesystem rows. Identical content hashes never establish shared physical identity. ELF path rows remain per-object facts; only evidenced unique-file contributions enter package/image aggregate extents. Physical sharing is charged deterministically to the first observed representative, not asserted to be exclusive package ownership. Missing identities keep aggregate bytes UNKNOWN. These are unique logical source-file extents, not allocated filesystem/container bytes, runtime mappings or RSS. RPM header sizes are a separate declared scope. Legacy/incomplete identities, geometry and ownership keep PARTIAL boundaries.
+
+
+## C03-03
+
+Separate original mode, owner, special-bit, virtual-target and original link-topology observations in filesystem-metadata-observations.csv and hardlink-groups.csv. Resolve symlinks inside the image inventory only; incomplete/excluded scopes and lost ownership/link metadata remain UNKNOWN. Existing Findings and permissions are unchanged; access-policy and runtime behavior remain unverified.
