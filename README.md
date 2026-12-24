@@ -1,5 +1,7 @@
 # Tizen Image Compatibility Skill
 
+Local development **v1.11.0-dev** (unpublished).
+
 Internal Developer Release for Linux. Compare the public interfaces required by applications built for a baseline Tizen image against a candidate image. The default Python CLI runs offline and records findings, coverage and reviewable evidence. The same directory works as an Agent Skill in Cline.
 
 Candidate **v1.10.0-rc3** is prepared for scoped intranet validation: [candidate archive and acceptance](docs/pm/hq-package/v1.10.0-rc3/). B1 restores original structural coverage within unchanged budgets and batches evidence durability before ledger publication. B6 adds explicitly enabled VDFS xattr suppression for content analysis only; it remains **Preview**, pending native validation. Security metadata remains NOT_RESTORED.

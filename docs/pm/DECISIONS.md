@@ -1173,3 +1173,8 @@ A rootfs RPM_DATABASE_NOT_FOUND observation points operators to a repository fro
 ## WP-18 B10 sanitizer report separation
 
 Observe sanitizer dependencies and dynamic import/export prefixes independently per side. Group symbols in their own CSV and display an opening warning that size deltas are not directly comparable. Preserve existing instrumentation grading and every Finding ID/status/reason. NOT_OBSERVED is not evidence of a non-sanitized build; neither observations nor symbol grouping establish runtime compatibility.
+
+
+## WP-18 development-version documentation consistency
+
+The initial full source suite ran 1000 tests and found two version-documentation mismatches after changing VERSION to 1.11.0-dev. Synchronize the Skill title and current guide family; keep accepted rc2 archives and every historical package untouched. No detector, grading or test expectation is weakened. Retain the initial failure log and rerun both full modes on the corrected development source.

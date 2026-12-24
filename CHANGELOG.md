@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.11.0-dev (local only)
+
+Explicit TAR payload selection, independently verified EXT extraction, trusted EROFS recovery guidance and opt-in HTTP repository transport. Add evidence-filtered risk/status CSVs, bounded previews, observable progress, directed dependency counters, package inventory guidance and independent sanitizer observations. Existing compatibility grading and analysis limits are retained. No package or publication is produced.
+
 ## 1.10.0-rc3
 
 Correct strict VDFS volume-summary file counts: accept exact regular paths or exact non-directory paths including file/directory symlinks, but never a unique-inode-only match. Keep folder/root, byte, complete-tree, clean-exit, error, identity, cleanup and resource gates unchanged. Record the matched basis. VDFS remains Preview pending native rc3 validation; kits and other formats are unchanged.
