@@ -41,8 +41,9 @@ DEFAULTS: dict[str, Any] = {
                  'max_readelf_bytes': 512 * 1024**2,
                  'max_tar_long_header_bytes':65536, 'max_tar_pax_header_bytes':1048576,
                  'max_extract_bytes': 107374182400, 'max_extract_files': 2000000, 'input_scope': {}, 'source_snapshots': {}},
-    'snapshot': {'allowed_hosts':['download.tizen.org'], 'allow_http_loopback':False, 'max_profiles':256,
+    'snapshot': {'allowed_hosts':['download.tizen.org'], 'allow_http_loopback':False, 'http_allowed_hosts':[], 'max_profiles':256,
                  'timeout_seconds':30, 'download_timeout_seconds':3600, 'retries':2, 'backoff_seconds':1, 'max_metadata_bytes':8*1024**2},
+    'rpm_repository': {'public_keys':[]},
     'tools': {},
     'target':{'page_size':None,'glibc':None,'isa':{}},
     'rootfs_content':{'hash_all_files':True,'max_hash_bytes':107374182400},
@@ -245,6 +246,8 @@ def validate_config(c: dict[str, Any]) -> None:
     require(bool(c['snapshot']['allowed_hosts']) and all(isinstance(host,str) and
             re.fullmatch(r'[a-z0-9][a-z0-9.-]*',host) for host in c['snapshot']['allowed_hosts']),
             'Snapshot hosts must be plain lowercase hostnames')
+    require(isinstance(c['snapshot']['http_allowed_hosts'],list) and all(isinstance(host,str) and re.fullmatch(r'[a-z0-9][a-z0-9.-]*',host) for host in c['snapshot']['http_allowed_hosts']), 'HTTP hosts must be explicit plain lowercase hostnames')
+    require(isinstance(c['rpm_repository']['public_keys'],list) and all(isinstance(key,str) and key for key in c['rpm_repository']['public_keys']), 'RPM public keys must be local file paths')
     require(set(c['analysis']['source_snapshots']) <= {'baseline','candidate'}, 'Invalid snapshot source sides')
 
     rpm_payload = c['rpm_payload']

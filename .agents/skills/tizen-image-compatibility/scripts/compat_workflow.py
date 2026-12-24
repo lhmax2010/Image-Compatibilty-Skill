@@ -56,7 +56,7 @@ def options(path):
             value = data[name]
             if not isinstance(value, str) or not value.strip() or '\0' in value:
                 raise InputError(f'{name} must be a non-empty local path')
-            data[name] = path.parent/Path(value).expanduser()
+            data[name] = value if name in ('baseline','candidate') and value.startswith(('http://','https://')) else path.parent/Path(value).expanduser()
     if 'output' not in data:
         raise InputError('Set output to a new directory')
     image = {'baseline','candidate'}
@@ -84,6 +84,7 @@ def options(path):
         if any(dest.is_relative_to(other) or other.is_relative_to(dest) for other in destinations[:pos]):
             raise InputError('Report, cache and optional index must use separate, non-overlapping directories')
         for key in sources|fallbacks|({'engine_config'}&set(data)):
+            if not isinstance(data[key],Path):continue
             source = data[key].resolve()
             if dest==source or (source.is_dir() and dest.is_relative_to(source)):
                 raise InputError('Report, cache and index must be outside every source input')
@@ -115,6 +116,7 @@ def tool_state(config):
 
 
 def identify_input(path, manifest=False):
+    if isinstance(path,str) and path.startswith(('http://','https://')):return 'REMOTE_RPM_REPOSITORY'
     if manifest:
         path = manifest_path(path)
     if not path.exists():
@@ -151,7 +153,7 @@ def plan(data, tools):
     inputs = {name:identify_input(data[name],name.endswith('_manifest')) for name in PATHS
               if name in data and name not in ('cache','output','index_output','engine_config')}
     missing = [name for name,kind in inputs.items() if kind in ('MISSING','UNSUPPORTED')]
-    rpm = any(kind.startswith('RPM_') for kind in inputs.values())
+    rpm = any((kind.startswith('RPM_') or kind=='REMOTE_RPM_REPOSITORY') for kind in inputs.values())
     checks = ['readelf'] if data['objective']=='EXPORT_SYMBOLS' else []
     if rpm:
         checks += ['rpm']+(['rpm2cpio'] if data['rpm_mode']=='payload' else [])
@@ -163,16 +165,28 @@ def plan(data, tools):
             'inputs':inputs,'missing_inputs':missing,'tools':tools,'missing_expected_tools':[t for t in checks if not tools[t]],
             'tool_failures':[dict(tool=t,reason_code='TOOL_UNAVAILABLE') for t in checks if not tools.get(t)],
             'output':str(output),'available_output_bytes':shutil.disk_usage(parent).free,
-            'offline':True,'target_execution':False,
+            'offline':not any(kind=='REMOTE_RPM_REPOSITORY' for kind in inputs.values()),'target_execution':False,
             'optional_stages':{'enhanced_index':'REQUESTED' if data.get('index_output') else 'NOT_REQUESTED'}}
 
 
 def run(data, workflow_id=None):
-    names = [name for name in PATHS if name in data and name!='index_output']
-    argv = [value for name in names for value in ('--'+('config' if name=='engine_config' else name.replace('_','-')),str(data[name]))]
-    argv += ['--mode',data['mode'],'--rpm-mode',data['rpm_mode'],'--objective',data['objective']]
-    if workflow_id:argv+=['--workflow-id',workflow_id]
     with engine_directory(data):
+        effective=dict(data)
+        remote=[side for side in ('baseline','candidate') if isinstance(data.get(side),str)]
+        if remote:
+            from compat.repository_download import acquire
+            from compat.core import write_json
+            config=load_config(data.get('engine_config'))
+            work=(data.get('cache') or data['output'].parent/(data['output'].name+'-inputs')).resolve()
+            for side in remote:
+                effective[side],source=acquire(data[side],work/side,config)
+                config['analysis']['source_snapshots'][side]=source
+            generated=work/'repository-engine.json';write_json(generated,config)
+            effective['engine_config']=generated
+        names = [name for name in PATHS if name in effective and name!='index_output']
+        argv = [value for name in names for value in ('--'+('config' if name=='engine_config' else name.replace('_','-')),str(effective[name]))]
+        argv += ['--mode',data['mode'],'--rpm-mode',data['rpm_mode'],'--objective',data['objective']]
+        if workflow_id:argv+=['--workflow-id',workflow_id]
         code = tizen_compat.main(argv)
     output = data['output']
     receipt = output/'run-summary.json'

@@ -381,6 +381,8 @@ def generate(output: Path, a: dict[str, Any], b: dict[str, Any], results: dict[s
             lines[4:4] = ['**'+review_notice+'**', '']
         if banner:
             lines[:0] = [banner, '']
+        if handoff and handoff.get('transport_notices'):
+            lines[:0]=['**HTTP_UNVERIFIED: repository transport is unencrypted; checksums do not authenticate the source.**','']
         if handoff:
             lines[2:2] = [line for label, answer in answers for line in (f"**{label}:** {answer}", '')]
             lines += [f'- **{label}** {markdown_text(handoff[key])}' for label, key in headline] + ['']
@@ -528,6 +530,8 @@ def generate(output: Path, a: dict[str, Any], b: dict[str, Any], results: dict[s
         content += '<h2>Compatibility overview</h2>' + table([[k, v] for k, v in results['dimensions'].items()], ['Dimension', 'Statuses'])
         content += '<h2>Cross-compatibility matrix</h2>' + table([[c.get(k, 'UNKNOWN') for k in ('compiler', 'image', 'header_status', 'compile_status', 'link_status', 'deployment_status', 'execution_status', 'behavior_status', 'status')] for c in results['matrix']],
             ['Compiler', 'Image', 'Headers', 'Compile', 'Link', 'Deploy', 'Execute', 'Behavior', 'Overall'])
+        if handoff and handoff.get('transport_notices'):
+            content += '<p><strong>HTTP_UNVERIFIED: checksums verify bytes, not source authentication.</strong></p>'
         content += '<h2>Compile and runtime observations</h2><p>First 100 tests. Full results in JSON and test-results.csv.</p>'
         content += table([[t.get(k, '') for k in ('id', 'name', 'compiler', 'image', 'status', 'compile_status', 'link_status', 'deployment_status', 'execution_status', 'behavior_status', 'runtime_reason', 'evidence')]
                           for t in results['tests'][:100]], ['ID', 'Test', 'Compiler', 'Image', 'Overall', 'Compile', 'Link', 'Deploy', 'Execute', 'Behavior', 'Reason', 'Evidence'])

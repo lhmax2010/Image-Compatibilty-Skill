@@ -52,7 +52,8 @@ class Listing(HTMLParser):
 
 
 class Client:
-    def __init__(self, config, journal):
+    def __init__(self, config, journal, *, repository_paths=False):
+        self.repository_paths=repository_paths
         self.config = config['snapshot']
         self.journal = journal
         if journal.is_symlink():
@@ -67,17 +68,24 @@ class Client:
             raise InputError('Credential-bearing proxies are not supported')
         self.opener = build_opener(ProxyHandler(proxies), HTTPSHandler(context=ssl.create_default_context()), NoRedirect())
 
+    def component(self,value):
+        if not self.repository_paths:return filename(value)
+        if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.+~-]{0,239}',value) or '..' in value:
+            raise SnapshotError('NAME_REJECTED','Repository URL has a noncanonical path component')
+        return value
+
     def url(self, url):
         p = urlsplit(url)
-        if (p.username or p.password or p.query or p.fragment or p.hostname not in self.config['allowed_hosts']
-                or any(filename(unquote(part)) != part for part in p.path.split('/') if part)):
+        if (p.username or p.password or p.query or p.fragment or p.hostname not in set(self.config['allowed_hosts'])|set(self.config.get('http_allowed_hosts',[]))
+                or any(self.component(unquote(part)) != part for part in p.path.split('/') if part)):
             raise SnapshotError('NAME_REJECTED', 'URL is outside the configured snapshot boundary')
         loopback = p.hostname in ('127.0.0.1','localhost') and self.config['allow_http_loopback']
-        if p.scheme == 'http' and not loopback:
+        admitted_http = p.scheme=='http' and p.hostname in self.config.get('http_allowed_hosts',[])
+        if p.scheme == 'http' and not (loopback or admitted_http):
             p = p._replace(scheme='https',netloc=p.hostname if p.port in (None,80) else p.netloc)
-        if p.port not in (None,443) and not loopback:
+        if p.port not in (None,443) and not (loopback or admitted_http):
             raise SnapshotError('HTTP_ERROR','Nonstandard snapshot port refused')
-        if p.scheme != 'https' and not (loopback and p.scheme == 'http'):
+        if p.scheme != 'https' and not ((loopback or admitted_http) and p.scheme == 'http'):
             raise SnapshotError('HTTP_ERROR','Snapshot requests require verified HTTPS')
         return urlunsplit(p)
 
@@ -91,7 +99,7 @@ class Client:
     def request(self, url, method='GET', headers=None):
         url = self.url(url)
         for hop in range(6):
-            row = dict(url=url, method=method, status=None, bytes=0, seconds=0,
+            row = dict(url=url, transport='HTTP_UNVERIFIED' if urlsplit(url).scheme=='http' else 'HTTPS_VERIFIED', method=method, status=None, bytes=0, seconds=0,
                        started_at=datetime.now(timezone.utc).isoformat(),
                        range=(headers or {}).get('Range'),if_range=(headers or {}).get('If-Range'))
             started = time.monotonic()
@@ -106,7 +114,10 @@ class Client:
                     location = reply.headers.get('Location')
                     if not location or hop == 5:
                         raise SnapshotError('HTTP_ERROR','Invalid or excessive redirect')
-                    url = self.url(urljoin(url,location))
+                    redirect=urljoin(url,location)
+                    if urlsplit(url).scheme=='https' and urlsplit(redirect).scheme=='http':
+                        raise SnapshotError('HTTP_DOWNGRADE','HTTPS cannot redirect to HTTP')
+                    url = self.url(redirect)
                     continue
                 if reply.code not in (200,206):
                     raise SnapshotError('HTTP_ERROR',f'HTTP {reply.code}')
@@ -194,7 +205,7 @@ def inspect_profile(client, base, snapshot_id, profile):
         if manifest is not None:
             json.loads(manifest)
         entry.update(header,status='AVAILABLE',name=expected,sha256=archives[0][1],archive_url=archive_url,
-                     snapshot_url=base,snapshot_id=snapshot_id,
+                     snapshot_url=base,snapshot_id=snapshot_id,transport='HTTP_UNVERIFIED' if urlsplit(base).scheme=='http' else 'HTTPS_VERIFIED',
                      manifest_sha256=hashlib.sha256(manifest).hexdigest() if manifest is not None else None)
     except (SnapshotError,UnicodeError,ValueError,OSError) as exc:
         entry.update(status=getattr(exc,'code','HTTP_ERROR'),reason=str(exc))
@@ -253,6 +264,7 @@ def cached(cache, entry):
 def source(entry, cache):
     path = cached(cache,entry)
     provenance = {key:entry[key] for key in ('snapshot_url','snapshot_id','archive_url','sha256','profile','manifest_sha256')}
+    provenance['transport']=entry.get('transport','HTTPS_VERIFIED')
     return dict(source=str(path) if path else entry['archive_url'], profile=entry['profile'],
                 sha256=entry['sha256'], snapshot=provenance)
 

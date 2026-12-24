@@ -185,3 +185,13 @@ EROFS_FEATURE_UNSUPPORTED keeps the unknown-feature guard closed. A matching, re
 ```
 
 The formats map replaces defaults, so include every selected format; use /usr/bin/fsck.erofs instead only if that is its real path in the bootstrap. With prepare_image.py --config, put this formats object under preparation.trusted_extractor, add enabled=true and set root to the absolute authorized bootstrap directory. All existing listing, input identity, time, output, storage and cleanup gates remain required. Extra device requirements remain blocked; a different build's tool or Rootfs is not an equivalent input.
+
+## Explicit repository transport policy
+
+HTTP is disabled by default. Configure an exact lowercase host allowlist at runtime under `snapshot.http_allowed_hosts`; snapshot discovery and repository acquisition share it. Keep `snapshot.allowed_hosts` for verified HTTPS. HTTPS redirects to HTTP are refused, and every redirect must remain on the configured host boundary. Tests use loopback only; the following local example authorizes no external host:
+
+```json
+{"snapshot":{"http_allowed_hosts":["localhost"]},"rpm_repository":{"public_keys":[]}}
+```
+
+Point a workflow baseline/candidate at a repository URL and set its `engine_config` to the policy file. Supported repositories have `repodata/repomd.xml`, SHA256-verified primary metadata and relative RPM locations such as `packages/armv7l/` and `packages/noarch/`; repository roots that themselves end in `packages/` are supported. Missing repodata there may resolve at its parent on the same admitted host. Acquisition verifies every RPM checksum and resumes bounded partial downloads with the existing snapshot limits. With local public keys, signatures are checked against a private RPM database without installation or scriptlets. The report records HTTP_UNVERIFIED: byte integrity is not source authentication. No unknown host or TLS downgrade is implicitly trusted.

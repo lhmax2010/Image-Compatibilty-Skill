@@ -1133,3 +1133,13 @@ Reuse the release preparation read-only bwrap projection with admitted host debu
 ## WP-18 A3: actionable EROFS unsupported-feature diagnostic
 
 Keep EROFS_FEATURE_UNSUPPORTED and feature validation unchanged. Explain the explicitly trusted matching-bootstrap fsck.erofs alternative through the native validator preparation config, and document the complete formats override and its replacement semantics. Extra-device restrictions remain unchanged.
+
+
+## WP-18 A4 explicit HTTP acquisition
+
+Share an empty-by-default HTTP host allowlist between snapshot and repository clients. Preserve HTTPS verification, refuse TLS downgrade and reject off-boundary redirects. Resolve standard architecture/noarch layouts from SHA256-verified repository metadata; retain bounded resumable downloads, per-package digest checks and private-database signature checks when keys are supplied. Record HTTP_UNVERIFIED in provenance and reports. Tests contact loopback only. No external repository or host is contacted.
+
+
+## WP-18 HTTP continuation before rc3 rebase
+
+Resume the preserved original development checkout. Reuse reviewed local HTTP implementation and controls: explicit empty-by-default host allowlist, HTTP_UNVERIFIED provenance, metadata/package checksums, bounded resumable architecture/noarch package acquisition, no off-boundary redirect or TLS downgrade, incremental metadata parsing and private RPM signature verification. Exact filename removal and verified signature records prevent filename text from establishing authentication. Unsigned digest-only output is NOT_PRESENT; malformed or missing signature receipts fail closed. Tests use loopback only; real unsigned RPM Payload workflow and synthetic signature receipts are distinguished. Preserve all earlier state in verified local backups; no push, device, target execution, limit increase or kit change.
