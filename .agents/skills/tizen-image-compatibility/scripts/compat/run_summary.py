@@ -360,6 +360,9 @@ def make_summary(a, b, result, config, objective=None, reused=False):
                           'Review the recorded collection gaps, then repeat with complete inputs and tools.')}
     summary.update({key: result[key] for key in ('comparison_validity', 'confounders', 'build_profile','kernel_modules','provenance')
                     if key in result})
+    summary['package_inventory_hints']={side:'RPM_DATABASE_NOT_FOUND: provide an RPM repository from the same build to supplement the packages dimension; available packages do not prove installation.'
+        for side,m in (('baseline',a),('candidate',b)) if not repo and
+        m.get('collector_execution',{}).get('rpm',{}).get('reason_code')=='RPM_DATABASE_NOT_FOUND'}
     summary['transport_notices']={side:source.get('transport') for side,source in config['analysis']['source_snapshots'].items() if source.get('transport')=='HTTP_UNVERIFIED'}
     summary['checks'] = completion_checks(a,b,result,config) if objective=='STATIC_REPORT' else {}
     summary['header_inputs']={side:{'found_files':len({f['path'] for f in m.get('filesystem',[])

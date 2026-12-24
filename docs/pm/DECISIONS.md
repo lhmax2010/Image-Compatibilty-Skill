@@ -1163,3 +1163,8 @@ Publish bounded atomic run-progress.json with stage, completed/total jobs, count
 ## WP-18 B8 directional dependency observations
 
 Keep the existing DT_NEEDED_CHANGED Finding identity and UNKNOWN grading; add needed_added/needed_removed, a dedicated CSV and separate entry/object counters. This deliberately changes the dependency-statistics presentation only; no availability conclusion is added.
+
+
+## WP-18 B9 absent database guidance
+
+A rootfs RPM_DATABASE_NOT_FOUND observation points operators to a repository from the same build for package coverage. Available packages still do not prove installation; missing unrequested inventory remains informational and does not lower execution. No package or compatibility status is upgraded.

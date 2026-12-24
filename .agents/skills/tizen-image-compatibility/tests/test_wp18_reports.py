@@ -60,3 +60,12 @@ class TriageTests(ReplayFixture):
         self.assertEqual(row['status'],'UNKNOWN');self.assertEqual(row['reason_code'],'DT_NEEDED_CHANGED')
         original=finding('linking','/bin/app','DT_NEEDED',['old','shared'],['new','shared'],'UNKNOWN','MEDIUM',evidence=[],impact='Runtime implementation/dependency changed; dependency availability is checked separately.')
         self.assertEqual(row['id'],original['id'])
+
+    def test_absent_database_has_same_build_repository_guidance(self):
+        a,b,rows=self.sample()
+        for m in (a,b):m['collector_execution']={'rpm':{'status':'NOT_APPLICABLE','applicable':False,'reason_code':'RPM_DATABASE_NOT_FOUND'}}
+        result=build_results(a,b,rows,[],[],self.config);result['scope']='RUNTIME_ROOTFS'
+        generate(self.output,a,b,result,self.config)
+        self.assertEqual(set(result['run_summary']['package_inventory_hints']),{'baseline','candidate'})
+        self.assertIn('same build',(self.output/'summary.md').read_text());self.assertIn('same build',(self.output/'index.html').read_text())
+        self.assertEqual(result['run_summary']['checks']['installed_package_inventory']['status'],'NOT_REQUESTED')

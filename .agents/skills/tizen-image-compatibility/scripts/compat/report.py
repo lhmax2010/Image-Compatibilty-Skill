@@ -487,6 +487,7 @@ def generate(output: Path, a: dict[str, Any], b: dict[str, Any], results: dict[s
         if gaps:
             lines += ['', '## Incomplete evidence reasons', '']
             lines += ['- '+kind+' / '+check+': '+code+' = '+str(count) for kind,check,code,count in gaps]
+        lines += ['Package inventory '+side+': '+markdown_text(hint) for side,hint in handoff.get('package_inventory_hints',{}).items()]
         from .report_triage import confirmed
         lines[:0]=['**Confirmed risks with observed baseline importers: '+str(sum(1 for _ in confirmed(results['findings'])))+'** — see confirmed-risk.csv. Observed imports do not prove runtime binding.','']
         (output / 'summary.md').write_text('\n'.join(lines) + '\n')
@@ -516,6 +517,7 @@ def generate(output: Path, a: dict[str, Any], b: dict[str, Any], results: dict[s
             content += table(answers,['Question','Assessment'])
             content += table([[label,handoff[key]] for label,key in headline], ['Status field','Value'])
             content += '<p><a href="run-summary.json">Download the compact run summary</a></p>'
+        for side,hint in handoff.get('package_inventory_hints',{}).items():content += '<p>'+html_text('Package inventory '+side+': '+hint)+'</p>'
         if gaps:content += '<h2>Incomplete evidence reasons</h2>'+table(gaps,['Status','Check','Reason code','Count'])
         if handoff.get('provenance'):
             content += '<h2>Run details</h2>'+table(list(handoff['provenance'].items()),['Field','Value'])
