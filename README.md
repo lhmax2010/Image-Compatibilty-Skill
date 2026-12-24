@@ -1,14 +1,14 @@
 # Tizen Image Compatibility Skill
 
-Local development **v1.11.0-dev** (unpublished).
+Release candidate **v1.11.0-rc1** for scoped intranet validation.
 
 Internal Developer Release for Linux. Compare the public interfaces required by applications built for a baseline Tizen image against a candidate image. The default Python CLI runs offline and records findings, coverage and reviewable evidence. The same directory works as an Agent Skill in Cline.
 
-Candidate **v1.10.0-rc3** is prepared for scoped intranet validation: [candidate archive and acceptance](docs/pm/hq-package/v1.10.0-rc3/). B1 restores original structural coverage within unchanged budgets and batches evidence durability before ledger publication. B6 adds explicitly enabled VDFS xattr suppression for content analysis only; it remains **Preview**, pending native validation. Security metadata remains NOT_RESTORED.
+Candidate **v1.11.0-rc1**: [archive and acceptance](docs/pm/hq-package/v1.11.0-rc1/). A-group local acceptance is approved; its six matrix rows remain PARTIAL. PM-confirmed native rc3 VDFS suppress extraction passed on both sides as EXTRACTED_WITH_METADATA_LOSS with exact NON_DIRECTORY_PATHS listing matches; this content-only route is Available. Assembled-image archives, HTTP repositories and sanitizer identification await rc1 native validation. SR original TAR/EXT4 validation is NOT_EXECUTED because the matching original packages are unavailable; no download is authorized. Security metadata remains NOT_RESTORED.
 
 Release 1.9.0 is a limited static Skill delivery based on the accepted rc7 code. It is not product compatibility certification. The [formal package and acceptance](docs/pm/hq-package/v1.9.0/) (archive SHA-256 `c83ec5e472c37a33da815c01a7ca1e8c4f77da291bdd074c23bae9b6b42d582c`) retain UNKNOWN Runtime and Preview VDFS boundaries; earlier archives remain unchanged.
 
-Published baseline release is v1.8.0. The final package is locally sealed under [HQ archive and checksum](docs/pm/hq-package/v1.8.0/). The 1.8.0 final release was published to main after PM independent verification. Archive SHA-256 `703edad20d89c532b199793cf62bcf994d6f54641866c1c1a19ca419e021ba57`. Earlier candidate archives remain unchanged.
+Historical release v1.8.0 remains available unchanged. The final package is locally sealed under [HQ archive and checksum](docs/pm/hq-package/v1.8.0/). The 1.8.0 final release was published to main after PM independent verification. Archive SHA-256 `703edad20d89c532b199793cf62bcf994d6f54641866c1c1a19ca419e021ba57`. Earlier candidate archives remain unchanged.
 
 ## 1.8.0 scope limitations (historical; applies only to 1.8.0)
 
@@ -45,7 +45,7 @@ Recommend `llvm-cxxfilt` for current constrained-template encodings. Discovery p
 
 ## Start here
 
-1. For intranet candidate validation, get the [v1.10.0-rc3 archive and checksum](docs/pm/hq-package/v1.10.0-rc3/). The accepted v1.9.0 archive remains available unchanged. Verify the archive against its accompanying `SHA256SUMS`, then extract the complete `tizen-image-compatibility` directory. The formal package is published only after its recorded local acceptance gates pass.
+1. For intranet candidate validation, get the [v1.11.0-rc1 archive and checksum](docs/pm/hq-package/v1.11.0-rc1/). The accepted v1.9.0 archive remains available unchanged. Verify the archive against its accompanying `SHA256SUMS`, then extract the complete `tizen-image-compatibility` directory. The formal package is published only after its recorded local acceptance gates pass.
 2. Use the [Quick Start](QUICK_START.md) for your first static comparison. Python 3.10+ on Linux is required. Use Linux, WSL or a remote Linux shell with Cline.
 3. Use the [User Guide](USER_GUIDE.md) for project/user Cline installation, report navigation, SDKs and authorized Runtime. See the [release notes](RELEASE_NOTES.md) and [verification record](RELEASE_ACCEPTANCE.md).
 
@@ -60,7 +60,7 @@ Switch baseline and candidate to test the reverse direction. The default static 
 
 VD flashing images: system partition (EROFS) via trusted extractor — Available, validated on the real VD images.
 
-/opt (VDFS) via trusted extractor — Preview: on these images unpack.vdfs reports errors that an unprivileged sandbox cannot avoid; such a partition is reported FAILED and the comparison falls back to the system partition, with the reason in the report.
+/opt (VDFS) via explicitly suppressed trusted extraction — Available for content-only analysis, validated by the PM on native rc3 for both sides, with EXTRACTED_WITH_METADATA_LOSS and exact NON_DIRECTORY_PATHS listing matches. Original security metadata is NOT_RESTORED; failures still block complete assembly and retain a separate system-only report.
 
 The native kit retains a separate system-only report; failed required partitions leave full assembly incomplete. Generic standard EROFS remains fixture-tested Preview, requiring matching local tools. See [VD preparation and the offline validation kit](.agents/skills/tizen-image-compatibility/references/USER_GUIDE.md#vd-flashing-images-with-a-trusted-extractor). Metadata fidelity is recorded separately; no sandbox or compatibility gate is relaxed.
 

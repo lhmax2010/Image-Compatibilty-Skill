@@ -2,6 +2,8 @@
 
 All 114 identifiers and original M/CM levels are represented. Source capability and evidence mapping is not native or product certification. PARTIAL and OPTIONAL cite implemented controls and their remaining boundaries. DEFERRED_POST_DEMO follows the approved priority split without disabling prior behavior. Configured/device tests cite synthetic protocol or optional-tool controls, not invented real execution. No pending baseline mapping is treated as support.
 
+1.11.0-rc1 is a release candidate. PM accepts the six A-group local implementations as PARTIAL, with their stated boundaries. Native rc3 VDFS suppression is Available for content extraction only: both sides EXTRACTED_WITH_METADATA_LOSS, listing matched by NON_DIRECTORY_PATHS, original security metadata NOT_RESTORED. Assembled-image archives, HTTP repositories and sanitizer identification await rc1 native validation. SR original TAR/EXT4 remains NOT_EXECUTED because matching originals are unavailable and no download is authorized. Operator layout is OPERATOR_DECLARED; no product or Runtime certification follows.
+
 | ID | Level | Status | Code | Test | Reason / scope |
 | --- | --- | --- | --- | --- | --- |
 | C01-01 | M | PARTIAL | scripts/compat/collect.py | tests/test_framework.py::EndToEndTests.test_full_offline_cli_and_reuse | Input manifests, tool/config provenance and repeatable same-input reuse; unavailable build identity remains explicit. |

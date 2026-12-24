@@ -1,10 +1,26 @@
-# Tizen Image Compatibility v1.9.0 User Guide
+# Tizen Image Compatibility v1.11.0-rc1 User Guide
 
 Current release family: 1.11.0. See VERSION in the Skill for the exact release identifier.
 
+## 1.11.0-rc1 candidate scope
+
+This is a release candidate, not product compatibility certification. PM-confirmed native rc3 extraction of both VDFS `/opt` partitions succeeded as EXTRACTED_WITH_METADATA_LOSS with complete listing matches using NON_DIRECTORY_PATHS. Explicit `xattr_restore: suppress` content extraction is Available for that validated route, no longer Preview. Xattrs, SMACK, ACL, file capabilities and original ownership remain unavailable or NOT_RESTORED; security and Runtime conclusions are not established.
+
+The assembled-image archive route, explicitly allowlisted HTTP repositories and sanitizer identification await rc1 native validation. SR original flashing TAR and its EXT4 route remain NOT_EXECUTED because the matching original packages are unavailable; no download is authorized for this candidate. Fixture tests and saved-manifest replay are separate evidence, not native TAR/EXT4 validation.
+
+### VD operator-declared partition layout
+
+The operator confirmed that the system startup scripts mount `prd_t.img` read-only at `/prd`. Supply the complete reviewed layout below, saved as `vd-layout.json`, together with `vdfs-suppress-preparation.json`:
+
+```json
+{"do_not_use.img": "/opt", "prd_t.img": "/prd"}
+```
+
+Pass `--partition-layout vd-layout.json --preparation-config vdfs-suppress-preparation.json` to the native validator. Save the preparation JSON from the content-only suppression example as that preparation-config file; match its program paths to the actual trusted bootstrap. The `formats` object replaces the complete default map. The tool records this layout as OPERATOR_DECLARED with the layout-file SHA256: it is an operator declaration, not a mount mapping independently proven from the image. Analysis copies content without mounting or changing the product. A missing optional partition is NOT_PROVIDED; a provided but failed required partition still blocks complete assembly.
+
 ## Install for Cline or use the CLI
 
-Download the archive and `SHA256SUMS` from the internal v1.9.0 distribution. Verify the archive digest with `sha256sum` before extracting. Keep the complete extracted directory with its original name. For independent CLI use, follow the [Quick Start](QUICK_START.md) and point `SKILL` to that directory. There is no dependency on an agent API.
+Download the archive and `SHA256SUMS` from the internal v1.11.0-rc1 candidate distribution. Verify the archive digest with `sha256sum` before extracting. Keep the complete extracted directory with its original name. For independent CLI use, follow the [Quick Start](QUICK_START.md) and point `SKILL` to that directory. There is no dependency on an agent API.
 
 For Cline, copy the complete directory into one of these locations in Cline's execution environment.
 
@@ -48,9 +64,9 @@ The default static run uses the Python standard library and read-only image coll
 
 VD flashing images: system partition (EROFS) via trusted extractor — Available, validated on the real VD images.
 
-/opt (VDFS) via trusted extractor — Preview, not a supported completed scope in 1.9.0: the real vendor run exited 255 after attribute failures and yielded zero regular files. EXTRACTOR_LISTING_MISMATCH fails the partition; SYSTEM_PRODUCT_DATA is NOT_EXECUTED / ROOTFS_INCOMPLETE. Only SYSTEM_ONLY results are available. A parsed listing alone does not establish extraction success.
+/opt (VDFS) via explicitly suppressed trusted extraction — Available for content analysis. PM-confirmed native rc3 runs on both sides are EXTRACTED_WITH_METADATA_LOSS with exact NON_DIRECTORY_PATHS listing matches. All identity, clean-exit, complete-tree, error, cleanup and resource gates remain required; security metadata is NOT_RESTORED.
 
-The native validation kit continues its independent SYSTEM_ONLY report; the assembled-image comparison remains NOT_EXECUTED when required /opt extraction fails. A system-only result does not cover /opt. The 1.9.0 release retains the fail-closed R16 admission policy; VDFS product-data support remains Preview without a listing-matched native extraction. The separately frozen 1.8.0 scope remains system-only. Vendor tools and images are not distributed. Generic standard EROFS remains fixture-tested Preview requiring matching local tools; that route is distinct from the validated matched trusted extractor.
+The native validation kit continues its independent SYSTEM_ONLY report; required partition failure still blocks complete assembly. A system-only result does not cover /opt. The assembled-image archive route awaits rc1 native validation. The historical 1.9.0 failure record is unchanged by the accepted rc3 content-extraction result. The separately frozen 1.8.0 scope remains system-only. Vendor tools and images are not distributed. Generic standard EROFS remains fixture-tested Preview requiring matching local tools; that route is distinct from the validated matched trusted extractor.
 
 Unpack an operator-trusted bootstrap independently of all image and output directories. Explicitly opt in with a reviewed preparation configuration. The example paths are placeholders; select the actual program paths and supported arguments in that bootstrap.
 
@@ -58,8 +74,8 @@ Unpack an operator-trusted bootstrap independently of all image and output direc
 preparation:
   system_partition: system.img
   partition_layout:
-    product.img: /usr/product
-    data.img: /opt
+    do_not_use.img: /opt
+    prd_t.img: /prd
   trusted_extractor:
     enabled: true
     root: /path/to/trusted-bootstrap
@@ -72,6 +88,7 @@ preparation:
         args: [-o, "{output}", "{input}"]
         version_args: []
         preserves_mode: false
+        xattr_restore: suppress
         listing:
           program: /usr/bin/info.vdfs
           args: ["{input}"]
@@ -87,10 +104,10 @@ GPT ranges require both valid tables and checked boundaries. XZ has memory/outpu
 
 The selected system partition supplies fstab/mount-unit mappings when exact partition identities can be proved. The layout map overrides these mappings. Opaque block-device numbers are not guessed. Unknown mounts are UNMAPPED and excluded. Overlay and calibration partitions require explicit layout consent. Any failed/unmapped required partition makes preparation PARTIAL, retains other extracted partitions and prevents absence-based compatibility analysis. Inspect every partition's status, format, counts, mount and reason in extraction-manifest.json. READY describes the recorded mapped set, not an assertion about all product partitions or a ramdisk.
 
-If the image contains no `/opt` mapping, create a separate operator-reviewed layout file and pass `--partition-layout layout.json` to the native kit:
+For the operator-confirmed VD layout, create a separate reviewed layout file and pass `--partition-layout layout.json` together with `--preparation-config vdfs-suppress-preparation.json` to the native kit:
 
 ```json
-{"do_not_use.img": "/opt"}
+{"do_not_use.img": "/opt", "prd_t.img": "/prd"}
 ```
 
 Layout provenance records IMAGE_FSTAB, IMAGE_MOUNT_UNIT or OPERATOR_DECLARED, together with the source file SHA256. Operator declarations are **not proven from the image**; the assembly and compact run summary state that limitation. An inline map without a source file keeps that file digest unavailable and records the map digest. The kit treats an absent `prd_t.img` as optional NOT_PROVIDED; `--optional-partition NAME` selects a different optional set. An optional input that is provided but fails extraction still blocks complete assembly.
@@ -99,7 +116,7 @@ After extraction the tool records modes and makes only its private copy owner-re
 
 VDFS defaults to `-o DIR image_name`. The PM confirmed that unpack.vdfs4 1.70 defines `-g` / `--keep-going` as continuing after unpack errors and printing an error summary on exit. It does not preserve ownership. Keep this switch OFF. VDFS UID/GID remain unavailable; do not infer ownership from the extracted host files. An empty `version_args` probes without arguments; null disables the probe. A usage/nonzero response is informational VERSION_UNPARSED, with a recognized version line retained. Interrupted execution or unverified probe-process cleanup still stops safely. Failed phases print a sanitized first-stderr preview of at most 300 characters; raw evidence remains private.
 
-One narrowly classified exception is metadata loss: every `[VDFS-ERROR]` line must exactly report an xattr restore failure, with no other error class. The allowlist is `security.<name>` with EPERM (`err:1`) or `system.<name>` with EINVAL/EOPNOTSUPP (`err:22` / `err:95`). Whether the extractor exits zero or nonzero, a successful configured listing must match its observed inventory contract. Legacy `vdfs-info` regular-file counters retain their regular-path/logical-byte basis: symlinks and directories do not contribute, and hardlinked regular paths each contribute their logical size. The volume-summary form requires exactly one `- files cnt : N` and one `- folders cnt : N`; `- img inode cnt : N` is optional and informational. Missing, duplicated or conflicting labels make the listing UNKNOWN. This form supplies no byte total (`NOT_PROVIDED`); it never estimates bytes from block or inode totals. After extraction, file counts must exactly match REGULAR_PATHS, NON_DIRECTORY_PATHS or NON_DIRECTORY_UNIQUE_INODES, tried in that order. Folder counts must equal the observed directory count including the root (ROOT_INCLUDED), or that count minus one (ROOT_EXCLUDED). Both conditions and complete entry observation are required. The record retains `count_basis_matched`, `folder_count_rule` and observed counts; mismatch remains EXTRACTOR_LISTING_MISMATCH. Existing unsafe-special-file refusal, hardlink confinement, error classification, cleanup, live byte/entry and time limits remain unchanged. Inode equality alone and approximate equality never admit an extraction. Clean zero-exit extraction retains its behavior without a listing; a supplied complete listing must match. The new volume-summary route is fixture-tested only: **VDFS remains Preview** until an intranet same-build extraction/listing match is independently confirmed. Synthetic tests do not establish `/opt` support.
+One narrowly classified exception is metadata loss: every `[VDFS-ERROR]` line must exactly report an xattr restore failure, with no other error class. The allowlist is `security.<name>` with EPERM (`err:1`) or `system.<name>` with EINVAL/EOPNOTSUPP (`err:22` / `err:95`). Whether the extractor exits zero or nonzero, a successful configured listing must match its observed inventory contract. Legacy `vdfs-info` regular-file counters retain their regular-path/logical-byte basis: symlinks and directories do not contribute, and hardlinked regular paths each contribute their logical size. The volume-summary form requires exactly one `- files cnt : N` and one `- folders cnt : N`; `- img inode cnt : N` is optional and informational. Missing, duplicated or conflicting labels make the listing UNKNOWN. This form supplies no byte total (`NOT_PROVIDED`); it never estimates bytes from block or inode totals. After extraction, file counts must exactly match REGULAR_PATHS, NON_DIRECTORY_PATHS or NON_DIRECTORY_UNIQUE_INODES, tried in that order. Folder counts must equal the observed directory count including the root (ROOT_INCLUDED), or that count minus one (ROOT_EXCLUDED). Both conditions and complete entry observation are required. The record retains `count_basis_matched`, `folder_count_rule` and observed counts; mismatch remains EXTRACTOR_LISTING_MISMATCH. Existing unsafe-special-file refusal, hardlink confinement, error classification, cleanup, live byte/entry and time limits remain unchanged. Inode equality alone and approximate equality never admit an extraction. Clean zero-exit extraction retains its behavior without a listing; a supplied complete listing must match. The PM-confirmed native rc3 suppressed extraction matches this volume summary on both sides using NON_DIRECTORY_PATHS. This acceptance covers content only; synthetic tests do not independently establish native support and legacy restore-error behavior is unchanged.
 
 Accepted partitions are `EXTRACTED_WITH_METADATA_LOSS`, with counted `metadata_loss.security_xattrs_unset` and `system_xattrs_unset`; counted label identities remain in private extraction evidence. Extraction manifests, collected input scope and run summaries mark xattrs, Smack and ACL evidence NOT_RESTORED, and operator declarations cannot promote them. Content-based analysis may proceed; UID/GID, security-label, ACL and permission-context compatibility are not thereby proved. Another error class, signal exit, unreadable entries, listing mismatch, timeout, listing/extraction capture reaching its cap, live guard stop or unverified cleanup still fails. Writable input copies are removed only after accepted extraction; failures retain evidence. The original image is never changed.
 
@@ -193,7 +210,7 @@ RPM header changes report weak dependencies and script or trigger
 fingerprints. Read the original RPM evidence when reviewing a script.
 
 
-## 1.9.0 validated scope and limitations
+## 1.9.0 validated scope and limitations (historical; not the current candidate)
 
 1.9.0 is a limited static Skill delivery, not product compatibility certification.
 The following native counts were supplied by the PM for the intranet rc7 run;
@@ -238,7 +255,7 @@ are candidate-side only; the decoder exhausted its unchanged 1,800-second
 budget and 61 objects timed out; the summary does not record the selected tool
 version. None is implemented or hidden by this release.
 
-### VDFS product-data scope is not supported by this release
+### VDFS product-data scope in 1.9.0 (historical)
 
 VDFS remains Preview. The listing parser recognized `files cnt` and
 `folders cnt` in the real vendor volume summary. Unprivileged vendor extraction
@@ -286,7 +303,7 @@ evidence. Existing resource limits and compatibility rules are unchanged.
 
 ## Candidate opt-in: VDFS content-only xattr suppression
 
-This candidate option is disabled by default and only accepts `"xattr_restore": "suppress"` in the trusted `vdfs` format specification. Other formats reject the field. Existing extraction without the field retains its previous behavior; EROFS defaults and the validation kit are unchanged. Vendor `/opt` remains Preview until a listing-matched native extraction is independently accepted. Host fixtures do not prove vendor image support.
+This candidate option is disabled by default and only accepts `"xattr_restore": "suppress"` in the trusted `vdfs` format specification. Other formats reject the field. Existing extraction without the field retains its previous behavior; EROFS defaults and the validation kit are unchanged. PM-confirmed rc3 native `/opt` extraction on both sides is accepted for content-only suppression, with EXTRACTED_WITH_METADATA_LOSS and exact NON_DIRECTORY_PATHS listing matches. This route is Available; host fixtures alone do not establish native or Runtime support.
 
 Use this only when a reviewed VDFS extractor aborts while trying to restore metadata that an unprivileged sandbox cannot set. The sandbox supplies a sealed, in-memory classic BPF filter to Bubblewrap `--seccomp FD` for the **extraction invocation only**. Version probing and listing receive no filter. The filter checks the admitted host ELF architecture, kills architecture mismatch and x32 syscall numbers, and returns success without executing `setxattr`, `lsetxattr`, `fsetxattr` or `setxattrat`. Every other syscall retains its existing sandbox behavior. Reviewed maps cover ELF64 little-endian x86-64 and AArch64; unsupported machines, unavailable sealed FDs or missing Bubblewrap seccomp support fail closed with `EXTRACTOR_SECCOMP_UNAVAILABLE`. The real host integration was verified on x86-64; AArch64 has filter-interpreter coverage only.
 
@@ -339,7 +356,7 @@ These results permit static analysis of extracted **content only**. They do not 
 
 Only opted-in VDFS suppressed EXTRACTION retains CAP_DAC_OVERRIDE in the existing user namespace, following cap-drop ALL with cap-add CAP_DAC_OVERRIDE. There is no UID override or mapping change. Version probes, listings and non-suppressed calls still drop all capabilities. A bounded reviewed host probe must demonstrate CapEff 2, no other capability bits, NoNewPrivs 1, creation below its own 0644 directory, read-only-write denial with EROFS and VERIFIED process cleanup; otherwise EXTRACTOR_CAPABILITY_UNAVAILABLE refuses extraction. The receipt records retained_capabilities and the capability_admission observation. After cleanup, only that newly created probe directory is restored to 0700 for host canary readback.
 
-VDFS preserves_mode remains false. This capability permits content extraction in private directories; it does not establish original file modes, ownership, security labels or Runtime compatibility. Live host scans cannot traverse some extracted directories and record EXTRACTOR_ENTRY_UNREADABLE instead of measuring hidden content. Hidden descendants are outside live byte/entry totals; final private owner-access normalization and a full inventory enforce the original limits before acceptance. Disk reserve, clean exit, complete matched listing, immutable inputs, output limits and cleanup remain required. Vendor VDFS is Preview; remaining vendor file-open errors need native validation.
+VDFS preserves_mode remains false. This capability permits content extraction in private directories; it does not establish original file modes, ownership, security labels or Runtime compatibility. Live host scans cannot traverse some extracted directories and record EXTRACTOR_ENTRY_UNREADABLE instead of measuring hidden content. Hidden descendants are outside live byte/entry totals; final private owner-access normalization and a full inventory enforce the original limits before acceptance. Disk reserve, clean exit, complete matched listing, immutable inputs, output limits and cleanup remain required. The PM-confirmed native rc3 suppression route passed extraction and exact listing matching on both sides. Assembled-image archives still await rc1 native validation; security and Runtime fidelity remain unverified.
 
 ## Unsupported EROFS feature recovery
 

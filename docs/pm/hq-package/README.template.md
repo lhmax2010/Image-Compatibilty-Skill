@@ -1,6 +1,6 @@
 # Tizen Image Compatibility Skill v@VERSION@
 
-This is a **release candidate** for scoped intranet validation, not a product compatibility certification. B1 is accepted; explicit VDFS content-only xattr suppression is **Preview**, pending native validation, and does not restore security metadata. The opted-in VDFS extraction retains only namespace DAC_OVERRIDE after a fail-closed host admission probe; other calls still drop all capabilities. Inaccessible live content is checked by the final full inventory with unchanged limits.
+This is a **release candidate** for scoped intranet validation, not a product compatibility certification. B1 and the six PARTIAL A-group local implementations are accepted. PM-confirmed native rc3 VDFS content-only xattr suppression is **Available**: both sides are EXTRACTED_WITH_METADATA_LOSS with exact NON_DIRECTORY_PATHS listing matches; security metadata is not restored. Assembled-image archives, HTTP repositories and sanitizer identification await rc1 native validation. SR original TAR/EXT4 remains NOT_EXECUTED because matching originals are unavailable; no download is authorized. The opted-in VDFS extraction retains only namespace DAC_OVERRIDE after a fail-closed host admission probe; other calls still drop all capabilities. Inaccessible live content is checked by the final full inventory with unchanged limits.
 
 Compare a baseline build with a candidate on Linux. The offline workflow examines what baseline consumers need, what the candidate supplies, and which conclusions the evidence supports. Run commands below from the extracted package directory.
 
@@ -89,12 +89,12 @@ Unresolved cases remain UNKNOWN. Review applies to eligible weak C++ copies, uni
 | ELF, RPM payload and metadata, resource summaries, owner review, local images and resumable batches | Available |
 | Known standard EROFS layouts | Preview. Fixture-tested. Real-image validation is pending. Requires matching local extraction tools. |
 | VD flashing images: system partition (EROFS) via trusted extractor | Available, validated on the real VD images. |
-| /opt (VDFS) via trusted extractor | Preview. Explicit `xattr_restore: suppress` can permit content-only extraction with strict regular-file/folder listing, clean exit and verified cleanup. Host-fixture validated; native vendor validation is pending. Xattrs, SMACK, ACL and capabilities are NOT_RESTORED. Other failures retain system-only fallback. |
+| /opt (VDFS) via trusted extractor | Available for explicitly suppressed content-only extraction. PM-confirmed native rc3 passed on both sides as EXTRACTED_WITH_METADATA_LOSS with exact NON_DIRECTORY_PATHS and folder listing matches, clean exit and verified cleanup. Xattrs, SMACK, ACL and capabilities are NOT_RESTORED. Other failures retain system-only fallback. |
 | Permission and security metadata fidelity in non-root batch extraction | Per-entry mode and input-bound original ownership when evidenced; unavailable fields stay explicit. Capabilities, ACL and security labels need independent evidence. |
 | HTTPS archive inputs | In development. Provide local verified inputs. |
 | Loader simulation and on-device runtime probes | Preview. Require matched loader evidence or separately authorized device execution. |
 
-The fallback is the native kit's independent system-only report, excluding /opt. Required partition failure still blocks the assembled-image comparison. The accepted 1.9.0 delivery retains its recorded scope. This candidate adds explicitly enabled content-only suppression, while VDFS remains Preview until native success. The separately frozen 1.8.0 scope remains system-only. No vendor tools are shipped.
+The fallback is the native kit's independent system-only report, excluding /opt. Required partition failure still blocks the assembled-image comparison. The accepted 1.9.0 delivery retains its recorded scope. Native rc3 content-only suppression is accepted; assembled-image archives still await rc1 native validation. Use the complete operator-declared VD layout in the user guide with the suppression preparation configuration. The separately frozen 1.8.0 scope remains system-only. No vendor tools are shipped.
 
 ## 8. Known limitations
 
@@ -126,7 +126,7 @@ The VD `/opt` VDFS trusted extractor remains **Preview**. Native extraction fail
 See [structured analysis](tizen-image-compatibility/references/structured_analysis.md). Sections, segments, dynamic tags, relocations and separate internal/container inventories have compressed detailed CSVs independently of enhanced SQLite. Unknown target contracts stay unverified; only specified, complete evidence can establish a new incompatibility. Large reports use bounded offline pages without fetching complete results JSON. Bounded Function/ISA evidence is Preview and needs a trusted host decoder for actual decoding. Missing or partial bytes stay explicit; decoding does not prove target capability. [Finding-scoped plans](tizen-image-compatibility/references/verification_plans.md) default to NOT_EXECUTED and require separate owner authorization and independently reviewed target evidence. The static fixture demonstration never dispatches a target.
 
 
-## 1.9.0 validated scope and limitations
+## 1.9.0 validated scope and limitations (historical; not the current candidate)
 
 1.9.0 is a limited static Skill delivery, not product compatibility certification.
 The following native counts were supplied by the PM for the intranet rc7 run;
@@ -171,7 +171,7 @@ are candidate-side only; the decoder exhausted its unchanged 1,800-second
 budget and 61 objects timed out; the summary does not record the selected tool
 version. None is implemented or hidden by this release.
 
-### VDFS product-data scope is not supported by this release
+### VDFS product-data scope in 1.9.0 (historical)
 
 VDFS remains Preview. The listing parser recognized `files cnt` and
 `folders cnt` in the real vendor volume summary. Unprivileged vendor extraction

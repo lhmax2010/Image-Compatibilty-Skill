@@ -2,7 +2,23 @@
 
 Current release family: 1.11.0. See VERSION in the Skill for the exact release identifier.
 
-The complete [v1.9.0 User Guide](.agents/skills/tizen-image-compatibility/references/USER_GUIDE.md) ships inside the Skill directory at `references/USER_GUIDE.md`. It covers project and user Cline installations, CLI configuration, report browsing and querying, Impact, History, optional SDK builds, SDB authorization, exact binding and expected-test reconciliation.
+## 1.11.0-rc1 candidate scope
+
+This is a release candidate, not product compatibility certification. PM-confirmed native rc3 extraction of both VDFS `/opt` partitions succeeded as EXTRACTED_WITH_METADATA_LOSS with complete listing matches using NON_DIRECTORY_PATHS. Explicit `xattr_restore: suppress` content extraction is Available for that validated route, no longer Preview. Xattrs, SMACK, ACL, file capabilities and original ownership remain unavailable or NOT_RESTORED; security and Runtime conclusions are not established.
+
+The assembled-image archive route, explicitly allowlisted HTTP repositories and sanitizer identification await rc1 native validation. SR original flashing TAR and its EXT4 route remain NOT_EXECUTED because the matching original packages are unavailable; no download is authorized for this candidate. Fixture tests and saved-manifest replay are separate evidence, not native TAR/EXT4 validation.
+
+### VD operator-declared partition layout
+
+The operator confirmed that the system startup scripts mount `prd_t.img` read-only at `/prd`. Supply the complete reviewed layout below, saved as `vd-layout.json`, together with `vdfs-suppress-preparation.json`:
+
+```json
+{"do_not_use.img": "/opt", "prd_t.img": "/prd"}
+```
+
+Pass `--partition-layout vd-layout.json --preparation-config vdfs-suppress-preparation.json` to the native validator. Save the preparation JSON from the content-only suppression example as that preparation-config file; match its program paths to the actual trusted bootstrap. The `formats` object replaces the complete default map. The tool records this layout as OPERATOR_DECLARED with the layout-file SHA256: it is an operator declaration, not a mount mapping independently proven from the image. Analysis copies content without mounting or changing the product. A missing optional partition is NOT_PROVIDED; a provided but failed required partition still blocks complete assembly.
+
+The complete [v1.11.0-rc1 User Guide](.agents/skills/tizen-image-compatibility/references/USER_GUIDE.md) ships inside the Skill directory at `references/USER_GUIDE.md`. It covers project and user Cline installations, CLI configuration, report browsing and querying, Impact, History, optional SDK builds, SDB authorization, exact binding and expected-test reconciliation.
 
 Use the [Quick Start](QUICK_START.md) for an independent CLI install or follow the [Cline installation steps](.agents/skills/tizen-image-compatibility/references/USER_GUIDE.md#install-for-cline-or-use-the-cli).
 
@@ -19,7 +35,7 @@ counters include satisfied, failed and unknown requirements. Use
 counters in `compiler_runtime_summary` for mixed-runtime observations.
 
 
-## 1.9.0 validated scope and limitations
+## 1.9.0 validated scope and limitations (historical; not the current candidate)
 
 1.9.0 is a limited static Skill delivery, not product compatibility certification.
 The following native counts were supplied by the PM for the intranet rc7 run;
@@ -64,7 +80,7 @@ are candidate-side only; the decoder exhausted its unchanged 1,800-second
 budget and 61 objects timed out; the summary does not record the selected tool
 version. None is implemented or hidden by this release.
 
-### VDFS product-data scope is not supported by this release
+### VDFS product-data scope in 1.9.0 (historical)
 
 VDFS remains Preview. The listing parser recognized `files cnt` and
 `folders cnt` in the real vendor volume summary. Unprivileged vendor extraction
@@ -112,7 +128,7 @@ evidence. Existing resource limits and compatibility rules are unchanged.
 
 ## Candidate opt-in: VDFS content-only xattr suppression
 
-This candidate option is disabled by default and only accepts `"xattr_restore": "suppress"` in the trusted `vdfs` format specification. Other formats reject the field. Existing extraction without the field retains its previous behavior; EROFS defaults and the validation kit are unchanged. Vendor `/opt` remains Preview until a listing-matched native extraction is independently accepted. Host fixtures do not prove vendor image support.
+This candidate option is disabled by default and only accepts `"xattr_restore": "suppress"` in the trusted `vdfs` format specification. Other formats reject the field. Existing extraction without the field retains its previous behavior; EROFS defaults and the validation kit are unchanged. PM-confirmed rc3 native `/opt` extraction on both sides is accepted for content-only suppression, with EXTRACTED_WITH_METADATA_LOSS and exact NON_DIRECTORY_PATHS listing matches. This route is Available; host fixtures alone do not establish native or Runtime support.
 
 Use this only when a reviewed VDFS extractor aborts while trying to restore metadata that an unprivileged sandbox cannot set. The sandbox supplies a sealed, in-memory classic BPF filter to Bubblewrap `--seccomp FD` for the **extraction invocation only**. Version probing and listing receive no filter. The filter checks the admitted host ELF architecture, kills architecture mismatch and x32 syscall numbers, and returns success without executing `setxattr`, `lsetxattr`, `fsetxattr` or `setxattrat`. Every other syscall retains its existing sandbox behavior. Reviewed maps cover ELF64 little-endian x86-64 and AArch64; unsupported machines, unavailable sealed FDs or missing Bubblewrap seccomp support fail closed with `EXTRACTOR_SECCOMP_UNAVAILABLE`. The real host integration was verified on x86-64; AArch64 has filter-interpreter coverage only.
 
@@ -165,7 +181,7 @@ These results permit static analysis of extracted **content only**. They do not 
 
 Only opted-in VDFS suppressed EXTRACTION retains CAP_DAC_OVERRIDE in the existing user namespace, following cap-drop ALL with cap-add CAP_DAC_OVERRIDE. There is no UID override or mapping change. Version probes, listings and non-suppressed calls still drop all capabilities. A bounded reviewed host probe must demonstrate CapEff 2, no other capability bits, NoNewPrivs 1, creation below its own 0644 directory, read-only-write denial with EROFS and VERIFIED process cleanup; otherwise EXTRACTOR_CAPABILITY_UNAVAILABLE refuses extraction. The receipt records retained_capabilities and the capability_admission observation. After cleanup, only that newly created probe directory is restored to 0700 for host canary readback.
 
-VDFS preserves_mode remains false. This capability permits content extraction in private directories; it does not establish original file modes, ownership, security labels or Runtime compatibility. Live host scans cannot traverse some extracted directories and record EXTRACTOR_ENTRY_UNREADABLE instead of measuring hidden content. Hidden descendants are outside live byte/entry totals; final private owner-access normalization and a full inventory enforce the original limits before acceptance. Disk reserve, clean exit, complete matched listing, immutable inputs, output limits and cleanup remain required. Vendor VDFS is Preview; remaining vendor file-open errors need native validation.
+VDFS preserves_mode remains false. This capability permits content extraction in private directories; it does not establish original file modes, ownership, security labels or Runtime compatibility. Live host scans cannot traverse some extracted directories and record EXTRACTOR_ENTRY_UNREADABLE instead of measuring hidden content. Hidden descendants are outside live byte/entry totals; final private owner-access normalization and a full inventory enforce the original limits before acceptance. Disk reserve, clean exit, complete matched listing, immutable inputs, output limits and cleanup remain required. The PM-confirmed native rc3 suppression route passed extraction and exact listing matching on both sides. Assembled-image archives still await rc1 native validation; security and Runtime fidelity remain unverified.
 
 ## Unsupported EROFS feature recovery
 
