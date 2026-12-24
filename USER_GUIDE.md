@@ -199,3 +199,9 @@ Point a workflow baseline/candidate at a repository URL and set its `engine_conf
 ## Dependency-change counters
 
 DT_NEEDED changes keep the existing Finding ID, UNKNOWN status and DT_NEEDED_CHANGED reason. New needed_added and needed_removed fields distinguish directed set differences; dt-needed-changes.csv carries both and run-summary.needed_changes counts objects plus added/removed entries. Entry counts can exceed object counts; reordering alone has two empty directional sets and remains an existing change observation. These counters do not claim installed-provider or runtime availability.
+
+## Sanitizer observations and triage outputs
+
+The opening report identifies observed sanitizer runtime dependencies and dynamic import/export prefixes per side. Absence is NOT_OBSERVED, not proof of an unsanitized build. sanitizer-symbols.csv groups the evidence separately. When instrumentation evidence is present, size differences are marked NOT_DIRECTLY_COMPARABLE: use a matching build configuration for an attributable size comparison. This presentation does not automatically change compatibility grading or resource gates.
+
+confirmed-risk.csv selects INCOMPATIBLE findings with existing observed baseline-importer evidence; this is not proof of runtime binding. findings-incompatible.csv and findings-unknown.csv preserve the main CSV cells. report.high_risk_findings controls the compact preview (default 5, maximum 200). status exposes phase job counts and budgets; run.log records stage switches. Attempted jobs and final receipt exit codes must be read separately from evidence completeness. An absent RPM database can be supplemented with a repository from the same build, whose available set does not establish installed packages.

@@ -1168,3 +1168,8 @@ Keep the existing DT_NEEDED_CHANGED Finding identity and UNKNOWN grading; add ne
 ## WP-18 B9 absent database guidance
 
 A rootfs RPM_DATABASE_NOT_FOUND observation points operators to a repository from the same build for package coverage. Available packages still do not prove installation; missing unrequested inventory remains informational and does not lower execution. No package or compatibility status is upgraded.
+
+
+## WP-18 B10 sanitizer report separation
+
+Observe sanitizer dependencies and dynamic import/export prefixes independently per side. Group symbols in their own CSV and display an opening warning that size deltas are not directly comparable. Preserve existing instrumentation grading and every Finding ID/status/reason. NOT_OBSERVED is not evidence of a non-sanitized build; neither observations nor symbol grouping establish runtime compatibility.

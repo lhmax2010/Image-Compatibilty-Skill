@@ -275,7 +275,7 @@ def make_summary(a, b, result, config, objective=None, reused=False):
         paths[filename] = filename
     if detail_file := result.get('coverage_details_file'):
         paths[detail_file] = detail_file
-    if config['report']['csv']:paths.update({n:n for n in ('confirmed-risk.csv','findings-incompatible.csv','findings-unknown.csv')})
+    if config['report']['csv']:paths.update({n:n for n in ('confirmed-risk.csv','findings-incompatible.csv','findings-unknown.csv','dt-needed-changes.csv','sanitizer-symbols.csv')})
     paths.update({'run-summary.json':'run-summary.json','evidence':'evidence/'})
     from .plan_selection import unknown_population
     from .report_triage import confirmed
@@ -332,6 +332,7 @@ def make_summary(a, b, result, config, objective=None, reused=False):
             'ci_gate_status':result['quality_gate']['status'], 'source_evidence': 'MANIFEST_REUSE' if reused else 'COLLECTED',
             'resource_gate':result.get('resource',{}).get('gate','NOT_CONFIGURED'),
             'resource':result.get('resource',{}),
+            'sanitizer':result.get('sanitizer',{}),
             'package_field_changes':result.get('package_field_changes',{}),
             'compiler_runtime_summary':result.get('compiler_runtime_summary',{}),
             'statistics':stats, 'finding_counts':result['summary']['by_status'], 'errors':errors,

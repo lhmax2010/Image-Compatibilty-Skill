@@ -201,6 +201,10 @@ def generate(output: Path, a: dict[str, Any], b: dict[str, Any], results: dict[s
              *, objective=None, reused=False, tools=None, checkpoint_manifests=None) -> None:
     from itertools import chain
     report = config['report']
+    from . import sanitizer_report
+    results['sanitizer']=sanitizer_report.summarize(a,b)
+    sanitizer_banner=sanitizer_report.banner(results['sanitizer'])
+    if sanitizer_banner:results['resource']['size_comparability']='NOT_DIRECTLY_COMPARABLE'
     from . import report_paging
     paged=bool(report['html'] and report_paging.required(results))
     from .build_evidence import render_summary
@@ -245,6 +249,7 @@ def generate(output: Path, a: dict[str, Any], b: dict[str, Any], results: dict[s
     waivers.apply(results,config['waivers']['entries'])
     if report['csv']:
         from .report_triage import confirmed_rows
+        csv_rows(output/'sanitizer-symbols.csv',('side','component','direction','kind','symbol'),sanitizer_report.rows((a,b)))
         csv_rows(output/'dt-needed-changes.csv',('id','component','status','reason_code','needed_added','needed_removed'),
                  (f for f in results['findings'] if f.get('interface')=='DT_NEEDED'))
         csv_rows(output/'confirmed-risk.csv',('finding_id','reason_code','symbol','library','baseline_importer_count','example_importers'),confirmed_rows(results['findings'],a,b))
@@ -490,6 +495,7 @@ def generate(output: Path, a: dict[str, Any], b: dict[str, Any], results: dict[s
         lines += ['Package inventory '+side+': '+markdown_text(hint) for side,hint in handoff.get('package_inventory_hints',{}).items()]
         from .report_triage import confirmed
         lines[:0]=['**Confirmed risks with observed baseline importers: '+str(sum(1 for _ in confirmed(results['findings'])))+'** — see confirmed-risk.csv. Observed imports do not prove runtime binding.','']
+        if sanitizer_banner:lines[2:2]=['**'+sanitizer_banner+'**','']
         (output / 'summary.md').write_text('\n'.join(lines) + '\n')
     if report['html'] and paged:
         report_paging.index(output,results,report_paging.write(output,results))
@@ -501,6 +507,7 @@ def generate(output: Path, a: dict[str, Any], b: dict[str, Any], results: dict[s
         content = ('<p class="status">'+html_text(banner)+'</p>' if banner else '')
         from .report_triage import confirmed
         content += '<h1>Tizen image compatibility</h1><p><strong>Confirmed risks with observed baseline importers: '+str(sum(1 for _ in confirmed(results['findings'])))+'</strong> — <a href="confirmed-risk.csv">CSV</a>; actual runtime binding remains unverified.</p><h2>Executive summary</h2>'
+        if sanitizer_banner:content+='<p><strong>'+html_text(sanitizer_banner)+'</strong></p>'
         content += '<p>'+html_text(waivers.note(results['waivers']))+'</p>'
         if build_rows:content+='<h2>Build evidence and comparability</h2>'+table(build_rows,['Observation','Value'])
         if image_rows:content+='<h2>Image byte inventory and loader facts</h2>'+table(image_rows,['Observation','Value'])

@@ -69,3 +69,19 @@ class TriageTests(ReplayFixture):
         self.assertEqual(set(result['run_summary']['package_inventory_hints']),{'baseline','candidate'})
         self.assertIn('same build',(self.output/'summary.md').read_text());self.assertIn('same build',(self.output/'index.html').read_text())
         self.assertEqual(result['run_summary']['checks']['installed_package_inventory']['status'],'NOT_REQUESTED')
+
+    def test_sanitizer_observations_group_symbols_without_regrading(self):
+        from compat.sanitizer_report import summarize
+        a,b,rows=self.sample()
+        a['elf_objects'][0]['exports']+=[symbol('__asan_probe')]
+        b['elf_objects'][0]['needed']=['libubsan.so.1']
+        b['elf_objects'][0]['imports']=[symbol('__ubsan_probe')]
+        snapshot=[(f['id'],f['status'],f['reason_code']) for f in rows]
+        result=build_results(a,b,rows,[],[],self.config);result['scope']='RUNTIME_ROOTFS'
+        generate(self.output,a,b,result,self.config)
+        data=result['run_summary']['sanitizer'];self.assertEqual(data['sides']['baseline']['by_kind']['ASAN']['symbols'],1)
+        self.assertEqual(data['sides']['candidate']['by_kind']['UBSAN']['needed_objects'],1)
+        self.assertEqual(data['size_comparability'],'NOT_DIRECTLY_COMPARABLE')
+        self.assertIn('SANITIZER BUILD EVIDENCE',(self.output/'summary.md').read_text())
+        with (self.output/'sanitizer-symbols.csv').open() as f:self.assertEqual(len(list(csv.DictReader(f))),2)
+        self.assertEqual(snapshot,[(f['id'],f['status'],f['reason_code']) for f in rows])
