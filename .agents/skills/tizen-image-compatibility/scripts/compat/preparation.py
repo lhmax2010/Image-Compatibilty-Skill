@@ -229,6 +229,15 @@ def _unpack_payload(path, kind, work, tools, record, inspect_only):
         memlimit = tools.config['preparation']['xz_memory_mib'] * 1024**2
         record['layers'].append(decompress_xz(path, target, limit, memlimit))
         path, kind = target, file_format(target)
+    if kind == 'ext':
+        record['layers'].append({'format':'ext'})
+        if inspect_only:return None
+        from .ext_extract import extract
+        result=extract(path,work/'ext',tools,record)
+        record.update(extraction_status=result['extraction_status'],metadata_loss=result['metadata_loss'],
+                      trusted_metadata=result['metadata'],trusted_evidence_scope=result['evidence_scope'],entry_errors=result['entry_errors'])
+        _set_coverage(record,'runtime-rootfs',not result['entry_errors'] and all(len(layer['partitions'])==1 for layer in record['layers'] if layer['format']=='gpt'))
+        return result['root']
     trusted=tools.config['preparation'].get('trusted_extractor',{})
     if trusted.get('enabled') and kind in trusted.get('formats',{}):
         if kind=='erofs':

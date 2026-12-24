@@ -99,14 +99,7 @@ def select(entry, archive, out, config=None):
         raise InputError('Partition or archive identity mismatch')
 
 
-def ext_tree(image, target, log, config=None):
-    from .release_plan import PlanTools
-    tools = {name:PlanTools(config or DEFAULTS).path(name) for name in ('bwrap','e2fsck','debugfs')}
-    if missing := [name for name,path in tools.items() if not path]:
-        raise InputError('TOOL_UNAVAILABLE: '+', '.join(missing))
-    if target.is_symlink() or target.exists() and (not target.is_dir() or any(target.iterdir())):
-        raise InputError('Partition mountpoint must be an empty directory')
-    target.mkdir(mode=0o700,exist_ok=True)
+def ext_sandbox(image, target, tools):
     # The extractor sees only host tools, the one image and one writable subtree.
     cmd = [tools['bwrap'],'--unshare-all','--die-with-parent','--cap-drop','ALL',
            '--ro-bind','/usr','/usr','--symlink','usr/lib','/lib','--symlink','usr/lib64','/lib64',
@@ -117,6 +110,18 @@ def ext_tree(image, target, log, config=None):
         if not Path(tools[name]).is_relative_to('/usr'):
             commands[name]='/tool-'+name
             cmd[-1:-1]=['--ro-bind',tools[name],commands[name]]
+    return cmd, commands
+
+
+def ext_tree(image, target, log, config=None):
+    from .release_plan import PlanTools
+    tools = {name:PlanTools(config or DEFAULTS).path(name) for name in ('bwrap','e2fsck','debugfs')}
+    if missing := [name for name,path in tools.items() if not path]:
+        raise InputError('TOOL_UNAVAILABLE: '+', '.join(missing))
+    if target.is_symlink() or target.exists() and (not target.is_dir() or any(target.iterdir())):
+        raise InputError('Partition mountpoint must be an empty directory')
+    target.mkdir(mode=0o700,exist_ok=True)
+    cmd, commands = ext_sandbox(image,target,tools)
     with log.open('wb') as stream:
         subprocess.run(cmd+[commands['e2fsck'],'-fn','/input'],stdout=stream,stderr=subprocess.STDOUT,
                        timeout=300,check=True)

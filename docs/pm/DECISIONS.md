@@ -1123,3 +1123,8 @@ Start from accepted 1.10.0-rc2, fast-forward synchronized before editing; develo
 ## WP-18 A1: explicit TAR payload identity
 
 Use preparation.tar_member as an exact canonical relative member name, independently of GPT partition names. A uniquely recognized EXT rootfs.img has DEFAULT_ROLE; a sole recognized payload retains automatic selection. Other multi-payload archives fail with bounded member candidates and configuration guidance. Normal Rootfs TAR handling remains unchanged; filenames never establish format.
+
+
+## WP-18 A2: trusted EXT content extraction
+
+Reuse the release preparation read-only bwrap projection with admitted host debugfs/e2fsck. A single unchanged extraction deadline covers version, read-only filesystem check, strict recursive ls -p inventory and rdump. Bound captures, live bytes/entries, disk reserve, VERIFIED process cleanup and final source/tool identities remain mandatory. Independently match all extracted paths/types and regular-file sizes against the listing, not an assumed inode total. Ownership and security metadata are NOT_RESTORED. Real synthetic EXT4 extraction and a listing mismatch/size-limit rejection pass without root or image execution.

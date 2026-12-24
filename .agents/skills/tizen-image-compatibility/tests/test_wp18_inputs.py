@@ -38,3 +38,46 @@ class TarSelectionTests(unittest.TestCase):
     def test_single_member_remains_supported(self):
         chosen=self.entry('platform.img','gpt');result,layer=self.choose()
         self.assertEqual(result,(chosen,'gpt'));self.assertEqual(layer['selection'],'UNIQUE_PAYLOAD')
+
+class ExtListingTests(unittest.TestCase):
+    def test_debugfs_rows_are_strict_and_special_entries_fail(self):
+        from compat.ext_extract import listing_rows
+        self.assertEqual(listing_rows('/2/040755/0/0/.//\n/3/100644/0/0/item/8/\n'),[('item',0o100644,8,3)])
+        for text in ('garbled','/3/100644/0/0/item//','/3/020600/0/0/device/0/'):
+            with self.assertRaises(PreparationError):listing_rows(text)
+        with self.assertRaises(PreparationError):listing_rows('/3/100644/0/0/a/8/\n/4/100644/0/0/a/8/')
+
+from test_framework import Environment
+class RealExtTests(Environment):
+    def fixture(self):
+        import shutil,subprocess
+        from test_support import subprocess_timeout
+        needed=('mke2fs','debugfs','e2fsck','bwrap')
+        if not all(shutil.which(t) for t in needed):self.skipTest('WP18_EXT_HOST_TOOLS_UNAVAILABLE')
+        probe=subprocess.run(['bwrap','--unshare-all','--ro-bind','/','/','--','/bin/true'],capture_output=True,timeout=10)
+        if probe.returncode:self.skipTest('WP18_EXT_USER_NAMESPACE_UNAVAILABLE')
+        root=self.base/'original';(root/'etc').mkdir(parents=True);(root/'etc/config').write_bytes(b'fixture\n')
+        (root/'etc/link').symlink_to('config')
+        image=self.base/'filesystem.img'
+        subprocess.run(['mke2fs','-q','-t','ext4','-F','-d',str(root),str(image),'8192'],check=True,capture_output=True,timeout=30)
+        return image
+    def test_real_ext_prepare_inventory_and_immutable_input(self):
+        from compat.preparation import prepare,prepared_input
+        from compat.core import hash_file
+        image=self.fixture();before=hash_file(image)
+        record=prepare(image,self.base/'prepared',self.tools)
+        self.assertEqual(record['status'],'READY');self.assertEqual(hash_file(image),before)
+        self.assertEqual(record['metadata_loss']['ownership'],'NOT_RESTORED')
+        self.assertEqual(record['extractor']['listing']['files'],1)
+        root,meta,fmt,marker=prepared_input(self.base/'prepared',self.config)
+        self.assertEqual((root/'etc/config').read_bytes(),b'fixture\n')
+        self.assertIsNone(meta['/etc/config']['uid']);self.assertFalse(meta['/etc/config']['metadata_available']['gid'])
+    def test_real_ext_listing_mismatch_and_limits_fail_closed(self):
+        from compat.ext_extract import extract,listing_rows
+        image=self.fixture()
+        with patch('compat.ext_extract.listing_rows',side_effect=lambda s:[r for r in listing_rows(s) if r[0]!='config']):
+            with self.assertRaisesRegex(PreparationError,'EXTRACTOR_LISTING_MISMATCH'):
+                extract(image,self.base/'mismatch',self.tools,{})
+        self.config['analysis']['max_extract_bytes']=4
+        with self.assertRaisesRegex(PreparationError,'EXTRACT_LIMIT_EXCEEDED'):
+            extract(image,self.base/'limited',self.tools,{})
