@@ -2,6 +2,8 @@
 
 ## 1.11.0-dev (local development)
 
+Register all nineteen additive CSV families for existing fail-closed reuse integrity verification; retain legacy reports.
+
 C03-03 explicitly reports absent tree metadata instead of allowing an empty CSV to suggest coverage.
 
 C14-01: Add static-toolchain-edges.csv and static-toolchain-matrix.csv: four side contexts and four observed GCC/LLVM compiler-marker cells plus UNKNOWN, distinct related Finding counts and explicit evidence grades. Linker-only/image labels/conflicting or missing compiler markers never determine a toolchain. All edges remain available-set candidates, ABI is not regraded and Runtime is NOT_VERIFIED. Authenticated complete provenance and dynamic binding remain outside this PARTIAL scope.

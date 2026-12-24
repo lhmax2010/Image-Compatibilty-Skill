@@ -28,6 +28,14 @@ ANALYSIS_EXPORTS=('functions/baseline.csv.gz','functions/candidate.csv.gz','code
 FIXED_ARTIFACTS = ('baseline-manifest.json.gz', 'candidate-manifest.json.gz', 'coverage-details.json.gz')
 PLAIN_REPORT_ARTIFACTS = frozenset(('resource-summary.csv','resource-objects.csv','resource-packages.csv',
                                    'resource-partitions.csv','compiler-runtime.csv','observations.csv'))
+OBSERVATION_ARTIFACTS = frozenset(('external-referrals.csv','waiver-observations.csv',
+    'export-compatibility-observations.csv','import-requirements.csv','internal-symbol-differences.csv',
+    'symbol-type-statistics.csv','symbol-view-gaps.csv','resource-level-deltas.csv',
+    'filesystem-metadata-observations.csv','hardlink-groups.csv','dependency-edges.csv',
+    'dependency-edge-changes.csv','dependency-missing.csv','dependency-impact.csv',
+    'rpm-contract-declarations.csv','rpm-contract-differences.csv','nonelf-change-observations.csv',
+    'static-toolchain-edges.csv','static-toolchain-matrix.csv'))
+PLAIN_REPORT_ARTIFACTS |= OBSERVATION_ARTIFACTS
 INTEGRITY_FILE = 'artifact-integrity.json.gz'
 DETAIL_NAME = re.compile(r'(structure|relocations|functions|symbols)/[a-f0-9]{64}\.json\.gz\Z')
 
