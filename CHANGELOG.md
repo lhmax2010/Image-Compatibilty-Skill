@@ -2,6 +2,8 @@
 
 ## 1.11.0-dev (local only)
 
+C04 identity reporting: bounded header/Build ID/PT_INTERP and ARM/AArch64 attribute observations, explicit unknown/failure records, and field-level architecture CSVs. Supplemental content-addressed evidence preserves legacy structural payloads and Finding grading. Matrix C04-02/03/04 is PARTIAL; no native/runtime certification.
+
 Explicit TAR payload selection, independently verified EXT extraction, trusted EROFS recovery guidance and opt-in HTTP repository transport. Add evidence-filtered risk/status CSVs, bounded previews, observable progress, directed dependency counters, package inventory guidance and independent sanitizer observations. Existing compatibility grading and analysis limits are retained. No package or publication is produced.
 
 ## 1.10.0-rc3

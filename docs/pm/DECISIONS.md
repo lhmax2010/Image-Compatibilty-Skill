@@ -1215,3 +1215,8 @@ Verify and preserve the requested original checkout, its partial HTTP work and t
 ## WP-18 post-rc3 local acceptance
 
 At tested source `afbf00c3329e97250969da50c0cb2c26f74b4ce1` on accepted rc3 `79ad36f66cd3a114f17b5bea1b532fceb1ebde6a`, both complete suites pass: 1009 run, normal 994 PASS / 15 named SKIP; restricted 982 PASS / 27 named SKIP; zero failures/errors. Frozen rc3/development replays retain 114043 Findings and 573 INCOMPATIBLE (572 export removals, one data-size increase), 91 with observed importers, zero core changes and byte-identical manifests/main CSV. All 34 quantitative sections plus independent ledger/JSON–CSV checks pass. Fresh/reuse DWARF omission is documented, never resolved. Research gives zero confirmed downgrades. Original/donor state preserved; retain rc3 VDFS, old packages and kits. No higher limit, package, push, device or target execution. Updated FINAL_REPORT/EVIDENCE_SUMMARY supersede the pre-rebase checkpoint for current acceptance.
+
+
+## WP-18 group A — C04 observations
+
+Pause original SR TAR validation at input admission; no active owned process or uncommitted tracked change required a WIP commit, and preserve all evidence plus blocker commit. For owner-prioritized C04-02/03/04, add separately hashed identity/attribute observations under existing bounded reads and verified persistence. Do not rewrite legacy structural detail bytes, status, mandatory checks or Findings. PT_INTERP/role, Build ID and ARM/AArch64 fields remain UNKNOWN or explicit failures when evidence is absent/unsupported. Field-level changes are report rows, never new grading. Matrix PARTIAL boundaries include AEABI file scope and incomplete vendor/property semantics. Version stays 1.11.0-dev; no push, device, target, kit or limit change.

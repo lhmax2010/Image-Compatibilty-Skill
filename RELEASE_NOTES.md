@@ -2,6 +2,8 @@
 
 Current release family: 1.11.0. See VERSION in the Skill for the exact release identifier.
 
+C04 identity reporting: bounded header/Build ID/PT_INTERP and ARM/AArch64 attribute observations, explicit unknown/failure records, and field-level architecture CSVs. Supplemental content-addressed evidence preserves legacy structural payloads and Finding grading. Matrix C04-02/03/04 is PARTIAL; no native/runtime certification.
+
 Unpublished WP-18 development rebased onto the accepted rc3 baseline. Existing candidate notes and packages below remain unchanged.
 
 Release candidate for scoped intranet validation; published baseline remains 1.9.0 final.

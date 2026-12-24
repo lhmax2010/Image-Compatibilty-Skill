@@ -268,6 +268,9 @@ def _properties(reader,sections,programs,word,endian):
             end=pos+((namesz+3)&~3)+((descsz+3)&~3)
             if end>len(data):raise ParseError('ELF_NOTE_TRUNCATED')
             name=data[pos:pos+namesz];desc=pos+((namesz+3)&~3);limit=desc+descsz;pos=end
+            if name==b'GNU\0' and typ==3:
+                if not hasattr(reader,'inventory_build_ids'):reader.inventory_build_ids=set()
+                if descsz:reader.inventory_build_ids.add(data[desc:limit].hex())
             if name!=b'GNU\0' or typ!=5:continue
             while desc+8<=limit:
                 prop,length=struct.unpack_from(endian+'II',data,desc);desc+=8
@@ -279,7 +282,7 @@ def _properties(reader,sections,programs,word,endian):
     return properties
 
 
-def read_structure(path,*,max_bytes=64*1024**2,max_entries=1000000,page_size=None,timeout_seconds=60):
+def read_structure(path,*,max_bytes=64*1024**2,max_entries=1000000,page_size=None,timeout_seconds=60,include_inventory=False):
     """Preserve parse failures as data; never grant symbol-collection credit."""
     reader=None
     try:
@@ -289,11 +292,18 @@ def read_structure(path,*,max_bytes=64*1024**2,max_entries=1000000,page_size=Non
             if not stat.S_ISREG(before.st_mode):raise ParseError('ELF_NOT_REGULAR')
             reader=Reader(stream,before.st_size,max_bytes,max_entries,timeout_seconds)
             result=_parse(reader,page_size)
+            if include_inventory:
+                from .elf_inventory import supplement
+                result['inventory']=supplement(reader,result)
             after=os.fstat(stream.fileno())
             if (before.st_size,before.st_mtime_ns,before.st_ctime_ns)!=(after.st_size,after.st_mtime_ns,after.st_ctime_ns):
                 raise ParseError('ELF_CHANGED_DURING_READ')
             return result
     except (OSError,ValueError,struct.error) as exc:
-        return {'status':'PARTIAL' if isinstance(exc,BudgetExceeded) else 'PARSE_ERROR',
+        result={'status':'PARTIAL' if isinstance(exc,BudgetExceeded) else 'PARSE_ERROR',
                 'reason_codes':[str(exc) if isinstance(exc,ParseError) else 'ELF_READ_OR_FORMAT_ERROR'],
                 'error_class':type(exc).__name__,'observed':reader.observed if reader else {}}
+        if include_inventory:
+            from .elf_inventory import observation
+            result['inventory']=observation(result)
+        return result

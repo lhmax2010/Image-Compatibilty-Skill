@@ -29,7 +29,12 @@ class StructureIntegrationTests(Environment):
         self.assertLess(len(json.dumps(facts)),4096)
         self.assertTrue(self.tools.artifact_integrity[rel]['crc_ok'])
         self.assertEqual(collect_structure(self.path,self.tools),facts)
-        self.assertEqual(len(list((self.output/'structure').glob('*.gz'))),1)
+        refs={facts['detail_file'],facts['inventory_file']}
+        self.assertEqual({str(p.relative_to(self.output)) for p in (self.output/'structure').glob('*.gz')},refs)
+        for ref in refs:
+            payload=gzip.decompress((self.output/ref).read_bytes())
+            self.assertEqual(Path(ref).name,hashlib.sha256(payload).hexdigest()+'.json.gz')
+            self.assertTrue(self.tools.artifact_integrity[ref]['crc_ok'])
 
     def test_elf_engine_integrates_structure_without_granting_export_credit(self):
         with patch.object(self.tools,'path',return_value=None):

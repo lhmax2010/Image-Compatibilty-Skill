@@ -43,8 +43,12 @@ class MatrixTests(unittest.TestCase):
                'C08-01','C08-07','C09-04','C09-05','C09-06','C11-06','C12-04','C12-05','C12-06',
                'C14-01','C14-06','C15-05','X01-01','X01-02','X01-03','X01-06','X02-03','X02-05')
         implemented={'X01-01','X01-02','X01-03','C02-01','C02-04','C09-04','C12-04','C12-05','C12-06','C09-05','X02-03','C08-07'}
+        group_a={'C04-02','C04-03','C04-04'}
         for ident in tier2:
-            if ident in implemented:
+            if ident in group_a:
+                self.assertIn('| PARTIAL |',rows[ident],ident)
+                self.assertIn('tests/test_wp18_c04.py',rows[ident],ident)
+            elif ident in implemented:
                 self.assertIn('| PARTIAL |',rows[ident],ident)
                 self.assertIn('tests/test_wp17_waivers.py' if ident in ('X02-03','C08-07') else 'tests/test_wp17_groups.py' if ident.startswith('X01-') else 'tests/test_wp17_functions.py' if ident.startswith('C12-') else 'tests/test_wp17_dlopen.py' if ident=='C09-05' else 'tests/test_wp17_packages.py',rows[ident],ident)
             else:self.assertIn('DEFERRED_POST_DEMO',rows[ident],ident)

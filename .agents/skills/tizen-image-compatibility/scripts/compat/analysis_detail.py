@@ -108,7 +108,8 @@ def collect_structure(path,tools,readelf_text=''):
     detail=read_structure(path,max_bytes=tools.config['analysis']['max_readelf_bytes'],
                           page_size=tools.config.get('target',{}).get('page_size'),
                           timeout_seconds=min(tools.config['analysis']['structure_timeout_seconds'],
-                              remaining(tools,'structure')))
+                              remaining(tools,'structure')),include_inventory=True)
+    inventory=detail.pop('inventory')
     if detail.get('header'):
         counts={'section':len(detail['sections']),'program':len(detail['program_headers'])}
         for kind,n in counts.items():
@@ -117,7 +118,8 @@ def collect_structure(path,tools,readelf_text=''):
                 detail['status']='PARTIAL'
                 detail['reason_codes']=sorted(set(detail['reason_codes'])|{'STRUCTURE_PARSE_MISMATCH'})
     relative=publish(tools,'structure',detail)
-    result={'status':detail['status'],'reason_codes':detail['reason_codes'],'detail_file':relative}
+    result={'status':detail['status'],'reason_codes':detail['reason_codes'],'detail_file':relative,
+            'inventory_file':publish(tools,'structure',inventory)}
     if 'header' in detail:
         tags=detail['dynamic']['tags']
         result.update(entry=detail['header']['entry'],exec_kind=detail['exec_kind'],
@@ -142,6 +144,8 @@ def restore_details(manifest,source,tools):
         for key in ('structure','relocations','symtab','functions','build_evidence'):
             record=obj.get(key,{})
             if not isinstance(record,dict):raise ValueError('Invalid analysis summary')
+            if key=='structure' and record.get('inventory_file'):
+                restore_details({'elf_objects':[{'structure':{'detail_file':record['inventory_file']}}]},source,tools)
             ref=record.get('detail_file')
             if ref is None:continue
             if not isinstance(ref,str) or not DETAIL_NAME.fullmatch(ref):
@@ -196,6 +200,10 @@ def detail_references(obj):
         if ref:
             if not isinstance(ref,str) or not DETAIL_NAME.fullmatch(ref):raise ValueError('Invalid analysis detail reference')
             yield kind,ref,record.get('evidence',[])
+        if kind=='structure' and record.get('inventory_file'):
+            ref=record['inventory_file']
+            if not isinstance(ref,str) or not DETAIL_NAME.fullmatch(ref):raise ValueError('Invalid identity detail reference')
+            yield 'structure_inventory',ref,[]
 
 
 def cache_details(obj,cache,tools,*,restore=False):

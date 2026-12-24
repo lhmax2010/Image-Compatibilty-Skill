@@ -111,6 +111,7 @@ def write_csvs(output,a,b,artifacts=None,*,findings=(),repository=None):
                         yield (side,'runtime',obj['path'],[],obj.get('source_sha256'),obj['detail_file'],
                                detail['status'],index,row)
         counts['structure-static-members.csv.gz']=gzip_csv(output,'structure-static-members.csv.gz',COLUMNS,members,artifacts)
+    counts.update(identity_csvs(output,a,b,artifacts,repository))
     if not counts:return counts
     if any(obj.get('functions',{}).get('detail_file') for m in (a,b) for _,obj in objects(m)):
         from .codegen import function_pairs
@@ -268,3 +269,27 @@ def image_fact_rows(result):
             str(counts.get('by_state',{}).get('NOT_EXECUTED',0))+' NOT_EXECUTED; '+
             str(counts.get('omitted',0))+' omitted by budget. Device authorization and independently reviewed proof remain required.'))
     return rows
+
+
+def identity_csvs(output,a,b,artifacts,repository=None):
+    from .elf_inventory import for_object,differences
+    if not any(m.get('elf_objects') for m in (a,b)):return {}
+    def rows(kind):
+        for side,m in (('baseline',a),('candidate',b)):
+            for scope,obj in objects(m):
+                detail=for_object(output,obj);summary=obj.get('structure',{})
+                values=[{'header_fields':detail['header_fields'],'execution':detail['execution'],
+                         'reason_codes':detail['reason_codes'],'error_class':detail.get('error_class')}] if kind=='identity' else detail['architecture_fields']
+                for index,value in enumerate(values):
+                    yield (side,scope,obj['path'],[],obj.get('sha256'),summary.get('inventory_file') or summary.get('detail_file'),detail['status'],index,value)
+    result={}
+    for name,kind in (('structure-elf-identity.csv.gz','identity'),('structure-architecture-fields.csv.gz','architecture')):
+        result[name]=gzip_csv(output,name,COLUMNS,lambda kind=kind:rows(kind),artifacts)
+    def changes():
+        from .structured_compare import paired_objects
+        for component,left,right in paired_objects(a,b,repository):
+            x=for_object(output,left or {});y=for_object(output,right or {})
+            for row in differences(x,y):yield (component,row['field'],row['observation'],row['baseline'],row['candidate'])
+    name='structure-architecture-diff.csv.gz'
+    result[name]=gzip_csv(output,name,('component','field','observation','baseline','candidate'),changes,artifacts)
+    return result
