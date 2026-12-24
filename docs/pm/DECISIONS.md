@@ -1143,3 +1143,8 @@ Share an empty-by-default HTTP host allowlist between snapshot and repository cl
 ## WP-18 HTTP continuation before rc3 rebase
 
 Resume the preserved original development checkout. Reuse reviewed local HTTP implementation and controls: explicit empty-by-default host allowlist, HTTP_UNVERIFIED provenance, metadata/package checksums, bounded resumable architecture/noarch package acquisition, no off-boundary redirect or TLS downgrade, incremental metadata parsing and private RPM signature verification. Exact filename removal and verified signature records prevent filename text from establishing authentication. Unsigned digest-only output is NOT_PRESENT; malformed or missing signature receipts fail closed. Tests use loopback only; real unsigned RPM Payload workflow and synthetic signature receipts are distinguished. Preserve all earlier state in verified local backups; no push, device, target execution, limit increase or kit change.
+
+
+## WP-18 B5 observed-importer risk projection
+
+Publish confirmed-risk.csv for INCOMPATIBLE findings carrying observed baseline-importer evidence, with symbol/provider/count and bounded importer examples. Put its count first in the compact summary and human report. This is an evidence-filtered projection, not new grading or proof of actual loader binding; IDs, statuses and reasons remain unchanged.

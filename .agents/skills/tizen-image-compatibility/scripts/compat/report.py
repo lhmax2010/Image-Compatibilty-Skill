@@ -244,6 +244,8 @@ def generate(output: Path, a: dict[str, Any], b: dict[str, Any], results: dict[s
     from . import waivers
     waivers.apply(results,config['waivers']['entries'])
     if report['csv']:
+        from .report_triage import confirmed_rows
+        csv_rows(output/'confirmed-risk.csv',('finding_id','reason_code','symbol','library','baseline_importer_count','example_importers'),confirmed_rows(results['findings'],a,b))
         waivers.write(output,results)
     from . import package_attribution
     package_attribution.enrich(results,a,b)
@@ -479,6 +481,8 @@ def generate(output: Path, a: dict[str, Any], b: dict[str, Any], results: dict[s
         if gaps:
             lines += ['', '## Incomplete evidence reasons', '']
             lines += ['- '+kind+' / '+check+': '+code+' = '+str(count) for kind,check,code,count in gaps]
+        from .report_triage import confirmed
+        lines[:0]=['**Confirmed risks with observed baseline importers: '+str(sum(1 for _ in confirmed(results['findings'])))+'** — see confirmed-risk.csv. Observed imports do not prove runtime binding.','']
         (output / 'summary.md').write_text('\n'.join(lines) + '\n')
     if report['html'] and paged:
         report_paging.index(output,results,report_paging.write(output,results))
@@ -488,7 +492,8 @@ def generate(output: Path, a: dict[str, Any], b: dict[str, Any], results: dict[s
                             for scope, manifest in (('runtime', a), ('sdk', a.get('sdk_package_manifest', {})))
                             for obj in manifest.get('elf_objects', [])}
         content = ('<p class="status">'+html_text(banner)+'</p>' if banner else '')
-        content += '<h1>Tizen image compatibility</h1><h2>Executive summary</h2>'
+        from .report_triage import confirmed
+        content += '<h1>Tizen image compatibility</h1><p><strong>Confirmed risks with observed baseline importers: '+str(sum(1 for _ in confirmed(results['findings'])))+'</strong> — <a href="confirmed-risk.csv">CSV</a>; actual runtime binding remains unverified.</p><h2>Executive summary</h2>'
         content += '<p>'+html_text(waivers.note(results['waivers']))+'</p>'
         if build_rows:content+='<h2>Build evidence and comparability</h2>'+table(build_rows,['Observation','Value'])
         if image_rows:content+='<h2>Image byte inventory and loader facts</h2>'+table(image_rows,['Observation','Value'])

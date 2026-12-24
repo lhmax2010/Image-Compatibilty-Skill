@@ -275,9 +275,12 @@ def make_summary(a, b, result, config, objective=None, reused=False):
         paths[filename] = filename
     if detail_file := result.get('coverage_details_file'):
         paths[detail_file] = detail_file
+    if config['report']['csv']:paths['confirmed-risk.csv']='confirmed-risk.csv'
     paths.update({'run-summary.json':'run-summary.json','evidence':'evidence/'})
     from .plan_selection import unknown_population
-    summary = {'unknown_requirement_population':unknown_population(stats.get('requirements')),
+    from .report_triage import confirmed
+    summary = {'confirmed_risk_count':sum(1 for _ in confirmed(result['findings'])),
+            'unknown_requirement_population':unknown_population(stats.get('requirements')),
             'schema':SCHEMA, 'report_schema':REPORT_SCHEMA,'scope':scope, 'requested_objective':objective, 'objective_completion':completion,
             'measurements':result.get('measurements',{}),
             'analysis_phases':result.get('analysis_phases',{}),
