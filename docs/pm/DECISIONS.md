@@ -1280,3 +1280,5 @@ Add nonelf-change-observations.csv for configuration, script, systemd, IPC, firm
 ## B-group C14-01 local observation decision
 
 Add static-toolchain-edges.csv and static-toolchain-matrix.csv: four side contexts and four observed GCC/LLVM compiler-marker cells plus UNKNOWN, distinct related Finding counts and explicit evidence grades. Linker-only/image labels/conflicting or missing compiler markers never determine a toolchain. All edges remain available-set candidates, ABI is not regraded and Runtime is NOT_VERIFIED. Authenticated complete provenance and dynamic binding remain outside this PARTIAL scope.
+
+C03-03 scope clarification: absent installed-tree metadata is an explicit UNKNOWN observation. Available archives are never assembled into a pseudo-rootfs for metadata comparison; a proven empty non-repository filesystem is NOT_APPLICABLE. Payload namespace pairing and unrecorded original metadata remain outside this PARTIAL tree view.

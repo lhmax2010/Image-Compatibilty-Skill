@@ -118,6 +118,12 @@ def compare(left,right):
                 record[name+'_target_check']=resolve_link(path,side['entries'],side['complete'],side['manifest'].get('filesystem_exclusions',{}).get('paths',()))
         yield record
     for side,name in ((left,'baseline'),(right,'candidate')):
+        if not side['entries']:
+            empty=side['complete'] and not side['manifest'].get('repository')
+            yield {'side':name,'status':'NOT_APPLICABLE' if empty else 'UNKNOWN',
+                'reason_code':'EMPTY_FILESYSTEM_INVENTORY' if empty else 'FILESYSTEM_METADATA_SCOPE_UNAVAILABLE',
+                'scope':'AVAILABLE_ARCHIVES_NOT_ASSEMBLED_ROOTFS' if side['manifest'].get('repository') else 'IMAGE_INVENTORY',
+                'policy':'No filesystem metadata is inferred from an empty or unavailable installed-tree inventory.'}
         if side['invalid']:yield {'side':name,'status':'UNKNOWN','reason_code':'METADATA_RECORD_UNADDRESSABLE','count':side['invalid']}
 
 

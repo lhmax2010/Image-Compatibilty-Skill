@@ -59,3 +59,10 @@ class MetadataTests(Environment):
         self.assertEqual(original,[m for _,_,m in image.walk()])
         m=self.blank()|{'filesystem':original,'file_facts':collector.finish(True)}
         side=prepare(self.output,m);self.assertNotIn('/h',side['links'])
+
+    def test_unavailable_repository_tree_is_explicit_not_an_empty_verified_inventory(self):
+        m=self.blank()|{'repository':{'archives':[]},'collection_complete':True}
+        values=list(compare(prepare(self.output,m),prepare(self.output,m)))
+        self.assertEqual(len(values),2);self.assertTrue(all(v['status']=='UNKNOWN' for v in values))
+        m.pop('repository');values=list(compare(prepare(self.output,m),prepare(self.output,m)))
+        self.assertTrue(all(v['reason_code']=='EMPTY_FILESYSTEM_INVENTORY' and v['status']=='NOT_APPLICABLE' for v in values))
