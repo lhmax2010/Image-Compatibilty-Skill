@@ -2,6 +2,8 @@
 
 ## 1.11.0-dev (local development)
 
+Add C05-04 measured ELF/package/image deltas and ratios with union ranges, evidenced unique-file accounting and explicit unknown identity/coverage; preserve existing resource gates and CSVs.
+
 Add C07-07 separate export, import, internal-difference, type and gap observations using the existing A-group inventories; incomplete/stripped data and name ambiguity remain unknown.
 
 Add X02-05 independent exception files with exact selectors, input identities, approval records and expiry. APPROVED_EXCEPTION observations never suppress original Findings; invalid/unmatched records remain visible.

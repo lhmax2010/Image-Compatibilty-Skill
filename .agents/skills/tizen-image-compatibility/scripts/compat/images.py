@@ -255,6 +255,9 @@ class Image:
                     raise InputError('Archive exceeds configured extraction limit after materializing TAR hardlinks')
                 check_write(size)
                 shutil.copyfile(resolved, path)
+                if not hasattr(self,'_original_link_groups'):self._original_link_groups={}
+                old='/' + resolved.relative_to(self.root).as_posix()
+                self._original_link_groups['/'+path.relative_to(self.root).as_posix()]=self._original_link_groups.get(old,old)
             else:
                 # Absolute links are left intact; resolve() never follows host roots.
                 path.symlink_to(target)
@@ -309,6 +312,7 @@ class Image:
                 if metadata.get('type') != kind:
                     raise InputError(f'Image metadata type does not match physical file type: {virtual}')
                 seen.add(virtual)
+                self._last_entry_stat=(virtual,info)
                 yield virtual, path, metadata
         for virtual in sorted(set(self.metadata) - seen):
             # TAR records special entries without materializing them. A missing ordinary

@@ -4,7 +4,7 @@ from importlib import import_module
 from .report_io import csv_rows
 from .artifacts import record_report_artifact
 
-WRITERS=('external_referral','exception_review','symbol_views')
+WRITERS=('external_referral','exception_review','symbol_views','resource_levels')
 
 
 def emit(output,name,rows,config,artifacts,columns=('status','reason_code','component','finding_id','record')):

@@ -1250,3 +1250,8 @@ Use an optional bounded local exception file, separate from legacy waiver entrie
 ## B-group C07-07 separated symbol views
 
 Reuse verified A-group inventories and existing ABI/resolver outputs for five separate views. Internal rows require complete tables on both sides for observational differences; missing/stripped tables, unnamed rows and duplicate-name ambiguity never imply removals or identity equivalence. FUNC/OBJECT/TLS statistics preserve unknown counts rather than zero. No new ABI or loader verdict, original Finding mutation, SQLite dependency or source input is introduced. Matrix remains PARTIAL for stripped evidence, ambiguity and actual loader behavior.
+
+
+## B-group C05-04 scoped resource observations
+
+Keep existing resource totals/gates untouched. Add independent per-level deltas/ratios, zero-baseline N/A, interval unions and evidence-based inode/TAR-header deduplication through a bounded companion inventory. Original filesystem records and Finding inputs remain unchanged. Missing or inconsistent geometry/identity/ownership is unmeasured, not a duplicated or fabricated zero-byte success. Per-object raw extents are non-additive with aliases; package/image subtotals charge representatives once, distinguish header scope, and claim neither allocated disk size nor Runtime RSS. Matrix PARTIAL covers missing legacy evidence and whole-product accounting. No worker, budget, guard, target or kit change.

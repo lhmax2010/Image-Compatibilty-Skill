@@ -164,7 +164,10 @@ def collect(image: Image, name: str, label: str, mode: str, tools: Tools,
         limitation('runtime', 'Built-in probes cover a representative subset. UTF-8 locales, futex/epoll, hardware and target-specific Tizen APIs need configured probes.')]
     if image.format in ('tar', 'squashfs'):
         m['limitations'].append(limitation('security', 'Archive extraction cannot recover all xattrs, ACLs and original ownership (TAR uid/gid/mode are retained separately).'))
+    from .file_facts import Collector as FileFacts
+    file_facts=FileFacts(tools,image,input_scope)
     for virtual, path, metadata in image.walk():
+        file_facts.add(virtual,metadata)
         if not tools.config['analysis']['ignore_timestamps'] and path.exists():
             metadata['mtime_ns'] = path.lstat().st_mtime_ns
         m['filesystem'].append(metadata)
@@ -469,6 +472,7 @@ def collect(image: Image, name: str, label: str, mode: str, tools: Tools,
                 receipt['reason_code'] = 'RPM_DATABASE_NOT_FOUND'
                 if inventory['archive_count']:
                     receipt['status'] = 'PARTIAL'
+    m['file_facts']=file_facts.finish(m['filesystem_path_inventory_complete'])
     m['header_inventory_complete'] = m['collection_complete'] and not header_failures
     m['header_inventory_scope'] = 'Readable installed .h/.hpp/.hh/.hxx paths under include directories; not SDK or semantic completeness'
     # Compiler include search roots are not inferred from filenames; quoted includes

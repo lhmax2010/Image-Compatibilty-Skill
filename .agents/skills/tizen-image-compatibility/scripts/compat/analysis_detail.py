@@ -174,6 +174,8 @@ def restore_details(manifest,source,tools):
         restore_details({'elf_objects':[{'structure':manifest['loader_profile']}]},source,tools)
     for ref in manifest.get('rootfs_content',{}).get('detail_files',[]):
         restore_details({'elf_objects':[{'structure':{'detail_file':ref}}]},source,tools)
+    for ref in manifest.get('file_facts',{}).get('detail_files',[]):
+        restore_details({'elf_objects':[{'structure':{'detail_file':ref}}]},source,tools)
     for record in manifest.get('object_formats',[]):
         if not isinstance(record,dict):raise ValueError('Invalid container summary')
         restore_details({'elf_objects':[{'structure':record}]},source,tools)
