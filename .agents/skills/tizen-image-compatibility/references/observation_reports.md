@@ -35,3 +35,8 @@ Separate original mode, owner, special-bit, virtual-target and original link-top
 ## C09-06
 
 Add both available-set dependency graphs, edge changes, missing/ambiguous records and cycle-safe direct/transitive potential impacts in four separate CSVs. Preserve all provider candidates and existing linking Finding references. Search order, cache, namespace, secure execution and dynamic loading are explicitly unverified; graph reachability is not observed Runtime binding. Existing output and grading remain unchanged.
+
+
+## C02-03
+
+Expose RPM header Provides/Requires, versions, file/capability/rich expressions, Conflicts/Obsoletes and weak declarations in rpm-contract-declarations.csv and rpm-contract-differences.csv. Preserve numeric flags and distinguish runtime/script phases using recorded RPM flags; missing headers, unknown flags and parallel-version pairing remain UNKNOWN. Archive provenance is AVAILABLE, never installation proof. Existing package grading and script execution remain unchanged; dependency solving is not claimed.
