@@ -39,3 +39,17 @@ class ReviewSafetyTests(Environment):
     def test_s1_tar_absolute_hardlink_targets_remain_root_relative(self):
         for i,target in enumerate(('//etc/x','///etc/x')):
             with self.subTest(case=i):self.tar_link_fixture('direct'+str(i),target,False)
+
+    def test_s2_rounded_full_display_cannot_pass_incomplete_hundred_percent_gate(self):
+        from compat.coverage import check,obligation,coverage_report
+        units=[obligation(str(i),[check('measured','COMPATIBLE')]) for i in range(20000)]
+        units.append(obligation('gap',[check('unmeasured')]))
+        a,b=self.blank(),self.blank();a['elf_objects']=[{'path':'/fixture'}]
+        self.config['analysis']['modes']=['abi'];self.config['ci']['minimum_coverage']={'abi':100}
+        with patch('compat.coverage.assess_object',return_value=units):output,gate=coverage_report(a,b,[],[],[],self.config)
+        self.assertEqual(output['abi']['coverage_percent'],100.0)
+        self.assertEqual((output['abi']['completely_verified'],output['abi']['applicable']),(20000,20001))
+        self.assertEqual(gate['coverage_status'],'FAIL');self.assertEqual(gate['status'],'FAIL')
+        self.config['ci']['minimum_coverage']={'abi':99.99}
+        with patch('compat.coverage.assess_object',return_value=units):output,gate=coverage_report(a,b,[],[],[],self.config)
+        self.assertEqual(gate['coverage_status'],'PASS')

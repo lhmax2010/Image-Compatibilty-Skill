@@ -327,8 +327,10 @@ def coverage_report(a, b, findings, tests, matrix, config, *, linking_details=No
         for side,m in (('baseline',a),('candidate',b))}
     failures = []
     for dim, minimum in config['ci']['minimum_coverage'].items():
-        actual = output[dim]['coverage_percent']
-        if dim != 'performance' and dim not in scoped_only and (actual is None or actual < minimum): failures.append({'dimension': dim, 'minimum_percent': minimum, 'actual_percent': actual})
+        info=output[dim]
+        actual = info['coverage_percent']
+        unrounded=100*info['completely_verified']/info['applicable'] if info['applicable'] and not info['excluded'] else None
+        if dim != 'performance' and dim not in scoped_only and (unrounded is None or unrounded < minimum): failures.append({'dimension': dim, 'minimum_percent': minimum, 'actual_percent': actual})
     threshold = SEVERITIES.index(config['ci']['fail_on'])
     incompatible = [f['id'] for f in findings if f['status'] == 'INCOMPATIBLE' and SEVERITIES.index(f['severity']) <= threshold]
     # Reused stage/obligation failures may have no surviving finding row. Treat these as HIGH.
