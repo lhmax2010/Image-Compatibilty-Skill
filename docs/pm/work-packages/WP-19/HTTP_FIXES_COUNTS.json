@@ -1,0 +1,167 @@
+{
+  "status": "PASS",
+  "version": "1.11.0-dev",
+  "baseline_local": "150bc0d774e093c43ae21cb680b6d23d9a5088cb",
+  "initial_remote": "6de39751de05ba4700bc4fd64e483b995a6bd70f",
+  "implementation_head": "a873e8b59a7e7c25503e45984b37ecfa50f5ac20",
+  "implementation_commits": [
+    {
+      "sha": "716926b71421560ede470181155698506c9dc853",
+      "subject": "fix: admit literal repository project path colons"
+    },
+    {
+      "sha": "7f4363041eeb6e03bc5fff46cb880cd4fe3acfb1",
+      "subject": "fix: preflight both repository inventories before RPM downloads"
+    },
+    {
+      "sha": "5a127e2f34a049a8aa7ab30237c86f3577aab36d",
+      "subject": "fix: persist specific failed workflow summaries and status codes"
+    },
+    {
+      "sha": "7b16f2e974073aba05585d54edfe58f23bcb4226",
+      "subject": "fix: discover bounded repository roots beneath supplied snapshots"
+    },
+    {
+      "sha": "a873e8b59a7e7c25503e45984b37ecfa50f5ac20",
+      "subject": "docs: explain snapshot root inputs and pair-wide repository admission"
+    }
+  ],
+  "tests": {
+    "baseline_run": 1080,
+    "new_tests": 25,
+    "modes": [
+      {
+        "mode": "normal",
+        "run": 1105,
+        "pass": 1090,
+        "skip": 15,
+        "failures": 0,
+        "errors": 0,
+        "seconds": 107.825
+      },
+      {
+        "mode": "restricted",
+        "run": 1105,
+        "pass": 1078,
+        "skip": 27,
+        "failures": 0,
+        "errors": 0,
+        "seconds": 100.024
+      }
+    ]
+  },
+  "test_map": {
+    "R1": [
+      "test_literal_colon_repository_components_pass_without_cache_changes",
+      "test_noncanonical_or_leading_colon_url_is_rejected_before_requests",
+      "test_metadata_locations_still_reject_literal_colon",
+      "test_repomd_location_colon_is_rejected_without_primary_request",
+      "test_snapshot_filename_rules_are_not_relaxed"
+    ],
+    "R2": [
+      "test_both_urls_are_validated_before_metadata_or_package_requests",
+      "test_both_primary_documents_precede_first_package_request",
+      "test_either_side_metadata_failure_sends_zero_rpm_requests",
+      "test_candidate_package_count_and_bytes_are_checked_before_any_rpm"
+    ],
+    "R3": [
+      "test_dispatch_repository_url_failure_is_final_and_visible",
+      "test_dispatch_http_failure_is_final_and_visible",
+      "test_dispatch_snapshot_and_arbitrary_caught_errors_keep_specific_codes",
+      "test_returned_failure_without_final_summary_cannot_stay_running",
+      "test_malformed_repository_metadata_has_explicit_failed_summary"
+    ],
+    "R4": [
+      "test_snapshot_root_discovers_one_arch_and_colon_project",
+      "test_direct_parent_and_packages_fallback_are_preserved",
+      "test_snapshot_missing_root_has_final_code_and_zero_rpm_requests",
+      "test_snapshot_ambiguous_roots_have_count_only_failure",
+      "test_arch_selection_is_explicit_when_multiple_roots_exist",
+      "test_debug_and_debuginfo_repositories_and_arches_are_excluded",
+      "test_discovery_follows_only_safe_relative_children_at_three_levels",
+      "test_discovery_entry_and_metadata_byte_limits_fail_closed",
+      "test_discovery_does_not_follow_redirects",
+      "test_discovery_arch_configuration_is_a_single_component",
+      "test_discovered_packages_parent_repodata_is_preserved"
+    ]
+  },
+  "loopback_only": true,
+  "request_journal_assertions": {
+    "rpm_requests_on_preflight_failure": 0,
+    "metadata_requests_on_invalid_peer_url": 0,
+    "both_primary_documents_precede_any_rpm": true
+  },
+  "discovery_bounds": {
+    "child_levels": 3,
+    "entries_per_listing": 64,
+    "metadata_bytes_per_response": 8388608,
+    "no_new_host_authority": true,
+    "no_discovery_redirects": true
+  },
+  "failure_codes": [
+    "REPOSITORY_URL_COMPONENT_REJECTED",
+    "REPOSITORY_HTTP_ERROR",
+    "REPOSITORY_ROOT_NOT_FOUND",
+    "REPOSITORY_ROOT_AMBIGUOUS"
+  ],
+  "replay": {
+    "findings": 114043,
+    "incompatible": 573,
+    "confirmed_risk": 91,
+    "changed_core_records": 0,
+    "unchanged_csv_files": 70,
+    "changed_csv_files": 0,
+    "manifest_byte_identity": {
+      "baseline-manifest.json.gz": true,
+      "candidate-manifest.json.gz": true
+    },
+    "protected_sections_unchanged": true,
+    "artifact_checks": {
+      "gzip": 26398,
+      "plain": 24
+    },
+    "json_csv_columns": 20,
+    "unique_ids": true,
+    "stages": [
+      {
+        "stage": "sr-replay",
+        "exit": 0,
+        "wall_seconds": 530.7365079459996,
+        "peak_tree_rss_bytes": 3308716032
+      },
+      {
+        "stage": "reconcile",
+        "exit": 0,
+        "wall_seconds": 26.007160062988987,
+        "peak_tree_rss_bytes": 112517120
+      },
+      {
+        "stage": "independent-verify",
+        "exit": 0,
+        "wall_seconds": 28.00769339299586,
+        "peak_tree_rss_bytes": 84414464
+      }
+    ],
+    "scope": "Saved B1-W5 input manifest reuse compared with prior accepted same-contract replay; no fresh extraction"
+  },
+  "boundaries": {
+    "native_http_validation": "NOT_EXECUTED",
+    "packages_built": 0,
+    "pushes": 0,
+    "device_contacts": 0,
+    "target_executions": 0,
+    "kits_changed": false,
+    "raised_limits": false,
+    "weakened_checks": false,
+    "requirement_deviations": []
+  },
+  "local_checks": {
+    "compileall": "PASS",
+    "diff_check": "PASS",
+    "publication": "PASS",
+    "privacy_hits": 0,
+    "private_native_tokens_checked": 2524,
+    "kits_and_archives_unchanged": true,
+    "disposable_directories_removed": 3
+  }
+}
