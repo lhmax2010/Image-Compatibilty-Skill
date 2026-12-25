@@ -194,6 +194,7 @@ def collect(image: Image, name: str, label: str, mode: str, tools: Tools,
                 continue
         if kind != 'file' or not path.is_file():
             continue
+        magic=None
         try:
             with path.open('rb') as stream:
                 magic = stream.read(4)
@@ -272,8 +273,11 @@ def collect(image: Image, name: str, label: str, mode: str, tools: Tools,
                         m['limitations'].append(limitation('ipc', f'Invalid D-Bus XML: {exc}', virtual))
         except OSError as exc:
             m['limitations'].append(limitation('filesystem', f'Unreadable: {exc.strerror}', virtual))
+            if magic is None:
+                m.setdefault('elf_inventory_gaps',[]).append({'path':virtual,'reason_code':'ELF_HEADER_UNREADABLE'})
     for error in image.errors:
         m['limitations'].append(limitation('filesystem', f'Directory traversal failed: {error.strerror}', '*'))
+        m.setdefault('elf_inventory_gaps',[]).append({'path':'/','reason_code':'ELF_PATH_INVENTORY_INCOMPLETE'})
     def stamp(path):
         metadata = path.stat()
         return (metadata.st_ino, metadata.st_dev, metadata.st_size, metadata.st_mtime_ns, metadata.st_ctime_ns)
@@ -450,6 +454,11 @@ def collect(image: Image, name: str, label: str, mode: str, tools: Tools,
         else:
             receipt = {'status': 'UNKNOWN', 'reason_code': 'INCOMPLETE_INPUT',
                        'reason': 'No ELF objects observed in an incomplete input scope'}
+        if m.get('elf_inventory_gaps') and tools.config['tools'].get('readelf') is not False:
+            receipt.update(status='PARTIAL' if done else 'UNKNOWN',applicable=True,
+                reason_code='ELF_INPUT_UNREADABLE',reason='Some file headers could not be inspected for ELF inventory.')
+            receipt.setdefault('errors',[]).extend({'path':gap['path'],'reason':gap['reason_code'],
+                'reason_code':gap['reason_code']} for gap in m['elf_inventory_gaps'])
         m['collector_execution']['readelf'] = receipt
     if 'rpm' in collectors:
         inventory = m['package_inventory']

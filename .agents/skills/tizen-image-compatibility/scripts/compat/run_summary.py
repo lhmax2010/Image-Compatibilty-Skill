@@ -67,7 +67,7 @@ def completion_checks(a,b,result,config):
     objects=[o for m in manifests for o in m['elf_objects'] if o.get('elf_runtime_role')!='DEBUG_ONLY'
              and o.get('export_inventory_status')!='NOT_APPLICABLE']
     add('export_inventory','abi' in modes and bool(objects),
-        all(o.get('export_inventory_complete') is True for o in objects),
+        all(o.get('export_inventory_complete') is True for o in objects) and not any(m.get('elf_inventory_gaps') for m in manifests),
         'Applicable dynamic-export inventories must be complete.')
     extended=[o for m in manifests for o in m['elf_objects'] if o.get('elf_runtime_role')!='DEBUG_ONLY'
               and not classified_malformed(o)]
@@ -197,6 +197,10 @@ def make_summary(a, b, result, config, objective=None, reused=False):
             errors[-1]['reason_counts_unit']='export_inventory_paths' if name=='readelf' and result.get('export_incomplete_by_reason',{}).get(side) else 'collector_diagnostics'
     completion = 'COMPLETE'
     for side,m in (('baseline',a),('candidate',b)):
+        if m.get('elf_inventory_gaps') and 'abi' in config['analysis']['modes']:
+            completion='PARTIAL'
+            errors.append({'side':side,'reason_code':'ELF_INPUT_UNREADABLE','count':len(m['elf_inventory_gaps']),
+                'reason':'Some file headers could not be inspected; the ELF inventory is unverified.'})
         validation=m.get('image',{}).get('input_validation',{})
         if validation.get('status')=='PARTIAL':
             completion='PARTIAL'

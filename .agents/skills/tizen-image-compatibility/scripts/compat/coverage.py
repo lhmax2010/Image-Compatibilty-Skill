@@ -304,6 +304,16 @@ def coverage_report(a, b, findings, tests, matrix, config, *, linking_details=No
             peer = right.get(SECTIONS.get(dim), {}).get(obj.get('path', obj.get('name')))
             units.extend(guarded_units(path, fs, assess_object, dim, path, obj, peer, fs,
                                        root_findings, linking_details))
+        if dim=='elf':
+            for side,manifest in (('baseline',a),('candidate',b)):
+                for gap in manifest.get('elf_inventory_gaps',[]):
+                    units.append(obligation(side+':'+gap['path'],[check('ELF header inventory',reason=gap['reason_code'])]))
+            baseline_paths={obj.get('path') for obj in a.get('elf_objects',[])}
+            for obj in b.get('elf_objects',[]):
+                if (obj.get('path') not in baseline_paths and not obj.get('complete')
+                        and obj.get('elf_runtime_role')!='DEBUG_ONLY' and not classified_malformed(obj)):
+                    if test_scope is not None and (test_scope.scoped(obj['path']) or test_scope.matches(obj.get('package_path'))):continue
+                    units.append(obligation('candidate:'+obj['path'],[check('candidate ELF collection',reason='ELF_COLLECTION_INCOMPLETE')]))
         if dim == 'headers':
             for m in (a, b):
                 for e in m.get('expected_tests', []):

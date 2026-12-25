@@ -149,3 +149,69 @@ class ReviewSafetyTests(Environment):
             with source_stream('https://localhost/start') as stream:self.assertEqual(stream.read(),b'valid')
         local=self.base/'local';local.write_bytes(b'local')
         with source_stream(str(local)) as stream:self.assertEqual(stream.read(),b'local')
+
+    def candidate_collection_gap(self,kind):
+        import errno
+        from compat.collect import collect
+        from compat.core import finding
+        from compat.report import build_results
+        from compat.run_summary import make_summary
+        from test_static_fixes import elf
+        roots=[]
+        for side in ('baseline','candidate'):
+            root=self.base/side;(root/'lib').mkdir(parents=True);(root/'lib/common').write_bytes(b'\x7fELF-common')
+            roots.append(root)
+        extra=roots[1]/'lib/extra';extra.write_bytes(b'\x7fELF-extra')
+        self.config['analysis']['modes']=['elf','abi'];self.config['codegen']['enabled']=False
+        self.config['ci']['minimum_coverage']={'elf':100}
+        original=Path.open
+        def opened(path,*args,**kwargs):
+            if kind=='permission' and path==extra:raise PermissionError(errno.EACCES,'synthetic unreadable')
+            return original(path,*args,**kwargs)
+        def parsed(path,virtual,tools,mode,**kwargs):
+            obj=elf(virtual,export_inventory_status='COMPLETE',error='',size=12)
+            if kind=='limit' and path==extra:
+                obj.update(complete=False,export_inventory_complete=False,export_inventory_status='UNKNOWN',
+                    export_inventory_reason_code='OBJECT_INCOMPLETE',error='readelf output exceeded capture limit',
+                    readelf_stdout_truncated=True)
+            return obj
+        manifests=[]
+        walk=Image.walk
+        def walked(image):
+            for row in walk(image):
+                if kind=='traversal' and image.source==roots[1] and row[0]=='/lib/extra':
+                    image.errors.append(PermissionError(errno.EACCES,'synthetic inaccessible directory'));continue
+                yield row
+        with patch('compat.collect.collect_elf',side_effect=parsed),patch.object(Path,'open',opened),patch.object(Image,'walk',walked):
+            for side,root in zip(('baseline','candidate'),roots):
+                manifests.append(collect(Image(root,self.workspace,self.tools,side),'synthetic',side,'quick',self.tools,self.workspace))
+        a,b=manifests
+        observed=finding('elf','/lib/common','synthetic observed ELF headers','collected','same','IDENTICAL')
+        result=build_results(a,b,[observed],[],[],self.config);result['scope']='RUNTIME_ROOTFS'
+        summary=make_summary(a,b,result,self.config,objective='EXPORT_SYMBOLS')
+        return a,b,result,summary
+    def test_s7_candidate_permission_gap_cannot_earn_complete_or_full_elf_credit(self):
+        a,b,result,summary=self.candidate_collection_gap('permission')
+        self.assertEqual(len(b['elf_objects']),1)
+        actual=(summary['objective_completion'],result['coverage']['elf']['coverage_percent'],result['quality_gate']['status'])
+        self.assertNotEqual(summary['objective_completion'],'COMPLETE',str(actual))
+        self.assertLess(result['coverage']['elf']['coverage_percent'],100,str(actual))
+        self.assertEqual(result['quality_gate']['status'],'FAIL',str(actual))
+    def test_s7_candidate_output_limit_gap_cannot_earn_full_elf_credit(self):
+        a,b,result,summary=self.candidate_collection_gap('limit')
+        self.assertEqual(sum(not o['complete'] for o in b['elf_objects']),1)
+        actual=(summary['objective_completion'],result['coverage']['elf']['coverage_percent'],result['quality_gate']['status'])
+        self.assertNotEqual(summary['objective_completion'],'COMPLETE',str(actual))
+        self.assertLess(result['coverage']['elf']['coverage_percent'],100,str(actual))
+        self.assertEqual(result['quality_gate']['status'],'FAIL',str(actual))
+    def test_s7_healthy_candidate_only_elf_does_not_change_directional_gate(self):
+        a,b,result,summary=self.candidate_collection_gap('healthy')
+        self.assertEqual(summary['objective_completion'],'COMPLETE')
+        self.assertEqual(result['coverage']['elf']['coverage_percent'],100)
+        self.assertEqual(result['quality_gate']['status'],'PASS')
+
+    def test_s7_candidate_traversal_permission_gap_cannot_earn_full_elf_credit(self):
+        a,b,result,summary=self.candidate_collection_gap('traversal')
+        self.assertNotEqual(summary['objective_completion'],'COMPLETE')
+        self.assertLess(result['coverage']['elf']['coverage_percent'],100)
+        self.assertEqual(result['quality_gate']['status'],'FAIL')
