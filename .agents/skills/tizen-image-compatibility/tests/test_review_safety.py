@@ -66,3 +66,18 @@ class ReviewSafetyTests(Environment):
         self.assertEqual(exit_code({'pairs':[report_fields(summary)]}),0)
         summary['quality_gates']['resource_gate']='FAIL';summary['objective_completion']='PARTIAL'
         self.assertEqual(exit_code({'pairs':[report_fields(summary)]}),3)
+
+    def test_s4_complete_export_marker_rejects_contradictory_inventory_status(self):
+        from compat.core import read_manifest,SCHEMA,InputError
+        manifest=self.blank();manifest['schema_version']=SCHEMA
+        obj={'path':'/lib/fixture','complete':True,'exports':[],'export_inventory_complete':True,
+             'export_inventory_status':'UNKNOWN','export_inventory_reason_code':'OBJECT_INCOMPLETE'}
+        manifest['elf_objects']=[obj];path=self.base/'contradictory.json'
+        for status in ('UNKNOWN','NOT_APPLICABLE','PARTIAL',None):
+            if status is None:obj.pop('export_inventory_status',None)
+            else:obj['export_inventory_status']=status
+            path.write_text(json.dumps(manifest))
+            with self.subTest(status=status),self.assertRaisesRegex(InputError,'export inventory'):
+                read_manifest(path)
+        obj['export_inventory_status']='COMPLETE';path.write_text(json.dumps(manifest))
+        self.assertTrue(read_manifest(path)['elf_objects'][0]['export_inventory_complete'])

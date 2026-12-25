@@ -221,7 +221,7 @@ Version definition section '.gnu.version_d' contains 1 entry:
         self.assertEqual(coverage_report(a, b, fs, [], [], self.config)[0]['abi']['verified'], 0)
 
     def test_new_fields_roundtrip_validate_and_old_fields_stay_unknown(self):
-        manifest = self.blank() | dict(schema_version='1.2', elf_objects=[elf()], header_inventory_complete=True)
+        manifest = self.blank() | dict(schema_version='1.2', elf_objects=[elf(export_inventory_status='COMPLETE')], header_inventory_complete=True)
         path = self.base / 'manifest.json'
         write_json(path, manifest); self.assertTrue(read_manifest(path)['elf_objects'][0]['export_inventory_complete'])
         manifest['elf_objects'][0]['export_inventory_complete'] = 'yes'; write_json(path, manifest)

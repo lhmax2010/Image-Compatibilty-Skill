@@ -144,6 +144,7 @@ class ReleaseReviewTests(Environment):
         self.assertFalse(collect_elf(lib,'/lib/a.so',self.tools,'static')['resolution_metadata_complete'])
     def test_old_and_incomplete_manifest_never_invents_resolution_marker(self):
         c,p,m=self.lookup();m['schema_version']='1.2';p.pop('resolution_metadata_complete')
+        for obj in m['elf_objects']:obj['export_inventory_status']='COMPLETE'  # Consistent synthetic export evidence.
         path=self.base/'manifest.json';write_json(path,m);loaded=read_manifest(path)
         self.assertEqual(self.imported(c,loaded)['status'],'UNKNOWN')
         p['resolution_metadata_complete']='yes';write_json(path,m)

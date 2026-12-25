@@ -678,6 +678,8 @@ def read_manifest(path: Path) -> dict[str, Any]:
                 raise ValueError('Invalid ELF runtime role')
             if 'export_inventory_complete' in obj and type(obj['export_inventory_complete']) is not bool:
                 raise ValueError('Invalid export inventory completeness marker')
+            if obj.get('export_inventory_complete') is True and obj.get('export_inventory_status') != 'COMPLETE':
+                raise ValueError('Inconsistent export inventory completeness and status')
             if obj.get('export_inventory_status') == 'UNKNOWN' and not obj.get('export_inventory_reason_code'):
                 obj.update(export_inventory_reason_code='OBJECT_INCOMPLETE',
                            export_inventory_diagnostics=['OBJECT_INCOMPLETE'])
