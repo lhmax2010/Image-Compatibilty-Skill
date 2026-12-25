@@ -2,6 +2,8 @@
 
 ## 1.11.0-dev (local reporting fixes)
 
+Separate selected system-root provenance from explicit operator-declared mounts, retaining explicit mapping digests and recording the selection basis.
+
 Distinguish a successful zero-row installed-RPM query as EMPTY / RPM_DATABASE_EMPTY with unavailable installed count, partial inventory evidence and same-build repository guidance. Retain complete nonempty queries and existing guards. No package or push.
 
 ## 1.11.0-rc1 (candidate)

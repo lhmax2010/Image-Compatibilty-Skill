@@ -416,3 +416,7 @@ Progress identifies structural object pairs, content groups, verified archives o
 ## Empty installed RPM query
 
 A successful query returning no header records is EMPTY / RPM_DATABASE_EMPTY, with returned_records 0 but installed_count unavailable. Query execution alone does not prove an installed-empty image or complete package ownership. The package check stays incomplete and provides the same-build repository hint; available archives are not installation proof. Nonempty installed database queries keep their existing behavior. Recorded old manifests are reused as recorded evidence, not queried again; recollect a historical zero-count database to obtain the new receipt.
+
+### System-root selection and explicit layout provenance
+
+A root selected by `system_partition` is `SYSTEM_ROOT_SELECTED`, with `selection_basis=SYSTEM_PARTITION_CONFIG`. A root inferred from the explicit `/` mapping records `PARTITION_LAYOUT_ROOT`; explicitly mapped partitions, including a mapped root, remain `OPERATOR_DECLARED` with the original layout-file and mapping digests. `operator_declared_mounts` counts only explicit layout entries. Root selection alone is not proof of an image mount configuration. Assembly records, resume and collected report provenance retain the distinction.

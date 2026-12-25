@@ -242,6 +242,8 @@ def prepare_assembled(source,output,tools,*,inspect_only=False):
         if system not in names:raise PreparationError('SYSTEM_PARTITION_UNRESOLVED','Select the system partition explicitly')
         if roots and roots!=[system]:raise PreparationError('PARTITION_LAYOUT_INVALID','System and root selectors disagree')
         if system in optional:raise PreparationError('PARTITION_LAYOUT_INVALID','System partition cannot be optional')
+        selection_basis='SYSTEM_PARTITION_CONFIG' if prep.get('system_partition') else 'PARTITION_LAYOUT_ROOT'
+        record['system_root_selection']={'partition':system,'mount_point':'/','basis':selection_basis}
         trees={}
         for name,path,kind,extra in inputs:
             item={'name':name,'format':kind,'status':'NOT_EXECUTED','mount_point':None,'input_sha256':hash_file(path),**extra}
@@ -278,16 +280,22 @@ def prepare_assembled(source,output,tools,*,inspect_only=False):
                             failure_stage=item.get('extractor',{}).get('stage','ADMISSION'))
         if inspect_only:record['status']='INSPECTED';return record
         layout,sources=discovered_layout(trees[system]['root'],names,with_sources=True) if system in trees else ({},{})
-        for name in {system,*explicit}:
-            sources[name]={'source':'OPERATOR_DECLARED','layout_file_sha256':prep.get('partition_layout_sha256') if name in explicit else None,
+        # Root selection is not an operator-declared mount unless the layout
+        # explicitly includes that partition. Preserve explicit mapping identity.
+        sources[system]={'source':'SYSTEM_ROOT_SELECTED','layout_file_sha256':None,'image_proven':False}
+        for name in explicit:
+            sources[name]={'source':'OPERATOR_DECLARED','layout_file_sha256':prep.get('partition_layout_sha256'),
                 'mapping_sha256':digest(canonical(explicit).encode()),'image_proven':False}
+        sources[system]['selection_basis']=selection_basis
         layout[system]='/';layout.update({name:mount for name,mount in explicit.items() if name in names})
         if len(set(layout.values()))!=len(layout):raise PreparationError('PARTITION_LAYOUT_INVALID','Mount destinations conflict')
         record['layout_provenance']=layout_summary([{'partition':name,'mount_point':mount,**sources[name]} for name,mount in sorted(layout.items())])
         root=output/'rootfs';metadata={};incomplete=[];included=[]
         for item in sorted(record['partitions'],key=lambda i:(len(PurePosixPath(layout.get(i['name'],'/')).parts),i['name'])):
             name=item['name'];mount=layout.get(name);item['mount_point']=mount
-            if name in sources:item['layout_source']=sources[name]['source'];item['layout_file_sha256']=sources[name]['layout_file_sha256']
+            if name in sources:
+                item['layout_source']=sources[name]['source'];item['layout_file_sha256']=sources[name]['layout_file_sha256']
+                if sources[name].get('selection_basis'):item['layout_selection_basis']=sources[name]['selection_basis']
             # These roles are excluded without explicit operator consent, even if auto-discovered.
             excluded=name in ('systemrw.img','factory_peq.img') and name not in explicit
             if excluded:
