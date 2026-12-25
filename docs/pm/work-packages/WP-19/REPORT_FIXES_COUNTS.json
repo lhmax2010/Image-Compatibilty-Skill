@@ -1,0 +1,227 @@
+{
+  "status": "PASS",
+  "version": "1.11.0-dev",
+  "commits": {
+    "empty_inventory": "a75a409e4113c0b9fedc8b3fcd99ac247231293b",
+    "root_provenance": "6af48745c429b892503150470c5344082f6a0102"
+  },
+  "source_suites": {
+    "rpm-source-fixed": [
+      {
+        "mode": "normal",
+        "run": 1077,
+        "pass": 1062,
+        "skip": 15,
+        "failures": 0,
+        "errors": 0,
+        "seconds": 92.097
+      },
+      {
+        "mode": "restricted",
+        "run": 1077,
+        "pass": 1050,
+        "skip": 27,
+        "failures": 0,
+        "errors": 0,
+        "seconds": 85.905
+      }
+    ],
+    "assembly-source": [
+      {
+        "mode": "normal",
+        "run": 1080,
+        "pass": 1065,
+        "skip": 15,
+        "failures": 0,
+        "errors": 0,
+        "seconds": 91.49
+      },
+      {
+        "mode": "restricted",
+        "run": 1080,
+        "pass": 1053,
+        "skip": 27,
+        "failures": 0,
+        "errors": 0,
+        "seconds": 85.125
+      }
+    ]
+  },
+  "directed_tests": {
+    "empty_inventory_synthetic": 4,
+    "real_empty_database_existing_regression": 1,
+    "root_provenance": 3
+  },
+  "replay": {
+    "findings": 114043,
+    "incompatible": 573,
+    "incompatible_by_reason": {
+      "EXPORT_REMOVED": 572,
+      "DATA_SIZE_INCREASED": 1
+    },
+    "confirmed_risk": 91,
+    "all_core_fields_unchanged": true,
+    "csv_byte_identical": 70,
+    "new_csvs": 0,
+    "rpm_state_differences": 0,
+    "installed_per_side": 1248,
+    "installed_inventory_status": "COMPLETE",
+    "input_manifests_byte_identical": true,
+    "control_files_unchanged": true,
+    "json_csv_columns": 20,
+    "artifact_checks": {
+      "gzip": 26398,
+      "plain": 24
+    },
+    "fresh_reuse_boundary": {
+      "fresh_findings": 117083,
+      "reuse_findings": 114043,
+      "missing_by_reason": {
+        "DWARF_ABI_UNAVAILABLE": 3041
+      },
+      "additional_by_reason": {
+        "DIMENSION_NOT_EXECUTED": 1
+      },
+      "common_core_unchanged": true,
+      "scope": "Pre-existing manifest-reuse contract; not resolved or compatible findings."
+    }
+  },
+  "measurement": {
+    "mode": "Private process-only timing/RSS wrappers; no production measurement code changes",
+    "sampling_interval_seconds": 0.01,
+    "row_checkpoint_interval": 1000,
+    "memory_unit": "bytes",
+    "increment_threshold_bytes": 1000000000,
+    "over_threshold_writers": [],
+    "shared_model_rss_before_first_writer_bytes": 3273715712,
+    "linearity": "Not proven by one full-size run or allocator-shared RSS; no measured increment over threshold",
+    "writers": {
+      "external_referral": {
+        "wall_seconds": 0.028768133008270524,
+        "rows_emitted": 56,
+        "before_rss_bytes": 3273715712,
+        "after_rss_bytes": 3273719808,
+        "peak_rss_bytes": 3273719808,
+        "rss_increment_bytes": 4096,
+        "sampled_peak_increment_bytes": 4096,
+        "samples": 1
+      },
+      "exception_review": {
+        "wall_seconds": 0.0001376690051984042,
+        "rows_emitted": 0,
+        "before_rss_bytes": 3273719808,
+        "after_rss_bytes": 3273719808,
+        "peak_rss_bytes": 3273719808,
+        "rss_increment_bytes": 0,
+        "sampled_peak_increment_bytes": 0,
+        "samples": 0
+      },
+      "symbol_views": {
+        "wall_seconds": 9.298667152004782,
+        "rows_emitted": 877756,
+        "before_rss_bytes": 3273719808,
+        "after_rss_bytes": 3281944576,
+        "peak_rss_bytes": 3313401856,
+        "rss_increment_bytes": 8224768,
+        "sampled_peak_increment_bytes": 39682048,
+        "samples": 855
+      },
+      "resource_levels": {
+        "wall_seconds": 1.4330721790029202,
+        "rows_emitted": 18028,
+        "before_rss_bytes": 3281944576,
+        "after_rss_bytes": 3281960960,
+        "peak_rss_bytes": 3281977344,
+        "rss_increment_bytes": 16384,
+        "sampled_peak_increment_bytes": 32768,
+        "samples": 134
+      },
+      "filesystem_metadata": {
+        "wall_seconds": 0.5588694030011538,
+        "rows_emitted": 17669,
+        "before_rss_bytes": 3281960960,
+        "after_rss_bytes": 3281960960,
+        "peak_rss_bytes": 3281960960,
+        "rss_increment_bytes": 0,
+        "sampled_peak_increment_bytes": 0,
+        "samples": 45
+      },
+      "dependency_graph": {
+        "wall_seconds": 0.9251462539978093,
+        "rows_emitted": 133975,
+        "before_rss_bytes": 3281960960,
+        "after_rss_bytes": 3282329600,
+        "peak_rss_bytes": 3282329600,
+        "rss_increment_bytes": 368640,
+        "sampled_peak_increment_bytes": 368640,
+        "samples": 72
+      },
+      "rpm_contracts": {
+        "wall_seconds": 0.9094715999963228,
+        "rows_emitted": 81856,
+        "before_rss_bytes": 3282329600,
+        "after_rss_bytes": 3282329600,
+        "peak_rss_bytes": 3282329600,
+        "rss_increment_bytes": 0,
+        "sampled_peak_increment_bytes": 0,
+        "samples": 79
+      },
+      "nonelf_views": {
+        "wall_seconds": 0.18677338100678753,
+        "rows_emitted": 9444,
+        "before_rss_bytes": 3282329600,
+        "after_rss_bytes": 3282337792,
+        "peak_rss_bytes": 3282542592,
+        "rss_increment_bytes": 8192,
+        "sampled_peak_increment_bytes": 212992,
+        "samples": 17
+      },
+      "toolchain_matrix": {
+        "wall_seconds": 3.232743454995216,
+        "rows_emitted": 79422,
+        "before_rss_bytes": 3282337792,
+        "after_rss_bytes": 3282337792,
+        "peak_rss_bytes": 3282337792,
+        "rss_increment_bytes": 0,
+        "sampled_peak_increment_bytes": 0,
+        "samples": 259
+      }
+    },
+    "stages": [
+      {
+        "stage": "profile-writers",
+        "exit": 0,
+        "wall_seconds": 408.2988872559945,
+        "peak_tree_rss_bytes": 3306680320
+      },
+      {
+        "stage": "reconcile",
+        "exit": 0,
+        "wall_seconds": 26.00724437799363,
+        "peak_tree_rss_bytes": 111173632
+      },
+      {
+        "stage": "independent-verify",
+        "exit": 0,
+        "wall_seconds": 26.007744215996354,
+        "peak_tree_rss_bytes": 95064064
+      }
+    ]
+  },
+  "publication": {
+    "packages_built": 0,
+    "pushes": 0,
+    "device_contacts": 0,
+    "target_executions": 0,
+    "kits_unchanged": true,
+    "guards_and_limits_unchanged": true
+  },
+  "local_checks": {
+    "compileall": "PASS",
+    "diff_check": "PASS",
+    "publication": "PASS",
+    "privacy_hits": 0,
+    "disposable_directories_removed": 5,
+    "old_data_removed": false
+  }
+}
