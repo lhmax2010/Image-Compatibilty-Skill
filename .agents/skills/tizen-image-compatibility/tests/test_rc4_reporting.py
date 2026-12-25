@@ -168,9 +168,11 @@ class RpmAbsenceTests(Environment):
         (root/'usr/bin').mkdir(parents=True);shutil.copyfile('/bin/true',root/'usr/bin/fixture')  # Inspect bytes only.
         before={p.name:hash_file(p) for p in database.iterdir() if p.is_file()}
         manifest=collect(Image(root,self.workspace,self.tools,'fixture'),'fixture','baseline','static',self.tools,self.workspace)
-        self.assertEqual(manifest['package_inventory']['status'],'COMPLETE')
-        self.assertEqual(manifest['package_inventory']['installed_count'],0)  # A real empty database, not absence.
+        self.assertEqual(manifest['package_inventory']['status'],'EMPTY')
+        self.assertIsNone(manifest['package_inventory']['installed_count'])
+        self.assertEqual(manifest['package_inventory']['query_status'],'COMPLETE')
+        self.assertEqual(manifest['package_inventory']['reason_code'],'RPM_DATABASE_EMPTY')
         result,summary=self.summary(manifest,manifest)
-        self.assertEqual(summary['checks']['installed_package_inventory']['status'],'COMPLETE')
-        self.assertEqual(result['execution']['collectors']['baseline']['rpm']['status'],'COMPLETE')
+        self.assertEqual(summary['checks']['installed_package_inventory']['status'],'PARTIAL')
+        self.assertEqual(result['execution']['collectors']['baseline']['rpm']['status'],'PARTIAL')
         self.assertEqual(before,{p.name:hash_file(p) for p in database.iterdir() if p.is_file()})

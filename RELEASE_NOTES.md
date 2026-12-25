@@ -1,4 +1,6 @@
-# Tizen Image Compatibility Skill v1.11.0-rc1
+# Tizen Image Compatibility Skill v1.11.0-dev
+
+Development correction: a successful installed-RPM query with no records is EMPTY / RPM_DATABASE_EMPTY, not a complete installed inventory. The installed count is unavailable, the observed query row count is separately zero, and same-build repository guidance is shown. Nonempty query behavior is unchanged.
 
 Current release family: 1.11.0. See VERSION in the Skill for the exact release identifier.
 

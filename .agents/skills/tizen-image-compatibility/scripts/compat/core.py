@@ -892,9 +892,11 @@ def validate_package_context(data, nested=False):
                 raise ValueError('Invalid RPM provenance')
     info = data.get('package_inventory')
     if info is not None:
-        if not isinstance(info, dict) or info.get('status') not in ('COMPLETE', 'PARTIAL', 'UNKNOWN', 'NOT_EXECUTED', 'NOT_APPLICABLE'):
+        if not isinstance(info, dict) or info.get('status') not in ('COMPLETE', 'PARTIAL', 'UNKNOWN', 'NOT_EXECUTED', 'NOT_APPLICABLE', 'EMPTY'):
             raise ValueError('Invalid package inventory status')
         count = info.get('installed_count')
+        if info['status']=='EMPTY' and (count is not None or data.get('packages') or info.get('reason_code')!='RPM_DATABASE_EMPTY'):
+            raise ValueError('Empty queried inventory cannot assert an installed package count')
         if info['status'] == 'NOT_APPLICABLE' and (nested or 'repository' not in data
                 or info.get('source_kind') != 'rpm_repository' or count is not None or data.get('packages')):
             raise ValueError('Only an RPM repository with no installed inventory can set NOT_APPLICABLE')

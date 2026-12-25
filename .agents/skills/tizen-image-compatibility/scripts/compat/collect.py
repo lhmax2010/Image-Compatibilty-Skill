@@ -462,7 +462,8 @@ def collect(image: Image, name: str, label: str, mode: str, tools: Tools,
         if tools.config['tools'].get('rpm') is False:
             receipt.update(status='NOT_EXECUTED', reason_code='DISABLED', reason='rpm explicitly disabled')
         elif inventory.get('reason_code'):
-            receipt.update(reason_code=inventory['reason_code'], tool=inventory['tool'])
+            receipt.update(reason_code=inventory['reason_code'])
+            if inventory.get('tool'):receipt['tool']=inventory['tool']
         elif status == 'NOT_EXECUTED':
             if image.format == 'rpm-collection':
                 if inventory['archive_count']:

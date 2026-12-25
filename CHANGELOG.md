@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.11.0-dev (local reporting fixes)
+
+Distinguish a successful zero-row installed-RPM query as EMPTY / RPM_DATABASE_EMPTY with unavailable installed count, partial inventory evidence and same-build repository guidance. Retain complete nonempty queries and existing guards. No package or push.
+
 ## 1.11.0-rc1 (candidate)
 
 Package WP-18, the six PARTIAL A-group implementations and WP-19 with nineteen additive observation CSV families. Observation writer exceptions are isolated, partial owned tables and registrations discarded, and failure reason/class recorded without changing original Findings, reports or CI exits. Complete WIP 5fcc833 with a fresh-output CLI fixture; retain the output gate. Correct documentation privacy wording without changing scanner rules, identifiers or filenames. Clarify strict VDFS count bases and preserve OPERATOR_DECLARED VD layout {"do_not_use.img":"/opt","prd_t.img":"/prd"}. PM-confirmed native rc3 VDFS suppression is Available for content only; assembled, HTTP and sanitizer await intranet validation. SR original TAR/EXT remains NOT_EXECUTED. No guard, limit or kit change.

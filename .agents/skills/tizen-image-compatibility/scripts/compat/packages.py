@@ -110,8 +110,13 @@ def collect_package_inventory(image: Image, tools: Tools, workspace: Path):
                               provenance={'kind': kind, 'source': source, 'query': result['argv']})
             if kind == 'installed_rpmdb':
                 records.extend(parsed)
-                inventory.update(status='COMPLETE', installed_count=len(parsed), reason='', evidence=ev,
-                                 execution='COMPLETE')
+                if parsed:
+                    inventory.update(status='COMPLETE', installed_count=len(parsed), reason='', evidence=ev,
+                                     execution='COMPLETE')
+                else:
+                    inventory.update(status='EMPTY', installed_count=None, returned_records=0,
+                        query_status='COMPLETE', execution='PARTIAL', reason_code='RPM_DATABASE_EMPTY', evidence=ev,
+                        reason='Installed RPM database query returned no records; installed package inventory is unverified.')
             else: available.extend(parsed)
         except (ET.ParseError, ValueError, IndexError, KeyError, OSError) as exc:
             if kind == 'installed_rpmdb':
