@@ -247,7 +247,7 @@ class Image:
                 raise InputError(f'Archive link collides with entry: {path.name}')
             if hard:
                 resolved = self.resolve('/' + target)
-                if not resolved or not resolved.is_file():
+                if not resolved or not resolved.is_relative_to(self.root) or not resolved.is_file():
                     raise InputError(f'Unsupported or unsafe TAR hardlink: {target}')
                 size = resolved.stat().st_size
                 total += size
@@ -282,20 +282,22 @@ class Image:
                 done.pop()
                 continue
             candidate = self.root.joinpath(*done, part)
+            if not candidate.is_relative_to(self.root):return None
             if candidate.is_symlink():
                 links += 1
                 if links > 40:
                     return None
                 target = os.readlink(candidate)
-                if target.startswith('/'):
+                target_path=PurePosixPath(target)
+                if target_path.is_absolute():
                     done = []
-                parts = list(PurePosixPath(target).parts) + parts
-                if parts and parts[0] == '/':
-                    parts.pop(0)
+                    target_parts=target_path.parts[1:]  # Both '/' and '//' anchors are image-relative.
+                else:target_parts=target_path.parts
+                parts = list(target_parts) + parts
             else:
                 done.append(part)
         path = self.root.joinpath(*done)
-        return path if path.exists() else None
+        return path if path.is_relative_to(self.root) and path.exists() else None
 
     def walk(self) -> Iterator[tuple[str, Path, dict[str, Any]]]:
         seen = set()
