@@ -53,3 +53,12 @@ Read-only retention inspection identifies bounded-by-input structures for later 
 Both requested fixes and measurement are complete locally. No immediate PM decision is needed under the measured 1 GB trigger. Input-size scaling or a configured exception ledger would need a separate measurement if desired. Original TAR/EXT and Runtime gaps are unchanged. The kit and all production measurement-time source hashes remain unchanged. Original accepted reports and old packages are preserved; only this task's disposable test copies/caches are eligible for cleanup, with new report/evidence and summaries retained.
 
 Final local compileall, diff and publication checks pass; the unchanged private scanner reports zero hits. Five task-created disposable test/cache directories are removed after verification; all reports, raw evidence, summaries, logs and verified backups are retained. No historical data is deleted.
+
+
+## Before rc2: local HTTP corrections
+
+The next local maintenance commits permit original literal project colons in repository-base path components while keeping colon-free metadata locations and unchanged content-addressed caches. URL admission is pair-wide, then both bounded metadata inventories pass before any RPM request. Caught run errors now finalize FAILED summaries and verified completion receipts with concrete codes visible in status/summary.
+
+Users may supply snapshot-root addresses directly. Bounded same-origin relative discovery checks repos/repository/architecture/packages with debug/debuginfo exclusions, no discovery redirects, three child levels, at most 64 listing entries and existing metadata limits. An optional exact rpm_repository.discovery_arch narrows the selection; only one available root is accepted. Provenance records discovery and the selected relative root, while missing/ambiguous errors contain candidate counts without addresses. Direct and parent repodata lookup remain available.
+
+Twenty-five new loopback/synthetic tests in test_repository_admission cover R1–R4; the existing eleven HTTP tests also passed before discovery was added. Full two-mode regression, final legacy HTTP/snapshot tests and saved-input 573/91 plus 70-CSV acceptance are required before this task is closed. VERSION remains 1.11.0-dev; no native HTTP validation, package or push is claimed.

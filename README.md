@@ -202,3 +202,14 @@ DIMENSION_NOT_EXECUTED; old per-object DWARF UNKNOWN findings are not carried
 into the reuse report. Their absence is not a resolution or a compatibility
 proof. Fresh collection is unaffected. Compare like-for-like analysis scopes;
 use a fresh collection when current per-object DWARF observations are required.
+
+
+## HTTP repository roots and early failure checks
+
+A workflow baseline/candidate may point directly at a repository or at its snapshot root. Set the exact HTTP hosts in the runtime `snapshot.http_allowed_hosts` list (empty by default), and optionally set `rpm_repository.discovery_arch`, for example `armv7l`. Keep verified HTTPS hosts in `snapshot.allowed_hosts`. Both addresses are validated before any request; both repomd and primary inventories, checksums and existing package/byte limits must pass before either side downloads an RPM.
+
+Direct and parent repodata are tried first, including the existing `/packages/` fallback. A snapshot root can discover exactly one `repos/<repo>/<arch>/packages/` repository; multiple repositories or architectures require an exact direct URL or an explicit architecture selection that leaves one root. Discovery follows only same-origin relative child directories, at most three levels and 64 entries per listing, within the existing metadata-byte limit. Debug/debuginfo entries and discovery redirects are not followed. No broad host search is performed. Provenance records `discovered`, `selected_relative_path` and the selected architecture.
+
+Repository URL components accept an original literal colon after the first character (project-style names). Encoded components, traversal, separators, userinfo, query and fragment are rejected. Metadata `location href` values still reject every colon. Cache names, resumed downloads, package checksums, configured-key signature verification and the HTTPS downgrade prohibition are unchanged. HTTP_UNVERIFIED proves neither source authentication nor installed-package identity.
+
+Failed runs finish with `execution_status: FAILED`, a concrete error reason code and a final receipt. Use `status --output DIR` or `summary --output DIR`; URL, HTTP and missing/ambiguous-root failures are shown as REPOSITORY_URL_COMPONENT_REJECTED, REPOSITORY_HTTP_ERROR, REPOSITORY_ROOT_NOT_FOUND or REPOSITORY_ROOT_AMBIGUOUS. A root failure includes the candidate count without echoing addresses. Use a new report directory for a new attempt.
