@@ -4,6 +4,8 @@ Current release family: 1.11.0. See VERSION in the Skill for the exact release i
 
 ## 1.11.0-rc1 candidate scope
 
+The candidate includes input/report improvements, six PARTIAL A-group inventories and nine PARTIAL B-group observation views. Nineteen additional CSV families are linked in summary.md and counted separately in run-summary.json. They do not alter original Findings, compatibility or exit-code gates. Optional writer exceptions mark only that item FAILED with a reason code and exception class; owned partial tables and registrations are discarded, while other writers and the original report continue. Read the individual status; no Runtime compatibility follows.
+
 This is a release candidate, not product compatibility certification. PM-confirmed native rc3 extraction of both VDFS `/opt` partitions succeeded as EXTRACTED_WITH_METADATA_LOSS with complete listing matches using NON_DIRECTORY_PATHS. Explicit `xattr_restore: suppress` content extraction is Available for that validated route, no longer Preview. Xattrs, SMACK, ACL, file capabilities and original ownership remain unavailable or NOT_RESTORED; security and Runtime conclusions are not established.
 
 The assembled-image archive route, explicitly allowlisted HTTP repositories and sanitizer identification await rc1 native validation. SR original flashing TAR and its EXT4 route remain NOT_EXECUTED because the matching original packages are unavailable; no download is authorized for this candidate. Fixture tests and saved-manifest replay are separate evidence, not native TAR/EXT4 validation.

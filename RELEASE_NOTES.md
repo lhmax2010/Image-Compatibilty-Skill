@@ -1,4 +1,4 @@
-# Tizen Image Compatibility Skill v1.11.0-dev
+# Tizen Image Compatibility Skill v1.11.0-rc1
 
 Current release family: 1.11.0. See VERSION in the Skill for the exact release identifier.
 
@@ -6,7 +6,11 @@ C04 identity reporting: bounded header/Build ID/PT_INTERP and ARM/AArch64 attrib
 
 C07 reporting adds separate dynamic/internal symbol rows, definition/binding/type axes and candidate-only alias/ICF/LTO observations with non-additive range-union bytes. Supplemental data do not alter ABI matching, Finding grading or old symbol payloads. Matrix C07-01/03/05 is PARTIAL; incomplete evidence is explicit.
 
-Local B-group development follows the stopped, unsealed rc1 documentation checkpoint. Prior candidate scope was based on accepted rc3, with the locally accepted A-group observations and unchanged compatibility grading. PM-confirmed VDFS suppress extraction is Available for content only: both native rc3 sides are EXTRACTED_WITH_METADATA_LOSS and match NON_DIRECTORY_PATHS. Assembled-image archives, allowlisted HTTP repositories and sanitizer identification await rc1 native validation. SR original TAR/EXT4 is NOT_EXECUTED because the matching originals are unavailable; no download is authorized. The VD operator layout is {"do_not_use.img": "/opt", "prd_t.img": "/prd"}, recorded as OPERATOR_DECLARED rather than image-proven. Original security metadata and Runtime compatibility remain unverified. Existing candidate notes and packages below are historical and unchanged.
+## 1.11.0-rc1 candidate
+
+WP-18 input/report improvements include TAR member selection, trusted EXT content extraction, EROFS recovery guidance, opt-in allowlisted HTTP repositories, evidence-filtered risk/status CSVs, progress, directed dependency changes, package guidance and sanitizer observations. The A group adds six PARTIAL identity, architecture and symbol inventories. WP-19 adds nine PARTIAL scoped observation views across nineteen CSV families, independently of original Findings and compatibility/exit grading. Optional writer exceptions are isolated per item: FAILED with OBSERVATION_WRITER_FAILED and an exception class, owned partial tables removed, and no partial artifact registration. Healthy writers and the original report continue; interrupts still propagate.
+
+The earlier WIP fixture failure is completed by a fresh-output test correction, without changing production behavior or the output-empty gate. Documentation-only privacy wording is corrected without expanding a whitelist or altering the scanner. Strict VDFS suppression admits only exact REGULAR_PATHS or NON_DIRECTORY_PATHS vendor counts; unique-inode-only matching remains non-strict only. PM-confirmed native rc3 suppression on both sides is Available for content only, with EXTRACTED_WITH_METADATA_LOSS and exact NON_DIRECTORY_PATHS matches. The VD example {"do_not_use.img":"/opt","prd_t.img":"/prd"} is OPERATOR_DECLARED rather than image-proven. Assembled-image archives, HTTP repositories and sanitizer identification await intranet validation. SR original TAR/EXT remains NOT_EXECUTED because matching originals are unavailable; no download is authorized. Security metadata and Runtime compatibility remain unverified. Historical candidate notes and packages below are unchanged.
 
 Release candidate for scoped intranet validation; published baseline remains 1.9.0 final.
 

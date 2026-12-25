@@ -2,6 +2,8 @@
 
 This is a **release candidate** for scoped intranet validation, not a product compatibility certification. B1 and the six PARTIAL A-group local implementations are accepted. PM-confirmed native rc3 VDFS content-only xattr suppression is **Available**: both sides are EXTRACTED_WITH_METADATA_LOSS with exact NON_DIRECTORY_PATHS listing matches; security metadata is not restored. Assembled-image archives, HTTP repositories and sanitizer identification await rc1 native validation. SR original TAR/EXT4 remains NOT_EXECUTED because matching originals are unavailable; no download is authorized. The opted-in VDFS extraction retains only namespace DAC_OVERRIDE after a fail-closed host admission probe; other calls still drop all capabilities. Inaccessible live content is checked by the final full inventory with unchanged limits.
 
+This candidate also includes the nine PARTIAL B-group views. Their nineteen [additional observation CSV families](tizen-image-compatibility/references/observation_reports.md) do not change original Finding/CI grading. Each optional writer is isolated: FAILED records its reason and exception class; partial owned tables are discarded and not registered, while other writers and the original report continue. The complete VD layout is {"do_not_use.img":"/opt","prd_t.img":"/prd"}, recorded as OPERATOR_DECLARED and not independently image-proven.
+
 Compare a baseline build with a candidate on Linux. The offline workflow examines what baseline consumers need, what the candidate supplies, and which conclusions the evidence supports. Run commands below from the extracted package directory.
 
 ## 1. Package contents

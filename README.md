@@ -1,10 +1,10 @@
 # Tizen Image Compatibility Skill
 
-Local development **v1.11.0-dev** (unpublished). The preceding rc1 packaging attempt stopped before builds at its privacy gate; its local documentation commit is preserved.
+Release candidate **v1.11.0-rc1**, for scoped native validation; not product compatibility certification.
 
 Internal Developer Release for Linux. Compare the public interfaces required by applications built for a baseline Tizen image against a candidate image. The default Python CLI runs offline and records findings, coverage and reviewable evidence. The same directory works as an Agent Skill in Cline.
 
-Unsealed candidate **v1.11.0-rc1**: packaging stopped; no archive or package acceptance exists. A-group local acceptance is approved; its six matrix rows remain PARTIAL. PM-confirmed native rc3 VDFS suppress extraction passed on both sides as EXTRACTED_WITH_METADATA_LOSS with exact NON_DIRECTORY_PATHS listing matches; this content-only route is Available. Assembled-image archives, HTTP repositories and sanitizer identification await rc1 native validation. SR original TAR/EXT4 validation is NOT_EXECUTED because the matching original packages are unavailable; no download is authorized. Security metadata remains NOT_RESTORED.
+This candidate includes input/report improvements, the six PARTIAL A-group implementations and the nine PARTIAL B-group observation views. Nineteen additional CSV families do not change original Findings, compatibility or exit-code gates. Each observation writer is isolated: a failed item is explicitly FAILED with a reason and exception class, its partial tables are discarded, and the original report continues. PM-confirmed native rc3 VDFS suppress extraction is Available for content only, with exact NON_DIRECTORY_PATHS matches and EXTRACTED_WITH_METADATA_LOSS. Assembled-image archives, HTTP repositories and sanitizer identification await intranet validation. SR original TAR/EXT validation remains NOT_EXECUTED with unavailable originals and no download. The VD layout is OPERATOR_DECLARED, never image-proven; security metadata and Runtime remain unverified.
 
 Release 1.9.0 is a limited static Skill delivery based on the accepted rc7 code. It is not product compatibility certification. The [formal package and acceptance](docs/pm/hq-package/v1.9.0/) (archive SHA-256 `c83ec5e472c37a33da815c01a7ca1e8c4f77da291bdd074c23bae9b6b42d582c`) retain UNKNOWN Runtime and Preview VDFS boundaries; earlier archives remain unchanged.
 
@@ -45,7 +45,7 @@ Recommend `llvm-cxxfilt` for current constrained-template encodings. Discovery p
 
 ## Start here
 
-1. The current local development is unpublished and its preceding rc1 packaging stopped. For the preserved candidate, get the [v1.10.0-rc3 archive and checksum](docs/pm/hq-package/v1.10.0-rc3/). The accepted v1.9.0 archive remains available unchanged. Verify the archive against its accompanying `SHA256SUMS`, then extract the complete `tizen-image-compatibility` directory. The formal package is published only after its recorded local acceptance gates pass.
+1. Get the [v1.11.0-rc1 candidate archive and checksum](docs/pm/hq-package/v1.11.0-rc1/). Verify the archive against its accompanying `SHA256SUMS`, then extract the complete directory. Older package folders and their historical acceptance remain unchanged. Use this candidate only within its recorded scope.
 2. Use the [Quick Start](QUICK_START.md) for your first static comparison. Python 3.10+ on Linux is required. Use Linux, WSL or a remote Linux shell with Cline.
 3. Use the [User Guide](USER_GUIDE.md) for project/user Cline installation, report navigation, SDKs and authorized Runtime. See the [release notes](RELEASE_NOTES.md) and [verification record](RELEASE_ACCEPTANCE.md).
 

@@ -3,9 +3,9 @@ name: tizen-image-compatibility
 description: Compare two local Tizen root filesystems, flashing images, RPM repositories or existing manifests for ELF exports, ABI changes and package risks. Summarize evidence and verification gaps without running image binaries.
 ---
 
-# Tizen Image Compatibility v1.11.0-dev
+# Tizen Image Compatibility v1.11.0-rc1
 
-Local development; no release package or publication. Not product compatibility certification. B1 and the six PARTIAL A-group local implementations are accepted. PM-confirmed rc3 VDFS `xattr_restore: suppress` extraction on both sides is Available for content only: EXTRACTED_WITH_METADATA_LOSS, exact NON_DIRECTORY_PATHS listing matches, security metadata NOT_RESTORED. Assembled-image archives, HTTP repositories and sanitizer identification await rc1 native validation. SR original TAR/EXT4 is NOT_EXECUTED because matching originals are unavailable; no download is authorized for this validation. Use the operator-declared VD layout in the user guide. Historical rc3 packages remain unchanged; no Runtime compatibility is established.
+Release candidate for scoped intranet validation. Not product compatibility certification. B1 and the six PARTIAL A-group local implementations are accepted. PM-confirmed rc3 VDFS `xattr_restore: suppress` extraction on both sides is Available for content only: EXTRACTED_WITH_METADATA_LOSS, exact NON_DIRECTORY_PATHS listing matches, security metadata NOT_RESTORED. Assembled-image archives, HTTP repositories and sanitizer identification await rc1 native validation. SR original TAR/EXT4 is NOT_EXECUTED because matching originals are unavailable; no download is authorized for this validation. Use the operator-declared VD layout in the user guide. Historical rc3 packages remain unchanged; no Runtime compatibility is established.
 
 Resolve scripts relative to this file. The baseline is the existing build and the candidate is the proposed build. Ask only for missing input locations or the direction if unclear.
 
@@ -71,3 +71,5 @@ The VD `/opt` VDFS trusted extractor remains **Preview**. Native extraction fail
 Read [structured analysis](references/structured_analysis.md) for verified section, segment, relocation and internal/container inventory outputs, explicit target configuration, bounded offline pages and incomplete-evidence semantics. These are static observations, not target execution results.
 
 For additional specialist referrals, scoped owner exception annotations, symbol/resource/metadata/dependency observations and static compiler-marker quadrants, read [additional observation reports](references/observation_reports.md). These CSVs do not alter original Findings or establish Runtime compatibility.
+
+The nine PARTIAL B-group views provide nineteen additive CSV families. Their findings are observation records only: original Finding IDs/statuses, compatibility and CI exit rules stay unchanged. An optional writer failure is FAILED with a reason code and exception class; owned partial CSVs are removed and not registered, and other writers plus the original report continue. Read the observation status explicitly; it is not Runtime evidence.

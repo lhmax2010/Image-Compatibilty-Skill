@@ -1,6 +1,8 @@
 # Changelog
 
-## 1.11.0-dev (local development)
+## 1.11.0-rc1 (candidate)
+
+Package WP-18, the six PARTIAL A-group implementations and WP-19 with nineteen additive observation CSV families. Observation writer exceptions are isolated, partial owned tables and registrations discarded, and failure reason/class recorded without changing original Findings, reports or CI exits. Complete WIP 5fcc833 with a fresh-output CLI fixture; retain the output gate. Correct documentation privacy wording without changing scanner rules, identifiers or filenames. Clarify strict VDFS count bases and preserve OPERATOR_DECLARED VD layout {"do_not_use.img":"/opt","prd_t.img":"/prd"}. PM-confirmed native rc3 VDFS suppression is Available for content only; assembled, HTTP and sanitizer await intranet validation. SR original TAR/EXT remains NOT_EXECUTED. No guard, limit or kit change.
 
 Keep unpaired non-ELF archive members explicitly unknown instead of presenting archive namespaces as installed-file changes.
 
@@ -30,7 +32,7 @@ C04 identity reporting: bounded header/Build ID/PT_INTERP and ARM/AArch64 attrib
 
 C07 reporting adds separate dynamic/internal symbol rows, definition/binding/type axes and candidate-only alias/ICF/LTO observations with non-additive range-union bytes. Supplemental data do not alter ABI matching, Finding grading or old symbol payloads. Matrix C07-01/03/05 is PARTIAL; incomplete evidence is explicit.
 
-Explicit TAR payload selection, independently verified EXT extraction, trusted EROFS recovery guidance and opt-in HTTP repository transport. Add evidence-filtered risk/status CSVs, bounded previews, observable progress, directed dependency counters, package inventory guidance and independent sanitizer observations. Existing compatibility grading and analysis limits are retained. The previous rc1 packaging task stopped before building; no rc1 package was produced. Current changes remain local development. PM-confirmed native rc3 VDFS suppress extraction is Available for content only: both sides EXTRACTED_WITH_METADATA_LOSS, exact NON_DIRECTORY_PATHS listing matches. Assembled-image archives, HTTP and sanitizer identification await rc1 native validation. SR original TAR/EXT4 remains NOT_EXECUTED with originals unavailable and no download. Document the complete OPERATOR_DECLARED VD layout and preserve metadata-loss boundaries.
+Explicit TAR payload selection, independently verified EXT extraction, trusted EROFS recovery guidance and opt-in HTTP repository transport. Add evidence-filtered risk/status CSVs, bounded previews, observable progress, directed dependency counters, package inventory guidance and independent sanitizer observations. Existing compatibility grading and analysis limits are retained. The earlier rc1 packaging task stopped before building; its record is retained and this candidate resumes acceptance on subsequent commits. PM-confirmed native rc3 VDFS suppress extraction is Available for content only: both sides EXTRACTED_WITH_METADATA_LOSS, exact NON_DIRECTORY_PATHS listing matches. Assembled-image archives, HTTP and sanitizer identification await rc1 native validation. SR original TAR/EXT4 remains NOT_EXECUTED with originals unavailable and no download. Document the complete OPERATOR_DECLARED VD layout and preserve metadata-loss boundaries.
 
 ## 1.10.0-rc3
 
