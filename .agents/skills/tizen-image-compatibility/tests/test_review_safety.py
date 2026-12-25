@@ -58,13 +58,13 @@ class ReviewSafetyTests(Environment):
         from compat.release_batch import report_fields,exit_code
         summary={'objective_completion':'COMPLETE','report_status':'COMPLETE','verdicts':{},
                  'statistics':{side:{'export_coverage':{}} for side in ('baseline','candidate')},
-                 'finding_counts':{'INCOMPATIBLE':0},'quality_gates':{'resource_gate':'FAIL'},'provenance':{},'scope':'RUNTIME_ROOTFS'}
+                 'finding_counts':{'INCOMPATIBLE':0},'resource_gate':'FAIL','ci_gate_status':'FAIL','provenance':{},'scope':'RUNTIME_ROOTFS'}
         result={'pairs':[report_fields(summary)]}
         self.assertEqual(exit_code(result),1)
         self.assertEqual(exit_code({'release_batch':result}),1)
-        summary['quality_gates']['resource_gate']='PASS'
+        summary['resource_gate']='PASS';summary['ci_gate_status']='PASS'
         self.assertEqual(exit_code({'pairs':[report_fields(summary)]}),0)
-        summary['quality_gates']['resource_gate']='FAIL';summary['objective_completion']='PARTIAL'
+        summary['resource_gate']='FAIL';summary['ci_gate_status']='FAIL';summary['objective_completion']='PARTIAL'
         self.assertEqual(exit_code({'pairs':[report_fields(summary)]}),3)
 
     def test_s4_complete_export_marker_rejects_contradictory_inventory_status(self):
@@ -257,3 +257,13 @@ class ReviewSafetyTests(Environment):
             compressed=self.base/('compressed'+str(i));compressed.write_bytes(data)
             job=self.base/('compressed'+str(i)+'.json');job.write_text(json.dumps({'baseline':str(compressed),'candidate':str(compressed),'output':str(self.base/('out'+str(i)))}))
             self.assertEqual(compat_workflow.plan(compat_workflow.options(job),{name:True for name in compat_workflow.TOOLS})['status'],'READY_TO_ATTEMPT')
+
+    def test_s3_report_only_budget_violation_does_not_invent_child_ci_failure(self):
+        from compat.release_batch import report_fields,exit_code
+        summary={'objective_completion':'COMPLETE','report_status':'COMPLETE','verdicts':{},
+                 'statistics':{side:{'export_coverage':{}} for side in ('baseline','candidate')},
+                 'finding_counts':{'INCOMPATIBLE':0},'resource_gate':'FAIL','resource':{'gate':'FAIL'},
+                 'ci_gate_status':'PASS','provenance':{},'scope':'RUNTIME_ROOTFS'}
+        self.assertEqual(exit_code({'pairs':[report_fields(summary)]}),0)
+        summary['ci_gate_status']='FAIL'
+        self.assertEqual(exit_code({'pairs':[report_fields(summary)]}),1)

@@ -55,7 +55,8 @@ def report_fields(data):
     return {'report_generated':True,'required_checks_completed':complete,'missing_checks':missing,
             'verdicts':data['verdicts'],'coverage':{s:data['statistics'][s]['export_coverage'] for s in SIDES},
             'incompatible':data['finding_counts'].get('INCOMPATIBLE',0),'review':data.get('review',{}),
-            'resource_gate':data.get('quality_gates',{}).get('resource_gate',data.get('resource',{}).get('gate','NOT_CONFIGURED')),
+            'resource_gate':data.get('resource_gate',data.get('resource',{}).get('gate','NOT_CONFIGURED')),
+            'ci_gate_status':data.get('ci_gate_status','UNKNOWN'),
             'kernel_modules':data.get('kernel_modules',{}),'resource':data.get('resource',{}).get('totals',{}).get('runtime',{}),
             'provenance':data['provenance'],'scope':data['scope'],'report_status':data.get('report_status','INCOMPLETE')}
 
@@ -187,4 +188,4 @@ def exit_code(result):
             not r.get('report_generated') or not r.get('required_checks_completed') or
             r.get('report_status')!='COMPLETE' for r in rows):
         return 3
-    return 1 if any(r.get('incompatible',0) or r.get('resource_gate')=='FAIL' for r in rows) else 0
+    return 1 if any(r.get('incompatible',0) or r.get('ci_gate_status')=='FAIL' for r in rows) else 0
