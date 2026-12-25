@@ -1,0 +1,89 @@
+{
+  "status": "PASS",
+  "baseline": "ad21f11dafdcc940261561fefde51c7561aa9bc8",
+  "code_head": "da930c24b5083d0e1c71a4f89009bb285ebeb18e",
+  "new_tests": [
+    "test_listing_percent_colon_discovers_unique_repository",
+    "test_listing_dot_prefix_colon_discovers_unique_repository",
+    "test_listing_decoded_unsafe_links_are_not_children",
+    "test_listing_equivalent_encodings_count_as_one_candidate"
+  ],
+  "baseline_test_count": 1124,
+  "added_tests": 4,
+  "source_suites": [
+    {
+      "mode": "normal",
+      "run": 1128,
+      "pass": 1113,
+      "skip": 15,
+      "failures": 0,
+      "errors": 0,
+      "seconds": 114.234
+    },
+    {
+      "mode": "restricted",
+      "run": 1128,
+      "pass": 1101,
+      "skip": 27,
+      "failures": 0,
+      "errors": 0,
+      "seconds": 102.96
+    }
+  ],
+  "targeted": {
+    "run": 29,
+    "failures": 0,
+    "errors": 0
+  },
+  "before_fix": {
+    "run": 4,
+    "expected_root_not_found_errors": 2
+  },
+  "strict_user_url_test_unchanged": true,
+  "sr": {
+    "scope": "MANIFEST_REUSE_TO_MANIFEST_REUSE",
+    "findings": 114043,
+    "incompatible": 573,
+    "confirmed_risk": 91,
+    "csv_byte_identity": 70,
+    "manifest_byte_identity": 2,
+    "core_changes": 0,
+    "protected_summary_sections_equal": true,
+    "control_inputs_unchanged": true,
+    "independent": {
+      "status": "PASS",
+      "findings": 114043,
+      "status_counts": {
+        "INCOMPATIBLE": 573,
+        "UNKNOWN": 52386,
+        "IDENTICAL": 436,
+        "COMPATIBLE": 60646,
+        "NOT_APPLICABLE": 2
+      },
+      "incompatible_by_reason": {
+        "EXPORT_REMOVED": 572,
+        "DATA_SIZE_INCREASED": 1
+      },
+      "json_csv_core_equal": true,
+      "json_csv_all_columns_equal": true,
+      "csv_columns": 20,
+      "unique_ids": true,
+      "core_set_sha256": "452a511d2d20f219bad9142f3903f41cf862459ef741c4703c08d6a981ea4ec5",
+      "artifact_checks": {
+        "gzip": 26398,
+        "plain": 24
+      },
+      "artifact_scope": "ALL_LEDGER_ARTIFACTS_AND_ALL_FINDINGS_CSV_COLUMNS",
+      "results_sha256": "951aaaa14ccb1ce84b799f5eb21a772fbd660faca6be26d3c7a638dcb8e537ba"
+    }
+  },
+  "privacy_hits": 0,
+  "version": "1.11.0-dev",
+  "kit_changes": 0,
+  "raised_limits": 0,
+  "weakened_guards": 0,
+  "packages": 0,
+  "pushes": 0,
+  "device_contacts": 0,
+  "target_executions": 0
+}
