@@ -53,3 +53,16 @@ class ReviewSafetyTests(Environment):
         self.config['ci']['minimum_coverage']={'abi':99.99}
         with patch('compat.coverage.assess_object',return_value=units):output,gate=coverage_report(a,b,[],[],[],self.config)
         self.assertEqual(gate['coverage_status'],'PASS')
+
+    def test_s3_batch_preserves_completed_child_resource_gate_failure(self):
+        from compat.release_batch import report_fields,exit_code
+        summary={'objective_completion':'COMPLETE','report_status':'COMPLETE','verdicts':{},
+                 'statistics':{side:{'export_coverage':{}} for side in ('baseline','candidate')},
+                 'finding_counts':{'INCOMPATIBLE':0},'quality_gates':{'resource_gate':'FAIL'},'provenance':{},'scope':'RUNTIME_ROOTFS'}
+        result={'pairs':[report_fields(summary)]}
+        self.assertEqual(exit_code(result),1)
+        self.assertEqual(exit_code({'release_batch':result}),1)
+        summary['quality_gates']['resource_gate']='PASS'
+        self.assertEqual(exit_code({'pairs':[report_fields(summary)]}),0)
+        summary['quality_gates']['resource_gate']='FAIL';summary['objective_completion']='PARTIAL'
+        self.assertEqual(exit_code({'pairs':[report_fields(summary)]}),3)
