@@ -125,3 +125,27 @@ class ReviewSafetyTests(Environment):
         entry={'source':str(source)}
         with self.assertRaisesRegex(InputError,'TAR_END_MARKER_MISSING'):inspect(entry,{},self.config)
         self.assertEqual(entry['input_validation']['status'],'PARTIAL')
+
+    def test_s6_https_downgrade_is_rejected_before_plaintext_transport(self):
+        from email.message import Message
+        from urllib.response import addinfourl
+        from compat.release_plan import source_stream
+        from compat.core import InputError
+        headers=Message();headers['Location']='http://localhost/plain'
+        reply=addinfourl(io.BytesIO(b''),headers,'https://localhost/start',302);reply.msg='Found'
+        with patch('urllib.request._opener',None),patch('urllib.request.HTTPSHandler.https_open',return_value=reply),patch('urllib.request.HTTPHandler.http_open',side_effect=AssertionError('PLAINTEXT_TRANSPORT_BLOCKED_BY_FIXTURE')) as plain:
+            with self.assertRaisesRegex(InputError,'HTTPS|DOWNGRADE'):source_stream('https://localhost/start')
+            plain.assert_not_called()
+    def test_s6_verified_https_redirect_and_local_stream_remain_available(self):
+        from email.message import Message
+        from urllib.response import addinfourl
+        from compat.release_plan import source_stream
+        def reply(request):
+            headers=Message();first=request.full_url.endswith('/start')
+            if first:headers['Location']='https://localhost/final'
+            out=addinfourl(io.BytesIO(b'' if first else b'valid'),headers,request.full_url,302 if first else 200);out.msg='Found' if first else 'OK'
+            return out
+        with patch('urllib.request._opener',None),patch('urllib.request.HTTPSHandler.https_open',side_effect=reply):
+            with source_stream('https://localhost/start') as stream:self.assertEqual(stream.read(),b'valid')
+        local=self.base/'local';local.write_bytes(b'local')
+        with source_stream(str(local)) as stream:self.assertEqual(stream.read(),b'local')

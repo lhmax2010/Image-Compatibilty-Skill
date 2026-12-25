@@ -7,7 +7,7 @@ import shutil
 import tarfile
 from pathlib import Path, PurePosixPath
 from urllib.parse import urlsplit
-from urllib.request import urlopen
+from urllib.request import HTTPRedirectHandler, build_opener
 
 from .core import InputError, atomic_output, load_config
 from .flash import identify, PROBE_BYTES
@@ -29,9 +29,16 @@ def remote(source):
     return source.startswith('https://')
 
 
+class HTTPSOnlyRedirect(HTTPRedirectHandler):
+    def redirect_request(self,req,fp,code,msg,headers,newurl):
+        if not remote(newurl):
+            raise InputError('RELEASE_HTTPS_DOWNGRADE: Release redirects require HTTPS')
+        return super().redirect_request(req,fp,code,msg,headers,newurl)
+
+
 def source_stream(source):
     if remote(source):
-        reply = urlopen(source, timeout=30)
+        reply = build_opener(HTTPSOnlyRedirect()).open(source, timeout=30)
         if not remote(reply.geturl()):
             reply.close()
             raise InputError('Release downloads require HTTPS')
