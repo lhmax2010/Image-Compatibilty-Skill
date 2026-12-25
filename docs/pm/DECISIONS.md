@@ -1337,3 +1337,8 @@ Repository URL path segments allow a literal colon after the first character; sn
 ## Local HTTP correction R2: pair-wide metadata preflight
 
 Separate URL admission, bounded metadata preflight and verified package acquisition. Admit all remote sides before any request, then verify both metadata inventories and existing package/byte/RSS limits before any RPM request. Preserve per-side content-addressed caches, resume, checksum and signature behavior. Eight admission tests pass; request journals prove zero package requests on either-side metadata failures and candidate count/byte violations.
+
+
+## Local HTTP correction R3: final failed workflow summaries
+
+Caught run failures replace the admitted attempt's RUNNING summary before completion receipts are finalized. Preserve structured exception codes, class and root-candidate counts; repository transport failures map to REPOSITORY_HTTP_ERROR, rejected components to REPOSITORY_URL_COMPONENT_REJECTED. Unknown typed analysis exceptions get explicit class-based fallback codes. Status includes reason_codes and still verifies receipt/summary identity. A returned workflow without a final summary fails closed instead of retaining RUNNING. Twelve loopback/synthetic admission and finalization tests pass; input/output admission gates and exit semantics are unchanged.

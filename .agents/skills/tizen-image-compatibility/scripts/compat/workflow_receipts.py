@@ -58,13 +58,16 @@ def managed(output,command,work):
             observer.stage('WORKFLOW_START');code=work(attempt)
         except KeyboardInterrupt:code=130;failure='Workflow interrupted.'
         except SystemExit as exc:code=exc.code if type(exc.code) is int else 2;failure='Workflow arguments were refused.'
-        except Exception as exc:code=3;failure=type(exc).__name__+': '+str(exc)
+        except Exception as exc:code=3;failure=exc
         try:
             summary=read(output/'run-summary.json')
             if summary.get('schema')!=SCHEMA:raise ValueError('Unexpected summary schema')
         except (OSError,ValueError,InputError):
             summary=blocked_summary(None,'FAILED','Workflow did not produce a usable summary.')
         if failure:summary=blocked_summary(summary.get('requested_objective'),'INTERRUPTED' if code==130 else 'FAILED',failure)
+        if summary.get('execution_status')=='RUNNING':
+            summary=blocked_summary(summary.get('requested_objective'),'FAILED',
+                'COMPLETION_RECEIPT_MISSING: Workflow returned without a final summary.')
         complete=summary.get('report_status')=='COMPLETE'
         if code in (0,1) and not complete:
             code=3
@@ -89,6 +92,7 @@ def status(output):
     if summary.get('schema')!=SCHEMA:raise InputError('Unsupported run summary schema')
     keys=('scope','requested_objective','objective_completion','execution_status','compatibility_status','coverage_status')
     value={key:summary.get(key) for key in keys}
+    value['reason_codes']=sorted({row['reason_code'] for row in summary.get('errors',[]) if isinstance(row,dict) and row.get('reason_code')})
     if (output/FILE).exists():
         receipt=read(output/FILE)
         if receipt.get('schema')!=SCHEMA_RECEIPT:raise InputError('Unsupported workflow receipt')

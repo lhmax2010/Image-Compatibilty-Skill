@@ -92,3 +92,47 @@ class RepositoryAdmissionTests(unittest.TestCase):
                     acquire_many({'baseline':self.url,'candidate':candidate},work,config)
                 self.assertFalse(any(row['url'].endswith('.rpm') for row in self.journal_rows(work)))
                 self.assertFalse(any(row['path'].endswith('.rpm') for row in self.fixture.calls))
+
+    def workflow_job(self,name,baseline=None,candidate=None):
+        import compat_workflow,contextlib,io
+        policy=self.base/(name+'-policy.json');policy.write_text(json.dumps({'snapshot':{'http_allowed_hosts':['127.0.0.1']}}))
+        job=self.base/(name+'-job.json');output=self.base/(name+'-report')
+        job.write_text(json.dumps({'baseline':baseline or self.url,'candidate':candidate or self.url,'output':str(output),'cache':str(self.base/(name+'-cache')),'engine_config':str(policy),'objective':'EXPORT_SYMBOLS'}))
+        with contextlib.redirect_stdout(io.StringIO()),contextlib.redirect_stderr(io.StringIO()):code=compat_workflow.main(['run','--config',str(job)])
+        summary=json.loads((output/'run-summary.json').read_text());receipt=json.loads((output/'run-receipt.json').read_text())
+        self.assertEqual(summary['execution_status'],'FAILED');self.assertEqual(summary['end_state'],'FAILED')
+        self.assertEqual(receipt['end_state'],'FAILED');self.assertEqual(summary['exit']['code'],code)
+        values={}
+        for command in ('status','summary'):
+            stdout=io.StringIO()
+            with contextlib.redirect_stdout(stdout):self.assertEqual(compat_workflow.main([command,'--output',str(output)]),0)
+            values[command]=json.loads(stdout.getvalue())
+        self.assertEqual(values['status']['execution_status'],'FAILED')
+        self.assertEqual(values['summary']['execution_status'],'FAILED')
+        return code,summary,values
+    def test_dispatch_repository_url_failure_is_final_and_visible(self):
+        code,summary,views=self.workflow_job('url-failure',candidate=self.url+':bad/')
+        self.assertEqual(code,2);self.assertEqual(summary['errors'][0]['reason_code'],'REPOSITORY_URL_COMPONENT_REJECTED')
+        self.assertIn('REPOSITORY_URL_COMPONENT_REJECTED',views['status']['reason_codes'])
+        self.assertNotIn('Requested work is running',json.dumps(summary));self.assertEqual(self.fixture.calls,[])
+    def test_dispatch_http_failure_is_final_and_visible(self):
+        self.fixture.modes['/repo/repodata/repomd.xml']='error'
+        code,summary,views=self.workflow_job('http-failure')
+        self.assertEqual(code,2);self.assertEqual(summary['errors'][0]['reason_code'],'REPOSITORY_HTTP_ERROR')
+        self.assertIn('REPOSITORY_HTTP_ERROR',views['status']['reason_codes'])
+        self.assertFalse(any(row['path'].endswith('.rpm') for row in self.fixture.calls))
+    def test_dispatch_snapshot_and_arbitrary_caught_errors_keep_specific_codes(self):
+        import compat_workflow
+        for i,exc in enumerate((SnapshotError('HTTP_ERROR','HTTP 500'),RuntimeError('SYNTHETIC_STAGE_FAILED: controlled'),ValueError('synthetic invalid metadata'))):
+            with self.subTest(case=i),patch.object(compat_workflow,'run',side_effect=exc):
+                code,summary,views=self.workflow_job('dispatch-'+str(i))
+            expected=getattr(exc,'code',None) or ('ANALYSIS_VALUE_ERROR' if type(exc) is ValueError else 'SYNTHETIC_STAGE_FAILED')
+            self.assertEqual(summary['errors'][0]['reason_code'],expected)
+            self.assertIn(expected,views['status']['reason_codes'])
+    def test_returned_failure_without_final_summary_cannot_stay_running(self):
+        from compat.workflow_receipts import managed,status
+        output=self.base/'missing-final'
+        self.assertEqual(managed(output,'run',lambda attempt:2),2)
+        value=json.loads((output/'run-summary.json').read_text())
+        self.assertEqual(value['execution_status'],'FAILED');self.assertEqual(value['errors'][0]['reason_code'],'COMPLETION_RECEIPT_MISSING')
+        self.assertIn('COMPLETION_RECEIPT_MISSING',status(output)['reason_codes'])

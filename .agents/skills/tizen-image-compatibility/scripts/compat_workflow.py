@@ -326,7 +326,10 @@ def dispatch(args,parser):
                 print(json.dumps(blocked_summary(None,'FAILED',receipt_error),ensure_ascii=False),file=sys.stderr)
             print(json.dumps(blocked_summary(None,'FAILED',exc),ensure_ascii=False),file=sys.stderr)
             return 3
-        print(json.dumps(blocked_summary(None,'FAILED',exc),ensure_ascii=False),file=sys.stderr)
+        failure=blocked_summary(locals().get('data',{}).get('objective'),'FAILED',exc)
+        if args.command=='run' and getattr(args,'workflow_output',None) is not None:
+            save(args.workflow_output,failure)
+        print(json.dumps(failure,ensure_ascii=False),file=sys.stderr)
         return 2
 
 
@@ -343,6 +346,7 @@ def main(argv=None):
             from compat.workflow_receipts import managed
             def work(attempt):
                 args.workflow_id=attempt
+                args.workflow_output=output
                 return dispatch(args,parser)
             return managed(output,args.command,work)
         return dispatch(args,parser)

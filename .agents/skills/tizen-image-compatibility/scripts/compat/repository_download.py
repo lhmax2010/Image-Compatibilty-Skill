@@ -1,5 +1,8 @@
 """Explicit repository acquisition; checksums are integrity, never authentication."""
 import gzip
+from functools import wraps
+from http.client import HTTPException
+from urllib.error import URLError
 import hashlib
 import io
 import json
@@ -13,6 +16,31 @@ from urllib.parse import urljoin,urlsplit
 import xml.etree.ElementTree as ET
 from .core import InputError, canonical, hash_file, write_json
 from .snapshot import Client, SnapshotError, download
+
+
+class RepositoryError(SnapshotError):
+    """Stable, address-free acquisition failure with optional candidate count."""
+    def __init__(self,code,message,*,candidate_count=None):
+        super().__init__(code,code+': '+message)
+        if candidate_count is not None:self.candidate_count=candidate_count
+
+
+def repository_operation(operation):
+    @wraps(operation)
+    def guarded(*args,**kwargs):
+        try:return operation(*args,**kwargs)
+        except SnapshotError as exc:
+            if exc.code.startswith('REPOSITORY_'):raise
+            code=('REPOSITORY_URL_COMPONENT_REJECTED' if exc.code=='NAME_REJECTED' else
+                  'REPOSITORY_HTTP_ERROR' if exc.code.startswith('HTTP') else 'REPOSITORY_'+exc.code)
+            raise RepositoryError(code,'Repository acquisition failed ('+exc.code+').') from exc
+        except (URLError,HTTPException,TimeoutError) as exc:
+            raise RepositoryError('REPOSITORY_HTTP_ERROR','Repository transport failed ('+type(exc).__name__+').') from exc
+        except (ET.ParseError,gzip.BadGzipFile,EOFError) as exc:
+            raise RepositoryError('REPOSITORY_METADATA_INVALID','Repository metadata could not be decoded.') from exc
+        except OSError as exc:
+            raise RepositoryError('REPOSITORY_IO_ERROR','Repository local I/O failed ('+type(exc).__name__+').') from exc
+    return guarded
 
 
 def xml(data):
@@ -92,7 +120,10 @@ def admit(url,work,config,*,label=None):
     if work.is_symlink():raise InputError('REPOSITORY_CACHE_UNSAFE')
     work.mkdir(parents=True,mode=0o700,exist_ok=True);work=work.resolve()
     client=Client(config,work/'requests.jsonl',repository_paths=True)
-    return {'client':client,'base':client.url(url).rstrip('/')+'/', 'work':work,
+    try:base=client.url(url).rstrip('/')+'/'
+    except SnapshotError:raise
+    except ValueError as exc:raise RepositoryError('REPOSITORY_URL_COMPONENT_REJECTED','Repository URL is malformed.') from exc
+    return {'client':client,'base':base, 'work':work,
             'prefix':'REPOSITORY_'+label.upper() if label in ('baseline','candidate') else 'REPOSITORY'}
 
 
@@ -157,11 +188,13 @@ def fetch(prepared,config,*,progress=None):
     return target,provenance
 
 
+@repository_operation
 def acquire(url,work,config,*,progress=None,label=None):
     prepared=preflight(admit(url,work,config,label=label),config,progress=progress)
     return fetch(prepared,config,progress=progress)
 
 
+@repository_operation
 def acquire_many(inputs,work,config,*,progress=None):
     """Both URL admissions, then both metadata checks, then any RPM download."""
     admitted={side:admit(url,Path(work)/side,config,label=side) for side,url in inputs.items()}

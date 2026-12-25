@@ -484,13 +484,22 @@ def confirm_outputs(output, summary):
 def blocked_summary(objective, phase, reason):
     message = str(reason)
     error = {'reason': message[:600]}
+    if isinstance(reason,BaseException):error['exception_class']=type(reason).__name__
+    from .observation import valid_reason_code
+    code=getattr(reason,'code',None)
+    if isinstance(code,str) and valid_reason_code(code):error['reason_code']=code
+    count=getattr(reason,'candidate_count',None)
+    if type(count) is int and count>=0:error['candidate_count']=count
     if message.startswith('TOOL_TIMEOUT: '):
         error.update(reason_code='TOOL_TIMEOUT', tool=message.partition(': ')[2])
     if isinstance(reason, ArtifactIntegrityError):
         error.update(reason_code=reason.reason_code, artifact_kind=reason.kind)
-    from .observation import valid_reason_code
     prefix=message.partition(':')[0]
-    error.setdefault('reason_code',prefix if valid_reason_code(prefix) else 'ANALYSIS_BLOCKED')
+    fallback='ANALYSIS_BLOCKED'
+    if isinstance(reason,BaseException):
+        fallback={'InputError':'ANALYSIS_INPUT_ERROR','ValueError':'ANALYSIS_VALUE_ERROR','KeyError':'ANALYSIS_METADATA_ERROR',
+                  'RuntimeError':'ANALYSIS_RUNTIME_ERROR'}.get(type(reason).__name__,'ANALYSIS_IO_ERROR' if isinstance(reason,OSError) else 'ANALYSIS_EXCEPTION')
+    error.setdefault('reason_code',prefix if valid_reason_code(prefix) else fallback)
     return {'confirmed_risk_count':None, 'schema':SCHEMA, 'report_status':'INCOMPLETE', 'scope':None, 'requested_objective':objective, 'objective_completion':'BLOCKED',
             'execution_status':phase, 'compatibility_status':'UNKNOWN', 'coverage_status':'NOT_EXECUTED',
             'execution':{'status':phase,'partial_reasons':{} if phase=='COMPLETE' else {
