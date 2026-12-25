@@ -100,7 +100,7 @@ class Client:
             stream.write(json.dumps(row)+'\n')
 
     @contextmanager
-    def request(self, url, method='GET', headers=None):
+    def request(self, url, method='GET', headers=None, *, allow_redirects=True):
         url = self.url(url)
         for hop in range(6):
             row = dict(url=url, transport='HTTP_UNVERIFIED' if urlsplit(url).scheme=='http' else 'HTTPS_VERIFIED', method=method, status=None, bytes=0, seconds=0,
@@ -115,6 +115,8 @@ class Client:
                     reply = exc
                 row['status'] = reply.code
                 if reply.code in (301,302,303,307,308):
+                    if not allow_redirects:
+                        raise SnapshotError('HTTP_ERROR','Repository discovery redirects are not followed')
                     location = reply.headers.get('Location')
                     if not location or hop == 5:
                         raise SnapshotError('HTTP_ERROR','Invalid or excessive redirect')
@@ -136,8 +138,8 @@ class Client:
                 row['seconds'] = round(time.monotonic()-started,6)
                 self.record(row)
 
-    def metadata(self, url):
-        with self.request(url) as (reply,row):
+    def metadata(self, url, *, allow_redirects=True):
+        with self.request(url,allow_redirects=allow_redirects) as (reply,row):
             chunks = []
             remaining = self.config['max_metadata_bytes']
             while block := reply.read(min(CHUNK,remaining+1)):

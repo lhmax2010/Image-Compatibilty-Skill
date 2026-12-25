@@ -136,3 +136,117 @@ class RepositoryAdmissionTests(unittest.TestCase):
         value=json.loads((output/'run-summary.json').read_text())
         self.assertEqual(value['execution_status'],'FAILED');self.assertEqual(value['errors'][0]['reason_code'],'COMPLETION_RECEIPT_MISSING')
         self.assertIn('COMPLETION_RECEIPT_MISSING',status(output)['reason_codes'])
+
+    def snapshot_repositories(self,rows):
+        root='/snapshot/repos/';by_repo={}
+        for repo,arch in rows:by_repo.setdefault(repo,set()).add(arch)
+        self.fixture.files[root]=''.join('<a href="'+repo+'/">entry</a>' for repo in sorted(by_repo)).encode()
+        for repo,arches in by_repo.items():
+            self.fixture.files[root+repo+'/']=''.join('<a href="'+arch+'/">entry</a>' for arch in sorted(arches)).encode()
+            for arch in arches:
+                prefix=root+repo+'/'+arch+'/'
+                self.fixture.files[prefix]=b'<a href="packages/">packages</a>'
+                self.copy_repository(prefix+'packages/')
+        return self.fixture.url+'/snapshot/'
+    def test_snapshot_root_discovers_one_arch_and_colon_project(self):
+        url=self.snapshot_repositories([('fixture:project','armv7l')])
+        root,proof=acquire(url,self.base/'snapshot-found',self.config)
+        self.assertTrue(proof['discovered']);self.assertEqual(proof['discovery_arch'],'armv7l')
+        self.assertEqual(proof['selected_relative_path'],'repos/fixture:project/armv7l/packages/')
+        self.assertEqual(proof['root_selection'],'SNAPSHOT_REPOSITORY');self.assertEqual(proof['packages'],1)
+        self.assertTrue(next(root.rglob('*.rpm')).is_file())
+    def test_direct_parent_and_packages_fallback_are_preserved(self):
+        for name,suffix,selection in (('direct','','DIRECT'),('packages','packages/','PARENT_REPODATA'),('parent','child/','PARENT_REPODATA')):
+            with self.subTest(case=name):
+                root,proof=acquire(self.url+suffix,self.base/('root-'+name),self.config)
+                self.assertFalse(proof['discovered']);self.assertEqual(proof['root_selection'],selection)
+                self.assertIsNone(proof['selected_relative_path']);self.assertEqual(proof['url'],self.url)
+    def test_snapshot_missing_root_has_final_code_and_zero_rpm_requests(self):
+        code,summary,views=self.workflow_job('root-not-found',baseline=self.fixture.url+'/empty/')
+        self.assertEqual(summary['errors'][0]['reason_code'],'REPOSITORY_ROOT_NOT_FOUND')
+        self.assertEqual(summary['errors'][0]['candidate_count'],0)
+        self.assertIn('REPOSITORY_ROOT_NOT_FOUND',views['status']['reason_codes'])
+        self.assertNotIn(self.fixture.url,summary['errors'][0]['reason'])
+        self.assertFalse(any(row['path'].endswith('.rpm') for row in self.fixture.calls))
+    def test_snapshot_ambiguous_roots_have_count_only_failure(self):
+        url=self.snapshot_repositories([('first','armv7l'),('second','armv7l')])
+        code,summary,views=self.workflow_job('root-ambiguous',candidate=url)
+        error=summary['errors'][0];self.assertEqual(error['reason_code'],'REPOSITORY_ROOT_AMBIGUOUS')
+        self.assertEqual(error['candidate_count'],2);self.assertIn('REPOSITORY_ROOT_AMBIGUOUS',views['status']['reason_codes'])
+        self.assertNotIn(self.fixture.url,error['reason']);self.assertNotIn('/snapshot/',error['reason'])
+        work=self.base/'root-ambiguous-cache'
+        self.assertFalse(any(row['url'].endswith('.rpm') for row in self.journal_rows(work)))
+        self.assertFalse(any(row['path'].endswith('.rpm') for row in self.fixture.calls))
+    def test_arch_selection_is_explicit_when_multiple_roots_exist(self):
+        url=self.snapshot_repositories([('release','armv7l'),('release','aarch64')])
+        with self.assertRaises(SnapshotError) as caught:acquire(url,self.base/'multi-arch',self.config)
+        self.assertEqual(caught.exception.code,'REPOSITORY_ROOT_AMBIGUOUS');self.assertEqual(caught.exception.candidate_count,2)
+        self.config['rpm_repository']['discovery_arch']='armv7l';self.fixture.calls.clear()
+        root,proof=acquire(url,self.base/'chosen-arch',self.config)
+        self.assertEqual(proof['discovery_arch'],'armv7l');self.assertTrue(next(root.rglob('*.rpm')).is_file())
+        self.assertFalse(any('/aarch64/' in row['path'] for row in self.fixture.calls))
+    def test_debug_and_debuginfo_repositories_and_arches_are_excluded(self):
+        url=self.snapshot_repositories([('release','armv7l'),('debug','armv7l'),('release-debuginfo','armv7l'),('release','armv7l-debug')])
+        root,proof=acquire(url,self.base/'debug-filter',self.config)
+        self.assertEqual(proof['selected_relative_path'],'repos/release/armv7l/packages/')
+        self.assertFalse(any('debug' in row['path'] for row in self.fixture.calls))
+    def test_discovery_follows_only_safe_relative_children_at_three_levels(self):
+        url=self.snapshot_repositories([('release','armv7l')])
+        self.fixture.files['/snapshot/repos/']+=b'<a href="../">parent</a><a href="http://127.0.0.2/other/">remote</a><a href="//127.0.0.2/other/">authority</a><a href="/absolute/">absolute</a><a href="bad%2Fname/">encoded</a><a href=":bad/">bad</a><a href="deep/child/">nested</a>'
+        acquire(url,self.base/'bounded-links',self.config)
+        self.assertFalse(any('other' in row['path'] or 'absolute' in row['path'] or 'encoded' in row['path'] or 'deep' in row['path'] for row in self.fixture.calls))
+        self.fixture.calls.clear();self.fixture.files['/snapshot/repos/release/armv7l/']=b'<a href="deeper/">nested</a>'
+        self.copy_repository('/snapshot/repos/release/armv7l/deeper/packages/')
+        with self.assertRaises(SnapshotError) as caught:acquire(url,self.base/'depth-limit',self.config)
+        self.assertEqual(caught.exception.code,'REPOSITORY_ROOT_NOT_FOUND')
+        self.assertFalse(any('/deeper/' in row['path'] for row in self.fixture.calls))
+    def test_discovery_entry_and_metadata_byte_limits_fail_closed(self):
+        url=self.fixture.url+'/snapshot/'
+        self.fixture.files['/snapshot/repos/']=''.join('<a href="repo'+str(i)+'/">entry</a>' for i in range(65)).encode()
+        with self.assertRaises(SnapshotError) as caught:acquire(url,self.base/'entry-limit',self.config)
+        self.assertEqual(caught.exception.code,'REPOSITORY_DISCOVERY_LIMIT')
+        self.config['snapshot']['max_metadata_bytes']=256
+        self.fixture.files['/snapshot/repos/']=b'x'*257
+        with self.assertRaises(SnapshotError) as caught:acquire(url,self.base/'listing-bytes',self.config)
+        self.assertEqual(caught.exception.code,'REPOSITORY_HTTP_ERROR')
+        self.assertFalse(any(row['path'].endswith('.rpm') for row in self.fixture.calls))
+    def test_discovery_does_not_follow_redirects(self):
+        from types import SimpleNamespace
+        client=Client(self.config,self.base/'discovery-redirect.jsonl',repository_paths=True)
+        response=SimpleNamespace(code=302,headers={'Location':self.url},close=lambda:None)
+        with patch.object(client.opener,'open',return_value=response) as opened:
+            with self.assertRaisesRegex(SnapshotError,'redirects are not followed'):
+                client.metadata(self.fixture.url+'/snapshot/repos/',allow_redirects=False)
+            self.assertEqual(opened.call_count,1)
+    def test_discovery_arch_configuration_is_a_single_component(self):
+        from compat.core import validate_config
+        validate_config(self.config)
+        for value in ('../arm','a/b',':arm','arm%3Avalue',None,3):
+            with self.subTest(value=value):
+                config=copy.deepcopy(self.config);config['rpm_repository']['discovery_arch']=value
+                with self.assertRaises(ValueError):validate_config(config)
+    def test_repomd_location_colon_is_rejected_without_primary_request(self):
+        self.fixture.files['/repo/repodata/repomd.xml']=self.fixture.files['/repo/repodata/repomd.xml'].replace(b'repodata/primary.xml.gz',b'repodata/part:name.xml.gz')
+        with self.assertRaisesRegex(InputError,'REPOSITORY_PATH_UNSAFE'):acquire(self.url,self.base/'repomd-colon',self.config)
+        self.assertEqual([row['path'] for row in self.fixture.calls],['/repo/repodata/repomd.xml'])
+
+    def test_discovered_packages_parent_repodata_is_preserved(self):
+        url=self.snapshot_repositories([('release','armv7l')])
+        parent='/snapshot/repos/release/armv7l/'
+        self.copy_repository(parent)
+        for key in list(self.fixture.files):
+            if key.startswith(parent+'packages/repodata/'):del self.fixture.files[key]
+        root,proof=acquire(url,self.base/'discovered-parent',self.config)
+        self.assertTrue(proof['discovered']);self.assertEqual(proof['selected_relative_path'],'repos/release/armv7l/')
+        self.assertTrue(next(root.rglob('*.rpm')).is_file())
+    def test_malformed_repository_metadata_has_explicit_failed_summary(self):
+        repomd=self.fixture.files['/repo/repodata/repomd.xml']
+        original=self.fixture.files['/repo/repodata/primary.xml.gz']
+        for i,data in enumerate((b'<metadata><package>',b'<metadata><package><checksum type="sha256">'+b'0'*64+b'</checksum></package></metadata>')):
+            content=gzip.compress(data,mtime=0)
+            self.fixture.files['/repo/repodata/primary.xml.gz']=content
+            self.fixture.files['/repo/repodata/repomd.xml']=repomd.replace(hashlib.sha256(original).hexdigest().encode(),hashlib.sha256(content).hexdigest().encode())
+            code,summary,views=self.workflow_job('malformed-'+str(i))
+            self.assertEqual(summary['errors'][0]['reason_code'],'REPOSITORY_METADATA_INVALID')
+            self.assertIn('REPOSITORY_METADATA_INVALID',views['status']['reason_codes'])
+        self.assertFalse(any(row['path'].endswith('.rpm') for row in self.fixture.calls))

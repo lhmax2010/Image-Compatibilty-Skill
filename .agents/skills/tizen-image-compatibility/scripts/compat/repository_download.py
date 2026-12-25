@@ -15,7 +15,7 @@ from .core import Tools
 from urllib.parse import urljoin,urlsplit
 import xml.etree.ElementTree as ET
 from .core import InputError, canonical, hash_file, write_json
-from .snapshot import Client, SnapshotError, download
+from .snapshot import Client, Listing, SnapshotError, download
 
 
 class RepositoryError(SnapshotError):
@@ -36,7 +36,7 @@ def repository_operation(operation):
             raise RepositoryError(code,'Repository acquisition failed ('+exc.code+').') from exc
         except (URLError,HTTPException,TimeoutError) as exc:
             raise RepositoryError('REPOSITORY_HTTP_ERROR','Repository transport failed ('+type(exc).__name__+').') from exc
-        except (ET.ParseError,gzip.BadGzipFile,EOFError) as exc:
+        except (ET.ParseError,gzip.BadGzipFile,EOFError,UnicodeError) as exc:
             raise RepositoryError('REPOSITORY_METADATA_INVALID','Repository metadata could not be decoded.') from exc
         except OSError as exc:
             raise RepositoryError('REPOSITORY_IO_ERROR','Repository local I/O failed ('+type(exc).__name__+').') from exc
@@ -67,6 +67,12 @@ def package_rows(data,config):
                 root.remove(node)
                 node.clear()
             depth-=1
+
+
+def required(node,name):
+    value=node.find('{*}'+name)
+    if value is None:raise InputError('REPOSITORY_METADATA_INVALID')
+    return value
 
 
 def digest_spec(node):
@@ -127,18 +133,83 @@ def admit(url,work,config,*,label=None):
             'prefix':'REPOSITORY_'+label.upper() if label in ('baseline','candidate') else 'REPOSITORY'}
 
 
+class RepositoryListing(Listing):
+    """At most 64 entries; only one canonical child component is followed."""
+    def __init__(self):
+        super().__init__();self.entries=0
+    def handle_starttag(self,tag,attrs):
+        if tag!='a':return
+        for key,value in attrs:
+            if key!='href' or not value or value in ('../','./','/') or value.startswith('?'):continue
+            self.entries+=1
+            if self.entries>64:raise RepositoryError('REPOSITORY_DISCOVERY_LIMIT','Directory listing exceeds 64 entries.')
+            self.links.append(value)
+
+
+def _metadata_or_none(client,url,*,discovery=False):
+    try:return client.metadata(url,allow_redirects=not discovery)
+    except SnapshotError as exc:
+        if exc.code=='HTTP_ERROR' and str(exc)=='HTTP 404':return None
+        raise
+
+
+def _children(client,url):
+    raw=_metadata_or_none(client,url,discovery=True)
+    if raw is None:return []
+    listing=RepositoryListing();listing.feed(raw.decode('utf8'));listing.close();names=set()
+    for link in listing.links:
+        if not link.endswith('/') or len(link[:-1].split('/'))!=1:continue
+        name=link[:-1]
+        try:client.component(name)
+        except SnapshotError:continue
+        if re.search(r'(?:^|[-_.:])debug(?:info)?(?:$|[-_.:])',name,re.I):continue
+        names.add(name)
+    return sorted(names)
+
+
+def repository_root(admitted,config):
+    """Direct and parent roots, then exactly the bounded snapshot repository shape."""
+    client,base=admitted['client'],admitted['base']
+    for candidate in dict.fromkeys((base,urljoin(base,'../'))):
+        value=_metadata_or_none(client,candidate+'repodata/repomd.xml')
+        if value is not None:
+            return candidate,value,{'discovered':False,'selected_relative_path':None,
+                'root_selection':'DIRECT' if candidate==base else 'PARENT_REPODATA'}
+    # Concatenating a validated child (instead of urljoin) keeps a literal
+    # project colon in the path; links can never select a scheme or authority.
+    repos=base+'repos/';requested=config['rpm_repository']['discovery_arch'];found={};first=None
+    for repo in _children(client,repos):
+        repo_url=repos+repo+'/'
+        for arch in _children(client,repo_url):
+            if requested and arch!=requested:continue
+            arch_url=repo_url+arch+'/'
+            if 'packages' not in _children(client,arch_url):continue
+            packages=arch_url+'packages/'
+            for candidate in (packages,arch_url):
+                value=_metadata_or_none(client,candidate+'repodata/repomd.xml',discovery=True)
+                if value is None:continue
+                if not found:first=(candidate,value,arch)
+                found[candidate]=arch
+                break
+    count=len(found)
+    if count!=1:
+        code='REPOSITORY_ROOT_NOT_FOUND' if not count else 'REPOSITORY_ROOT_AMBIGUOUS'
+        raise RepositoryError(code,'Repository root candidates='+str(count)+'.',candidate_count=count)
+    candidate,value,arch=first
+    return candidate,value,{'discovered':True,'selected_relative_path':candidate[len(base):],
+        'root_selection':'SNAPSHOT_REPOSITORY','discovery_arch':arch}
+
+
 def preflight(admitted,config,*,progress=None):
     """Bounded metadata only. No RPM/cache/signature operations occur here."""
     client,base=admitted['client'],admitted['base']
     if progress:progress.stage(admitted['prefix']+'_METADATA',unit='metadata_steps')
-    try:repomd=client.metadata(urljoin(base,'repodata/repomd.xml'))
-    except SnapshotError as exc:
-        if str(exc)!='HTTP 404' or not urlsplit(base).path.rstrip('/').endswith('/packages'):raise
-        base=urljoin(base,'../');repomd=client.metadata(urljoin(base,'repodata/repomd.xml'))
+    base,repomd,selection=repository_root(admitted,config)
     root=xml(repomd)
+    if root.tag.rsplit('}',1)[-1]!='repomd':raise InputError('REPOSITORY_METADATA_INVALID')
     choices=[n for n in root if n.get('type')=='primary']
     if len(choices)!=1:raise InputError('REPOSITORY_PRIMARY_UNRESOLVED')
-    item=choices[0];location=href(item.find('{*}location').get('href'));checksum=digest_spec(item.find('{*}checksum'))
+    item=choices[0];location=href(required(item,'location').get('href'));checksum=digest_spec(item.find('{*}checksum'))
     packed=client.metadata(urljoin(base,location))
     if hashlib.sha256(packed).hexdigest()!=checksum:raise InputError('REPOSITORY_METADATA_CHECKSUM_MISMATCH')
     maximum=config['rpm_payload']['max_metadata_bytes']
@@ -149,8 +220,8 @@ def preflight(admitted,config,*,progress=None):
     entries=[];total=0
     for node in package_rows(data,config):
         if len(entries)>=config['rpm_payload']['max_packages']:raise InputError('REPOSITORY_PACKAGE_LIMIT')
-        location=href(node.find('{*}location').get('href'));sha=digest_spec(node.find('{*}checksum'))
-        size=node.find('{*}size').get('package','')
+        location=href(required(node,'location').get('href'));sha=digest_spec(node.find('{*}checksum'))
+        size=required(node,'size').get('package','')
         if not size.isdecimal() or not location.endswith('.rpm'):raise InputError('REPOSITORY_PACKAGE_METADATA_INVALID')
         size=int(size);total+=size
         if size>config['rpm_payload']['max_bytes'] or total>config['analysis']['max_extract_bytes']:raise InputError('REPOSITORY_BYTE_LIMIT')
@@ -161,6 +232,7 @@ def preflight(admitted,config,*,progress=None):
     provenance={'kind':'RPM_REPOSITORY','url':base,'transport':'HTTP_UNVERIFIED' if urlsplit(base).scheme=='http' else 'HTTPS_VERIFIED',
         'repomd_sha256':hashlib.sha256(repomd).hexdigest(),'primary_sha256':checksum,'packages':len(entries),'bytes':total,
         'authentication':'NOT_PROVEN_BY_CHECKSUM'}
+    provenance.update(selection)
     return dict(admitted,base=base,entries=entries,provenance=provenance)
 
 
