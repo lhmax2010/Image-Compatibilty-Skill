@@ -70,15 +70,19 @@ class Client:
 
     def component(self,value):
         if not self.repository_paths:return filename(value)
-        if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.+~-]{0,239}',value) or '..' in value:
-            raise SnapshotError('NAME_REJECTED','Repository URL has a noncanonical path component')
+        if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.+~:-]{0,239}',value) or '..' in value:
+            raise SnapshotError('REPOSITORY_URL_COMPONENT_REJECTED','Repository URL has a noncanonical path component')
         return value
 
     def url(self, url):
+        rejected='REPOSITORY_URL_COMPONENT_REJECTED' if self.repository_paths else 'NAME_REJECTED'
+        if (not isinstance(url,str) or any(ord(c)<32 or ord(c)==127 for c in url)
+                or self.repository_paths and any(c in url for c in ('?', '#', '\\'))):
+            raise SnapshotError(rejected,'URL is outside the configured snapshot boundary')
         p = urlsplit(url)
-        if (p.username or p.password or p.query or p.fragment or p.hostname not in set(self.config['allowed_hosts'])|set(self.config.get('http_allowed_hosts',[]))
+        if (p.username is not None or p.password is not None or p.query or p.fragment or p.hostname not in set(self.config['allowed_hosts'])|set(self.config.get('http_allowed_hosts',[]))
                 or any(self.component(unquote(part)) != part for part in p.path.split('/') if part)):
-            raise SnapshotError('NAME_REJECTED', 'URL is outside the configured snapshot boundary')
+            raise SnapshotError(rejected, 'URL is outside the configured snapshot boundary')
         loopback = p.hostname in ('127.0.0.1','localhost') and self.config['allow_http_loopback']
         admitted_http = p.scheme=='http' and p.hostname in self.config.get('http_allowed_hosts',[])
         if p.scheme == 'http' and not (loopback or admitted_http):

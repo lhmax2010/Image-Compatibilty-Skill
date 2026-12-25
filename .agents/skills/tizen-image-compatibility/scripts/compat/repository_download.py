@@ -49,7 +49,7 @@ def digest_spec(node):
 
 def href(value):
     p=PurePosixPath(value or '')
-    if not value or p.is_absolute() or '..' in p.parts or str(p)!=value or any(c in value for c in ('\\','?','#','\0')):
+    if not value or p.is_absolute() or '..' in p.parts or str(p)!=value or any(c in value for c in ('\\','?','#','\0',':')):
         raise InputError('REPOSITORY_PATH_UNSAFE')
     return value
 
