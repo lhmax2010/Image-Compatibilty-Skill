@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import errno
 import os
 from pathlib import Path, PurePosixPath
 import shutil
@@ -22,6 +23,7 @@ class Image:
         self.metadata: dict[str, dict[str, Any]] = {}
         self.errors: list[OSError] = []
         self.extraction_manifest: Path | None = None
+        self.archive_validation={}
         if not self.source.exists():
             raise InputError(f'Image not found: {source}')
         if self.source.is_dir():
@@ -36,11 +38,13 @@ class Image:
                 if has_partition_input(self.source):self._prepare(workspace,tools,label,assemble=True)
         elif not self.source.is_file():
             raise InputError('Image input must be a directory or regular file')
-        elif is_tar_container(self.source,tools.config):
+        elif is_tar_container(self.source,tools.config,report=self.archive_validation):
             self.format = 'tar'
             self.root = workspace / label
             self.root.mkdir()
             self.archive_stamp = _stamp(self.source)
+            if self.archive_validation.get('status')=='PARTIAL':
+                self.errors.append(OSError(errno.EINVAL,self.archive_validation['reason_code']))
             self._extract_tar(tools)
             if prepare_input:
                 try:
@@ -175,6 +179,10 @@ class Image:
                             result['source']={'path':str(self.source),**original}
                             result['layers'].insert(0,{'format':'tar','sha256':original['sha256'],'members_seen':len(staged.metadata)})
                             result.pop('resume_identity',None)  # Staging is ephemeral, never a resume identity.
+                            if staged.archive_validation.get('status')=='PARTIAL':
+                                result['input_validation']=staged.archive_validation
+                                result['status']='PARTIAL';result['coverage']['complete']=False
+                                result['failure']={'code':staged.archive_validation['reason_code'],'message':'Outer TAR completeness is unverified'}
                             try:changed=_stamp(self.source)!=staged.archive_stamp
                             except OSError:changed=True
                             if changed:

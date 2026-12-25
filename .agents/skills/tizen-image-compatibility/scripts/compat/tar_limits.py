@@ -7,9 +7,15 @@ import tarfile
 from .core import DEFAULTS, InputError
 
 
-def precheck_stream(raw,config=None):
+def precheck_stream(raw,config=None,*,report=None):
     limits=(config or DEFAULTS)['analysis']
     first=raw.read(6)
+    compressed=first.startswith((b'\x1f\x8b',b'\xfd7zXZ',b'BZh'))
+    def finish(valid,missing=False):
+        if report is not None and valid:
+            report.update(status='PARTIAL' if missing else 'COMPLETE')
+            if missing:report['reason_code']='TAR_END_MARKER_MISSING'
+        return valid
     # A tiny prefix reader avoids requiring seek on an HTTP or pipe stream.
     class Prefix:
         def __init__(self):self.prefix=first
@@ -28,7 +34,9 @@ def precheck_stream(raw,config=None):
         count=total=0
         while True:
             block=stream.read(512)
-            if not block or block==b'\0'*512:return count>0
+            if not block:return finish(count>0,missing=not compressed and count>0)
+            if block==b'\0'*512:
+                return finish(count>0,missing=not compressed and stream.read(512)!=b'\0'*512)
             if len(block)!=512:
                 if count==0:return False
                 raise InputError('Truncated TAR header')
@@ -51,5 +59,5 @@ def precheck_stream(raw,config=None):
                 remaining-=len(data)
 
 
-def precheck(path,config=None):
-    with path.open('rb') as raw:return precheck_stream(raw,config)
+def precheck(path,config=None,*,report=None):
+    with path.open('rb') as raw:return precheck_stream(raw,config,report=report)

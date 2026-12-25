@@ -196,6 +196,12 @@ def make_summary(a, b, result, config, objective=None, reused=False):
             errors[-1]['reason_code']=receipt.get('reason_code') or (next(iter(reason_counts)) if len(reason_counts)==1 else 'COLLECTOR_MULTIPLE_REASONS')
             errors[-1]['reason_counts_unit']='export_inventory_paths' if name=='readelf' and result.get('export_incomplete_by_reason',{}).get(side) else 'collector_diagnostics'
     completion = 'COMPLETE'
+    for side,m in (('baseline',a),('candidate',b)):
+        validation=m.get('image',{}).get('input_validation',{})
+        if validation.get('status')=='PARTIAL':
+            completion='PARTIAL'
+            errors.append({'side':side,'reason_code':validation.get('reason_code','INPUT_VALIDATION_INCOMPLETE'),
+                'reason':'Input container completeness is unverified.'})
     if objective == 'EXPORT_SYMBOLS':
         if a['image'].get('fallback_reason') or b['image'].get('fallback_reason'):
             errors.append({'reason': 'Used explicitly supplied RPM fallback for blocked EROFS preparation.'})

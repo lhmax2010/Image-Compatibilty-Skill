@@ -28,9 +28,9 @@ def file_format(path):
         return identify(source.read(PROBE_BYTES))
 
 
-def is_tar_container(path, config=None):
+def is_tar_container(path, config=None, *, report=None):
     from .tar_limits import precheck
-    if not precheck(path,config):
+    if not precheck(path,config,report=report):
         return False
     try:
         with tarfile.open(path) as archive:
@@ -323,6 +323,7 @@ def prepare(source, output, tools, *, inspect_only=False, staged=None, replaceme
         with tempfile.TemporaryDirectory(prefix='.extract-', dir=output) as temp:
             work = Path(temp)
             legacy = staged
+            outer_validation={}
             if replacement:
                 path, kind, receipt_file, build_id = replacement
                 _replacement(path, kind, receipt_file, build_id, record, tools.config)
@@ -341,6 +342,7 @@ def prepare(source, output, tools, *, inspect_only=False, staged=None, replaceme
                     signature = ((b'\x1f\x8b', 'gzip'), (b'\xfd7zXZ\0', 'xz'), (b'BZh', 'bzip2'))
                     outer_compression = next((name for prefix, name in signature if outer.startswith(prefix)), 'none')
                     record['layers'].append({'format': 'tar', 'members_seen': len(legacy.metadata), 'compression': outer_compression})
+                    outer_validation=getattr(legacy,'archive_validation',{})
                     try:
                         payload = tar_payload(legacy, record['layers'][0], tools.config['preparation'].get('tar_member'))
                     except PreparationError as exc:
@@ -364,8 +366,11 @@ def prepare(source, output, tools, *, inspect_only=False, staged=None, replaceme
                         legacy = legacy or Image(source, work, tools, 'native', prepare_input=False)
                         scope = 'package-inventory' if legacy.format == 'rpm-collection' else 'runtime-rootfs'
                         _set_coverage(record, scope, True)
+            for validation in (outer_validation,getattr(legacy,'archive_validation',{})):
+                if validation.get('status')=='PARTIAL':
+                    record['input_validation']=validation;record['coverage']['complete']=False
             if inspect_only:
-                record['status'] = 'INSPECTED'
+                record['status'] = 'PARTIAL' if record.get('input_validation') else 'INSPECTED'
             else:
                 scope = record['coverage']['scope']
                 if scope == 'package-inventory':
@@ -412,7 +417,7 @@ def prepare(source, output, tools, *, inspect_only=False, staged=None, replaceme
                     raise PreparationError('INPUT_CHANGED', 'Replacement changed during preparation')
                 record['status'] = 'READY' if record['coverage']['complete'] else 'PARTIAL'
                 if record['status'] == 'PARTIAL':
-                    record['failure'] = {'code': 'ROOTFS_INCOMPLETE', 'message': 'Runtime coverage is not fully attested by the input or extractor receipt'}
+                    record['failure'] = {'code': record.get('input_validation',{}).get('reason_code','ROOTFS_INCOMPLETE'), 'message': 'Runtime coverage is not fully attested by the input or extractor receipt'}
         if _stamp(source) != input_stamp or source.is_dir() and identity(source, tools.config)['sha256'] != record['source']['sha256']:
             raise PreparationError('INPUT_CHANGED', 'Original image changed during preparation')
     except (OSError, ValueError, InfrastructureError, tarfile.TarError) as exc:

@@ -81,3 +81,47 @@ class ReviewSafetyTests(Environment):
                 read_manifest(path)
         obj['export_inventory_status']='COMPLETE';path.write_text(json.dumps(manifest))
         self.assertTrue(read_manifest(path)['elf_objects'][0]['export_inventory_complete'])
+
+    def unterminated_tar(self,name,one_zero=False):
+        source=self.base/(name+'.tar')
+        with tarfile.open(source,'w') as archive:
+            entry=tarfile.TarInfo('etc/content');entry.size=4;archive.addfile(entry,io.BytesIO(b'data'))
+        raw=source.read_bytes();source.write_bytes(raw[:1024]+(b'\0'*512 if one_zero else b''))
+        return source,raw
+    def test_s5_unterminated_raw_tar_carries_partial_inventory_and_reason(self):
+        from compat.collect import collect
+        from compat.report import build_results
+        from compat.run_summary import make_summary
+        from test_static_fixes import elf
+        self.config['analysis']['modes']=['abi','elf']
+        for i,one_zero in enumerate((False,True)):
+            source,_=self.unterminated_tar('raw'+str(i),one_zero)
+            image=Image(source,self.workspace,self.tools,'raw'+str(i));m=collect(image,'synthetic','baseline','static',self.tools,self.workspace)
+            self.assertFalse(m['filesystem_path_inventory_complete'])
+            self.assertEqual(m['image']['input_validation']['status'],'PARTIAL')
+            self.assertEqual(m['image']['input_validation']['reason_code'],'TAR_END_MARKER_MISSING')
+            m['elf_objects']=[elf(export_inventory_status='COMPLETE')]
+            result=build_results(m,m,[],[],[],self.config);result['scope']='RUNTIME_ROOTFS'
+            summary=make_summary(m,m,result,self.config,objective='EXPORT_SYMBOLS')
+            self.assertNotEqual(summary['objective_completion'],'COMPLETE')
+            self.assertTrue(any(e.get('reason_code')=='TAR_END_MARKER_MISSING' for e in summary['errors']))
+    def test_s5_complete_raw_and_compressed_tar_behavior_is_unchanged(self):
+        import gzip
+        source,raw=self.unterminated_tar('compressed-source')
+        full=self.base/'full.tar';full.write_bytes(raw)
+        compressed=self.base/'compressed.tar.gz';compressed.write_bytes(gzip.compress(source.read_bytes()))
+        for i,path in enumerate((full,compressed)):
+            image=Image(path,self.workspace,self.tools,'unchanged'+str(i))
+            self.assertFalse(image.errors);self.assertNotEqual(getattr(image,'archive_validation',{}).get('status'),'PARTIAL')
+            self.assertEqual((image.root/'etc/content').read_bytes(),b'data')
+    def test_s5_preparation_and_release_plan_do_not_complete_missing_tar_ending(self):
+        from compat.preparation import prepare
+        from compat.release_plan import inspect
+        from compat.core import InputError
+        source,_=self.unterminated_tar('prepare-raw')
+        record=prepare(source,self.base/'prepared',self.tools)
+        self.assertEqual(record['status'],'PARTIAL');self.assertFalse(record['coverage']['complete'])
+        self.assertEqual(record['failure']['code'],'TAR_END_MARKER_MISSING')
+        entry={'source':str(source)}
+        with self.assertRaisesRegex(InputError,'TAR_END_MARKER_MISSING'):inspect(entry,{},self.config)
+        self.assertEqual(entry['input_validation']['status'],'PARTIAL')

@@ -112,8 +112,12 @@ def inspect(entry, tools, config):
     total = 0
     names = set()
     from .tar_limits import precheck_stream
+    validation={}
     with source_stream(source) as raw:
-        precheck_stream(raw,config)
+        precheck_stream(raw,config,report=validation)
+    if validation.get('status')=='PARTIAL':
+        entry['input_validation']=validation
+        raise InputError(validation['reason_code'])
     with source_stream(source) as stream, tarfile.open(fileobj=stream,mode='r|*') as tar:
         for member in tar:
             path = PurePosixPath(member.name)
