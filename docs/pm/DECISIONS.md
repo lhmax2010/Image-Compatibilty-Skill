@@ -1291,3 +1291,8 @@ C03-05 archive boundary: different archive namespaces are UNPAIRED_ARCHIVE_MEMBE
 ## B-group local engineering acceptance
 
 All nine scoped implementations pass both full-suite modes and remain PARTIAL in the mandatory matrix. Final suite: 1,068 per mode; 1,053 PASS / 15 SKIP normal and 1,041 PASS / 27 SKIP restricted, zero failures/errors. Saved-input reuse retains 114,043 core records, 573 INCOMPATIBLE and 91 confirmed-risk rows; all 51 existing CSVs are byte-identical, including two nested function tables. Nineteen separate observation CSVs contain 1,218,206 rows with reconciled counts and full artifact/JSON–CSV verification. No grading change, raised limit, changed kit, device contact, target execution, download, package or push. The first unsealed replay was interrupted for the added archive-scope correction and is not accepted as a result. This is local engineering evidence, not PM/owner approval or product certification. See the count-only B-group REPORT and JSON evidence.
+
+
+## Candidate fixture continuation
+
+Owner authorizes continuation from WIP 5fcc833. Only the newly added CLI fixture changes: its injected-failure attempt uses a fresh nonexistent output directory and all assertions follow that directory. The output-empty admission, production code, existing tests, kits and limits are unchanged. Five directed tests pass locally; both synthetic host-only CLI runs exit 1 with byte-identical findings.csv, retained headline states, complete original reports, explicit optional FAILED status and discarded writer CSV/artifact entries. The WIP stop record remains historical; subsequent commits complete that WIP rather than rewriting it. Full source/package gates and unchanged-remote checks remain required before push.
