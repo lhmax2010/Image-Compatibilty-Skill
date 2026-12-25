@@ -1,0 +1,154 @@
+{
+  "status": "PASS",
+  "code_head": "fe008b7eae164593b85da5fa0488d205d9e3bcb2",
+  "commits": {
+    "S1": [
+      "15841fce3dd73e68c9f0a350528f09b1efa88c3b"
+    ],
+    "S2": [
+      "b3f34c3f029c5fd0bfd67d7449237a67def58ce4"
+    ],
+    "S3": [
+      "91a7dc2fefea800d14014f913ae48463656a8cb5",
+      "382a95df3f89c0af85bf9a4119110a11e1b9b7f7"
+    ],
+    "S4": [
+      "5794f08a7a5ad2290594bbfd057e878f53ddc826",
+      "fe008b7eae164593b85da5fa0488d205d9e3bcb2"
+    ],
+    "S5": [
+      "139c90a5d5f2bed3263fd5da827963f3e5ecc9c0"
+    ],
+    "S6": [
+      "f3b611e0b74c6898d5f42af0a65dba830327e01c"
+    ],
+    "S7": [
+      "b34498f931c021177eadeac9f3d7dfee6495eae3"
+    ],
+    "S8": [
+      "d61d902494eccb04a6b94df2808bf0c900b6b93c"
+    ]
+  },
+  "tests": {
+    "S1": [
+      "test_s1_absolute_multislash_symlinks_resolve_inside_image",
+      "test_s1_tar_link_resolution_cannot_follow_multislash_alias_outside",
+      "test_s1_tar_absolute_hardlink_targets_remain_root_relative"
+    ],
+    "S2": [
+      "test_s2_rounded_full_display_cannot_pass_incomplete_hundred_percent_gate"
+    ],
+    "S3": [
+      "test_s3_batch_preserves_completed_child_resource_gate_failure",
+      "test_s3_report_only_budget_violation_does_not_invent_child_ci_failure"
+    ],
+    "S4": [
+      "test_s4_complete_export_marker_rejects_contradictory_inventory_status"
+    ],
+    "S5": [
+      "test_s5_unterminated_raw_tar_carries_partial_inventory_and_reason",
+      "test_s5_complete_raw_and_compressed_tar_behavior_is_unchanged",
+      "test_s5_preparation_and_release_plan_do_not_complete_missing_tar_ending"
+    ],
+    "S6": [
+      "test_s6_https_downgrade_is_rejected_before_plaintext_transport",
+      "test_s6_verified_https_redirect_and_local_stream_remain_available"
+    ],
+    "S7": [
+      "test_s7_candidate_permission_gap_cannot_earn_complete_or_full_elf_credit",
+      "test_s7_candidate_output_limit_gap_cannot_earn_full_elf_credit",
+      "test_s7_healthy_candidate_only_elf_does_not_change_directional_gate",
+      "test_s7_candidate_traversal_permission_gap_cannot_earn_full_elf_credit"
+    ],
+    "S8": [
+      "test_s8_plan_blocks_bare_ext_with_the_run_reason",
+      "test_s8_supported_local_sources_are_still_ready_without_extraction",
+      "test_s8_other_known_rejections_and_compressed_tar_admission_agree"
+    ]
+  },
+  "test_counts": {
+    "baseline": 1105,
+    "added": 19,
+    "modes": [
+      {
+        "mode": "normal",
+        "run": 1124,
+        "pass": 1109,
+        "skip": 15,
+        "failures": 0,
+        "errors": 0,
+        "seconds": 107.278
+      },
+      {
+        "mode": "restricted",
+        "run": 1124,
+        "pass": 1097,
+        "skip": 27,
+        "failures": 0,
+        "errors": 0,
+        "seconds": 101.789
+      }
+    ],
+    "preliminary_run": {
+      "run": 1106,
+      "failures": 9,
+      "errors": 5,
+      "skip": 15,
+      "cause": "Synthetic complete-export fixtures omitted the required status; production validation retained."
+    }
+  },
+  "s7_reproduced": {
+    "permission_failure": true,
+    "bounded_readelf_failure": true,
+    "traversal_failure": true,
+    "healthy_candidate_control": true,
+    "explicit_ci_elf_minimum": 100
+  },
+  "sr": {
+    "scope": "MANIFEST_REUSE_TO_MANIFEST_REUSE",
+    "findings": 114043,
+    "incompatible": 573,
+    "confirmed_risk": 91,
+    "csv_byte_identical": 70,
+    "manifest_byte_identical": 2,
+    "core_differences": 0,
+    "rpm_state_differences": 0,
+    "protected_summary_sections_equal": true,
+    "control_inputs_unchanged": true,
+    "independent": {
+      "status": "PASS",
+      "findings": 114043,
+      "status_counts": {
+        "INCOMPATIBLE": 573,
+        "UNKNOWN": 52386,
+        "IDENTICAL": 436,
+        "COMPATIBLE": 60646,
+        "NOT_APPLICABLE": 2
+      },
+      "incompatible_by_reason": {
+        "EXPORT_REMOVED": 572,
+        "DATA_SIZE_INCREASED": 1
+      },
+      "json_csv_core_equal": true,
+      "json_csv_all_columns_equal": true,
+      "csv_columns": 20,
+      "unique_ids": true,
+      "core_set_sha256": "452a511d2d20f219bad9142f3903f41cf862459ef741c4703c08d6a981ea4ec5",
+      "artifact_checks": {
+        "gzip": 26398,
+        "plain": 24
+      },
+      "artifact_scope": "ALL_LEDGER_ARTIFACTS_AND_ALL_FINDINGS_CSV_COLUMNS",
+      "results_sha256": "b6e736515e04b60f3f6dd82045a2da55a5524b9d7fd2b6a165870bfeea117886"
+    }
+  },
+  "version": "1.11.0-dev",
+  "kit_changes": 0,
+  "packages_built": 0,
+  "pushes": 0,
+  "device_contacts": 0,
+  "target_executions": 0,
+  "raised_limits": 0,
+  "weakened_guards": 0,
+  "privacy_hits": 0
+}
