@@ -39,7 +39,9 @@ def elf(path='/bin/app', **kwargs):
                  resolution_metadata_complete=True, type='EXEC', machine='Advanced Micro Devices X86-64',
                  **{'class': 'ELF64'}, endianness="2's complement, little endian", exports=[], imports=[], needed=[],
                  execution_metadata=dict(mode='0o755', security_metadata_complete=True, has_file_capabilities=False))
-    return value | kwargs
+    value.update(kwargs)
+    value.setdefault('export_inventory_status','COMPLETE' if value.get('export_inventory_complete') is True else 'UNKNOWN')
+    return value
 
 
 def header(path, text):

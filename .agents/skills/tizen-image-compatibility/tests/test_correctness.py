@@ -25,6 +25,7 @@ def symbol(name, binding='GLOBAL', kind='FUNC'):
 
 
 def obj(path, needed=(), imports=(), exports=(), **kw):
+    kw.setdefault('export_inventory_status','COMPLETE')
     return dict(path=path, needed=list(needed), imports=list(imports), exports=list(exports), complete=True, resolution_metadata_complete=True, export_inventory_complete=True,
                 execution_metadata=dict(mode='0o755', security_metadata_complete=True, has_file_capabilities=False),
                 machine='Advanced Micro Devices X86-64', **{'class': 'ELF64'}, endianness="2's complement, little endian",
