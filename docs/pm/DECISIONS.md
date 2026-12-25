@@ -1332,3 +1332,8 @@ The saved-input SR replay retains 114,043 core records, 573 incompatible and 91 
 ## Local HTTP correction R1: literal repository components
 
 Repository URL path segments allow a literal colon after the first character; snapshot filenames retain their stricter contract. Raw control characters, userinfo, query/fragment delimiters, traversal, separators and percent-encoded components remain rejected. Metadata location hrefs explicitly reject colons at every level. Content-addressed local cache names are unchanged. Four loopback/synthetic tests pass, including the distinction between repository-base paths and metadata locations. VERSION remains 1.11.0-dev; no package, push, external download or device work.
+
+
+## Local HTTP correction R2: pair-wide metadata preflight
+
+Separate URL admission, bounded metadata preflight and verified package acquisition. Admit all remote sides before any request, then verify both metadata inventories and existing package/byte/RSS limits before any RPM request. Preserve per-side content-addressed caches, resume, checksum and signature behavior. Eight admission tests pass; request journals prove zero package requests on either-side metadata failures and candidate count/byte violations.

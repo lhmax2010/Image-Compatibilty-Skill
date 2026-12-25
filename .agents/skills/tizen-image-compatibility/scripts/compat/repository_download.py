@@ -86,13 +86,20 @@ def verify_signature(path,keys,directory,config):
     return {'status':'VERIFIED' if signatures else 'NOT_PRESENT','key_sha256':[hash_file(Path(k)) for k in keys]}
 
 
-def acquire(url,work,config,*,progress=None,label=None):
-    prefix='REPOSITORY_'+label.upper() if label in ('baseline','candidate') else 'REPOSITORY'
-    if progress:progress.stage(prefix+'_METADATA',unit='metadata_steps')
+def admit(url,work,config,*,label=None):
+    """Validate a supplied URL without issuing even a metadata request."""
     work=Path(work)
     if work.is_symlink():raise InputError('REPOSITORY_CACHE_UNSAFE')
     work.mkdir(parents=True,mode=0o700,exist_ok=True);work=work.resolve()
-    client=Client(config,work/'requests.jsonl',repository_paths=True);base=client.url(url).rstrip('/')+'/'
+    client=Client(config,work/'requests.jsonl',repository_paths=True)
+    return {'client':client,'base':client.url(url).rstrip('/')+'/', 'work':work,
+            'prefix':'REPOSITORY_'+label.upper() if label in ('baseline','candidate') else 'REPOSITORY'}
+
+
+def preflight(admitted,config,*,progress=None):
+    """Bounded metadata only. No RPM/cache/signature operations occur here."""
+    client,base=admitted['client'],admitted['base']
+    if progress:progress.stage(admitted['prefix']+'_METADATA',unit='metadata_steps')
     try:repomd=client.metadata(urljoin(base,'repodata/repomd.xml'))
     except SnapshotError as exc:
         if str(exc)!='HTTP 404' or not urlsplit(base).path.rstrip('/').endswith('/packages'):raise
@@ -120,6 +127,14 @@ def acquire(url,work,config,*,progress=None,label=None):
     if not entries or len({v['location'] for v in entries})!=len(entries):raise InputError('REPOSITORY_PACKAGE_METADATA_INVALID')
     # Revalidate every URL before downloading even one package.
     for entry in entries:entry['archive_url']=client.url(entry['archive_url'])
+    provenance={'kind':'RPM_REPOSITORY','url':base,'transport':'HTTP_UNVERIFIED' if urlsplit(base).scheme=='http' else 'HTTPS_VERIFIED',
+        'repomd_sha256':hashlib.sha256(repomd).hexdigest(),'primary_sha256':checksum,'packages':len(entries),'bytes':total,
+        'authentication':'NOT_PROVEN_BY_CHECKSUM'}
+    return dict(admitted,base=base,entries=entries,provenance=provenance)
+
+
+def fetch(prepared,config,*,progress=None):
+    client,work,entries,prefix=(prepared[k] for k in ('client','work','entries','prefix'))
     client.budget=config['analysis']['max_extract_bytes']
     target=work/'rpms'
     if target.is_symlink():raise InputError('REPOSITORY_CACHE_UNSAFE')
@@ -137,8 +152,18 @@ def acquire(url,work,config,*,progress=None,label=None):
         signature=verify_signature(destination,config['rpm_repository']['public_keys'],work,config)
         records.append({**entry,'action':action,'signature':signature})
         if progress:progress.advance(prefix+'_PACKAGES')
-    provenance={'kind':'RPM_REPOSITORY','url':base,'transport':'HTTP_UNVERIFIED' if urlsplit(base).scheme=='http' else 'HTTPS_VERIFIED',
-        'repomd_sha256':hashlib.sha256(repomd).hexdigest(),'primary_sha256':checksum,'packages':len(entries),'bytes':total,
-        'authentication':'NOT_PROVEN_BY_CHECKSUM','status':'COMPLETE'}
+    provenance=dict(prepared['provenance'],status='COMPLETE')
     write_json(work/'repository-source.json',dict(provenance,artifacts=records))
     return target,provenance
+
+
+def acquire(url,work,config,*,progress=None,label=None):
+    prepared=preflight(admit(url,work,config,label=label),config,progress=progress)
+    return fetch(prepared,config,progress=progress)
+
+
+def acquire_many(inputs,work,config,*,progress=None):
+    """Both URL admissions, then both metadata checks, then any RPM download."""
+    admitted={side:admit(url,Path(work)/side,config,label=side) for side,url in inputs.items()}
+    prepared={side:preflight(value,config,progress=progress) for side,value in admitted.items()}
+    return {side:fetch(value,config,progress=progress) for side,value in prepared.items()}
