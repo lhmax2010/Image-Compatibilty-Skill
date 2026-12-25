@@ -9,6 +9,7 @@ import os
 from pathlib import Path
 import shutil
 import sys
+import tarfile
 
 from compat.core import InputError, load_config
 from compat.flash import PROBE_BYTES, identify
@@ -130,10 +131,14 @@ def identify_input(path, manifest=False):
             return 'RPM_ARCHIVE'
         if kind := identify(prefix):
             return kind.upper()
-        if prefix.startswith(b'\x1f\x8b') or prefix[257:262]==b'ustar':
+        if prefix.startswith((b'\x1f\x8b',b'BZh')) or prefix[257:262]==b'ustar':
             return 'TAR_CANDIDATE'
+        try:tarfile.TarInfo.frombuf(prefix[:512],'utf-8','surrogateescape')
+        except tarfile.HeaderError:pass
+        else:return 'TAR_CANDIDATE'
         return 'FILE_PENDING_FORMAT_CHECK'
     if path.is_dir():
+        if (path/'oci-layout').exists():return 'OCI_LAYOUT'
         if (path/'extraction-manifest.json').is_file():
             return 'PREPARED_INPUT_PENDING_VERIFICATION'
         if looks_like_root(path):
@@ -153,6 +158,19 @@ def plan(data, tools):
     inputs = {name:identify_input(data[name],name.endswith('_manifest')) for name in PATHS
               if name in data and name not in ('cache','output','index_output','engine_config')}
     missing = [name for name,kind in inputs.items() if kind in ('MISSING','UNSUPPORTED')]
+    from compat.images import unsupported_image_message
+    failures=[]
+    for name,kind in inputs.items():
+        source=data[name];reason=None
+        if kind=='MISSING':reason=f'Image not found: {source}'
+        elif kind=='UNSUPPORTED':reason='Image input must be a directory or regular file'
+        elif kind=='OCI_LAYOUT':reason='OCI layered layout is not a rootfs. Export/unpack it with an OCI-aware tool first (apply whiteouts), then pass the rootfs directory.'
+        elif kind in ('EXT','FILE_PENDING_FORMAT_CHECK'):
+            with source.open('rb') as stream:prefix=stream.read(PROBE_BYTES)
+            reason=('Empty input or zero-member TAR without a recognized image signature' if not prefix or not any(prefix)
+                    else unsupported_image_message(source))
+        if reason:failures.append({'input':name,'reason_code':'ANALYSIS_INPUT_ERROR','reason':reason})
+
     rpm = any((kind.startswith('RPM_') or kind=='REMOTE_RPM_REPOSITORY') for kind in inputs.values())
     checks = ['readelf'] if data['objective']=='EXPORT_SYMBOLS' else []
     if rpm:
@@ -160,9 +178,9 @@ def plan(data, tools):
     if any(kind=='EXT' for kind in inputs.values()):checks += ['bwrap','debugfs','e2fsck']
     output = data['output']
     parent = next(p for p in (output,*output.parents) if p.is_dir())
-    return {'schema':'tizen-compat-plan/1','status':'BLOCKED' if missing else 'READY_TO_ATTEMPT',
+    return {'schema':'tizen-compat-plan/1','status':'BLOCKED' if failures else 'READY_TO_ATTEMPT',
             'requested_objective':data['objective'],'mode':data['mode'],'rpm_mode':data['rpm_mode'],
-            'inputs':inputs,'missing_inputs':missing,'tools':tools,'missing_expected_tools':[t for t in checks if not tools[t]],
+            'inputs':inputs,'missing_inputs':missing,'input_failures':failures,'tools':tools,'missing_expected_tools':[t for t in checks if not tools[t]],
             'tool_failures':[dict(tool=t,reason_code='TOOL_UNAVAILABLE') for t in checks if not tools.get(t)],
             'output':str(output),'available_output_bytes':shutil.disk_usage(parent).free,
             'offline':not any(kind=='REMOTE_RPM_REPOSITORY' for kind in inputs.values()),'target_execution':False,

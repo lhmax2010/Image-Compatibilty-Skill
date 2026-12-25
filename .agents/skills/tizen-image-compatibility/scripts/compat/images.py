@@ -15,6 +15,11 @@ from .flash import PROBE_BYTES, PreparationError, identify
 from .preparation import MANIFEST, _stamp, has_regular_file, is_tar_container, looks_like_root, prepare, prepared_input, tar_payload
 
 
+def unsupported_image_message(source):
+    return (f'Unsupported image format: {source}. For EXT4 use an isolated guest or read-only userspace extractor; '
+            'for OCI export a merged rootfs. Supply the extracted directory or a rootfs TAR. No privileged mount is performed.')
+
+
 class Image:
     def __init__(self, source: Path, workspace: Path, tools: Tools, label: str, *, prepare_input=True, sdk=False):
         self.source = source.resolve()
@@ -90,7 +95,7 @@ class Image:
             elif not prefix or not any(prefix):
                 raise InputError('Empty input or zero-member TAR without a recognized image signature')
             else:
-                raise InputError(f'Unsupported image format: {source}. For EXT4 use an isolated guest or read-only userspace extractor; for OCI export a merged rootfs. Supply the extracted directory or a rootfs TAR. No privileged mount is performed.')
+                raise InputError(unsupported_image_message(source))
         extracted_root = self.format in ('tar','squashfs') or (self.extraction_manifest and not sdk and self.format!='rpm-collection')
         if extracted_root and not has_regular_file(self.root):
             raise InputError('Extracted rootfs has no regular files')

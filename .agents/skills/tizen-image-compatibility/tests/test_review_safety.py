@@ -215,3 +215,45 @@ class ReviewSafetyTests(Environment):
         self.assertNotEqual(summary['objective_completion'],'COMPLETE')
         self.assertLess(result['coverage']['elf']['coverage_percent'],100)
         self.assertEqual(result['quality_gate']['status'],'FAIL')
+
+    def test_s8_plan_blocks_bare_ext_with_the_run_reason(self):
+        import contextlib,struct
+        import compat_workflow
+        from compat.core import InputError
+        source=self.base/'bare.img';data=bytearray(8192)
+        struct.pack_into('<I',data,1024,32);struct.pack_into('<I',data,1056,32);data[1080:1082]=b'\x53\xef';source.write_bytes(data)
+        with self.assertRaises(InputError) as refused:Image(source,self.workspace,self.tools,'bare')
+        job=self.base/'job.json';job.write_text(json.dumps({'baseline':str(source),'candidate':str(source),'output':str(self.base/'run')}))
+        options=compat_workflow.options(job);plan=compat_workflow.plan(options,{name:True for name in compat_workflow.TOOLS})
+        self.assertEqual(plan['status'],'BLOCKED')
+        self.assertTrue(any(item['reason']==str(refused.exception) for item in plan['input_failures']))
+        with contextlib.redirect_stdout(io.StringIO()),contextlib.redirect_stderr(io.StringIO()):code=compat_workflow.main(['run','--config',str(job)])
+        summary=json.loads((self.base/'run/run-summary.json').read_text())
+        from compat.agent_view import bounded
+        expected=bounded({'errors':[{'reason':str(refused.exception)}]})['errors'][0]['reason']
+        self.assertEqual(code,2);self.assertEqual(summary['errors'][0]['reason'],expected)
+        self.assertEqual(summary['errors'][0]['reason_code'],plan['input_failures'][0]['reason_code'])
+    def test_s8_supported_local_sources_are_still_ready_without_extraction(self):
+        import compat_workflow
+        root=self.base/'root';(root/'etc').mkdir(parents=True);(root/'etc/config').write_bytes(b'data')
+        job=self.base/'job.json';job.write_text(json.dumps({'baseline':str(root),'candidate':str(root),'output':str(self.base/'run')}))
+        plan=compat_workflow.plan(compat_workflow.options(job),{name:True for name in compat_workflow.TOOLS})
+        self.assertEqual(plan['status'],'READY_TO_ATTEMPT')
+        self.assertFalse((self.base/'run').exists())
+
+    def test_s8_other_known_rejections_and_compressed_tar_admission_agree(self):
+        import compat_workflow,gzip,bz2
+        from compat.core import InputError
+        empty=self.base/'empty';empty.write_bytes(b'')
+        unknown=self.base/'unknown';unknown.write_bytes(b'unrecognized data')
+        oci=self.base/'oci';oci.mkdir();(oci/'oci-layout').write_text('{}')
+        for i,source in enumerate((empty,unknown,oci)):
+            with self.subTest(case=i),self.assertRaises(InputError) as refused:Image(source,self.workspace,self.tools,'invalid'+str(i))
+            job=self.base/('job'+str(i)+'.json');job.write_text(json.dumps({'baseline':str(source),'candidate':str(source),'output':str(self.base/('run'+str(i)))}))
+            plan=compat_workflow.plan(compat_workflow.options(job),{name:True for name in compat_workflow.TOOLS})
+            self.assertEqual(plan['status'],'BLOCKED');self.assertEqual(plan['input_failures'][0]['reason'],str(refused.exception))
+        source,raw=self.unterminated_tar('supported');source.write_bytes(raw)
+        for i,data in enumerate((gzip.compress(raw),bz2.compress(raw))):
+            compressed=self.base/('compressed'+str(i));compressed.write_bytes(data)
+            job=self.base/('compressed'+str(i)+'.json');job.write_text(json.dumps({'baseline':str(compressed),'candidate':str(compressed),'output':str(self.base/('out'+str(i)))}))
+            self.assertEqual(compat_workflow.plan(compat_workflow.options(job),{name:True for name in compat_workflow.TOOLS})['status'],'READY_TO_ATTEMPT')
