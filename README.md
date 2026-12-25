@@ -1,6 +1,6 @@
 # Tizen Image Compatibility Skill
 
-Release candidate **v1.11.0-rc1**, for scoped native validation; not product compatibility certification.
+Release candidate **v1.11.0-rc1**, for scoped native validation; not product compatibility certification. The [accepted candidate package](docs/pm/hq-package/v1.11.0-rc1/) has SHA-256 `ed32a0fb40f1ea3eb36bd94eff22041487cc252ef661641c31bb59c6c8995168` (887770 bytes). Local G1–G5 pass; the stated intranet and Runtime limitations remain.
 
 Internal Developer Release for Linux. Compare the public interfaces required by applications built for a baseline Tizen image against a candidate image. The default Python CLI runs offline and records findings, coverage and reviewable evidence. The same directory works as an Agent Skill in Cline.
 
