@@ -12,7 +12,7 @@ import re
 import shutil
 import tempfile
 from .core import Tools
-from urllib.parse import urljoin,urlsplit
+from urllib.parse import unquote,urljoin,urlsplit
 import xml.etree.ElementTree as ET
 from .core import InputError, canonical, hash_file, write_json
 from .snapshot import Client, Listing, SnapshotError, download
@@ -158,8 +158,11 @@ def _children(client,url):
     if raw is None:return []
     listing=RepositoryListing();listing.feed(raw.decode('utf8'));listing.close();names=set()
     for link in listing.links:
-        if not link.endswith('/') or len(link[:-1].split('/'))!=1:continue
-        name=link[:-1]
+        # Directory-listing spellings only; explicit input URLs stay canonical.
+        if link.startswith('./'):link=link[2:]
+        if not link.endswith('/'):continue
+        name=unquote(link[:-1])
+        if '/' in name or '\\' in name:continue
         try:client.component(name)
         except SnapshotError:continue
         if re.search(r'(?:^|[-_.:])debug(?:info)?(?:$|[-_.:])',name,re.I):continue

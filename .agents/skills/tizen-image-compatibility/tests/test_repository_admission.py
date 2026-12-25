@@ -155,6 +155,40 @@ class RepositoryAdmissionTests(unittest.TestCase):
         self.assertEqual(proof['selected_relative_path'],'repos/fixture:project/armv7l/packages/')
         self.assertEqual(proof['root_selection'],'SNAPSHOT_REPOSITORY');self.assertEqual(proof['packages'],1)
         self.assertTrue(next(root.rglob('*.rpm')).is_file())
+    def test_listing_percent_colon_discovers_unique_repository(self):
+        url=self.snapshot_repositories([('fixture:project','armv7l')])
+        self.fixture.files['/snapshot/repos/']=b'<a href="fixture%3Aproject/">entry</a>'
+        root,proof=acquire(url,self.base/'listing-percent',self.config)
+        self.assertEqual(proof['selected_relative_path'],'repos/fixture:project/armv7l/packages/')
+        self.assertEqual(proof['packages'],1);self.assertTrue(next(root.rglob('*.rpm')).is_file())
+        self.assertTrue(any('/fixture:project/' in row['path'] for row in self.fixture.calls))
+        self.assertFalse(any('%' in row['path'] for row in self.fixture.calls))
+    def test_listing_dot_prefix_colon_discovers_unique_repository(self):
+        url=self.snapshot_repositories([('fixture:project','armv7l')])
+        self.fixture.files['/snapshot/repos/']=b'<a href="./fixture:project/">entry</a>'
+        root,proof=acquire(url,self.base/'listing-dot',self.config)
+        self.assertEqual(proof['selected_relative_path'],'repos/fixture:project/armv7l/packages/')
+        self.assertEqual(proof['packages'],1);self.assertTrue(next(root.rglob('*.rpm')).is_file())
+        self.assertFalse(any('/./' in row['path'] for row in self.fixture.calls))
+    def test_listing_decoded_unsafe_links_are_not_children(self):
+        from compat.repository_download import _children
+        url=self.fixture.url+'/snapshot/repos/'
+        values=('bad%2Fchild/','bad%252Fchild/','./../x/','bad%5Cchild/',
+                '/absolute/','//localhost/authority/','https://localhost/remote/',
+                '././nested/','%2Fabsolute/','%252e%252e/','bad%00name/',
+                'bad%ZZ/','bad?query/','bad#fragment/')
+        self.fixture.files['/snapshot/repos/']=''.join('<a href="'+v+'">entry</a>' for v in values).encode()
+        client=Client(self.config,self.base/'listing-unsafe.jsonl',repository_paths=True)
+        self.assertEqual(_children(client,url),[])
+        self.assertEqual([row['path'] for row in self.fixture.calls],['/snapshot/repos/'])
+    def test_listing_equivalent_encodings_count_as_one_candidate(self):
+        url=self.snapshot_repositories([('fixture:project','armv7l')])
+        self.fixture.files['/snapshot/repos/']=b'<a href="fixture:project/">one</a><a href="fixture%3Aproject/">two</a><a href="./fixture:project/">three</a><a href="./fixture%3aproject/">four</a>'
+        root,proof=acquire(url,self.base/'listing-equivalent',self.config)
+        self.assertEqual(proof['packages'],1);self.assertTrue(next(root.rglob('*.rpm')).is_file())
+        self.assertEqual(proof['selected_relative_path'],'repos/fixture:project/armv7l/packages/')
+        self.assertEqual(sum(row['path']=='/snapshot/repos/fixture:project/' for row in self.fixture.calls),1)
+
     def test_direct_parent_and_packages_fallback_are_preserved(self):
         for name,suffix,selection in (('direct','','DIRECT'),('packages','packages/','PARENT_REPODATA'),('parent','child/','PARENT_REPODATA')):
             with self.subTest(case=name):
