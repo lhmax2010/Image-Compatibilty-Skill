@@ -43,7 +43,7 @@ Of 114 requirements, 105 have implementation mappings: 99 are PARTIAL and six OP
 
 Development correction: a successful installed-RPM query with no records is EMPTY / RPM_DATABASE_EMPTY, not a complete installed inventory. The installed count is unavailable, the observed query row count is separately zero, and same-build repository guidance is shown. Nonempty query behavior is unchanged.
 
-Current release family: 1.11.0. See VERSION in the Skill for the exact release identifier.
+Current release family: 1.12.0 (development). See VERSION in the Skill for the exact release identifier.
 
 C04 identity reporting: bounded header/Build ID/PT_INTERP and ARM/AArch64 attribute observations, explicit unknown/failure records, and field-level architecture CSVs. Supplemental content-addressed evidence preserves legacy structural payloads and Finding grading. Matrix C04-02/03/04 is PARTIAL; no native/runtime certification.
 
@@ -153,7 +153,7 @@ use a fresh collection when current per-object DWARF observations are required.
 
 ## Historical releases and candidates
 
-Current release family: 1.11.0. See VERSION in the Skill for the exact release identifier.
+Current release family: 1.12.0 (development). See VERSION in the Skill for the exact release identifier.
 
 **Internal Developer Release**
 

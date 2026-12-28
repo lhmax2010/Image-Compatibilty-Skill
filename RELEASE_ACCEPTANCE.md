@@ -1,6 +1,6 @@
 # Candidate v1.11.0-rc1 and historical release acceptance
 
-Current release family: 1.11.0. See VERSION in the Skill for the exact release identifier.
+Current release family: 1.12.0 (development). See VERSION in the Skill for the exact release identifier.
 
 Current candidate gates are [recorded with the 1.11.0-rc1 package](docs/pm/hq-package/v1.11.0-rc1/ACCEPTANCE.md). A-group local acceptance and PM-confirmed native rc3 VDFS content extraction do not establish assembled-image, original SR TAR/EXT4 or Runtime compatibility. The following baseline evidence is historical.
 

@@ -63,6 +63,9 @@ class ParallelDownloadTests(unittest.TestCase):
         with self.assertRaises(SnapshotError) as caught:self.run_pair('failed')
         self.assertEqual(caught.exception.code,'REPOSITORY_HTTP_ERROR')
         self.assertFalse(list((self.base/'failed').rglob('repository-source.json')))
+        actual=sum(v.endswith('.rpm') for v in self.calls)
+        recorded=sum(json.loads(line)['url'].endswith('.rpm') for p in (self.base/'failed').rglob('requests.jsonl') for line in p.read_text().splitlines())
+        self.assertEqual(recorded,actual)
     def test_metadata_failure_still_sends_zero_package_requests(self):
         self.fail='/candidate/repodata/primary.xml.gz'
         with self.assertRaises(SnapshotError):self.run_pair('preflight')
@@ -78,3 +81,10 @@ class ParallelDownloadTests(unittest.TestCase):
         with self.assertRaises(SnapshotError) as caught:
             with budget.reserve(1):pass
         self.assertEqual(caught.exception.code,'DOWNLOAD_BUDGET')
+
+    def test_repository_deadline_keeps_the_specific_timeout_code(self):
+        from compat.repository_download import repository_operation
+        @repository_operation
+        def timed():raise SnapshotError('DOWNLOAD_TIMEOUT','Synthetic absolute deadline')
+        with self.assertRaises(SnapshotError) as caught:timed()
+        self.assertEqual(caught.exception.code,'DOWNLOAD_TIMEOUT')

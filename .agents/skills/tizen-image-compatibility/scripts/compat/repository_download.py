@@ -32,7 +32,7 @@ def repository_operation(operation):
     def guarded(*args,**kwargs):
         try:return operation(*args,**kwargs)
         except SnapshotError as exc:
-            if exc.code.startswith('REPOSITORY_'):raise
+            if exc.code.startswith('REPOSITORY_') or exc.code=='DOWNLOAD_TIMEOUT':raise
             code=('REPOSITORY_URL_COMPONENT_REJECTED' if exc.code=='NAME_REJECTED' else
                   'REPOSITORY_HTTP_ERROR' if exc.code.startswith('HTTP') else 'REPOSITORY_'+exc.code)
             raise RepositoryError(code,'Repository acquisition failed ('+exc.code+').') from exc
@@ -273,7 +273,12 @@ def fetch_many(prepared,config,*,progress=None):
             (side,entry),future=waiting.popleft();value,rows,error=future.result()
             for row in rows:prepared[side]['client'].record(row)
             if error is not None:
-                for _,pending in waiting:pending.cancel()
+                # Drain already-started requests in canonical order, even on failure.
+                # Queued work is cancelled; no further job is submitted.
+                for (other_side,_),pending in waiting:
+                    if pending.cancel():continue
+                    _,other_rows,_=pending.result()
+                    for row in other_rows:prepared[other_side]['client'].record(row)
                 raise error
             path,action=value
             if path.stat().st_size!=entry['bytes'] or hash_file(path)!=entry['sha256']:

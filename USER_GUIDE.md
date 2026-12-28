@@ -1,6 +1,6 @@
 # User Guide
 
-Current release family: 1.11.0. See VERSION in the Skill for the exact release identifier.
+Current release family: 1.12.0 (development). See VERSION in the Skill for the exact release identifier.
 
 ## 1.11.0 scope
 
