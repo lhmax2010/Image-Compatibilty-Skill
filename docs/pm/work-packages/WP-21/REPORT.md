@@ -1,5 +1,7 @@
 # WP-21 local acceptance
 
+Historical acceptance. The private-import conclusion and evidence-gap interpretation are superseded by [CORRECTION.md](CORRECTION.md); original counts are retained for audit.
+
 Final analysis source: `ba2e9497d1112d73790671a5d4c73457b9ba4a4a`. VERSION stays 1.12.0-dev. Each requested item has its own local implementation commit. No push, package, device contact or target execution.
 
 Implementation and synthetic acceptance pass. Native evidence is partial where the saved inputs lack closure, table-content, debug-producer or kernel-config evidence. Zero findings in those checks is not a clean result.

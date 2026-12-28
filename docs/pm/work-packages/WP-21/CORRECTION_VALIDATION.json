@@ -1,0 +1,637 @@
+{
+  "schema": "wp21-correction-validation/1",
+  "source_commit": "a93bc30f48c5be18adf326a80009cb3c8b15a200",
+  "version": "1.12.0-dev",
+  "status": "PASS_WITH_EXPLICIT_EVIDENCE_GAPS",
+  "regression": {
+    "normal": {
+      "run": 1209,
+      "pass": 1194,
+      "skip": 15,
+      "failures": 0,
+      "errors": 0
+    },
+    "without_optional_tools": {
+      "run": 1209,
+      "pass": 1182,
+      "skip": 27,
+      "failures": 0,
+      "errors": 0
+    },
+    "targeted": {
+      "run": 14,
+      "pass": 14,
+      "new_tests": 7
+    }
+  },
+  "replay": {
+    "status": "PASS",
+    "previous_total": 118147,
+    "current_total": 117891,
+    "explicitly_rejected_old_private": 256,
+    "other_prior_findings_unchanged_all_columns": 117891,
+    "old_core_changed": 0,
+    "unexpected_old_core_lost": 0,
+    "added_private_findings": 0,
+    "new_by_reason": {},
+    "incompatible": 573,
+    "confirmed_risk": 91,
+    "private_csv_statuses": {
+      "PRE_EXISTING": 12
+    },
+    "private_csv_reasons": {
+      "BASELINE_PRIVATE_IMPORT_PRESENT": 12
+    }
+  },
+  "post_reconciliation": {
+    "status": "PASS",
+    "replay_manifest_bytes_unchanged": {
+      "baseline-manifest.json.gz": true,
+      "candidate-manifest.json.gz": true
+    },
+    "prior_csv_files": 82,
+    "prior_csv_unchanged": 74,
+    "prior_csv_changed": [
+      "dependency-missing.csv",
+      "findings-unknown.csv",
+      "findings.csv",
+      "glibc-dynamic-components.csv",
+      "package-attribution.csv",
+      "packages.csv",
+      "static-toolchain-edges.csv",
+      "static-toolchain-matrix.csv"
+    ],
+    "private_import_attribution": {
+      "old_rejected_objects": 256,
+      "old_rejected_now_preexisting": 9,
+      "old_rejected_exempt": 247,
+      "additional_preexisting_rows_not_previously_flagged": 3
+    },
+    "fresh_vs_replay": {
+      "replay_only": {
+        "DIMENSION_NOT_EXECUTED": 1
+      },
+      "fresh_only": {
+        "DWARF_ABI_UNAVAILABLE": 3041,
+        "EXIDX_CANTUNWIND_INCREASED": 301
+      },
+      "common_core_changed": 0
+    },
+    "fresh_exidx_unverified_breakdown": {
+      "table_absent_on_one_or_both_sides": 141,
+      "partial_structure_no_content_record": 2,
+      "unpaired": 8
+    },
+    "input_hashes_unchanged_after_collection": {
+      "baseline": true,
+      "candidate": true,
+      "engine_config": true
+    },
+    "target_executions": 0,
+    "device_contacts": 0
+  },
+  "fresh": {
+    "status": "PASS",
+    "exit": 3,
+    "wall_seconds": 2972.0954849219997,
+    "finding_counts": {
+      "IDENTICAL": 436,
+      "COMPATIBLE": 60646,
+      "INCOMPATIBLE": 573,
+      "UNKNOWN": 59575,
+      "NOT_APPLICABLE": 2
+    },
+    "confirmed_risk": 91,
+    "phase1": {
+      "wall_seconds": 504.700943,
+      "budget_seconds": 1200,
+      "process_rss_bytes_at_end": 1909002240,
+      "process_rss_bytes_at_start": 49893376,
+      "remaining_seconds": 695.299057
+    },
+    "scope": "FRESH_NORMALIZED_ROOTFS_TAR_NOT_FLASHING_EXTRACTION",
+    "manifest_reuse": false,
+    "target_executions": 0,
+    "device_contacts": 0,
+    "peak_tree_rss_bytes": 4845903872
+  },
+  "distributions": {
+    "replay": {
+      "findings": {
+        "IDENTICAL": 436,
+        "COMPATIBLE": 60646,
+        "INCOMPATIBLE": 573,
+        "UNKNOWN": 56234,
+        "NOT_APPLICABLE": 2
+      },
+      "incompatible_by_reason": {
+        "EXPORT_REMOVED": 572,
+        "DATA_SIZE_INCREASED": 1
+      },
+      "confirmed_risk": 91,
+      "probes": {
+        "cxx-runtime-boundaries": {
+          "by_status": {
+            "NOT_APPLICABLE": 4178,
+            "NOT_VERIFIED": 1912
+          },
+          "by_reason": {
+            "NOT_PROCESS_ROOT": 4178,
+            "PATH_INVENTORY_INCOMPLETE": 1912
+          },
+          "side_status_reason": {}
+        },
+        "unwinder-providers": {
+          "by_status": {
+            "NOT_APPLICABLE": 4178,
+            "NOT_VERIFIED": 1912
+          },
+          "by_reason": {
+            "NOT_PROCESS_ROOT": 4178,
+            "PATH_INVENTORY_INCOMPLETE": 1912
+          },
+          "side_status_reason": {}
+        },
+        "time64-lfs-modes": {
+          "by_status": {
+            "NOT_APPLICABLE": 4178,
+            "NOT_VERIFIED": 1912
+          },
+          "by_reason": {
+            "NOT_PROCESS_ROOT": 4178,
+            "PATH_INVENTORY_INCOMPLETE": 1912
+          },
+          "side_status_reason": {}
+        },
+        "arm-unwind-coverage": {
+          "by_status": {
+            "NOT_VERIFIED": 3045
+          },
+          "by_reason": {
+            "EXIDX_CONTENT_UNAVAILABLE": 3045
+          },
+          "side_status_reason": {
+            "baseline": {
+              "NOT_VERIFIED:LEGACY_EXIDX_CONTENT_NOT_RECORDED": 3041,
+              "NOT_VERIFIED:STRUCTURE_UNAVAILABLE": 4
+            },
+            "candidate": {
+              "NOT_VERIFIED:LEGACY_EXIDX_CONTENT_NOT_RECORDED": 3041,
+              "NOT_VERIFIED:STRUCTURE_UNAVAILABLE": 4
+            }
+          }
+        },
+        "build-flags-diff": {
+          "by_status": {
+            "NOT_EXECUTED": 3045
+          },
+          "by_reason": {
+            "DEBUG_PRODUCER_NOT_RECORDED": 3045
+          },
+          "side_status_reason": {
+            "baseline": {
+              "NOT_EXECUTED:DEBUG_PRODUCER_NOT_RECORDED": 3041,
+              "NOT_EXECUTED:OBJECT_UNPAIRED": 4
+            },
+            "candidate": {
+              "NOT_EXECUTED:DEBUG_PRODUCER_NOT_RECORDED": 3041,
+              "NOT_EXECUTED:OBJECT_UNPAIRED": 4
+            }
+          }
+        },
+        "kernel-compiler-changes": {
+          "by_status": {
+            "NOT_VERIFIED": 3
+          },
+          "by_reason": {
+            "KERNEL_CONFIG_UNAVAILABLE_OR_INCOMPLETE": 3
+          },
+          "side_status_reason": {}
+        },
+        "glibc-dynamic-components": {
+          "by_status": {
+            "OBSERVED": 6,
+            "NOT_VERIFIED": 1,
+            "NOT_EXECUTED": 1,
+            "PRE_EXISTING": 12
+          },
+          "by_reason": {
+            "NONE": 6,
+            "NSS_MODULE_MISSING": 1,
+            "GCONV_CONFIGURATION_UNAVAILABLE": 1,
+            "BASELINE_PRIVATE_IMPORT_PRESENT": 12
+          },
+          "side_status_reason": {}
+        }
+      },
+      "sides": {
+        "baseline": {
+          "elf_objects": 3041,
+          "path_inventory_field_present": true,
+          "path_inventory_complete": false,
+          "input_evidence_scope": {
+            "acl": "NOT_RESTORED",
+            "file_capabilities": "NOT_RESTORED",
+            "file_contents": "NOT_RESTORED",
+            "hardlinks": "NOT_RESTORED",
+            "paths": "NOT_RESTORED",
+            "ramdisk": "NOT_RESTORED",
+            "smack": "NOT_RESTORED",
+            "special_files": "ARCHIVE_METADATA",
+            "uid_gid_mode": "ARCHIVE_METADATA",
+            "xattrs": "NOT_RESTORED"
+          },
+          "objects_with_embedded_debug_info": 2,
+          "build_producer_sources": {
+            "NOT_APPLICABLE": 3041
+          },
+          "kernel_config_observation": {
+            "status": "NOT_EXECUTED",
+            "reason": "KERNEL_CONFIG_UNAVAILABLE",
+            "flags": {}
+          }
+        },
+        "candidate": {
+          "elf_objects": 3041,
+          "path_inventory_field_present": true,
+          "path_inventory_complete": false,
+          "input_evidence_scope": {
+            "acl": "NOT_RESTORED",
+            "file_capabilities": "NOT_RESTORED",
+            "file_contents": "NOT_RESTORED",
+            "hardlinks": "NOT_RESTORED",
+            "paths": "NOT_RESTORED",
+            "ramdisk": "NOT_RESTORED",
+            "smack": "NOT_RESTORED",
+            "special_files": "ARCHIVE_METADATA",
+            "uid_gid_mode": "ARCHIVE_METADATA",
+            "xattrs": "NOT_RESTORED"
+          },
+          "objects_with_embedded_debug_info": 2,
+          "build_producer_sources": {
+            "NOT_APPLICABLE": 3041
+          },
+          "kernel_config_observation": {
+            "status": "NOT_EXECUTED",
+            "reason": "KERNEL_CONFIG_UNAVAILABLE",
+            "flags": {}
+          }
+        }
+      }
+    },
+    "fresh": {
+      "findings": {
+        "IDENTICAL": 436,
+        "COMPATIBLE": 60646,
+        "INCOMPATIBLE": 573,
+        "UNKNOWN": 59575,
+        "NOT_APPLICABLE": 2
+      },
+      "incompatible_by_reason": {
+        "EXPORT_REMOVED": 572,
+        "DATA_SIZE_INCREASED": 1
+      },
+      "confirmed_risk": 91,
+      "probes": {
+        "cxx-runtime-boundaries": {
+          "by_status": {
+            "NOT_APPLICABLE": 4178,
+            "NOT_VERIFIED": 1912
+          },
+          "by_reason": {
+            "NOT_PROCESS_ROOT": 4178,
+            "PATH_INVENTORY_INCOMPLETE": 1912
+          },
+          "side_status_reason": {}
+        },
+        "unwinder-providers": {
+          "by_status": {
+            "NOT_APPLICABLE": 4178,
+            "NOT_VERIFIED": 1912
+          },
+          "by_reason": {
+            "NOT_PROCESS_ROOT": 4178,
+            "PATH_INVENTORY_INCOMPLETE": 1912
+          },
+          "side_status_reason": {}
+        },
+        "time64-lfs-modes": {
+          "by_status": {
+            "NOT_APPLICABLE": 4178,
+            "NOT_VERIFIED": 1912
+          },
+          "by_reason": {
+            "NOT_PROCESS_ROOT": 4178,
+            "PATH_INVENTORY_INCOMPLETE": 1912
+          },
+          "side_status_reason": {}
+        },
+        "arm-unwind-coverage": {
+          "by_status": {
+            "COMPLETE": 2894,
+            "NOT_VERIFIED": 151
+          },
+          "by_reason": {
+            "NONE": 2894,
+            "EXIDX_CONTENT_UNAVAILABLE": 151
+          },
+          "side_status_reason": {
+            "baseline": {
+              "COMPLETE:NONE": 2899,
+              "NOT_APPLICABLE:EXIDX_ABSENT": 140,
+              "NOT_VERIFIED:LEGACY_EXIDX_CONTENT_NOT_RECORDED": 2,
+              "NOT_VERIFIED:STRUCTURE_UNAVAILABLE": 4
+            },
+            "candidate": {
+              "COMPLETE:NONE": 2943,
+              "NOT_APPLICABLE:EXIDX_ABSENT": 96,
+              "NOT_VERIFIED:LEGACY_EXIDX_CONTENT_NOT_RECORDED": 2,
+              "NOT_VERIFIED:STRUCTURE_UNAVAILABLE": 4
+            }
+          }
+        },
+        "build-flags-diff": {
+          "by_status": {
+            "NOT_EXECUTED": 3045
+          },
+          "by_reason": {
+            "DEBUG_PRODUCER_NOT_RECORDED": 3045
+          },
+          "side_status_reason": {
+            "baseline": {
+              "NOT_EXECUTED:DEBUG_PRODUCER_NOT_RECORDED": 3041,
+              "NOT_EXECUTED:OBJECT_UNPAIRED": 4
+            },
+            "candidate": {
+              "NOT_EXECUTED:DEBUG_PRODUCER_NOT_RECORDED": 3041,
+              "NOT_EXECUTED:OBJECT_UNPAIRED": 4
+            }
+          }
+        },
+        "kernel-compiler-changes": {
+          "by_status": {
+            "NOT_VERIFIED": 3
+          },
+          "by_reason": {
+            "KERNEL_CONFIG_UNAVAILABLE_OR_INCOMPLETE": 3
+          },
+          "side_status_reason": {}
+        },
+        "glibc-dynamic-components": {
+          "by_status": {
+            "OBSERVED": 1080,
+            "NOT_VERIFIED": 1,
+            "PRE_EXISTING": 12
+          },
+          "by_reason": {
+            "NONE": 1080,
+            "NSS_MODULE_MISSING": 1,
+            "BASELINE_PRIVATE_IMPORT_PRESENT": 12
+          },
+          "side_status_reason": {}
+        }
+      },
+      "sides": {
+        "baseline": {
+          "elf_objects": 3041,
+          "path_inventory_field_present": true,
+          "path_inventory_complete": false,
+          "input_evidence_scope": {
+            "acl": "NOT_RESTORED",
+            "file_capabilities": "NOT_RESTORED",
+            "file_contents": "NOT_RESTORED",
+            "hardlinks": "NOT_RESTORED",
+            "paths": "NOT_RESTORED",
+            "ramdisk": "NOT_RESTORED",
+            "smack": "NOT_RESTORED",
+            "special_files": "ARCHIVE_METADATA",
+            "uid_gid_mode": "ARCHIVE_METADATA",
+            "xattrs": "NOT_RESTORED"
+          },
+          "objects_with_embedded_debug_info": 2,
+          "build_producer_sources": {
+            "NOT_APPLICABLE": 3041
+          },
+          "kernel_config_observation": {
+            "status": "NOT_EXECUTED",
+            "reason": "KERNEL_CONFIG_UNAVAILABLE",
+            "flags": {}
+          }
+        },
+        "candidate": {
+          "elf_objects": 3041,
+          "path_inventory_field_present": true,
+          "path_inventory_complete": false,
+          "input_evidence_scope": {
+            "acl": "NOT_RESTORED",
+            "file_capabilities": "NOT_RESTORED",
+            "file_contents": "NOT_RESTORED",
+            "hardlinks": "NOT_RESTORED",
+            "paths": "NOT_RESTORED",
+            "ramdisk": "NOT_RESTORED",
+            "smack": "NOT_RESTORED",
+            "special_files": "ARCHIVE_METADATA",
+            "uid_gid_mode": "ARCHIVE_METADATA",
+            "xattrs": "NOT_RESTORED"
+          },
+          "objects_with_embedded_debug_info": 2,
+          "build_producer_sources": {
+            "NOT_APPLICABLE": 3041
+          },
+          "kernel_config_observation": {
+            "status": "NOT_EXECUTED",
+            "reason": "KERNEL_CONFIG_UNAVAILABLE",
+            "flags": {}
+          }
+        }
+      }
+    }
+  },
+  "independent_replay": {
+    "status": "PASS",
+    "findings": 117891,
+    "status_counts": {
+      "INCOMPATIBLE": 573,
+      "UNKNOWN": 56234,
+      "IDENTICAL": 436,
+      "COMPATIBLE": 60646,
+      "NOT_APPLICABLE": 2
+    },
+    "incompatible_by_reason": {
+      "EXPORT_REMOVED": 572,
+      "DATA_SIZE_INCREASED": 1
+    },
+    "json_csv_core_equal": true,
+    "json_csv_all_columns_equal": true,
+    "csv_columns": 20,
+    "unique_ids": true,
+    "core_set_sha256": "aab54e18494f1bca71228044f6170f5b903037442ca90e345d040c5f705608bd",
+    "new_findings_by_reason": {
+      "BUILD_ID_REMOVED": 2503,
+      "DT_HASH_REMOVED": 634,
+      "HARDENING_REGRESSED": 710,
+      "UNWIND_TABLE_REMOVED": 1
+    },
+    "artifact_checks": {
+      "plain": 36,
+      "gzip": 134,
+      "packed_member": 26369
+    },
+    "artifact_scope": "ALL_LEDGER_ARTIFACTS_AND_ALL_FINDINGS_CSV_COLUMNS",
+    "results_sha256": "bbe76a407f38996c64ea64dcb65082240d8c6471df330de1f003e8eb3dc851b0"
+  },
+  "independent_fresh": {
+    "status": "PASS",
+    "findings": 121232,
+    "status_counts": {
+      "INCOMPATIBLE": 573,
+      "UNKNOWN": 59575,
+      "IDENTICAL": 436,
+      "COMPATIBLE": 60646,
+      "NOT_APPLICABLE": 2
+    },
+    "incompatible_by_reason": {
+      "EXPORT_REMOVED": 572,
+      "DATA_SIZE_INCREASED": 1
+    },
+    "json_csv_core_equal": true,
+    "json_csv_all_columns_equal": true,
+    "csv_columns": 20,
+    "unique_ids": true,
+    "core_set_sha256": "5992bcdff87aaf73ab8458ee69bb0f9c78af4db0e08ea3ae07658869f27a81ef",
+    "new_findings_by_reason": {
+      "BUILD_ID_REMOVED": 2503,
+      "DT_HASH_REMOVED": 634,
+      "EXIDX_CANTUNWIND_INCREASED": 301,
+      "HARDENING_REGRESSED": 710,
+      "UNWIND_TABLE_REMOVED": 1
+    },
+    "artifact_checks": {
+      "plain": 36,
+      "gzip": 165,
+      "packed_member": 34488
+    },
+    "artifact_scope": "ALL_LEDGER_ARTIFACTS_AND_ALL_FINDINGS_CSV_COLUMNS",
+    "results_sha256": "0930e1bb2241c63537794e00aa7596638214e3f4b9976a2c73b73b524f601d22"
+  },
+  "input_tar_counts": {
+    "baseline": {
+      "members": 17665,
+      "regular_files": 12446,
+      "directories": 3434,
+      "boot_configs": 0,
+      "separate_debug_files": 2,
+      "gconv_module_paths": 253
+    },
+    "candidate": {
+      "members": 17602,
+      "regular_files": 12446,
+      "directories": 3413,
+      "boot_configs": 0,
+      "separate_debug_files": 2,
+      "gconv_module_paths": 253
+    }
+  },
+  "debug_structure_observations": {
+    "baseline": [
+      {
+        "index": 1,
+        "structure_status": "PARTIAL",
+        "structure_reasons": [
+          "ELF_DYNAMIC_UNTERMINATED",
+          "STRUCTURE_PARSE_MISMATCH"
+        ],
+        "actual_debug_section_names": [],
+        "producer_status": "NOT_APPLICABLE",
+        "build_reasons": [
+          "BUILD_SECTIONS_UNAVAILABLE"
+        ]
+      },
+      {
+        "index": 2,
+        "structure_status": "PARTIAL",
+        "structure_reasons": [
+          "ELF_DYNAMIC_UNTERMINATED",
+          "STRUCTURE_PARSE_MISMATCH"
+        ],
+        "actual_debug_section_names": [],
+        "producer_status": "NOT_APPLICABLE",
+        "build_reasons": [
+          "BUILD_SECTIONS_UNAVAILABLE"
+        ]
+      }
+    ],
+    "candidate": [
+      {
+        "index": 1,
+        "structure_status": "PARTIAL",
+        "structure_reasons": [
+          "ELF_DYNAMIC_UNTERMINATED",
+          "STRUCTURE_PARSE_MISMATCH"
+        ],
+        "actual_debug_section_names": [],
+        "producer_status": "NOT_APPLICABLE",
+        "build_reasons": [
+          "BUILD_SECTIONS_UNAVAILABLE"
+        ]
+      },
+      {
+        "index": 2,
+        "structure_status": "PARTIAL",
+        "structure_reasons": [
+          "ELF_DYNAMIC_UNTERMINATED",
+          "STRUCTURE_PARSE_MISMATCH"
+        ],
+        "actual_debug_section_names": [],
+        "producer_status": "NOT_APPLICABLE",
+        "build_reasons": [
+          "BUILD_SECTIONS_UNAVAILABLE"
+        ]
+      }
+    ]
+  },
+  "debug_roles": {
+    "baseline": [
+      {
+        "index": 1,
+        "role": "DEBUG_ONLY",
+        "type": "DYN (Shared object file)",
+        "complete": true,
+        "export_inventory_status": "NOT_APPLICABLE"
+      },
+      {
+        "index": 2,
+        "role": "DEBUG_ONLY",
+        "type": "DYN (Shared object file)",
+        "complete": true,
+        "export_inventory_status": "NOT_APPLICABLE"
+      }
+    ],
+    "candidate": [
+      {
+        "index": 1,
+        "role": "DEBUG_ONLY",
+        "type": "DYN (Shared object file)",
+        "complete": true,
+        "export_inventory_status": "NOT_APPLICABLE"
+      },
+      {
+        "index": 2,
+        "role": "DEBUG_ONLY",
+        "type": "DYN (Shared object file)",
+        "complete": true,
+        "export_inventory_status": "NOT_APPLICABLE"
+      }
+    ]
+  },
+  "scope": {
+    "original_flashing_archive_validation": "NOT_EXECUTED",
+    "normalized_rootfs_fresh_collection": true,
+    "external_network": false,
+    "device_contacts": 0,
+    "target_executions": 0,
+    "packages_built": 0,
+    "pushes": 0,
+    "kits_changed": false
+  }
+}
