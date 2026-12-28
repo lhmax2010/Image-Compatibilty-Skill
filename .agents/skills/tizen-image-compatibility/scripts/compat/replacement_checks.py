@@ -33,7 +33,8 @@ class Pair:
 def specs():
     from .replacement_sections import SECTION_PROBE
     from .replacement_kind import KIND_PROBE
-    return [SECTION_PROBE,KIND_PROBE]
+    from .replacement_hardening import HARDENING_PROBE
+    return [SECTION_PROBE,KIND_PROBE,HARDENING_PROBE]
 
 
 def run(a,b,config,output,repository=None):

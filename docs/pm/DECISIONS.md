@@ -1422,3 +1422,7 @@ Pack eligible large-report object detail and raw evidence into bounded indexed g
 ### WP-21 ELF-kind transitions
 
 Complete paired execution-kind and interpreter evidence produces additive ELF_KIND_CHANGED observations. Executable-to-library transitions are HIGH; other supported transitions are MEDIUM. UNCERTAIN remains unverified. Three synthetic tests pass.
+
+### WP-21 hardening observations
+
+PIE, RELRO, immediate binding, stack protection, fortified imports and explicit stack execute permissions are compared per binary. Only observed regressions emit UNKNOWN/MEDIUM; incomplete imports and absent stack evidence remain partial. Three synthetic tests pass; exploitability is not assessed.
