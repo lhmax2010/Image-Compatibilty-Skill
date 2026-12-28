@@ -1426,3 +1426,7 @@ Complete paired execution-kind and interpreter evidence produces additive ELF_KI
 ### WP-21 hardening observations
 
 PIE, RELRO, immediate binding, stack protection, fortified imports and explicit stack execute permissions are compared per binary. Only observed regressions emit UNKNOWN/MEDIUM; incomplete imports and absent stack evidence remain partial. Three synthetic tests pass; exploitability is not assessed.
+
+### WP-21 ARM unwind coverage
+
+Bounded optional table reads occur after existing structure/inventory parsing and keep failures isolated. Exactly-one unwind words are counted in either byte order; a ten-percentage-point ratio rise is an UNKNOWN/INFO observation. Legacy manifests expose geometry-only counts with unknown contents. Four synthetic tests pass; budgets are unchanged.

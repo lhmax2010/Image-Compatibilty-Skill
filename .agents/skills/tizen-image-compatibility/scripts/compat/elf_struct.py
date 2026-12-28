@@ -295,6 +295,8 @@ def read_structure(path,*,max_bytes=64*1024**2,max_entries=1000000,page_size=Non
             if include_inventory:
                 from .elf_inventory import supplement
                 result['inventory']=supplement(reader,result)
+            from .replacement_unwind import collect as collect_arm_unwind
+            result['arm_unwind']=collect_arm_unwind(reader,result)
             after=os.fstat(stream.fileno())
             if (before.st_size,before.st_mtime_ns,before.st_ctime_ns)!=(after.st_size,after.st_mtime_ns,after.st_ctime_ns):
                 raise ParseError('ELF_CHANGED_DURING_READ')
