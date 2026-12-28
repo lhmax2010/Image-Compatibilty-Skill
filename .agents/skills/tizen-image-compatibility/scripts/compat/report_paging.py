@@ -100,6 +100,9 @@ def index(output,results,catalog):
     handoff=results.get('run_summary',{})
     from .report_triage import triage_html
     body=triage_html(results.get('triage',{}).get('top',[]))
+    if results.get('replacement_checks'):
+        from .replacement_checks import html as replacement_html
+        body+=replacement_html(results['replacement_checks'])
     if results.get('evidence_storage'):body+='<p>Object evidence: <code>python report_evidence.py --report REPORT --list-objects</code>, then <code>--object-id ID --kind structure</code> or <code>--ref</code> from CSV. <a href="object-evidence.json.gz">Object ID catalog</a>. Legacy mode: <code>report.evidence_storage: files</code>.</p>'
     body+='<p>Static and runtime verification are separate. UNKNOWN is not a pass; '
     body+='these pages do not certify product runtime compatibility.</p>'

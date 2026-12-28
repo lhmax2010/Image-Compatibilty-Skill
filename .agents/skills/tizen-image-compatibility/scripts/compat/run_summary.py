@@ -301,6 +301,7 @@ def make_summary(a, b, result, config, objective=None, reused=False):
             'rootfs_content':result.get('rootfs_content',{}),
             'loader_profile':result.get('loader_profile',{}),
             'functions':result.get('functions',{}),
+            'replacement_checks':result.get('replacement_checks',{}),
             'plan_exchange':{'items':len(result.get('plan_exchange',{}).get('items',[])),
                              'deferred_items':result.get('plan_exchange',{}).get('deferred_items',0),
                              'by_test_type':dict(Counter(i['test_type'] for i in result.get('plan_exchange',{}).get('items',[]))),

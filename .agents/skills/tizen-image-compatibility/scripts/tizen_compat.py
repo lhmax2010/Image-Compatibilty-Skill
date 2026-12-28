@@ -333,6 +333,9 @@ def main(argv: list[str] | None = None) -> int:
             observation_summary=persist_observations(observation_rows,tools,csv=config['report']['csv'])
             findings = finalize(findings + runtime_findings + new_risks, config, test_scope)
             if repo is not None:reconcile_repository(repo,findings)
+            from compat.replacement_checks import run as replacement_checks
+            replacement,replacement_findings=replacement_checks(a,b,config,output,repo)
+            findings.extend(replacement_findings)
             a['cross_matrix'] = b['cross_matrix'] = matrix
             stage = 'coverage'
             tools.progress.stage('COVERAGE')
@@ -341,6 +344,7 @@ def main(argv: list[str] | None = None) -> int:
                 result['kernel_modules'] = modules
             if image_reqs is not None:
                 result['image_requirements'] = image_reqs
+            result['replacement_checks']=replacement
             result['observations']=observation_summary
             result['observations_by_reason']=observation_summary['by_reason']
             from compat.risk_precision import summarize as precision_summary

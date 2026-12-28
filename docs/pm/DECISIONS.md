@@ -1413,3 +1413,8 @@ Pack eligible large-report object detail and raw evidence into bounded indexed g
 - Both source modes pass 1152 tests with zero failures/errors (15 and 27 named skips). Saved SR replay retains 114043 core records, 573 incompatible Findings, 91 confirmed risks, all 70 original CSV bytes and both manifests.
 - Final report files decrease from 30767 to 4504 (85.3609%); bytes from 2350642842 to 2341820164. Whole-report evidence/CRC and all twenty JSON/CSV columns reconcile. Object-ID reading passes. Codegen collection remains unexecuted under manifest reuse; inherited pair counts do not prove the new ordering was run on native inputs.
 - Privacy/publication checks retain the original rules and whitelist. Both kits remain byte-identical. VERSION remains 1.12.0-dev; no package, push, device contact or target execution.
+
+### WP-21 section-presence observations
+
+- Add replacement probes after existing Finding finalization, with a distinct analysis origin and UNKNOWN-only findings; confirmed-risk and original core fields remain separate. New CSVs retain full section type/flags/bytes and normalized-name aggregates.
+- Build-ID removal is independent of the old ignore setting. Prelink observes both performance and security; referenced loadable linker sets need explicit baseline symbol references. Incomplete/unpaired structure never proves absence. Four synthetic tests pass. No device, target execution, download, package or push is authorized.
