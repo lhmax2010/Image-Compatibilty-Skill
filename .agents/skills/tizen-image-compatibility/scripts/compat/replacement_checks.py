@@ -42,13 +42,17 @@ def specs():
     return [SECTION_PROBE,KIND_PROBE,HARDENING_PROBE,UNWIND_PROBE,CXX_PROBE,UNWINDER_PROBE,MODE_PROBE]
 
 
+def global_specs():
+    from .replacement_glibc import GLIBC_PROBE
+    return [GLIBC_PROBE]
+
 def run(a,b,config,output,repository=None):
     from .replacement_closure import Context
     context=Context(a,b,config,repository)
-    probes=specs();summaries={};findings=[];files=[];states={};counters={};reasons={}
+    probes=specs();globals_=global_specs();summaries={};findings=[];files=[];states={};counters={};reasons={}
     with ExitStack() as stack:
         writers={}
-        for name,filename,columns,probe in probes:
+        for name,filename,columns,probe in probes+globals_:
             stream=stack.enter_context((output/filename).open('w',newline='',encoding='utf8'))
             writer=csv.writer(stream);writer.writerow(columns);writers[name]=(writer,columns)
             states[name]=Counter();counters[name]=Counter();reasons[name]=Counter();files.append(filename)
@@ -59,9 +63,13 @@ def run(a,b,config,output,repository=None):
                 for row in rows:
                     writers[name][0].writerow(cell(row.get(k)) for k in columns)
                     states[name][row.get('status','OBSERVED')]+=1
-        for name,filename,columns,probe in probes:
+        for name,filename,columns,probe in globals_:
+            rows,added=probe(a,b,config,output,repository);findings.extend(added);reasons[name].update(f['reason_code'] for f in added)
+            for row in rows:
+                writers[name][0].writerow(cell(row.get(k)) for k in columns);states[name][row.get('status','OBSERVED')]+=1
+        for name,filename,columns,probe in probes+globals_:
             values=states[name]
-            summaries[name]={'status':'NOT_APPLICABLE' if values and set(values)=={'NOT_APPLICABLE'} else 'COMPLETE' if values and not any(k in values for k in ('NOT_VERIFIED','NOT_EXECUTED','PARTIAL')) else 'PARTIAL' if values.get('COMPLETE') or values.get('OBSERVED') else 'NOT_EXECUTED',
+            summaries[name]={'status':'NOT_APPLICABLE' if values and set(values)=={'NOT_APPLICABLE'} else 'COMPLETE' if values and not any(k in values for k in ('NOT_VERIFIED','NOT_EXECUTED','PARTIAL','MISSING')) else 'PARTIAL' if values.get('COMPLETE') or values.get('OBSERVED') else 'NOT_EXECUTED',
                 'rows':sum(values.values()),'by_status':dict(values),'file':filename,'new_findings_by_reason':dict(reasons[name])}
     from .replacement_sections import section_summary
     extra=section_summary(output,counters.get('section_presence',{}));files.append(extra)

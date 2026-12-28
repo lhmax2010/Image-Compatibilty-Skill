@@ -1,0 +1,28 @@
+from test_wp21_support import ReplacementFixture
+from test_static_fixes import elf,symbol
+from compat.replacement_glibc import components
+class GlibcComponentTests(ReplacementFixture):
+    def manifest(self):
+        return {'elf_objects':[elf('/lib/runtime',type='DYN',soname='libc.so.fixture')], 'filesystem_path_inventory_complete':True,'filesystem':[],
+            'configurations':[{'path':'/etc/nsswitch.conf','normalized':'hosts: demo [NOTFOUND=return]\n'},
+            {'path':'/usr/lib/gconv/gconv-modules','normalized':'module DEMO// OTHER// demo_codec 1\n'}]}
+    def test_missing_nss_gconv_and_locale_are_unknown_medium(self):
+        m=self.manifest();rows,findings=components(m,m,self.config,self.output,None)
+        self.assertEqual({f['reason_code'] for f in findings},{'NSS_MODULE_MISSING','GCONV_MODULE_MISSING','LOCALE_DATA_MISSING'})
+        self.assertTrue(all(f['status']=='UNKNOWN' and f['severity']=='MEDIUM' for f in findings))
+    def test_existing_files_and_incomplete_inventory_do_not_prove_missing(self):
+        m=self.manifest();m['filesystem']=[{'path':p,'type':'file'} for p in ('/lib/libnss_demo.so.2','/usr/lib/gconv/demo_codec.so','/usr/lib/locale/locale-archive')]
+        self.assertEqual(components(m,m,self.config,self.output,None)[1],[])
+        m['filesystem']=[];m['filesystem_path_inventory_complete']=False
+        self.assertEqual(components(m,m,self.config,self.output,None)[1],[])
+    def test_private_import_outside_glibc_and_untrusted_module_paths(self):
+        m=self.manifest();m['elf_objects'].append(elf('/lib/demo.so',imports=[symbol('internal_demo@GLIBC_PRIVATE')]))
+        m['configurations'][1]['normalized']='module DEMO// OTHER// ../../escape 1'
+        rows,findings=components(m,m,self.config,self.output,None)
+        self.assertTrue(any(f['reason_code']=='GLIBC_PRIVATE_IMPORTED' for f in findings));self.assertTrue(any(r.get('reason')=='GCONV_MODULE_PATH_UNSUPPORTED' for r in rows))
+    def test_fresh_gconv_collection_is_separate_from_legacy_configurations(self):
+        from compat.collect import collect
+        from compat.images import Image
+        root=self.base/'image';path=root/'usr/lib/gconv';path.mkdir(parents=True);(path/'gconv-modules').write_text('module DEMO// OTHER// demo_codec 1')
+        image=Image(root,self.output,self.tools,'candidate');m=collect(image,'synthetic','candidate','static',self.tools,self.output)
+        self.assertTrue(m.get('replacement_inputs'));self.assertFalse(any('/gconv/' in r['path'] for r in m['configurations']))

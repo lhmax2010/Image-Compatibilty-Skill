@@ -1450,3 +1450,7 @@ Multiple distinct objects exposing unwind/exception functions from disjoint attr
 ### WP-21 time/large-file API-mode hints
 
 Only 32-bit observed API imports provide mode hints; absent or mixed APIs never prove a macro setting. Differing legacy/wide hints on a consumed dependency edge produce UNKNOWN/MEDIUM. Three synthetic tests cover wide, legacy, mixed, absent and non-32-bit evidence. Layout and actual interoperability remain unverified.
+
+### WP-21 dynamic glibc component observations
+
+NSS declarations, bounded conversion-module configuration, locale data and external private imports are observed separately. Missing-file findings require a complete image path inventory; repositories never masquerade as installed files. Newly collected conversion text has a separate manifest field, leaving legacy configuration grading intact. Four synthetic tests pass. Built-in NSS services and actual dynamic search remain verification limits.

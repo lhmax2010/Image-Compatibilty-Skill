@@ -228,9 +228,12 @@ def collect(image: Image, name: str, label: str, mode: str, tools: Tools,
                     m['limitations'].append(limitation('security', f'xattr unreadable: {exc.strerror}', virtual))
                 if 'security' in active and (xattrs or int(metadata['mode'], 8) & 0o6000):
                     m['security_interfaces'].append({'path': virtual, 'mode': metadata['mode'], 'xattrs': xattrs})
-            if not (is_header or is_config or SECURITY.search(virtual)):
+            is_replacement_text='/gconv/' in virtual and (virtual.endswith('/gconv-modules') or '/gconv-modules.d/' in virtual and virtual.endswith('.conf'))
+            if not (is_header or is_config or is_replacement_text or SECURITY.search(virtual)):
                 continue
             if path.stat().st_size > max_bytes:
+                if is_replacement_text and not is_config:
+                    m.setdefault('replacement_inputs',[]).append({'path':virtual,'status':'NOT_VERIFIED','reason':'TEXT_BUDGET_EXCEEDED'});continue
                 if is_header:
                     header_failures.append(virtual)
                 m['limitations'].append(limitation('api' if is_header else 'filesystem', 'Text exceeds max_text_bytes', virtual))
@@ -252,6 +255,8 @@ def collect(image: Image, name: str, label: str, mode: str, tools: Tools,
                     m['limitations'].append(limitation('api', 'Header decode failed; replacement text is observation only', virtual))
             normalized = normalize_text(text, tools.config['analysis']['normalize_build_paths'])
             evidence = tools.store_evidence(io.BytesIO(raw), digest(raw))
+            if is_replacement_text:
+                m.setdefault('replacement_inputs',[]).append({'path':virtual,'status':'COMPLETE','normalized':normalized,'evidence':[evidence]})
             if is_header:
                 m['public_headers'].append({'origin': 'runtime_image', 'path': virtual, 'sha256': digest(raw), 'evidence': [evidence], **parse_header(normalized)})
             if is_config:
