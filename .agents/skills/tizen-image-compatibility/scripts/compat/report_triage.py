@@ -59,7 +59,8 @@ def library_rows(findings,a,b,packages=()):
 def triage_markdown(rows):
     from .report_text import markdown_text
     columns=('Library','Package','Confirmed risks','Distinct importers','Review groups','Main reasons','Importer coverage')
-    lines=['## 受影响最多的前 20 个库','','<details><summary>展开已有风险与待审分组汇总（默认折叠）</summary>','',
+    if not rows:return ['## Most affected libraries (top 20)','','No risk or pending-review rows.','']
+    lines=['## Most affected libraries (top 20)','','<details><summary>Risk and pending-review details (collapsed by default)</summary>','',
            '| '+' | '.join(columns)+' |','| '+' | '.join('---' for _ in columns)+' |']
     lines+=['| '+' | '.join(markdown_text(r[k]).replace('|','&#124;').replace('\n',' ') for k in TRIAGE_COLUMNS)+' |' for r in rows[:20]]
     return lines+['','</details>','','Full library triage: [triage.csv](triage.csv). Importer evidence does not prove Runtime binding.','']
@@ -68,7 +69,8 @@ def triage_markdown(rows):
 def triage_html(rows):
     import html
     columns=('Library','Package','Confirmed risks','Distinct importers','Review groups','Main reasons','Importer coverage')
-    return ('<section id="library-triage"><h2>受影响最多的前 20 个库</h2><details><summary>展开已有风险与待审分组汇总（默认折叠）</summary>'
+    if not rows:return '<section id="library-triage"><h2>Most affected libraries (top 20)</h2><p>No risk or pending-review rows.</p></section>'
+    return ('<section id="library-triage"><h2>Most affected libraries (top 20)</h2><details><summary>Risk and pending-review details (collapsed by default)</summary>'
         '<table><thead><tr>'+''.join('<th>'+x+'</th>' for x in columns)+'</tr></thead><tbody>'+
         ''.join('<tr>'+''.join('<td>'+html.escape(str(r[k]))+'</td>' for k in TRIAGE_COLUMNS)+'</tr>' for r in rows[:20])+
         '</tbody></table></details><p><a href="triage.csv">Full triage CSV</a>; observed imports are not Runtime binding proof.</p></section>')

@@ -240,14 +240,16 @@ def argument_parser():
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest='command',required=True)
     for name in ('doctor','plan','run'):
-        command = sub.add_parser(name)
+        command = sub.add_parser(name,help={'doctor':'Inspect local tool availability','plan':'Preview input admission and requested work','run':'Run a configured comparison'}[name],description={'doctor':'Inspect local tools without analysis.','plan':'Preview inputs and blockers without running comparison.','run':'Run the configured collection and comparison.'}[name],epilog='Example: compat_workflow.py '+name+(' --config job.json' if name!='doctor' else ''))
         command.add_argument('--config',type=Path,required=name=='run')
         if name=='plan':
             for option in ('sources','baseline','candidate','output','work','engine-config'):
                 command.add_argument('--'+option,type=Path)
     for name in ('status','summary'):
-        sub.add_parser(name).add_argument('--output',type=Path,required=True)
-    batch_cmd = sub.add_parser('batch')
+        command=sub.add_parser(name,help='Read '+name+' from an existing report',description='Read '+name+' without rerunning analysis.',epilog='Example: compat_workflow.py '+name+' --output reports/job')
+        command.add_argument('--output',type=Path,required=True)
+        if name=='summary':command.add_argument('--full',action='store_true',help='Print the complete run-summary JSON')
+    batch_cmd = sub.add_parser('batch',help='Execute or resume one release plan',description='Execute or resume a release batch with one index.',epilog='Example: compat_workflow.py batch --plan plans/plan.json --output reports/batch')
     batch_cmd.add_argument('--plan',type=Path)
     batch_cmd.add_argument('--output',type=Path)
     batch_cmd.add_argument('--work',type=Path)
@@ -335,6 +337,9 @@ def dispatch(args,parser):
             value = plan(data,tools)
             if args.command=='doctor':
                 value['schema']='tizen-compat-doctor/1'
+        if args.command=='summary' and not args.full:
+            from compat.report_front import compact_summary
+            print(compact_summary(value,args.output));return 0
         print(json.dumps(value,ensure_ascii=False,indent=2))
         return 2 if value.get('status')=='BLOCKED' else 0
     except (OSError,ValueError,KeyError,RuntimeError) as exc:

@@ -351,6 +351,8 @@ def generate(output: Path, a: dict[str, Any], b: dict[str, Any], results: dict[s
         write_json(output / 'results.json', source | {'findings':serialized,'coverage':coverage_view},
                    compact=True, sort_keys=not compact)
     def table(rows: list[list[Any]], headers: list[str]) -> str:
+        from .report_front import table_visible
+        if not table_visible(rows):return ''
         return '<table><thead><tr>' + ''.join('<th>' + html_text(x) + '</th>' for x in headers) + '</tr></thead><tbody>' + ''.join(
             '<tr>' + ''.join('<td><pre>' + html_text(x) + '</pre></td>' for x in row) + '</tr>' for row in rows) + '</tbody></table>'
     summary = results['summary']
@@ -375,7 +377,7 @@ def generate(output: Path, a: dict[str, Any], b: dict[str, Any], results: dict[s
         banner = f'Comparison confounded by instrumentation difference: {shares}.'
     headline = [('Input scope','scope'), ('Requested objective','requested_objective'),
                 ('Objective completion','objective_completion'), ('Execution status','execution_status'),
-                ('Compatibility status','compatibility_status'), ('Coverage status','coverage_status')]
+                ('Compatibility status','compatibility_status'), ('Overall analysis coverage','coverage_status')]
     resource_tables = []
     package_note = results['package_field_changes']['coverage_note'] if 'package_field_changes' in results else None
     runtime = results.get('compiler_runtime_summary',{})
@@ -401,7 +403,7 @@ def generate(output: Path, a: dict[str, Any], b: dict[str, Any], results: dict[s
     if report['markdown']:
         lines = ['# '+markdown_text(display_title), '', f"**Result: {results['status']}** — baseline consumers on candidate.", '',
             f"Baseline: {markdown_text(a['image']['name'])}; candidate: {markdown_text(b['image']['name'])}.", '',
-            f"Tests: {summary['total_tests']}; passed: {summary['passed_tests']}; failed: {summary['failed_tests']}; unknown: {summary['unknown_tests']}.",
+            f"Runtime tests executed: {summary['total_tests']} ({'NOT_REQUESTED' if not summary['total_tests'] else 'OBSERVED'}); passed: {summary['passed_tests']}; failed: {summary['failed_tests']}; unknown: {summary['unknown_tests']}.",
             f"Findings: {summary['findings']}; incompatible: {summary['by_status']['INCOMPATIBLE']}; unknown: {summary['by_status']['UNKNOWN']}.", '',
             'Static findings are not executable test counts. No runtime execution means no runtime pass.', '']
         from .agent_view import NOTICE
@@ -453,7 +455,7 @@ def generate(output: Path, a: dict[str, Any], b: dict[str, Any], results: dict[s
                 reasons = [e.get('path',e.get('archive','*')) + ' (' + e['reason'] + ')' for e in entry.get('errors', [])]
                 lines.append('- ' + markdown_text(side + ' ' + tool + ' ' + entry['status'] + ' ' +
                                         (entry.get('reason') or ', '.join(reasons[:10]))))
-        lines += ['', '## Coverage', '', '| Dimension | Applicable | Complete | Partial | Unexecuted | Compatible | Incompatible | Unknown | Complete coverage % | Compatible / applicable % |', '|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|']
+        lines += ['', '## Analysis coverage by dimension', '', '| Dimension | Applicable | Complete | Partial | Unexecuted | Compatible | Incompatible | Unknown | Complete coverage % | Compatible / applicable % |', '|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|']
         for dim, cov in results['coverage'].items():
             lines.append('| ' + ' | '.join(str(x) for x in [dim, *[cov[k] for k in ('applicable', 'verified', 'partially_verified', 'unexecuted', 'compatible', 'incompatible', 'unknown', 'coverage_percent', 'compatibility_percent')]]) + ' |')
         lines += ['', 'Quality gate: ' + results['quality_gate']['status'] + '; compatibility=' + results['quality_gate']['compatibility_status'] + '; coverage=' + results['quality_gate']['coverage_status'] + '; strict=' + results['quality_gate']['strict_status'] + '; execution=' + results['quality_gate']['execution_status'], '', '## Incompatible interfaces (first 200; full list in JSON/CSV)', '']
@@ -519,10 +521,10 @@ def generate(output: Path, a: dict[str, Any], b: dict[str, Any], results: dict[s
         if results.get('replacement_checks'):
             from .replacement_checks import markdown as replacement_markdown
             lines+=replacement_markdown(results['replacement_checks'])
-        lines[:0]=triage_markdown(triage_rows)
         from .replacement_focus import markdown as focus_markdown
         lines[:0]=focus_markdown(results.get('replacement_checks',{}))
-        (output / 'summary.md').write_text('\n'.join(lines) + '\n')
+        from .report_front import markdown as front_markdown,clean_markdown
+        (output / 'summary.md').write_text(clean_markdown(front_markdown(results,output)+lines))
     if report['html'] and paged:
         report_paging.index(output,results,report_paging.write(output,results))
     if report['html'] and not paged:
@@ -571,7 +573,7 @@ def generate(output: Path, a: dict[str, Any], b: dict[str, Any], results: dict[s
             [[side, tool, {**entry, 'errors': entry.get('errors', [])[:10]}]
              for side, collectors in results['execution']['collectors'].items() for tool, entry in collectors.items()],
             ['Image', 'Collector', 'Recorded execution (first 10 errors)'])
-        content += '<h2>Coverage and gate</h2>' + table([[d, {k: v for k, v in c.items() if k != 'units'}] for d, c in results['coverage'].items()], ['Dimension', 'Coverage'])
+        content += '<h2>Analysis coverage and CI gate</h2>' + table([[d, {k: v for k, v in c.items() if k != 'units'}] for d, c in results['coverage'].items()], ['Dimension', 'Coverage'])
         content += '<h3>Quality gate</h3>' + table(results['quality_gate'].items(), ['Field','Result'])
         content += '<h2>Compatibility overview</h2>' + table([[k, v] for k, v in results['dimensions'].items()], ['Dimension', 'Statuses'])
         content += '<h2>Cross-compatibility matrix</h2>' + table([[c.get(k, 'UNKNOWN') for k in ('compiler', 'image', 'header_status', 'compile_status', 'link_status', 'deployment_status', 'execution_status', 'behavior_status', 'status')] for c in results['matrix']],
@@ -660,7 +662,9 @@ def generate(output: Path, a: dict[str, Any], b: dict[str, Any], results: dict[s
             content+=replacement_html(results['replacement_checks'])
         if results.get('evidence_storage'):content='<p>Object evidence: <code>python report_evidence.py --report REPORT --list-objects</code>; use <code>--object-id ID --kind structure</code> or a CSV logical <code>--ref</code>. <a href="object-evidence.json.gz">Object ID catalog</a>. Legacy per-file mode: <code>report.evidence_storage: files</code>.</p>'+content
         from .replacement_focus import html as focus_html
-        content=focus_html(results.get('replacement_checks',{}))+triage_html(triage_rows)+content
+        content=focus_html(results.get('replacement_checks',{}))+content
+        from .report_front import html_front
+        content=html_front(results,output)+content
         page=template.replace('{{CONTENT}}', content).replace('<title>Tizen compatibility report</title>','<title>'+html_text(display_title)+'</title>')
         if len(page.encode())>report_paging.INDEX_LIMIT:
             report_paging.index(output,results,report_paging.write(output,results))

@@ -31,7 +31,7 @@ class LibraryTriageTests(ReplayFixture):
         generate(self.output,a,b,result,self.config)
         with (self.output/'triage.csv').open() as f:values=list(csv.DictReader(f))
         self.assertEqual(values[0]['affected_importers'],'2')
-        self.assertTrue((self.output/'summary.md').read_text().startswith('## 受影响最多的前 20 个库'))
+        self.assertTrue((self.output/'summary.md').read_text().startswith('# Analysis conclusions'))
         self.assertIn('id="library-triage"',(self.output/'index.html').read_text())
         self.assertEqual(rows,original)
         from compat.report_paging import index

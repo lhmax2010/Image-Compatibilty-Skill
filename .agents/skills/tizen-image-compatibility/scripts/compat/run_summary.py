@@ -367,7 +367,7 @@ def make_summary(a, b, result, config, objective=None, reused=False):
             'review_gate':result.get('review', {}).get('status', 'NONE'),
             'review':{k:v for k,v in result.get('review', {}).items() if k != 'review_unmatched'},
             'missing_reason_codes':result.get('finding_integrity', {}).get('missing_reason_codes', 0),
-            'high_risk_findings':[{key: str(f[key])[:240] for key in ('id','dimension','component','interface','status','severity')}
+            'high_risk_findings':[{key: str(f.get(key,''))[:240] for key in ('id','dimension','component','interface','status','severity','reason_code')}
                                   for f in high], 'report_paths':paths,
             'next_step': ('Review symbol or Finding evidence for the requested objective.' if completion == 'COMPLETE' else
                           'Review the recorded collection gaps, then repeat with complete inputs and tools.')}

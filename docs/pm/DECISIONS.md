@@ -1498,3 +1498,7 @@ Current root/installed quick starts and production readiness derive their exact 
 ### WP-22 synthetic example semantics
 
 The current engine regenerates the synthetic report from its preserved fabricated manifests/evidence without target execution. Semantic expectations cover objective, execution, overall coverage, compatibility, CI, each Finding reason/status population and partial-reason inventory; a second replay must match. Two regression tests pass. Optional decoder/demangler discovery is disabled for the semantic contract; raw timing, paths and host versions are not golden fields. Original synthetic bytes remain in history and the workspace-local backup.
+
+### WP-22 report front and bounded workflow summary
+
+Markdown, ordinary HTML and paged HTML share the fixed conclusions / incompatible evidence / collapsed English triage / evidence gaps / next-steps front. Overall analysis coverage and observed applicable export-inventory coverage are distinct; zero tests are explicitly NOT_REQUESTED, and empty/all-zero tables are omitted without hiding unknown evidence. Workflow summary defaults to bounded valid JSON up to 4 KiB, retains headline populations and five risk previews, and --full returns the complete contract. Every main workflow subcommand has help and an example. Six new presentation/CLI tests and existing triage/example tests pass; the synthetic example is rerendered without semantic changes. Findings and gates are untouched.

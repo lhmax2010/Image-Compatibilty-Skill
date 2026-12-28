@@ -42,6 +42,7 @@ def cell(value):
 
 
 def table(rows,fields):
+    if not rows:return ''
     return '<table><thead><tr>'+''.join('<th>'+cell(k)+'</th>' for k in fields)+'</tr></thead><tbody>'+''.join(
         '<tr>'+''.join('<td>'+cell(row.get(k))+'</td>' for k in fields)+'</tr>' for row in rows)+'</tbody></table>'
 
@@ -100,7 +101,7 @@ def index(output,results,catalog):
     handoff=results.get('run_summary',{})
     from .report_triage import triage_html
     from .replacement_focus import html as focus_html
-    body=focus_html(results.get('replacement_checks',{}))+triage_html(results.get('triage',{}).get('top',[]))
+    body=focus_html(results.get('replacement_checks',{}))
     if results.get('replacement_checks'):
         from .replacement_checks import html as replacement_html
         body+=replacement_html(results['replacement_checks'])
@@ -143,6 +144,8 @@ def index(output,results,catalog):
         if (output/name).is_file():body+='<li><a href="'+name+'">'+name+'</a></li>'
     body+='</ul><p>No full results JSON is automatically loaded. Display previews never remove original findings or evidence.</p>'
     display=results.get('comparison_labels',{'baseline':'baseline','candidate':'candidate'})
+    from .report_front import html_front
+    body=html_front(results,output)+body
     payload=document('Tizen image compatibility — '+display['baseline']+' → '+display['candidate'],body).encode()
     if len(payload)>INDEX_LIMIT:raise ValueError('REPORT_INDEX_BUDGET_EXCEEDED')
     (output/'index.html').write_bytes(payload)

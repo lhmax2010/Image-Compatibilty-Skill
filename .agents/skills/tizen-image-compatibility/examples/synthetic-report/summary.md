@@ -1,13 +1,50 @@
-## 受影响最多的前 20 个库
+# Analysis conclusions
 
-<details><summary>展开已有风险与待审分组汇总（默认折叠）</summary>
+- **Compatibility:** INCOMPATIBLE
+- **Execution:** COMPLETE
+- **Overall analysis coverage:** PARTIAL
+- **Objective:** STATIC_REPORT / COMPLETE
+- **CI gate:** FAIL
+- **Export inventory coverage (observed applicable objects):** baseline COMPLETE (1/1); candidate COMPLETE (1/1)
+- **Runtime tests executed:** 0 (NOT_REQUESTED)
 
-| Library | Package | Confirmed risks | Distinct importers | Review groups | Main reasons | Importer coverage |
-| --- | --- | --- | --- | --- | --- | --- |
+## Confirmed incompatibilities
 
-</details>
+6 INCOMPATIBLE Findings; 0 with observed baseline importers. Static evidence does not prove Runtime binding.
+[All incompatible Findings](findings-incompatible.csv) · [Importer-evidenced risks](confirmed-risk.csv)
 
-Full library triage: [triage.csv](triage.csv). Importer evidence does not prove Runtime binding.
+- /usr/lib/libsynthetic.so.1 / DATA_SIZE_INCREASED — [evidence](evidence/9c06d513e0e2e58f3a47eb11be8a00ea2b45913f9ddd47250e63e1919f171f74.txt.gz)
+- /usr/lib/libsynthetic.so.1 / DEFAULT_VERSION_LOOKUP_LOST — [evidence](evidence/9c06d513e0e2e58f3a47eb11be8a00ea2b45913f9ddd47250e63e1919f171f74.txt.gz)
+- /usr/lib/libsynthetic.so.1 / EXPORT_REMOVED — [evidence](evidence/9c06d513e0e2e58f3a47eb11be8a00ea2b45913f9ddd47250e63e1919f171f74.txt.gz)
+- /usr/include/synthetic.h / CONTRACT_DIFFERENCE — [evidence](evidence/40452f749d35f89108ac59d1dbd4c3b395a4c241b4c563357977d7a3d88ef45f.txt.gz)
+- /usr/bin/synthetic / CONTRACT_DIFFERENCE — [evidence](object-evidence.json.gz)
+
+## Most affected libraries (top 20)
+
+No risk or pending-review rows.
+
+## Unexecuted checks and evidence gaps
+
+- coverage / abi / DWARF_EVIDENCE_MISSING: 1
+- coverage / api / CONTRACT_UNVERIFIED: 2
+- coverage / headers / HEADERS_EVIDENCE_MISSING: 32
+- coverage / linking / LOADER_ENV_MISSING: 2
+- coverage / linking / LOADER_EVIDENCE_MISSING: 2
+- coverage / compiler_runtime / COMPILER_RUNTIME_INVENTORY_UNAVAILABLE: 1
+- coverage / kernel / KERNEL_INVENTORY_UNAVAILABLE: 1
+- coverage / ipc / BEHAVIOR_NOT_VERIFIED: 1
+- coverage / commands / BEHAVIOR_NOT_VERIFIED: 1
+- coverage / filesystem / FILESYSTEM_EVIDENCE_MISSING: 14
+- coverage / filesystem / BEHAVIOR_NOT_VERIFIED: 18
+- coverage / filesystem / CONTRACT_UNVERIFIED: 4
+
+Full scope and reason counts: [run-summary.json](run-summary.json).
+
+## Next steps
+
+Review symbol or Finding evidence for the requested objective.
+
+## Detailed analysis
 
 Object evidence: `python report_evidence.py --report REPORT --list-objects`; then `--object-id ID --kind structure` (or `--ref` from a CSV). Legacy storage: `report.evidence_storage: files`. Logical CSV references are unchanged.
 
@@ -25,7 +62,7 @@ Report complete. Analysis coverage: partial. candidate self consistency: No cand
 
 Baseline: baseline; candidate: candidate.
 
-Tests: 0; passed: 0; failed: 0; unknown: 0.
+Runtime tests executed: 0 (NOT_REQUESTED); passed: 0; failed: 0; unknown: 0.
 Findings: 54; incompatible: 6; unknown: 44.
 
 Static findings are not executable test counts. No runtime execution means no runtime pass.
@@ -43,7 +80,7 @@ B3 cancelled for this release; image-default context refinement was not executed
 - **Objective completion** COMPLETE
 - **Execution status** COMPLETE
 - **Compatibility status** INCOMPATIBLE
-- **Coverage status** PARTIAL
+- **Overall analysis coverage** PARTIAL
 
 See `run-summary.json` for the compact machine-readable handoff.
 
@@ -97,16 +134,6 @@ Waived findings: 0; incompatible findings retain their original status. Waivers 
 
 ## Compiler runtime dependencies
 
-| Family | Baseline objects | Candidate objects | Baseline packages | Candidate packages | Gained | Dropped |
-| --- | --- | --- | --- | --- | --- | --- |
-| libgcc_s | 0 | 0 | 0 | 0 | 0 | 0 |
-| libstdcxx | 0 | 0 | 0 | 0 | 0 | 0 |
-| libcxx | 0 | 0 | 0 | 0 | 0 | 0 |
-| libunwind | 0 | 0 | 0 | 0 | 0 | 0 |
-| libatomic | 0 | 0 | 0 | 0 | 0 | 0 |
-| openmp | 0 | 0 | 0 | 0 | 0 | 0 |
-| compiler_rt | 0 | 0 | 0 | 0 | 0 | 0 |
-| sanitizer | 0 | 0 | 0 | 0 | 0 | 0 |
 
 - Transitions: None observed
 - Mixed C++ runtimes: baseline 0, candidate 0 (0 already on baseline)
@@ -168,23 +195,15 @@ Resource gate: NOT_CONFIGURED.
 
 ### Top objects growth by bytes
 
-| Component | Delta bytes | Growth percent |
-| --- | --- | --- |
 
 ### Top objects growth by percent
 
-| Component | Delta bytes | Growth percent |
-| --- | --- | --- |
 
 ### Top packages growth by bytes
 
-| Component | Delta bytes | Growth percent |
-| --- | --- | --- |
 
 ### Top packages growth by percent
 
-| Component | Delta bytes | Growth percent |
-| --- | --- | --- |
 
 ## Build evidence and comparability
 
@@ -236,7 +255,7 @@ Resource gate: NOT_CONFIGURED.
 - candidate readelf COMPLETE
 - candidate rpm NOT_APPLICABLE RPM_DATABASE_NOT_FOUND: no scoped database; installed-package inventory is not requested.
 
-## Coverage
+## Analysis coverage by dimension
 
 | Dimension | Applicable | Complete | Partial | Unexecuted | Compatible | Incompatible | Unknown | Complete coverage % | Compatible / applicable % |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -273,8 +292,6 @@ Quality gate: FAIL; compatibility=FAIL; coverage=PASS; strict=PASS; execution=PA
 
 Installed package counts: baseline=None; candidate=None. An unrecorded count is UNKNOWN, not zero.
 
-| Package | baseline baseline version | candidate candidate version | ABI | API | Linking | Complete coverage % | Overall |
-|---|---|---|---|---|---|---:|---|
 
 First 200 packages shown; full records, ownership, findings and gaps are in results.json and packages.csv.
 
