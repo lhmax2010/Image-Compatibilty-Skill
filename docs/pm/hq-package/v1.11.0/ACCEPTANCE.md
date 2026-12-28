@@ -1,35 +1,32 @@
-# 1.11.0 formal local package acceptance
+# 1.11.0 documentation-only reseal acceptance
 
-Fixed build: `a0deba0a2a32358442ad18df3aa919db21dfc238`, based on `9c9478a`. This step changes VERSION, release documents and the sealed package only. Scripts, permanent tests, both kits and the builder are byte-identical to the baseline. No push, tag, release publication, device contact, target execution or download. Historical archives remain unchanged.
+Fixed rebuild: `53f930e03314a48912b3640896a5e4667c2f804c`, based on local HEAD `7974edf`. VERSION stays 1.11.0. Two EROFS wording corrections describe vendor-specific VD image features; every other part of the original sentences is retained. Scripts, tests, both kits and builder bytes are unchanged. The previous 1.11.0 seal remains in Git history and a verified workspace-local backup; only the current versioned package is replaced. No push, tag, download, device contact or target execution.
 
-## G1–G5
+## Gates
 
-| Gate | Result | Counts and evidence |
+| Gate | Result | Evidence |
 |---|---|---|
-| G1 source | PASS | 1128 per mode: normal 1113 PASS / 15 SKIP; restricted 1101 PASS / 27 SKIP; zero failures/errors, source read-only and unchanged. |
-| G2 checks | PASS | Compileall, whitespace and publication checks. Frozen source/test/kit/builder hashes match. Original privacy scanner/whitelist retained; final staged scan PASS with zero hits. |
-| G3 package | PASS | Two independent builds are byte-identical. Each installed suite: 1113 per mode, normal 1098 PASS / 15 SKIP; restricted 1086 PASS / 27 SKIP; zero failures/errors. 334 internal sums and 141 shipped script byte identities pass. Each build runs all 12 demo scenarios twice, two Markdown-clean checks, anchor and disclosure guards. |
-| G4 saved-input replay | PASS | 114043 records, 573 INCOMPATIBLE and 91 confirmed-risk. All 70 CSVs and both manifests byte-identical to the accepted pre-release control; complete core ID/status/reason/component sets and protected summary sections unchanged. All 26398 compressed artifacts, 24 plain artifacts, ledger pointer and all 20 JSON–CSV columns independently verified; IDs unique. |
-| G5 installed rehearsal | PASS | A fresh installed 12-scenario demo creates a COMPLETE report before summary revision 9 runs. Plan JSON/SHA and report hashes verify. Native revision 8 runs host-only fresh/resume with exits 0/0, both scopes COMPLETE and 100% unique-content export coverage; changed input exits 3 at RESUME_VALIDATION. No target code runs. |
+| G1 source | PASS — REUSED | Owner-authorized reuse from the accepted `7974edf` seal, not rerun. Frozen source/tests match. 1128 per mode: normal 1113 PASS / 15 SKIP, restricted 1101 PASS / 27 SKIP; zero failures/errors. |
+| G2 checks | PASS — NEW | Compileall, complete diff/whitespace and publication checks. Original privacy scanner and whitelist retained; final staged privacy scan PASS with zero hits. Non-archive retired-token search has zero matches. |
+| G3 package | PASS — NEW | Two independently rebuilt archives byte-identical. Each runs 1113 installed tests per mode: normal 1098 PASS / 15 SKIP and restricted 1086 PASS / 27 SKIP, zero failures/errors. All 334 internal sums and 141 shipped script identities pass; all twelve demos run twice per build with Markdown, anchor and disclosure guards. |
+| G4 SR replay | PASS — REUSED | Owner-authorized reuse from `7974edf`, not rerun: 573 INCOMPATIBLE / 91 confirmed-risk; all 70 CSVs and two manifests byte-identical, core records and full ledger/CRC/20-column JSON–CSV reconciliation unchanged. The existing manifest-reuse/DWARF limitation remains. |
+| G5 installed rehearsal | PASS — NEW | Fresh installed twelve-scenario demo creates a COMPLETE report; unchanged summary revision 9 verifies report hashes and plan JSON/SHA. Unchanged native revision 8 performs host-only fresh/resume exits 0/0 and refuses changed input with exit 3 at RESUME_VALIDATION. No vendor or device execution is claimed. |
 
-## Archive
+## Current artifact
 
 - File: `tizen-image-compatibility-1.11.0.tar.gz`.
-- SHA-256: `18967baf882d90937aff8801b0df6cfe630f1011e32814f21082cd27bb15df7a`.
+- SHA-256: `d52ee85afc1b6ce5c6707a7198fc2652583b4180827b94447649e60c5fe47e03`.
 - Bytes: 909210; regular files: 335.
 - Internal checksum entries: 334; outer checksum entries: 1.
-- Independent builds: byte-identical, accepted separately.
+- Two builds: byte-identical.
 - Summary kit revision 9: `6e680e422aab1b9c18044810378571a5ff7286b078d01cdeb5eefb6a2d46f4dd`.
 - Native kit revision 8: `289133a2aba87f0fba8766f7d3b612f03b50c76cc3d49ce8b61db9ff3095322c`.
 
-## Support and limits
+Compared with the previous archive, only these regular-file contents differ:
 
-Supported paths include trusted EXT4/EROFS/VDFS images, declared multi-partition assembly, local RPMs and explicitly allowlisted HTTP repositories/snapshot roots. Multiple architectures require rpm_repository.discovery_arch. Of 114 requirements, 105 have implementation mappings (99 PARTIAL, six OPTIONAL); A/B remain PARTIAL and nine C/D release validations remain NOT_EXECUTED with individual missing prerequisites in the guides and matrix. These counts do not certify 105 complete requirements.
+- `tizen-image-compatibility-1.11.0/SHA256SUMS`
+- `tizen-image-compatibility-1.11.0/tizen-image-compatibility/references/image_preparation.md`
 
-HTTP intranet use is owner-reported; local acceptance is loopback only. Repository checksums prove integrity, not source authentication. Missing keys mean signatures are not checked. A continuously slow sender can exceed the total-download time check. No timeout fix or new external validation is included.
+The rebuilt archive has no retired platform-name token. The changed source guide wording is generic to VD vendor-specific EROFS features; no extraction support, validation scope, resource threshold or compatibility claim is expanded. Existing HTTP/authentication/time-limit, metadata-loss, operator-layout, no device/sanitizer execution, original SR TAR/EXT NOT_EXECUTED and matrix PARTIAL/NOT_EXECUTED limits remain unchanged. Raw evidence and the prior package backup stay workspace-local. Final privacy/publication/checksum checks are recorded before the local seal commit.
 
-VDFS metadata is lost; content extraction is not security-label or Runtime proof. VD layout is OPERATOR_DECLARED, not image-proven; SYSTEM_ROOT_SELECTED is separate. This delivery runs neither device nor sanitizer programs. Original SR TAR/EXT native validation remains NOT_EXECUTED because matching originals are unavailable. Manifest reuse does not rerun DWARF: omitted prior per-object UNKNOWNs remain unverified, with DIMENSION_NOT_EXECUTED retained. G4 is reuse-to-reuse, not fresh extraction.
-
-Raw evidence and verified backups stay workspace-local. No functional-code, test, kit, scanner, whitelist, blocking condition or resource-limit change. Final privacy/publication/whitespace checks and package checksum verification are recorded before the local seal commit.
-
-Final precommit privacy/publication/whitespace checks PASS: 117 changed paths, 2524 private native tokens checked, zero hits. Scanner rules and whitelist unchanged. Both package and installed checksum sets verify; frozen source/test/kit/builder identities match.
+Final staged privacy/publication/whitespace checks PASS: 118 changed paths and 2524 native tokens checked, zero hits; scanner and whitelist unchanged. Internal/external checksums verify, frozen source/tests/kit/builder hashes match, and the non-archive retired-token search has zero matches.
