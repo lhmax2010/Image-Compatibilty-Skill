@@ -41,6 +41,7 @@ DEFAULTS: dict[str, Any] = {
                  'max_readelf_bytes': 512 * 1024**2,
                  'max_tar_long_header_bytes':65536, 'max_tar_pax_header_bytes':1048576,
                  'max_extract_bytes': 107374182400, 'max_extract_files': 2000000, 'input_scope': {}, 'source_snapshots': {}},
+    'download': {'workers':4},
     'snapshot': {'allowed_hosts':['download.tizen.org'], 'allow_http_loopback':False, 'http_allowed_hosts':[], 'max_profiles':256,
                  'timeout_seconds':30, 'download_timeout_seconds':3600, 'retries':2, 'backoff_seconds':1, 'max_metadata_bytes':8*1024**2},
     'rpm_repository': {'public_keys':[], 'discovery_arch':''},
@@ -249,6 +250,7 @@ def validate_config(c: dict[str, Any]) -> None:
     require(all(k in DIMENSIONS and v in SEVERITIES for k, v in c['severity_overrides'].items()),
             'severity_overrides must map dimension to severity')
     require(all(isinstance(v, str) or v is False for v in c['tools'].values()), 'Tool must be path or false')
+    require(type(c['download']['workers']) is int and 1<=c['download']['workers']<=16, 'download.workers must be 1..16')
     require(bool(c['snapshot']['allowed_hosts']) and all(isinstance(host,str) and
             re.fullmatch(r'[a-z0-9][a-z0-9.-]*',host) for host in c['snapshot']['allowed_hosts']),
             'Snapshot hosts must be plain lowercase hostnames')

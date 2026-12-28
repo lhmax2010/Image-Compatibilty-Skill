@@ -11,6 +11,7 @@ import re
 import shutil
 import ssl
 import time
+import threading
 from datetime import datetime, timezone
 from urllib.error import HTTPError
 from urllib.parse import unquote, urljoin, urlsplit, urlunsplit
@@ -51,6 +52,24 @@ class Listing(HTMLParser):
             self.links.extend(value for key,value in attrs if key == 'href' and value)
 
 
+class DownloadBudget:
+    """Reserve a read before issuing it; retries share cumulative byte accounting."""
+    def __init__(self,maximum):
+        self.maximum=maximum;self.consumed=0;self.reserved=0;self.condition=threading.Condition()
+    @contextmanager
+    def reserve(self,wanted):
+        with self.condition:
+            while self.maximum-self.consumed-self.reserved<=0:
+                if not self.reserved:raise SnapshotError('DOWNLOAD_BUDGET','Download byte limit exceeded')
+                self.condition.wait()
+            size=min(wanted,self.maximum-self.consumed-self.reserved);self.reserved+=size
+        result=[0]
+        try:yield size,result
+        finally:
+            with self.condition:
+                self.reserved-=size;self.consumed+=result[0];self.condition.notify_all()
+
+
 class Client:
     def __init__(self, config, journal, *, repository_paths=False):
         self.repository_paths=repository_paths
@@ -61,6 +80,7 @@ class Client:
         self.requests = []
         self.downloaded = 0
         self.budget = None
+        self.shared_budget = None
         proxies = getproxies()
         if any(urlsplit(value if '://' in value else 'http://'+value).username
                or urlsplit(value if '://' in value else 'http://'+value).password
@@ -400,7 +420,11 @@ def download(client,entry,cache):
                             allowance = CHUNK if client.budget is None else min(CHUNK,client.budget-client.downloaded)
                             if allowance<=0:
                                 raise SnapshotError('DOWNLOAD_BUDGET','Download byte limit exceeded')
-                            block = reply.read(min(allowance,entry['bytes']-total))
+                            wanted=min(allowance,entry['bytes']-total)
+                            if client.shared_budget is not None:
+                                with client.shared_budget.reserve(wanted) as (size,used):
+                                    block=reply.read(size);used[0]=len(block)
+                            else:block=reply.read(wanted)
                             if not block:
                                 break
                             row['bytes'] += len(block)

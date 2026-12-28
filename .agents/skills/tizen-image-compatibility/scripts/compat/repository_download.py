@@ -15,7 +15,9 @@ from .core import Tools
 from urllib.parse import unquote,urljoin,urlsplit
 import xml.etree.ElementTree as ET
 from .core import InputError, canonical, hash_file, write_json
-from .snapshot import Client, Listing, SnapshotError, download
+from .snapshot import Client, Listing, SnapshotError, DownloadBudget, download
+from concurrent.futures import ThreadPoolExecutor
+from collections import deque
 
 
 class RepositoryError(SnapshotError):
@@ -239,28 +241,76 @@ def preflight(admitted,config,*,progress=None):
     return dict(admitted,base=base,entries=entries,provenance=provenance)
 
 
+
+def fetch_many(prepared,config,*,progress=None):
+    """One bounded shared pool, ordered observations, unchanged per-side byte caps.
+
+    Workers only fetch verified cache entries. Signature checks, deployment links,
+    journals, receipts and progress are published by this single ordered consumer.
+    """
+    workers=config['download']['workers'];jobs=[];aliases={};budgets={}
+    for side,value in prepared.items():
+        budgets[side]=DownloadBudget(config['analysis']['max_extract_bytes'])
+        for entry in value['entries']:
+            key=(side,entry['sha256'])
+            if key in aliases:
+                if aliases[key]['bytes']!=entry['bytes']:raise InputError('REPOSITORY_PACKAGE_METADATA_INVALID')
+                continue
+            aliases[key]=entry;jobs.append((side,entry))
+    def fetch_one(job):
+        side,entry=job;value=prepared[side]
+        client=Client(config,value['work']/'requests.jsonl',repository_paths=True)
+        # Do not write the journal from a worker. The ordered consumer owns it.
+        client.record=client.requests.append;client.shared_budget=budgets[side]
+        try:return download(client,entry,value['work']/'cache'),client.requests,None
+        except Exception as exc:return None,client.requests,exc
+    results={};waiting=deque();iterator=iter(jobs)
+    if progress:progress.stage('REPOSITORY_DOWNLOADS',len(jobs),unit='verified_archives')
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        for _ in range(workers):
+            if job:=next(iterator,None):waiting.append((job,pool.submit(fetch_one,job)))
+        while waiting:
+            (side,entry),future=waiting.popleft();value,rows,error=future.result()
+            for row in rows:prepared[side]['client'].record(row)
+            if error is not None:
+                for _,pending in waiting:pending.cancel()
+                raise error
+            path,action=value
+            if path.stat().st_size!=entry['bytes'] or hash_file(path)!=entry['sha256']:
+                raise InputError('REPOSITORY_CACHE_CHANGED')
+            results[(side,entry['sha256'])]=value
+            if progress:progress.advance('REPOSITORY_DOWNLOADS')
+            if job:=next(iterator,None):waiting.append((job,pool.submit(fetch_one,job)))
+    # Only a fully successful acquisition may publish a COMPLETE source receipt.
+    output={}
+    for side,value in prepared.items():
+        work,entries,prefix=(value[k] for k in ('work','entries','prefix'))
+        target=work/'rpms'
+        if target.is_symlink():raise InputError('REPOSITORY_CACHE_UNSAFE')
+        target.mkdir(exist_ok=True);records=[];seen=set()
+        if progress:progress.stage(prefix+'_PACKAGES',len(entries),unit='verified_archives')
+        for entry in entries:
+            key=(side,entry['sha256']);path,action=results[key]
+            if key in seen:action='REUSED'
+            seen.add(key)
+            destination=target/entry['sha256']/(PurePosixPath(entry['location']).name)
+            if destination.parent.is_symlink():raise InputError('REPOSITORY_CACHE_UNSAFE')
+            destination.parent.mkdir(exist_ok=True)
+            if destination.is_symlink():raise InputError('REPOSITORY_CACHE_UNSAFE')
+            if destination.exists():
+                if hash_file(destination)!=entry['sha256']:raise InputError('REPOSITORY_CACHE_CHANGED')
+            else:os.link(path,destination)
+            signature=verify_signature(destination,config['rpm_repository']['public_keys'],work,config)
+            records.append({**entry,'action':action,'signature':signature})
+            if progress:progress.advance(prefix+'_PACKAGES')
+        provenance=dict(value['provenance'],status='COMPLETE')
+        write_json(work/'repository-source.json',dict(provenance,artifacts=records))
+        output[side]=(target,provenance)
+    return output
+
+
 def fetch(prepared,config,*,progress=None):
-    client,work,entries,prefix=(prepared[k] for k in ('client','work','entries','prefix'))
-    client.budget=config['analysis']['max_extract_bytes']
-    target=work/'rpms'
-    if target.is_symlink():raise InputError('REPOSITORY_CACHE_UNSAFE')
-    target.mkdir(exist_ok=True);records=[]
-    if progress:progress.stage(prefix+'_PACKAGES',len(entries),unit='verified_archives')
-    for entry in entries:
-        path,action=download(client,entry,work/'cache')
-        destination=target/entry['sha256']/(PurePosixPath(entry['location']).name)
-        if destination.parent.is_symlink():raise InputError('REPOSITORY_CACHE_UNSAFE')
-        destination.parent.mkdir(exist_ok=True)
-        if destination.is_symlink():raise InputError('REPOSITORY_CACHE_UNSAFE')
-        if destination.exists():
-            if hash_file(destination)!=entry['sha256']:raise InputError('REPOSITORY_CACHE_CHANGED')
-        else:os.link(path,destination)
-        signature=verify_signature(destination,config['rpm_repository']['public_keys'],work,config)
-        records.append({**entry,'action':action,'signature':signature})
-        if progress:progress.advance(prefix+'_PACKAGES')
-    provenance=dict(prepared['provenance'],status='COMPLETE')
-    write_json(work/'repository-source.json',dict(provenance,artifacts=records))
-    return target,provenance
+    return fetch_many({'single':prepared},config,progress=progress)['single']
 
 
 @repository_operation
@@ -271,7 +321,7 @@ def acquire(url,work,config,*,progress=None,label=None):
 
 @repository_operation
 def acquire_many(inputs,work,config,*,progress=None):
-    """Both URL admissions, then both metadata checks, then any RPM download."""
+    """Both URL admissions, then both metadata checks, then one shared pool."""
     admitted={side:admit(url,Path(work)/side,config,label=side) for side,url in inputs.items()}
     prepared={side:preflight(value,config,progress=progress) for side,value in admitted.items()}
-    return {side:fetch(value,config,progress=progress) for side,value in prepared.items()}
+    return fetch_many(prepared,config,progress=progress)

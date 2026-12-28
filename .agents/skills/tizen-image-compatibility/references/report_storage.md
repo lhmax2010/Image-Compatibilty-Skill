@@ -21,3 +21,9 @@ python "$SKILL/scripts/report_evidence.py" --report REPORT --ref structure/DIGES
 ```
 
 Use a real ID or reference returned by the catalog/CSV. `--raw` returns original compressed bytes; otherwise the command returns decoded evidence. An optional `--output FILE` creates a new file outside the immutable report and refuses overwrites. Corrupt/unsealed reports, unknown IDs, unsafe references and excessive payloads fail closed with exit 3. The existing enhanced-browser evidence path and source-index accounting use the same logical evidence; packing does not justify lower resource reserves or omitted data.
+
+Repository acquisition uses `download.workers` (default 4, range 1–16).
+Both URL and metadata preflights finish before one shared pool starts fetching
+archives from either side. Verification observations, journals, signature checks,
+receipts and progress use the original metadata order. Retry traffic shares the
+existing per-side byte cap. Any failed package prevents COMPLETE acquisition.

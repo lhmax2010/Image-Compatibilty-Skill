@@ -1397,3 +1397,8 @@ Pack eligible large-report object detail and raw evidence into bounded indexed g
 
 - Changed object pairs use deterministic barriers: observed-importer confirmed risks, other existing risks, pending review, other uncertainty, then ordinary pairs; identical bytes stay skipped. The original decoder budget and worker count remain unchanged.
 - The summary records pair categories, completed/partial/deferred counts and ranking. Manifest replay retains inherited observations and explicitly does not invent a new scheduling measurement. Three host-only scheduling tests pass; no Finding is reclassified.
+
+### WP-20 bounded repository concurrency
+
+- One bounded shared pool serves both admitted repositories after both metadata preflights. `download.workers` defaults to 4 and is capped at 16; request journals, verification observations, signature checks, receipts and progress remain ordered.
+- Retry traffic uses shared per-side byte accounting. Workers cannot publish completion receipts; one failed archive fails the acquisition. Four loopback-only regressions pass, including cross-side concurrency and zero package requests after metadata failure.
