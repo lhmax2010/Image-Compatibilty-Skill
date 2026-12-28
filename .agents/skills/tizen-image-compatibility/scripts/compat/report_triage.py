@@ -20,7 +20,7 @@ def confirmed_rows(findings,a,b):
                'example_importers':sorted(paths)[:5]}
 
 
-TRIAGE_COLUMNS=('library','package','confirmed_risks','affected_importers','review_groups','main_reasons','importer_coverage')
+TRIAGE_COLUMNS=('library','package','confirmed_risks','affected_importers','review_groups','main_reasons','importer_coverage','alternative_provider','alternative_risks','alternative_importer_associations','provider_scope')
 
 
 def library_rows(findings,a,b,packages=()):
@@ -30,16 +30,20 @@ def library_rows(findings,a,b,packages=()):
     for package in packages:
         for key in ('owned_interfaces','candidate_interfaces'):
             for obj in (package.get(key) or {}).get('elf',[]):owners[obj['path']].add(package['id'])
+    from .triage_providers import Alternatives,SCOPE
+    eligible=list(confirmed(findings));alternatives=Alternatives(a,b,eligible)
     rows={};index=Importers(a['elf_objects'],b['elf_objects']).sides['baseline']
     def row(path):
         return rows.setdefault(path,{'library':path,'package':','.join(sorted(owners[path])) or 'UNKNOWN',
-            'confirmed_risks':0,'_importers':set(),'_groups':set(),'_reasons':Counter(),'importer_coverage':'COMPLETE'})
-    for f in confirmed(findings):
+            'confirmed_risks':0,'_importers':set(),'_groups':set(),'_reasons':Counter(),'importer_coverage':'COMPLETE','_alternative_risks':0,'alternative_importer_associations':0,'provider_scope':SCOPE})
+    for f in eligible:
         r=row(f['component']);r['confirmed_risks']+=1;r['_reasons'][f.get('reason_code','UNKNOWN')]+=1
         symbol=f.get('baseline');symbol=symbol if isinstance(symbol,dict) else {'name':str(symbol or f['interface'])}
         key=identity(symbol);paths=set(index.get(key,()))
         if key[1] is not None and '@@' in symbol.get('name',''):paths.update(index.get((key[0],None),()))
         paths.discard(f['component']);r['_importers'].update(paths)
+        hits=alternatives.lookup(f,paths);r['alternative_importer_associations']+=hits
+        if paths and hits==len(paths) and len(paths)==f['removal_context']['observed_importers']['baseline']:r['_alternative_risks']+=1
         if len(paths)<f['removal_context']['observed_importers']['baseline']:r['importer_coverage']='PARTIAL'
     for f in findings:
         review=f.get('review')
@@ -50,27 +54,29 @@ def library_rows(findings,a,b,packages=()):
         if r['package']=='UNKNOWN' and review.get('package'):r['package']=review['package']
     result=[]
     for r in rows.values():
+        r['alternative_risks']=r.pop('_alternative_risks')
+        r['alternative_provider']='POSSIBLE' if r['confirmed_risks'] and r['alternative_risks']==r['confirmed_risks'] else 'PARTIAL' if r['alternative_importer_associations'] else 'NOT_OBSERVED_OR_UNVERIFIED' if r['confirmed_risks'] else 'NOT_APPLICABLE'
         r['affected_importers']=len(r.pop('_importers'));r['review_groups']=len(r.pop('_groups'))
         r['main_reasons']='; '.join(k+':'+str(v) for k,v in sorted(r.pop('_reasons').items(),key=lambda kv:(-kv[1],kv[0])))
         result.append(r)
-    return sorted(result,key=lambda r:(-r['affected_importers'],-r['confirmed_risks'],r['package'],r['library']))
+    return sorted(result,key=lambda r:(0 if r['confirmed_risks'] and r['alternative_provider']!='POSSIBLE' else 1 if r['confirmed_risks'] else 2,-r['affected_importers'],-r['confirmed_risks'],r['package'],r['library']))
 
 
 def triage_markdown(rows):
     from .report_text import markdown_text
-    columns=('Library','Package','Confirmed risks','Distinct importers','Review groups','Main reasons','Importer coverage')
+    columns=('Library','Package','Confirmed risks','Distinct importers','Review groups','Main reasons','Importer coverage','Alternative provider','Risks with possible alternative','Alternative importer associations','Provider scope')
     if not rows:return ['## Most affected libraries (top 20)','','No risk or pending-review rows.','']
     lines=['## Most affected libraries (top 20)','','<details><summary>Risk and pending-review details (collapsed by default)</summary>','',
            '| '+' | '.join(columns)+' |','| '+' | '.join('---' for _ in columns)+' |']
     lines+=['| '+' | '.join(markdown_text(r[k]).replace('|','&#124;').replace('\n',' ') for k in TRIAGE_COLUMNS)+' |' for r in rows[:20]]
-    return lines+['','</details>','','Full library triage: [triage.csv](triage.csv). Importer evidence does not prove Runtime binding.','']
+    return lines+['','</details>','','Full library triage: [triage.csv](triage.csv). Alternative-provider rows are positive possibilities in an available-set name graph, not verified loader binding; original findings and risk counts remain unchanged.','']
 
 
 def triage_html(rows):
     import html
-    columns=('Library','Package','Confirmed risks','Distinct importers','Review groups','Main reasons','Importer coverage')
+    columns=('Library','Package','Confirmed risks','Distinct importers','Review groups','Main reasons','Importer coverage','Alternative provider','Risks with possible alternative','Alternative importer associations','Provider scope')
     if not rows:return '<section id="library-triage"><h2>Most affected libraries (top 20)</h2><p>No risk or pending-review rows.</p></section>'
     return ('<section id="library-triage"><h2>Most affected libraries (top 20)</h2><details><summary>Risk and pending-review details (collapsed by default)</summary>'
         '<table><thead><tr>'+''.join('<th>'+x+'</th>' for x in columns)+'</tr></thead><tbody>'+
         ''.join('<tr>'+''.join('<td>'+html.escape(str(r[k]))+'</td>' for k in TRIAGE_COLUMNS)+'</tr>' for r in rows[:20])+
-        '</tbody></table></details><p><a href="triage.csv">Full triage CSV</a>; observed imports are not Runtime binding proof.</p></section>')
+        '</tbody></table></details><p><a href="triage.csv">Full triage CSV</a>; possible providers and observed imports are not Runtime binding proof.</p></section>')

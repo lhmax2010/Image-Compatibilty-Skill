@@ -39,3 +39,7 @@ Optional engine configuration:
 - Image kernel configuration and module comments remain static evidence, independent of the booted kernel. Compressed modules, unavailable config and missing/mixed compiler evidence stay unverified.
 
 Read `run-summary.json.replacement_checks` for the counts, check states and focused scope. Open the linked CSV for per-object evidence. Existing required-check/ABI/Linking/Runtime rules remain unchanged. Zero new findings from an unverified probe are not a clean result.
+
+## Triage provider observations
+
+triage.csv annotates alternative_provider as POSSIBLE only when every observed baseline-importer association for every confirmed risk in that library has a matching-type, symbol/version-compatible export in another candidate object reachable in the bounded observed DT_NEEDED name graph. Default lookups require a default/unversioned alternative. This graph may over-approximate ambiguous or missing search-path/namespace choices, and the original baseline consumer contract is retained. It is not actual loading or verified satisfaction; absent evidence is NOT_OBSERVED_OR_UNVERIFIED. Mixed coverage is PARTIAL. Uncovered confirmed-risk libraries rank first, all-association possible-alternative libraries next, and review-only libraries last; ordering within each group retains the original importer/risk sort. No Finding or confirmed-risk count is downgraded.
