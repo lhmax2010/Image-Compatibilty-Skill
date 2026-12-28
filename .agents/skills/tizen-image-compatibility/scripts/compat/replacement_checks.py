@@ -48,6 +48,16 @@ def global_specs():
     from .replacement_kernel import KERNEL_PROBE
     return [GLIBC_PROBE,KERNEL_PROBE]
 
+DIMENSIONS={'section_presence':{'elf','performance','security'},'elf_kind':{'elf'},'hardening':{'security'},'arm_unwind':{'performance','elf'},
+ 'cxx_boundary':{'compiler_runtime'},'unwinder':{'compiler_runtime'},'time64_lfs':{'abi'},'build_flags':{'performance'},'glibc_components':{'linking'},'kernel_compiler':{'kernel'}}
+def enabled(name,config):return bool(DIMENSIONS[name]&set(config['analysis']['modes']))
+def completion(values):
+    keys=set(values)
+    for status in ('NOT_REQUESTED','NOT_EXECUTED','NOT_APPLICABLE'):
+        if keys=={status}:return status
+    return 'COMPLETE' if keys and keys<={'COMPLETE','OBSERVED','NOT_APPLICABLE'} else 'PARTIAL' if keys else 'NOT_EXECUTED'
+
+
 def run(a,b,config,output,repository=None):
     from .replacement_closure import Context
     context=Context(a,b,config,repository)
@@ -61,17 +71,17 @@ def run(a,b,config,output,repository=None):
         for component,old,new in paired_objects(a,b,repository):
             pair=Pair(component,old,new,output,context)
             for name,filename,columns,probe in probes:
-                rows,added=probe(pair,counters[name]);findings.extend(added);reasons[name].update(f['reason_code'] for f in added)
+                rows,added=probe(pair,counters[name]) if enabled(name,config) else ([{'status':'NOT_REQUESTED','reason':'DIMENSION_NOT_REQUESTED'}],[]);findings.extend(added);reasons[name].update(f['reason_code'] for f in added)
                 for row in rows:
                     writers[name][0].writerow(cell(row.get(k)) for k in columns)
                     states[name][row.get('status','OBSERVED')]+=1
         for name,filename,columns,probe in globals_:
-            rows,added=probe(a,b,config,output,repository);findings.extend(added);reasons[name].update(f['reason_code'] for f in added)
+            rows,added=probe(a,b,config,output,repository) if enabled(name,config) else ([{'status':'NOT_REQUESTED','reason':'DIMENSION_NOT_REQUESTED'}],[]);findings.extend(added);reasons[name].update(f['reason_code'] for f in added)
             for row in rows:
                 writers[name][0].writerow(cell(row.get(k)) for k in columns);states[name][row.get('status','OBSERVED')]+=1
         for name,filename,columns,probe in probes+globals_:
             values=states[name]
-            summaries[name]={'status':'NOT_APPLICABLE' if values and set(values)=={'NOT_APPLICABLE'} else 'COMPLETE' if values and not any(k in values for k in ('NOT_VERIFIED','NOT_EXECUTED','PARTIAL','MISSING')) else 'PARTIAL' if values.get('COMPLETE') or values.get('OBSERVED') else 'NOT_EXECUTED',
+            summaries[name]={'status':completion(values),
                 'rows':sum(values.values()),'by_status':dict(values),'file':filename,'new_findings_by_reason':dict(reasons[name])}
     from .replacement_sections import section_summary
     extra=section_summary(output,counters.get('section_presence',{}));files.append(extra)

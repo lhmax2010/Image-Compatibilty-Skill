@@ -1,5 +1,19 @@
 # Known Limitations
 
+## 1.12.0-dev replacement observations
+
+The replacement probes are additive static candidates. New Findings are UNKNOWN and never enter confirmed-risk. Section absence needs complete paired tables; build-ID loss is informational ABI evidence, independent of the old ignore option. Hash and prelink changes do not establish loader, security or performance behavior. Linker-set candidates need observed start/stop references.
+
+ARM exception-table ratios require recorded contents on both sides; old manifests supply at most size-derived counts and cannot be retroactively decoded. A ten-percentage-point rise is an observation. Stack protection and fortified-call counts are imported-symbol evidence, not complete mitigation coverage.
+
+C++ boundaries and unwind-provider conflicts use conditional ABI/SONAME available-set closures. Actual loaded paths, interposition, namespaces, lazy bindings, static runtimes and erased/indirect standard types remain unverified. Imported time/large-file APIs are mode hints, not proof of macros or public type layouts.
+
+NSS may implement services inside the core runtime without separate modules. Conversion-module includes/binary caches and actual dynamic search are not fully reconstructed. Locale-file presence does not prove usable locale behavior. Missing old text is NOT_EXECUTED; missing path findings require complete image inventory.
+
+Debug producer strings may omit flags or mix translation units: omitted switches are unknown, and missing producer evidence is NOT_EXECUTED. Image kernel configuration and module comments do not identify a booted kernel or prove CFI interoperability. Compressed modules and missing/mixed compiler evidence remain outside this static observation.
+
+Configured toolchain labels and `changes` are operator declarations, never measured causal attribution. Both report modes list unverified related checks. No target programs are executed.
+
 ## 1.11.0 release scope and outstanding prerequisites
 
 ### Inputs and evidence scope

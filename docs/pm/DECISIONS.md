@@ -1462,3 +1462,7 @@ Per-object option CSVs use explicit recorded debug producers. Absent switches ar
 ### WP-21 kernel compiler/CFI observations
 
 Three explicit image kernel-config keys are compared. A candidate CFI declaration plus a module attributed to another compiler by its comment produces UNKNOWN/HIGH. Missing or multiple kernel configs and missing/mixed module attribution remain unverified. Three synthetic tests pass; no running-kernel or module-loading claim is made.
+
+### WP-21 conservative integration checks
+
+Four additional host-only tests preserve same-contract legacy core records and output exit behavior, respect excluded dimensions, keep missing evidence partial, and accept explicit relocation references for linker-set candidates. Known runtime providers are attributed by their own identity before dependency hints; unknown family stays partial. All 44 new synthetic tests pass. Fresh-versus-reuse DWARF differences are pre-existing and are not used as an equality baseline.

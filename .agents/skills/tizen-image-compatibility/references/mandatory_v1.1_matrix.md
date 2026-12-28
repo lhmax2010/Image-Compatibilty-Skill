@@ -134,3 +134,22 @@ Content-only VDFS suppression is Available with metadata loss and exact listing 
 | X03-05 | M | PARTIAL | scripts/compat/report.py | tests/test_acceptance.py::AcceptanceTests.test_cross_format_exact_records_and_corruption_detection | Complete structured records, escaped human previews, bounded pages and original evidence links; original CSV/JSON identity checks retained. |
 | X03-06 | M | PARTIAL | scripts/compat/runtime_summary.py | tests/test_probe_workflow.py::WorkflowTests.test_unified_report_keeps_scope_and_escapes_outputs | Static and profile-scoped runtime observations remain separate; no unexecuted or cleanup-unverified combination becomes formal Runtime PASS. |
 | X03-07 | M | PARTIAL | scripts/compat/report_enhance.py | tests/test_structure_export.py::StructureExportTests.test_full_enhancement_reconciles_details_and_accounts_for_their_disk_budget | Independent small-fixture detail/payload/reference reconciliation and unchanged source hashes; current native scale/index acceptance is not inferred. |
+
+## 1.12.0-dev replacement-probe supplement
+
+The original 114 identifiers and grades above remain unchanged. The following additive mappings are PARTIAL static observations, not closure of missing build inputs or Runtime prerequisites. Detailed per-item boundaries are in the local development coverage record.
+
+| Probe | State | Code | Concrete tests |
+|---|---|---|---|
+| Section presence | PARTIAL | scripts/compat/replacement_sections.py | tests/test_wp21_sections.py::SectionPresenceTests |
+| ELF kind | PARTIAL | scripts/compat/replacement_kind.py | tests/test_wp21_kind.py::KindTests |
+| Hardening | PARTIAL | scripts/compat/replacement_hardening.py | tests/test_wp21_hardening.py::HardeningTests |
+| ARM unwind | PARTIAL | scripts/compat/replacement_unwind.py | tests/test_wp21_unwind.py::UnwindTests |
+| Comparison labels | PARTIAL | scripts/compat/comparison_labels.py | tests/test_wp21_labels.py::LabelTests |
+| Declared replacements | PARTIAL | scripts/compat/replacement_focus.py | tests/test_wp21_focus.py::FocusTests |
+| C++ boundaries | PARTIAL | scripts/compat/replacement_cxx.py | tests/test_wp21_cxx.py::CxxBoundaryTests |
+| Unwind providers | PARTIAL | scripts/compat/replacement_unwinder.py | tests/test_wp21_unwinder.py::UnwinderTests |
+| Time and large-file modes | PARTIAL | scripts/compat/replacement_modes.py | tests/test_wp21_modes.py::ModeTests |
+| Dynamic components | PARTIAL | scripts/compat/replacement_glibc.py | tests/test_wp21_glibc.py::GlibcComponentTests |
+| Producer options | PARTIAL | scripts/compat/replacement_flags.py | tests/test_wp21_flags.py::FlagTests |
+| Kernel compiler | PARTIAL | scripts/compat/replacement_kernel.py | tests/test_wp21_kernel.py::KernelCompilerTests |

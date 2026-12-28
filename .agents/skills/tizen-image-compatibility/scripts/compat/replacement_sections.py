@@ -49,6 +49,15 @@ def presence(pair,totals):
         for dimension in ('performance','security'):emit(reason,hits,'INFO',dimension)
     emit('UNWIND_TABLE_REMOVED',removed&{'.ARM.exidx','.eh_frame'})
     imports={s.get('name','').split('@')[0] for s in (pair.old or {}).get('imports',[])}
+    reloc=(pair.old or {}).get('relocations',{})
+    if reloc.get('detail_file'):
+        from .analysis_detail import read_detail
+        detail=read_detail(pair.root,reloc['detail_file'])
+        for record in detail.get('records',[]):
+            symbol=record.get('symbol')
+            if isinstance(symbol,dict):imports.add(symbol.get('name','').split('@')[0])
+            elif isinstance(symbol,str):imports.add(symbol.split('@')[0])
+            if isinstance(record.get('symbol_name'),str):imports.add(record['symbol_name'].split('@')[0])
     for name in sorted(removed):
         if re.fullmatch(r'[A-Za-z_][A-Za-z0-9_]*',name) and any(s.get('flags',0)&2 for s in left[name]) and imports&{'__start_'+name,'__stop_'+name}:
             findings.append(pair.emit('LINKER_SET_SECTION_REMOVED',view(left[name]),None,subject=name))
