@@ -56,6 +56,7 @@ def parser() -> argparse.ArgumentParser:
     p.add_argument('--baseline-rpm-fallback', type=Path, help='Baseline RPM input if EROFS preparation fails')
     p.add_argument('--candidate-rpm-fallback', type=Path, help='Candidate RPM input if EROFS preparation fails')
     p.add_argument('--output', type=Path, default=Path('compat-report'))
+    p.add_argument('--changes',default=None,help='Comma-separated replacement categories')
     p.add_argument('--workflow-id',help=argparse.SUPPRESS)
     p.add_argument('--config', type=Path)
     p.add_argument('--review-decisions', type=Path, action='append', help='Apply owner decisions to matched weak export review IDs')
@@ -91,6 +92,11 @@ def main(argv: list[str] | None = None) -> int:
             args.baseline_manifest = args.reuse / 'baseline-manifest.json'
             args.candidate_manifest = args.reuse / 'candidate-manifest.json'
         config = load_config(args.config)
+        if args.changes is not None:
+            from compat.replacement_focus import CHANGES
+            values=args.changes.split(',') if args.changes else []
+            if any(value not in CHANGES for value in values) or len(set(values))!=len(values):raise InputError('Invalid replacement categories')
+            config['comparison']['changes']=values
         review = Review(args.review_decisions)
         if args.rpm_mode:
             config['rpm_payload']['mode'] = args.rpm_mode

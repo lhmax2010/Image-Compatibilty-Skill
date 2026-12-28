@@ -99,7 +99,8 @@ def index(output,results,catalog):
     from .run_summary import verdict_rows
     handoff=results.get('run_summary',{})
     from .report_triage import triage_html
-    body=triage_html(results.get('triage',{}).get('top',[]))
+    from .replacement_focus import html as focus_html
+    body=focus_html(results.get('replacement_checks',{}))+triage_html(results.get('triage',{}).get('top',[]))
     if results.get('replacement_checks'):
         from .replacement_checks import html as replacement_html
         body+=replacement_html(results['replacement_checks'])

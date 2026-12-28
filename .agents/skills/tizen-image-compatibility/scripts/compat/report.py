@@ -520,6 +520,8 @@ def generate(output: Path, a: dict[str, Any], b: dict[str, Any], results: dict[s
             from .replacement_checks import markdown as replacement_markdown
             lines+=replacement_markdown(results['replacement_checks'])
         lines[:0]=triage_markdown(triage_rows)
+        from .replacement_focus import markdown as focus_markdown
+        lines[:0]=focus_markdown(results.get('replacement_checks',{}))
         (output / 'summary.md').write_text('\n'.join(lines) + '\n')
     if report['html'] and paged:
         report_paging.index(output,results,report_paging.write(output,results))
@@ -657,7 +659,8 @@ def generate(output: Path, a: dict[str, Any], b: dict[str, Any], results: dict[s
             from .replacement_checks import html as replacement_html
             content+=replacement_html(results['replacement_checks'])
         if results.get('evidence_storage'):content='<p>Object evidence: <code>python report_evidence.py --report REPORT --list-objects</code>; use <code>--object-id ID --kind structure</code> or a CSV logical <code>--ref</code>. <a href="object-evidence.json.gz">Object ID catalog</a>. Legacy per-file mode: <code>report.evidence_storage: files</code>.</p>'+content
-        content=triage_html(triage_rows)+content
+        from .replacement_focus import html as focus_html
+        content=focus_html(results.get('replacement_checks',{}))+triage_html(triage_rows)+content
         page=template.replace('{{CONTENT}}', content).replace('<title>Tizen compatibility report</title>','<title>'+html_text(display_title)+'</title>')
         if len(page.encode())>report_paging.INDEX_LIMIT:
             report_paging.index(output,results,report_paging.write(output,results))

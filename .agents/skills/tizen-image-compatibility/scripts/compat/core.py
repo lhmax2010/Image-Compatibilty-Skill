@@ -33,7 +33,7 @@ STATUSES = ('IDENTICAL', 'COMPATIBLE', 'INCOMPATIBLE', 'UNKNOWN', 'NOT_APPLICABL
 DEFAULT_CAPTURE_BYTES = 64 * 1024 * 1024
 DEFAULTS: dict[str, Any] = {
     'comparison': {'baseline_name': 'baseline', 'candidate_name': 'candidate',
-                   'baseline_toolchain': 'unknown', 'candidate_toolchain': 'unknown'},
+                   'baseline_toolchain': 'unknown', 'candidate_toolchain': 'unknown', 'changes':[]},
     'analysis': {'modes': list(DIMENSIONS), 'header_checks':False, 'ignore_build_ids': True,
                  'ignore_timestamps': True, 'normalize_build_paths': True,
                  'workers': 4, 'timeout_seconds': 60, 'max_text_bytes': 4194304,
@@ -250,6 +250,8 @@ def validate_config(c: dict[str, Any]) -> None:
     require(all(k in DIMENSIONS and v in SEVERITIES for k, v in c['severity_overrides'].items()),
             'severity_overrides must map dimension to severity')
     require(all(isinstance(v, str) or v is False for v in c['tools'].values()), 'Tool must be path or false')
+    from .replacement_focus import CHANGES
+    require(isinstance(c['comparison']['changes'],list) and all(isinstance(v,str) and v in CHANGES for v in c['comparison']['changes']) and len(set(c['comparison']['changes']))==len(c['comparison']['changes']), 'comparison.changes must be distinct replacement categories')
     require(type(c['download']['workers']) is int and 1<=c['download']['workers']<=16, 'download.workers must be 1..16')
     require(bool(c['snapshot']['allowed_hosts']) and all(isinstance(host,str) and
             re.fullmatch(r'[a-z0-9][a-z0-9.-]*',host) for host in c['snapshot']['allowed_hosts']),

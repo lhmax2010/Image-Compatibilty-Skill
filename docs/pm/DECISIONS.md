@@ -1434,3 +1434,7 @@ Bounded optional table reads occur after existing structure/inventory parsing an
 ### WP-21 neutral comparison labels
 
 Display labels come from the two configured comparison toolchains, falling back to baseline/candidate. Static and enhanced pages escape labels; machine column keys and collected compiler evidence retain their original identities. Three synthetic tests pass.
+
+### WP-21 declared replacement focus
+
+Jobs accept only the six explicit replacement categories, also available through comparison configuration and the CLI. Declared scopes place related check outcomes first and list missing evidence plus target behavior as unverified; they do not establish causality. Four synthetic tests pass. No declaration retains the prior triage-first layout.

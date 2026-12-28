@@ -21,7 +21,7 @@ import tizen_compat
 
 PATHS = ('baseline', 'candidate', 'baseline_manifest', 'candidate_manifest', 'output', 'engine_config',
          'cache', 'baseline_rpm_fallback', 'candidate_rpm_fallback', 'index_output')
-KEYS = set(PATHS) | {'objective', 'rpm_mode', 'mode', 'same_build_confirmed'}
+KEYS = set(PATHS) | {'objective', 'rpm_mode', 'mode', 'same_build_confirmed','changes'}
 TOOLS = ('readelf', 'rpm', 'rpm2cpio', 'fsck.erofs', 'mkfs.erofs', 'bwrap', 'tar', 'unsquashfs', 'debugfs', 'e2fsck')
 MAX_JSON = 256 * 1024
 MAX_SUMMARY_JSON = 128 * 1024 * 1024
@@ -71,6 +71,9 @@ def options(path):
         raise InputError('same_build_confirmed must be a boolean')
     if (fallbacks and (len(fallbacks)!=2 or sources!=image or not confirmation)) or (confirmation and not fallbacks):
         raise InputError('Supply both RPM fallback paths and same_build_confirmed=true after verifying the build identities')
+    from compat.replacement_focus import CHANGES
+    changes=data.get('changes',[])
+    if not isinstance(changes,list) or any(not isinstance(v,str) or v not in CHANGES for v in changes) or len(set(changes))!=len(changes):raise InputError('changes must list distinct replacement categories')
     data.setdefault('objective','EXPORT_SYMBOLS')
     data.setdefault('rpm_mode','payload')
     data.setdefault('mode','static')
@@ -207,6 +210,7 @@ def run(data, workflow_id=None):
         names = [name for name in PATHS if name in effective and name!='index_output']
         argv = [value for name in names for value in ('--'+('config' if name=='engine_config' else name.replace('_','-')),str(effective[name]))]
         argv += ['--mode',data['mode'],'--rpm-mode',data['rpm_mode'],'--objective',data['objective']]
+        if 'changes' in data:argv+=['--changes',','.join(data['changes'])]
         if workflow_id:argv+=['--workflow-id',workflow_id]
         code = tizen_compat.main(argv)
     output = data['output']
