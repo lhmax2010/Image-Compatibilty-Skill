@@ -1438,3 +1438,7 @@ Display labels come from the two configured comparison toolchains, falling back 
 ### WP-21 declared replacement focus
 
 Jobs accept only the six explicit replacement categories, also available through comparison configuration and the CLI. Declared scopes place related check outcomes first and list missing evidence plus target behavior as unverified; they do not establish causality. Four synthetic tests pass. No declaration retains the prior triage-first layout.
+
+### WP-21 cross-runtime standard-type boundaries
+
+Existing bounded SONAME/ABI traversal supplies conditional available-set process closures. A version-matched imported/exported mangled standard-type candidate between differently attributed C++ runtime families produces UNKNOWN/HIGH. Ambiguous or incomplete closure stays unverified; no actual loading or binding is asserted. Three synthetic tests pass.

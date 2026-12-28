@@ -15,6 +15,7 @@ class Pair:
     old:dict|None
     new:dict|None
     root:object
+    context:object=None
     _details:object=field(default=None,init=False)
     @property
     def details(self):
@@ -35,10 +36,13 @@ def specs():
     from .replacement_kind import KIND_PROBE
     from .replacement_hardening import HARDENING_PROBE
     from .replacement_unwind import UNWIND_PROBE
-    return [SECTION_PROBE,KIND_PROBE,HARDENING_PROBE,UNWIND_PROBE]
+    from .replacement_cxx import CXX_PROBE
+    return [SECTION_PROBE,KIND_PROBE,HARDENING_PROBE,UNWIND_PROBE,CXX_PROBE]
 
 
 def run(a,b,config,output,repository=None):
+    from .replacement_closure import Context
+    context=Context(a,b,config,repository)
     probes=specs();summaries={};findings=[];files=[];states={};counters={};reasons={}
     with ExitStack() as stack:
         writers={}
@@ -47,7 +51,7 @@ def run(a,b,config,output,repository=None):
             writer=csv.writer(stream);writer.writerow(columns);writers[name]=(writer,columns)
             states[name]=Counter();counters[name]=Counter();reasons[name]=Counter();files.append(filename)
         for component,old,new in paired_objects(a,b,repository):
-            pair=Pair(component,old,new,output)
+            pair=Pair(component,old,new,output,context)
             for name,filename,columns,probe in probes:
                 rows,added=probe(pair,counters[name]);findings.extend(added);reasons[name].update(f['reason_code'] for f in added)
                 for row in rows:
@@ -55,7 +59,7 @@ def run(a,b,config,output,repository=None):
                     states[name][row.get('status','OBSERVED')]+=1
         for name,filename,columns,probe in probes:
             values=states[name]
-            summaries[name]={'status':'COMPLETE' if values and not any(k in values for k in ('NOT_VERIFIED','NOT_EXECUTED','PARTIAL')) else 'PARTIAL' if values.get('COMPLETE') or values.get('OBSERVED') else 'NOT_EXECUTED',
+            summaries[name]={'status':'NOT_APPLICABLE' if values and set(values)=={'NOT_APPLICABLE'} else 'COMPLETE' if values and not any(k in values for k in ('NOT_VERIFIED','NOT_EXECUTED','PARTIAL')) else 'PARTIAL' if values.get('COMPLETE') or values.get('OBSERVED') else 'NOT_EXECUTED',
                 'rows':sum(values.values()),'by_status':dict(values),'file':filename,'new_findings_by_reason':dict(reasons[name])}
     from .replacement_sections import section_summary
     extra=section_summary(output,counters.get('section_presence',{}));files.append(extra)

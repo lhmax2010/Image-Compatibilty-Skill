@@ -10,3 +10,4 @@ All rows are PARTIAL static observations, never product or Runtime certification
 | 4 ARM unwind | replacement_unwind.py, elf_struct.py | test_wp21_unwind.UnwindTests (4) | Legacy content not recorded; optional failures do not downgrade old structure; ratio threshold is ten percentage points. |
 | 5 labels | comparison_labels.py, report.py, report_paging.py, enhanced-report.js | test_wp21_labels.LabelTests (3) | Display-only; machine CSV keys and observed compiler families unchanged. |
 | 6 replacement focus | replacement_focus.py, compat_workflow.py, tizen_compat.py | test_wp21_focus.FocusTests (4) | Operator declaration; target behavior always unverified; unknown categories rejected. |
+| 7 C++ boundaries | replacement_closure.py, replacement_cxx.py | test_wp21_cxx.CxxBoundaryTests (3) | Conditional available-set closure and mangled-token candidates; no actual process loading/binding proof. |
