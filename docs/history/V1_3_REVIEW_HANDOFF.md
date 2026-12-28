@@ -1,3 +1,5 @@
+> Historical record; not current release acceptance. See [history index](README.md).
+
 # v1.3 独立代码审查交接
 
 本交付供 ChatGPT 在 GitHub 审查源码、测试与小型验证证据。它是报告功能验证交付，不是 GCC/LLVM 镜像兼容性证明或产品发布认证。分支保持 Draft，不合并。
@@ -13,7 +15,7 @@
 
 交付分支：`review/tizen-compatibility-report-v1.3`。两个代码提交后另加一个仅文档/证据的交接提交，以便在本文记录确切代码 SHA；该交接提交自身 SHA 由 GitHub PR head 和 `git log -1 --format=%H -- V1_3_REVIEW_HANDOFF.md` 给出，避免文档自引用哈希。没有 amend、force-push、reset、stash 或覆盖已有分支。
 
-执行前暂存区为空。全部 46 个修改/未跟踪文件与此前冻结快照吻合，无未知改动；其中 44 个属于代码/测试/文档，`design.md` 与 `require.md` 是已有本地需求输入，保持原样、不提交。完整初始分类和字节数见 [PREPUBLICATION_CLASSIFICATION.json](reports/review/v1.3/PREPUBLICATION_CLASSIFICATION.json)。
+执行前暂存区为空。全部 46 个修改/未跟踪文件与此前冻结快照吻合，无未知改动；其中 44 个属于代码/测试/文档，`design.md` 与 `require.md` 是已有本地需求输入，保持原样、不提交。完整初始分类和字节数见 [PREPUBLICATION_CLASSIFICATION.json](../pm/work-packages/WP-13b/RETIRED_EVIDENCE.md)。
 
 RC 的 27 个文件从 v1.3 开发前 `code-before` 快照精确暂存；共享的 README、SKILL、report_schema 仅将 RC 内容放入第一个提交。未替换工作文件。第二个提交恰为原 v1.3 的 20 个文件，其中 3 个文档与 RC 重叠；合计 44 个不同文件。
 
@@ -23,7 +25,7 @@ RC 的 27 个文件从 v1.3 开发前 `code-before` 快照精确暂存；共享�
 
 **v1.3**：独立读取既有报告，生成 Package/ELF/Symbol 统计、Symbol Differences、Linking 导航分组和 SQLite 分页浏览。没有修改既有检测器、采集器、Package Ownership、Coverage Gates 或 Expected Test Manifest。原始 ABI/API/Linking 状态、ID、验证程度与包评估保留；MATCHED、SIZE_CHANGED 等只是显示分类，不增加兼容性信用。
 
-**本次发布整理**：没有修改任何生产代码或测试。新增 28 个小型证据文件及本文，给 `V1_3_CHANGED_FILES.md` 追加发布说明。所有 41 个相关源码/测试/资产的 SHA256 与最终真实报告验证工作区一致，见 [CODE_PROVENANCE.json](reports/review/v1.3/CODE_PROVENANCE.json)。历史文档中“未提交/未授权发布”的表述是此前任务结束时的状态；本次明确授权的 Draft 交付以本文为准。
+**本次发布整理**：没有修改任何生产代码或测试。新增 28 个小型证据文件及本文，给 `V1_3_CHANGED_FILES.md` 追加发布说明。所有 41 个相关源码/测试/资产的 SHA256 与最终真实报告验证工作区一致，见 [CODE_PROVENANCE.json](../pm/work-packages/WP-13b/RETIRED_EVIDENCE.md)。历史文档中“未提交/未授权发布”的表述是此前任务结束时的状态；本次明确授权的 Draft 交付以本文为准。
 
 ## 3. 本次重新执行的测试
 
@@ -39,9 +41,9 @@ node --check .agents/skills/tizen-image-compatibility/assets/enhanced-report.js
 git diff --cached --check
 ```
 
-`ACCEPTANCE_ROOT` 是本次独立工作目录；发布的日志仅将本地路径前缀规范化。结果：**152 项，147 PASS，5 SKIP，0 FAIL/ERROR**，unittest 15.711 秒，完整命令 16.08 秒，峰值 RSS 81588 KiB，退出码 0。逐项日志：[full-tests.log](reports/review/v1.3/full-tests.log)，计时：[full-tests.time](reports/review/v1.3/full-tests.time)。JS 语法检查和 Git whitespace 检查通过。
+`ACCEPTANCE_ROOT` 是本次独立工作目录；发布的日志仅将本地路径前缀规范化。结果：**152 项，147 PASS，5 SKIP，0 FAIL/ERROR**，unittest 15.711 秒，完整命令 16.08 秒，峰值 RSS 81588 KiB，退出码 0。逐项日志：[full-tests.log](../pm/work-packages/WP-13b/RETIRED_EVIDENCE.md)，计时：[full-tests.time](../pm/work-packages/WP-13b/RETIRED_EVIDENCE.md)。JS 语法检查和 Git whitespace 检查通过。
 
-为验证拆分安全性，使用 `git checkout-index --all --prefix=<new-isolated-dir>/` 导出 RC 暂存树，在隔离目录运行相同 unittest discover：**131 项，126 PASS，5 SKIP，0 FAIL/ERROR**，4.392 秒。见 [rc-tree-tests.log](reports/review/v1.3/rc-tree-tests.log) 与 [计时](reports/review/v1.3/rc-tree-tests.time)。这不切换/覆盖工作树；v1.3 新增的 21 项测试全部通过。
+为验证拆分安全性，使用 `git checkout-index --all --prefix=<new-isolated-dir>/` 导出 RC 暂存树，在隔离目录运行相同 unittest discover：**131 项，126 PASS，5 SKIP，0 FAIL/ERROR**，4.392 秒。见 [rc-tree-tests.log](../pm/work-packages/WP-13b/RETIRED_EVIDENCE.md) 与 [计时](../pm/work-packages/WP-13b/RETIRED_EVIDENCE.md)。这不切换/覆盖工作树；v1.3 新增的 21 项测试全部通过。
 
 | 跳过的确切测试 | 原因 |
 |---|---|
@@ -64,9 +66,9 @@ Profile `tizen-headless-armv7l`，架构 `armv7l`，方向 baseline → candidat
 | [GCC baseline 20261115.233954](https://download.tizen.org/snapshots/TIZEN/Tizen/Tizen-Unified/tizen-unified_20261115.233954/images/standard/tizen-headless-armv7l/tizen-unified_20261115.233954_tizen-headless-armv7l.tar.gz) | 300322412 | `c4cb24c311c2d4907a180be23017a22a7115157aefe7e3574b0c2a9ec0c8c70b` |
 | [LLVM candidate 20261113.065522](https://download.tizen.org/RBS/TIZEN/Tizen/Tizen-Unified-Toolchain/tizen-unified-toolchain_20261113.065522/images/standard/tizen-headless-armv7l/tizen-unified-toolchain_20261113.065522_tizen-headless-armv7l.tar.gz) | 294165770 | `4c3cc88a0854851dde6bbcfae71ae2a534d25e83b1778d2f9efeda7b4845d63e` |
 
-准确下载记录摘录见 [INPUT_PROVENANCE.json](reports/review/v1.3/INPUT_PROVENANCE.json)；以该记录中的实际字节数为依据。增强输入为 `<ACCEPTANCE_ROOT>/reports/phase4-static/skill-report`，输出为 `reports/phase5-report-enhancement`。源 `results.json` SHA256 为 `6acdc3f24bcd874318159c56b521a55b98037df91a8073c351fce6ed233d068d`。
+准确下载记录摘录见 [INPUT_PROVENANCE.json](../pm/work-packages/WP-13b/RETIRED_EVIDENCE.md)；以该记录中的实际字节数为依据。增强输入为 `<ACCEPTANCE_ROOT>/reports/phase4-static/skill-report`，输出为 `reports/phase5-report-enhancement`。源 `results.json` SHA256 为 `6acdc3f24bcd874318159c56b521a55b98037df91a8073c351fce6ed233d068d`。
 
-证据与代码对应不是“同一个 Git SHA 从头到尾重新生成全部报告”：原完整生成后，曾做已记录的概览状态显示修正、列表载荷优化和导航索引修复。最终浏览器、独立对账、全量测试和冻结源码哈希对应本次代码；[overview-refresh-evidence.json](reports/review/v1.3/overview-refresh-evidence.json) 与 [navigation-index-evidence.json](reports/review/v1.3/navigation-index-evidence.json) 记录派生数据修复边界。没有因本次 Git 交付而重复执行巨型分析。
+证据与代码对应不是“同一个 Git SHA 从头到尾重新生成全部报告”：原完整生成后，曾做已记录的概览状态显示修正、列表载荷优化和导航索引修复。最终浏览器、独立对账、全量测试和冻结源码哈希对应本次代码；[overview-refresh-evidence.json](../pm/work-packages/WP-13b/RETIRED_EVIDENCE.md) 与 [navigation-index-evidence.json](../pm/work-packages/WP-13b/RETIRED_EVIDENCE.md) 记录派生数据修复边界。没有因本次 Git 交付而重复执行巨型分析。
 
 ## 5. 数量守恒与兼容性状态复核方法
 
@@ -76,13 +78,13 @@ Profile `tizen-headless-armv7l`，架构 `armv7l`，方向 baseline → candidat
 4. **UNKNOWN 保留**：真实 manifests 的 `collection_complete=false`；全部完整包计数保持 UNKNOWN，另给 observed 数字。183/178 个未观察到 ELF 的包不能得到完整零；缺 SDK、debuginfo、loader 环境的状态不提升。
 5. **JSON/CSV/HTML**：内置 23 项对账与独立 12 项对账全部通过。CSV 不限量，HTML 只显示分页；UI 显示总数，原始 Finding 详情可追溯完整载荷。实际 Chromium 验证 Overview → Package 搜索 → glibc → ELF 50 行符号 → Linking → Group → 原 Finding，无 JS 异常。
 
-机器记录：[validation.json](reports/review/v1.3/validation.json)、[independent-validation.json](reports/review/v1.3/independent-validation.json)、[overview.json](reports/review/v1.3/overview.json)。独立对账脚本原文（仅路径前缀脱敏，作为文本证据）：[independent_reconcile.py.txt](reports/review/v1.3/independent_reconcile.py.txt)。它读取实际 SQLite/CSV，不能仅凭 GitHub 小型证据重新计算所有原始 Finding。
+机器记录：[validation.json](../pm/work-packages/WP-13b/RETIRED_EVIDENCE.md)、[independent-validation.json](../pm/work-packages/WP-13b/RETIRED_EVIDENCE.md)、[overview.json](../pm/work-packages/WP-13b/RETIRED_EVIDENCE.md)。独立对账脚本原文（仅路径前缀脱敏，作为文本证据）：[independent_reconcile.py.txt](../pm/work-packages/WP-13b/RETIRED_EVIDENCE.md)。它读取实际 SQLite/CSV，不能仅凭 GitHub 小型证据重新计算所有原始 Finding。
 
 ## 6. 输入不变性与资源测量
 
-[source-before.json](reports/review/v1.3/source-before.json) 与 [source-after.json](reports/review/v1.3/source-after.json) 逐项 size/SHA256 相等。原独立审计覆盖全部 9724 个 Phase3/4 报告文件；rootfs 两侧 8392/8595 个路径的内容、mode、UID/GID、符号链接均一致；2 个归档与 8 个分区哈希一致，errors 为空。见 [INPUT_IMMUTABILITY_AFTER.json](reports/review/v1.3/INPUT_IMMUTABILITY_AFTER.json) 与 [审计脚本文本](reports/review/v1.3/audit_immutable.py.txt)。本次提交仅复用该只读核验记录，不再重读整套镜像；当前测试只使用独立临时目录中的合成输入。
+[source-before.json](../pm/work-packages/WP-13b/RETIRED_EVIDENCE.md) 与 [source-after.json](../pm/work-packages/WP-13b/RETIRED_EVIDENCE.md) 逐项 size/SHA256 相等。原独立审计覆盖全部 9724 个 Phase3/4 报告文件；rootfs 两侧 8392/8595 个路径的内容、mode、UID/GID、符号链接均一致；2 个归档与 8 个分区哈希一致，errors 为空。见 [INPUT_IMMUTABILITY_AFTER.json](../pm/work-packages/WP-13b/RETIRED_EVIDENCE.md) 与 [审计脚本文本](../pm/work-packages/WP-13b/RETIRED_EVIDENCE.md)。本次提交仅复用该只读核验记录，不再重读整套镜像；当前测试只使用独立临时目录中的合成输入。
 
-完整生成 wall **2323.513 秒**、峰值 RSS **367009792 B（350.01 MiB）**，最终输出约 **6.578 GiB**。测量用 monotonic wall、`resource.getrusage` 的进程峰值和进程树 RSS 采样；磁盘为文件逻辑长度及 `st_blocks*512` 分配量。测试用 `/usr/bin/time -v`。详细阶段和资源样本已提交，见 [run.json](reports/review/v1.3/run.json)、[stages.json](reports/review/v1.3/stages.json)、[resource-samples.jsonl](reports/review/v1.3/resource-samples.jsonl)、[FINAL_ARTIFACTS.json](reports/review/v1.3/FINAL_ARTIFACTS.json)。
+完整生成 wall **2323.513 秒**、峰值 RSS **367009792 B（350.01 MiB）**，最终输出约 **6.578 GiB**。测量用 monotonic wall、`resource.getrusage` 的进程峰值和进程树 RSS 采样；磁盘为文件逻辑长度及 `st_blocks*512` 分配量。测试用 `/usr/bin/time -v`。详细阶段和资源样本已提交，见 [run.json](../pm/work-packages/WP-13b/RETIRED_EVIDENCE.md)、[stages.json](../pm/work-packages/WP-13b/RETIRED_EVIDENCE.md)、[resource-samples.jsonl](../pm/work-packages/WP-13b/RETIRED_EVIDENCE.md)、[FINAL_ARTIFACTS.json](../pm/work-packages/WP-13b/RETIRED_EVIDENCE.md)。
 
 披露边界：一次只读顺序预读花费 624.213 秒，已包含在生成 wall 内；导航索引修复另用 27.758 秒；输入审计耗时含受控暂停。均非冷缓存基准。真实浏览器 glibc 详情约 4.98 秒，Linking 列表约 2.41 秒。保留先前测试选择错误、索引修复前超时及中断说明，不把失败尝试抹去。详见 [V1_3_PERFORMANCE.md](V1_3_PERFORMANCE.md)。
 

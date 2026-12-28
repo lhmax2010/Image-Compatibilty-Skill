@@ -1,3 +1,5 @@
+> Historical record; not current release acceptance. See [history index](README.md).
+
 # v1.2 remediation, capabilities and production prerequisites
 
 The modular CLI, collectors, loader analysis, SDK/adapter harness and report architecture are preserved. This supplement closes the acceptance gaps listed in [V1_2_REVIEW_FINDINGS.md](V1_2_REVIEW_FINDINGS.md); it does not replace the earlier [M1–M4 implementation record](V1_2_VALIDATION.md).
@@ -16,7 +18,7 @@ Confirmed ABI breaks remain INCOMPATIBLE while API can remain UNKNOWN and verifi
 
 COMPLETE credit requires all required checks; outcome and completeness are independent. Absent v1.2 expected metadata cannot reuse earlier success. Unexpected/legacy failures are retained with PARTIAL verification. Global status also considers recorded obligations/tests and package failures. Confirmed obligation failures without associated finding rows use HIGH severity in `compatibility_obligation_failures`; `fail_on: CRITICAL` can intentionally leave the gate passing without changing the incompatible outcome. Finding-level severity overrides continue to apply to findings. Coverage/strict failures remain separate reasons.
 
-Version 1.2 adds accounting fields without removing earlier report fields. See [report schema](.agents/skills/tizen-image-compatibility/references/report_schema.md) for denominators and 1.0/1.1 migration. Existing data consumers must not equate verified with compatible + incompatible.
+Version 1.2 adds accounting fields without removing earlier report fields. See [report schema](../../.agents/skills/tizen-image-compatibility/references/report_schema.md) for denominators and 1.0/1.1 migration. Existing data consumers must not equate verified with compatible + incompatible.
 
 ## Capability categories
 

@@ -1,3 +1,5 @@
+> Historical record; not current release acceptance. See [history index](README.md).
+
 # v1.3 report enhancement — known limitations
 
 This release candidate improves navigation of existing observations. It does not establish GCC/LLVM image compatibility, product acceptance, public API stability or runtime behavior.

@@ -90,7 +90,7 @@ Recommend `llvm-cxxfilt` for current constrained-template encodings. Discovery p
 
 1. Get the [v1.11.0 archive and checksum](docs/pm/hq-package/v1.11.0/). Verify the archive against its accompanying `SHA256SUMS`, then extract the complete directory. Older package folders and their historical acceptance remain unchanged. Use this release only within its recorded scope.
 2. Use the [Quick Start](QUICK_START.md) for your first static comparison. Python 3.10+ on Linux is required. Use Linux, WSL or a remote Linux shell with Cline.
-3. Use the [User Guide](USER_GUIDE.md) for project/user Cline installation, report navigation, SDKs and authorized Runtime. See the [release notes](RELEASE_NOTES.md) and [verification record](RELEASE_ACCEPTANCE.md).
+3. Use the [User Guide](USER_GUIDE.md) for project/user Cline installation, report navigation, SDKs and authorized Runtime. See the [release notes](RELEASE_NOTES.md) and [verification record](docs/history/RELEASE_ACCEPTANCE.md).
 
 | Included | What you get |
 | --- | --- |

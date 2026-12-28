@@ -1,3 +1,5 @@
+> Historical record; not current release acceptance. See [history index](README.md).
+
 # Validation results
 
 Date: 2026-11-16. These results validate checker behavior with **synthetic inputs**. They do not establish compatibility of any Tizen TV release, the other workstation's ONEMAIN/ASAN comparison, or an actual GCC-to-LLVM migration.
@@ -22,7 +24,7 @@ Date: 2026-11-16. These results validate checker behavior with **synthetic input
 | Skill validator | `Skill is valid!` |
 | `git diff --check` | Passed |
 
-Full test output: [validation.txt](.agents/skills/tizen-image-compatibility/tests/review/validation.txt). Original suite output: [original-tests.txt](.agents/skills/tizen-image-compatibility/tests/review/original-tests.txt). Original defect observations: [before.txt](.agents/skills/tizen-image-compatibility/tests/review/before.txt). Regressions: [test_correctness.py](.agents/skills/tizen-image-compatibility/tests/test_correctness.py).
+Full test output: [validation.txt](../../.agents/skills/tizen-image-compatibility/tests/review/validation.txt). Original suite output: [original-tests.txt](../../.agents/skills/tizen-image-compatibility/tests/review/original-tests.txt). Original defect observations: [before.txt](../../.agents/skills/tizen-image-compatibility/tests/review/before.txt). Regressions: [test_correctness.py](../../.agents/skills/tizen-image-compatibility/tests/test_correctness.py).
 
 ## Commands
 
@@ -79,6 +81,6 @@ These are disclosed classification changes, not exemptions that suppress failure
 
 No real Tizen rootfs/SDK/debug package set/native execution environment was provided here. Therefore this session cannot validate real target loader search choices, GBS build provenance, architecture-specific runtime behavior, C++ exception/unwind/TLS interoperability, service/kernel/security/hardware/network behavior, or performance budgets. The optional integration tools validate the checker with synthetic fixtures only.
 
-Full glibc cache/namespace/hwcaps/secure-execution modeling, automatic debug RPM extraction/DWZ/.dwo support, complete C++ semantic equivalence and a production isolation/transport adapter remain unimplemented or operator-provided. Their bounds are documented in [CORRECTNESS_REMEDIATION.md](CORRECTNESS_REMEDIATION.md) and the skill's [correctness contract](.agents/skills/tizen-image-compatibility/references/correctness.md). Reports retain UNKNOWN where evidence is missing; no migration pass is inferred.
+Full glibc cache/namespace/hwcaps/secure-execution modeling, automatic debug RPM extraction/DWZ/.dwo support, complete C++ semantic equivalence and a production isolation/transport adapter remain unimplemented or operator-provided. Their bounds are documented in [CORRECTNESS_REMEDIATION.md](CORRECTNESS_REMEDIATION.md) and the skill's [correctness contract](../../.agents/skills/tizen-image-compatibility/references/correctness.md). Reports retain UNKNOWN where evidence is missing; no migration pass is inferred.
 
 No commit, push or merge was performed during the validation phase. Original untracked `require.md` and `design.md` were not modified.

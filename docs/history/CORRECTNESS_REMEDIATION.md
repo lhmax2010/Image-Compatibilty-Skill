@@ -1,3 +1,5 @@
+> Historical record; not current release acceptance. See [history index](README.md).
+
 # Correctness remediation
 
 The existing collector → manifest → comparison → optional tests → report architecture is retained. Collector version is **1.1.0**, manifest/report schema **1.1**. This document records the local remediation before publication. Publishing a review branch is a separate step and does not merge main.
@@ -27,7 +29,7 @@ The old comparison entry points `dependency_checks` and `advanced_abi` remain im
 
 ## Configuration and operation
 
-See the updated [config.yaml](.agents/skills/tizen-image-compatibility/config.yaml), [correctness contract](.agents/skills/tizen-image-compatibility/references/correctness.md), [execution adapter contract](.agents/skills/tizen-image-compatibility/references/execution.md), and [schema](.agents/skills/tizen-image-compatibility/references/report_schema.md).
+See the updated [config.yaml](../../.agents/skills/tizen-image-compatibility/config.yaml), [correctness contract](../../.agents/skills/tizen-image-compatibility/references/correctness.md), [execution adapter contract](../../.agents/skills/tizen-image-compatibility/references/execution.md), and [schema](../../.agents/skills/tizen-image-compatibility/references/report_schema.md).
 
 Minimal gate fragment:
 

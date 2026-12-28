@@ -1,8 +1,9 @@
-# Quick Start
+# Quick Start — v1.12.0-dev
 
-Current release family: 1.12.0 (development). See VERSION in the Skill for the exact release identifier.
 
-Install the complete `tizen-image-compatibility` directory from the internal v1.11.0-rc1 candidate archive. Keep its name and set `SKILL` to its absolute path. Run Python 3.10+ on Linux, including WSL or a remote Linux terminal. Use `readelf` (GNU binutils) for ELF analysis and `rpm` when RPM inventory matters. The default static CLI needs no Python packages, network, SDK, SDB, QEMU or root. A host C compiler is only needed to generate the synthetic example.
+Use the current development checkout (1.12.0-dev); install an archive only after its release acceptance is sealed. Keep its name and set `SKILL` to its absolute path. Run Python 3.10+ on Linux, including WSL or a remote Linux terminal. Use `readelf` (GNU binutils) for ELF analysis and `rpm` when RPM inventory matters. The default static CLI needs no Python packages, network, SDK, SDB, QEMU or root. A host C compiler is only needed to generate the synthetic example.
+
+Current release family: 1.12.0. Exact version: 1.12.0-dev.
 
 ## Run a configured job
 

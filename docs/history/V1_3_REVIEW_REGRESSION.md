@@ -1,3 +1,5 @@
+> Historical record; not current release acceptance. See [history index](README.md).
+
 # PR #2 整改回归与证据
 
 ## 实际执行结果
@@ -12,7 +14,7 @@ git diff --check
 
 完整套件 **158 项，153 PASS、5 SKIP、0 FAIL/ERROR**。unittest 4.146 秒，命令 wall 4.56 秒，峰值 RSS 85224 KiB，退出码 0。相对审查基线 152 项新增 6 项测试方法；所有原有测试继续运行，未降低测试数量。
 
-[完整日志](reports/review/v1.3-remediation/final-tests.log)、[计时](reports/review/v1.3-remediation/final-tests.time)、[旧代码复现](reports/review/v1.3-remediation/before-final-tests.log)。证据日志仅规范化本地路径前缀；日志中的 synthetic INCOMPATIBLE/quality gate FAIL 为测试预期输入，套件无失败。
+[完整日志](../pm/work-packages/WP-13b/RETIRED_EVIDENCE.md)、[计时](../pm/work-packages/WP-13b/RETIRED_EVIDENCE.md)、[旧代码复现](../pm/work-packages/WP-13b/RETIRED_EVIDENCE.md)。证据日志仅规范化本地路径前缀；日志中的 synthetic INCOMPATIBLE/quality gate FAIL 为测试预期输入，套件无失败。
 
 新增 `test_report_review.py`：
 
@@ -37,11 +39,11 @@ git diff --check
 
 ## 真实索引只读审计
 
-真实尺寸分类见 [real-size-audit.json](reports/review/v1.3-remediation/real-size-audit.json)。133638 代码尺寸 + 64 数据尺寸 = 原 133702，保留状态、未删除记录。
+真实尺寸分类见 [real-size-audit.json](../pm/work-packages/WP-13b/RETIRED_EVIDENCE.md)。133638 代码尺寸 + 64 数据尺寸 = 原 133702，保留状态、未删除记录。
 
-[real-integrity-audit.json](reports/review/v1.3-remediation/real-integrity-audit.json) 是本轮直接读取旧 SQLite 的结果：898342 Finding，状态直方图 12195 INCOMPATIBLE / 860110 UNKNOWN / 25726 COMPATIBLE / 311 IDENTICAL，Linking 855522，Unassigned 11111，Packages 722/736。mode=ro，索引 size/mtime 不变；没有写原 Package 结果或 Finding 载荷。该审计是既有真实数据复核，不是整改后派生报告验收，也没有重新对镜像归档执行全量哈希。
+[real-integrity-audit.json](../pm/work-packages/WP-13b/RETIRED_EVIDENCE.md) 是本轮直接读取旧 SQLite 的结果：898342 Finding，状态直方图 12195 INCOMPATIBLE / 860110 UNKNOWN / 25726 COMPATIBLE / 311 IDENTICAL，Linking 855522，Unassigned 11111，Packages 722/736。mode=ro，索引 size/mtime 不变；没有写原 Package 结果或 Finding 载荷。该审计是既有真实数据复核，不是整改后派生报告验收，也没有重新对镜像归档执行全量哈希。
 
-[scope-check.json](reports/review/v1.3-remediation/scope-check.json) 记录本轮源码指纹与 Git refs。现有 ELF/ABI/API/Linking 检测器未改，原 source results.json/findings.csv 未写，原报告未替换。当前 HEAD 仍为审查 SHA，main 和原 v1.2 分支保持不变。
+[scope-check.json](../pm/work-packages/WP-13b/RETIRED_EVIDENCE.md) 记录本轮源码指纹与 Git refs。现有 ELF/ABI/API/Linking 检测器未改，原 source results.json/findings.csv 未写，原报告未替换。当前 HEAD 仍为审查 SHA，main 和原 v1.2 分支保持不变。
 
 上述结果记录整改开发阶段；其“HEAD 仍为审查 SHA”指提交前检查。PM 随后授权正常提交/推送，未授权合并或真实报告重建。
 
@@ -49,6 +51,6 @@ git diff --check
 
 对同一组源码/测试 SHA256 再次执行上述完整 unittest 命令：**158 项，153 PASS、5 SKIP、0 FAIL/ERROR**，unittest 4.145 秒，命令 wall 4.52 秒，峰值 RSS 85480 KiB，退出码 0。五个 SKIP 名称和原因与上表一致。JS 语法与 Git diff whitespace 检查通过。
 
-新日志：[publish-tests.log](reports/review/v1.3-remediation/publish-tests.log)、[publish-tests.time](reports/review/v1.3-remediation/publish-tests.time)。既有失败复现和只读真实数据审计记录保留原样；本次未重跑真实 Static、未重建真实增强报告。发布前文件清单、指纹和排除项见 [publication-check.json](reports/review/v1.3-remediation/publication-check.json)。
+新日志：[publish-tests.log](../pm/work-packages/WP-13b/RETIRED_EVIDENCE.md)、[publish-tests.time](../pm/work-packages/WP-13b/RETIRED_EVIDENCE.md)。既有失败复现和只读真实数据审计记录保留原样；本次未重跑真实 Static、未重建真实增强报告。发布前文件清单、指纹和排除项见 [publication-check.json](../pm/work-packages/WP-13b/RETIRED_EVIDENCE.md)。
 
 本轮结论：**四项代码整改回归通过，提交并更新 Draft PR #2，等待第二轮独立审查；真实派生报告仍未更新。**

@@ -1,3 +1,5 @@
+> Historical record; not current release acceptance. See [history index](README.md).
+
 # v1.3 report enhancement — performance evidence
 
 The real report build and final browser checks completed. Generation and browsing measurements are reported separately; synthetic measurements do not substitute for these results.

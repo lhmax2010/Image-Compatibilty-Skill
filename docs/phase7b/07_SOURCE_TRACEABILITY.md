@@ -40,7 +40,7 @@
 
 Phase 6 源目录为 `<codex-workdir>/lss/tizen-static-acceptance/20261118/phase6-audit-924ef9f/`。Phase 7A 为 `<codex-workdir>/lss/tizen-static-acceptance/20261118/phase7a-static-fixes-924ef9f/`。跨工作机可先从仓库 [Phase 7A 交接](../PHASE7A_HANDOFF.md) 取得源位置和语境。外部目录仍为只读引用。
 
-历史实际量级来自仓库 [v1.3 验证](../../V1_3_REPORT_VALIDATION.md) 及 [交接证据](../../V1_3_REVIEW_HANDOFF.md)。`134402` 具体是 Linking 导航组，角色是组内投影。`322036` 是符号差异记录数，非镜像唯一符号。历史 Linking 的 `855522` 条全部 UNKNOWN，无法用作确认路径的正例。任务所述 30 分钟指 `V1_3_FINAL_PERFORMANCE.md` 的 1811.156s 重建记录，RSS 350.90 MiB，SQLite 6086623232 B、CSV 1082027727 B、报告分配约 6.677 GiB。仓库 [性能报告](../../V1_3_PERFORMANCE.md) 的 2323.513s 来自另一历史构建。选用前者作量级参考，两个版本均非本轮结果。
+历史实际量级来自仓库 [v1.3 验证](../history/V1_3_REPORT_VALIDATION.md) 及 [交接证据](../history/V1_3_REVIEW_HANDOFF.md)。`134402` 具体是 Linking 导航组，角色是组内投影。`322036` 是符号差异记录数，非镜像唯一符号。历史 Linking 的 `855522` 条全部 UNKNOWN，无法用作确认路径的正例。任务所述 30 分钟指 `V1_3_FINAL_PERFORMANCE.md` 的 1811.156s 重建记录，RSS 350.90 MiB，SQLite 6086623232 B、CSV 1082027727 B、报告分配约 6.677 GiB。仓库 [性能报告](../history/V1_3_PERFORMANCE.md) 的 2323.513s 来自另一历史构建。选用前者作量级参考，两个版本均非本轮结果。
 
 ## 新增设计假设
 

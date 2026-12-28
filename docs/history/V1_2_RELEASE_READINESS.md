@@ -1,3 +1,5 @@
+> Historical record; not current release acceptance. See [history index](README.md).
+
 # v1.2 release-candidate readiness
 
 **READY FOR REAL TIZEN STATIC ACCEPTANCE**

@@ -1,3 +1,5 @@
+> Historical record; not current release acceptance. See [history index](README.md).
+
 # Exact v1.3 changed-file list
 
 Comparison base: the local workspace at task start, saved in `headless/work/phase5/BASELINE.json` and `code-before/`, **not** GitHub/main. The existing uncommitted RC fixes remain part of the workspace and are not attributed to v1.3.

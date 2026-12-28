@@ -1,10 +1,12 @@
+> Historical record; not current release acceptance. See [history index](README.md).
+
 # PR #2 独立审查整改
 
 审查基线：`0f2698eb5c8b5604e1730811b16127133339d20d`；交付分支 `review/tizen-compatibility-report-v1.3`。代码整改完成后，PM 已授权以 `fix: address v1.3 report review findings` 提交并正常推送到 Draft PR #2，等待第二轮独立审查。未合并。全部检测器、原始 Finding ID/载荷与证据未修改。
 
 ## 独立复现方法
 
-先用现有 fixture 对四个问题建立失败复现，保留工作目录中的 before-tests.log。之后把最终六项回归文件放入 `git archive HEAD` 导出的独立目录，对未经修改的审查 HEAD 重跑，得到 [before-final-tests.log](reports/review/v1.3-remediation/before-final-tests.log)：6 项方法，9 个失败（包括路径 subTest）、3 个错误（新增角色字段/分类函数在旧实现缺失）。尺寸正反例实际返回旧 SIZE_CHANGED；未从旧错误日志推断新逻辑已经存在。随后在当前修改代码上跑完整测试。
+先用现有 fixture 对四个问题建立失败复现，保留工作目录中的 before-tests.log。之后把最终六项回归文件放入 `git archive HEAD` 导出的独立目录，对未经修改的审查 HEAD 重跑，得到 [before-final-tests.log](../pm/work-packages/WP-13b/RETIRED_EVIDENCE.md)：6 项方法，9 个失败（包括路径 subTest）、3 个错误（新增角色字段/分类函数在旧实现缺失）。尺寸正反例实际返回旧 SIZE_CHANGED；未从旧错误日志推断新逻辑已经存在。随后在当前修改代码上跑完整测试。
 
 ## Major 1：Symbol Size 分类 — 代码关闭，真实迁移待授权
 
@@ -14,7 +16,7 @@
 
 测试覆盖：FUNC size 变化 UNKNOWN、IFUNC、OBJECT size 原 ABI Finding INCOMPATIBLE、TLS、NOTYPE、缺类型/跨类型，以及同一符号代码大小+binding+visibility 同时改变。断言原始 size、V1 version、Finding ID、证据、状态、ELF/Package 汇总；原 payload 的验证由 build 内置 JSON/CSV 一致性检查同时执行。旧报告测试的分类断言改为 CODE_SIZE_CHANGED，没有删除测试。
 
-对真实旧索引使用 SQLite mode=ro 逐条读取全部 133702 条 SIZE_CHANGED，调用同一分类函数：**133638 CODE_SIZE_CHANGED（FUNC/FUNC，原 UNKNOWN），64 DATA_SIZE_CHANGED（OBJECT/OBJECT，原 INCOMPATIBLE），0 SIZE_CHANGED_UNKNOWN，0 删除**。只读分类耗时 12.935 秒，详见 [real-size-audit.json](reports/review/v1.3-remediation/real-size-audit.json)。这是分类审计，未声称旧报告已更新。
+对真实旧索引使用 SQLite mode=ro 逐条读取全部 133702 条 SIZE_CHANGED，调用同一分类函数：**133638 CODE_SIZE_CHANGED（FUNC/FUNC，原 UNKNOWN），64 DATA_SIZE_CHANGED（OBJECT/OBJECT，原 INCOMPATIBLE），0 SIZE_CHANGED_UNKNOWN，0 删除**。只读分类耗时 12.935 秒，详见 [real-size-audit.json](../pm/work-packages/WP-13b/RETIRED_EVIDENCE.md)。这是分类审计，未声称旧报告已更新。
 
 ## Major 2：受影响与关联 Package — 代码关闭，真实迁移待授权
 

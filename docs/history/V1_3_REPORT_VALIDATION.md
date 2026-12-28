@@ -1,3 +1,5 @@
+> Historical record; not current release acceptance. See [history index](README.md).
+
 # v1.3 report enhancement — validation evidence
 
 Report build, independent reconciliation, real-browser verification and input immutability audit: **PASS**. This is report functionality evidence, not image compatibility certification.

@@ -1,3 +1,5 @@
+> Historical record; not current release acceptance. See [history index](README.md).
+
 # PR #2 整改剩余风险
 
 本轮交付为代码整改、合成回归及小型证据；PM 已授权提交和正常推送到 Draft PR #2。真实增强报告保持原样，尚未迁移，不能将历史报告宣称为整改后报告。不合并、不重写已有提交。

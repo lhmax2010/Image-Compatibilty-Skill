@@ -1,8 +1,10 @@
+> Historical record; not current release acceptance. See [history index](README.md).
+
 # Correctness review findings
 
 Reviewed revision: `386a284c37b0fdf105948bef35d1bacdc7a9c389` (collector 1.0.0). Review date: 2026-11-16. Scope: existing offline-first framework, not a rewrite. All reproduced ELFs and adapter results below are **synthetic**, not Tizen TV results. No source image was supplied from the other workstation.
 
-Original independent reproduction is retained in [before.txt](.agents/skills/tizen-image-compatibility/tests/review/before.txt). The script [reproduce.py](.agents/skills/tizen-image-compatibility/tests/review/reproduce.py) accepts `COMPAT_SCRIPTS` to inspect an older checkout. The original 36 tests passed in an isolated `git archive HEAD` checkout before evaluating the new regression suite.
+Original independent reproduction is retained in [before.txt](../../.agents/skills/tizen-image-compatibility/tests/review/before.txt). The script [reproduce.py](../../.agents/skills/tizen-image-compatibility/tests/review/reproduce.py) accepts `COMPAT_SCRIPTS` to inspect an older checkout. The original 36 tests passed in an isolated `git archive HEAD` checkout before evaluating the new regression suite.
 
 ## F1 — P0 / CRITICAL: inventory mistaken for loader resolution
 

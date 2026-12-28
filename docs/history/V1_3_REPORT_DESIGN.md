@@ -1,3 +1,5 @@
+> Historical record; not current release acceptance. See [history index](README.md).
+
 # v1.3 Report Enhancement — design before implementation
 
 Scope: an additive, offline report renderer for existing schema-1.2 reports. The detector, collector, finding IDs, source statuses, package assessments, coverage and original reports remain unchanged. No new Static/Full/Runtime run is needed. Current branch is `review/tizen-compatibility-correctness-1.2`, HEAD `2d5baca`; pre-existing local RC changes are retained. A file snapshot and original Git diff are saved outside the repository in `headless/work/phase5/`.

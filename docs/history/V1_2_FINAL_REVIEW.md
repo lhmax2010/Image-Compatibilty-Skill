@@ -1,8 +1,10 @@
+> Historical record; not current release acceptance. See [history index](README.md).
+
 # v1.2 final PR review — local release candidate
 
 Date: 2026-11-17 (America/Los_Angeles). Reviewed PR: [#1](https://github.com/lhmax2010/Image-Compatibilty-Skill/pull/1), head `d5085a5ff0cc3231c8f4228aafd338ab6ad2ae50`. Initial tracked tree was clean; `design.md` and `require.md` were pre-existing untracked inputs. Local branch was named 1.1 but already pointed at that reviewed head; local `review/tizen-compatibility-correctness-1.2` was created at the same commit. Main and the remote PR were not changed. These corrective changes remain uncommitted and unpublished.
 
-The existing 120-test suite passed before changes. All five issues were independently reproduced against the reviewed production implementation before any production edit, using [reproduce_final_review.py](.agents/skills/tizen-image-compatibility/tests/review/reproduce_final_review.py). Raw observations are [rc-before.json](.agents/skills/tizen-image-compatibility/tests/review/rc-before.json) and [rc-after.json](.agents/skills/tizen-image-compatibility/tests/review/rc-after.json). The script compiles only its own synthetic source; it does not execute target artifacts.
+The existing 120-test suite passed before changes. All five issues were independently reproduced against the reviewed production implementation before any production edit, using [reproduce_final_review.py](../../.agents/skills/tizen-image-compatibility/tests/review/reproduce_final_review.py). Raw observations are [rc-before.json](../../.agents/skills/tizen-image-compatibility/tests/review/rc-before.json) and [rc-after.json](../../.agents/skills/tizen-image-compatibility/tests/review/rc-after.json). The script compiles only its own synthetic source; it does not execute target artifacts.
 
 ## Finding disposition
 
@@ -26,7 +28,7 @@ Two old synthetic fixtures now explicitly declare the complete lookup metadata t
 
 ## Regression evidence
 
-All new cases are in [test_release_review.py](.agents/skills/tizen-image-compatibility/tests/test_release_review.py), class `ReleaseReviewTests`:
+All new cases are in [test_release_review.py](../../.agents/skills/tizen-image-compatibility/tests/test_release_review.py), class `ReleaseReviewTests`:
 
 | Exact test function | Evidence exercised |
 |---|---|
@@ -44,10 +46,10 @@ All new cases are in [test_release_review.py](.agents/skills/tizen-image-compati
 
 ## Final execution results
 
-- Baseline: **120 passed, 0 failed, 0 skipped** — [baseline output](.agents/skills/tizen-image-compatibility/tests/review/rc-baseline-tests.txt).
-- Final: **131 passed, 0 failed, 0 skipped** — [full output](.agents/skills/tizen-image-compatibility/tests/review/rc-tests.txt). Unittest time 4.470 s; whole command wall 4.55 s, peak RSS 88,196 KiB; exit 0 — [metrics](.agents/skills/tizen-image-compatibility/tests/review/rc-test-metrics.txt).
+- Baseline: **120 passed, 0 failed, 0 skipped** — [baseline output](../../.agents/skills/tizen-image-compatibility/tests/review/rc-baseline-tests.txt).
+- Final: **131 passed, 0 failed, 0 skipped** — [full output](../../.agents/skills/tizen-image-compatibility/tests/review/rc-tests.txt). Unittest time 4.470 s; whole command wall 4.55 s, peak RSS 88,196 KiB; exit 0 — [metrics](../../.agents/skills/tizen-image-compatibility/tests/review/rc-test-metrics.txt).
 - Existing tests independently cover package ownership, RPM count reconciliation, linker positives/negatives, stage/coverage gates, manifest reuse, source/rootfs/SDK hash preservation and direct target-runner rejection. Optional actual Clang 14/libabigail 2.4 tests ran, not skipped.
-- Existing stress verifier: **2000 package pairs, 22201 findings, 2000 consumer/provider edges**; JSON/CSV exact IDs and status/ownership consistency, complete package rows, HTML/Markdown previews and budgets passed. Wall **3.707 s**, peak **366.2 MiB**, exit 0. [Raw metrics](.agents/skills/tizen-image-compatibility/tests/review/rc-scale.json).
+- Existing stress verifier: **2000 package pairs, 22201 findings, 2000 consumer/provider edges**; JSON/CSV exact IDs and status/ownership consistency, complete package rows, HTML/Markdown previews and budgets passed. Wall **3.707 s**, peak **366.2 MiB**, exit 0. [Raw metrics](../../.agents/skills/tizen-image-compatibility/tests/review/rc-scale.json).
 - Static checks, configuration validation, local links and freeze fingerprint are recorded in `tests/review/rc-checks.json` and `rc-source-sha256.json`.
 
 Commands run from the repository root:
@@ -74,4 +76,4 @@ The `/tmp/tizen-correctness-tools` wrappers are existing local tools, not bundle
 
 All five findings are closed locally with positive/negative evidence. No new dimensions, runtime adapter, privileged operations or real Tizen execution were added. Full glibc namespace/interposition/IFUNC behavior, exhaustive API semantics, automatic package lineage/solver, hardware capability and production runtime behavior remain limited or unknown as previously documented. Unknown ISA suitability can still block a compiler matrix probe; the static rootfs comparison remains available.
 
-Recommendation and product inputs: [V1_2_RELEASE_READINESS.md](V1_2_RELEASE_READINESS.md), [proposed static input record](V1_2_STATIC_ACCEPTANCE_INPUT.json). Exact files changed relative to reviewed commit d5085a5 are listed in [rc-changed-files.txt](.agents/skills/tizen-image-compatibility/tests/review/rc-changed-files.txt). No publication or merge is authorized by this readiness assessment.
+Recommendation and product inputs: [V1_2_RELEASE_READINESS.md](V1_2_RELEASE_READINESS.md), [proposed static input record](V1_2_STATIC_ACCEPTANCE_INPUT.json). Exact files changed relative to reviewed commit d5085a5 are listed in [rc-changed-files.txt](../../.agents/skills/tizen-image-compatibility/tests/review/rc-changed-files.txt). No publication or merge is authorized by this readiness assessment.

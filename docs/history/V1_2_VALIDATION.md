@@ -1,3 +1,5 @@
+> Historical record; not current release acceptance. See [history index](README.md).
+
 # Tizen Image Compatibility Skill 1.2 — 实现与验证记录
 
 本次在 `review/tizen-compatibility-correctness-1.1` 分支、HEAD `b5fe963efe4243e969638846fd5523e685dc3928` 基础上进行增量修改，保留原有模块和 CLI。未修改 main，未提交、推送、合并或重置。原有未跟踪的 `design.md`、`require.md` 保持原样。
@@ -16,13 +18,13 @@
 | 包归属与结论 | 文件清单索引、usrmerge/符号链接目标、多所有者、消费者/提供者/根消费者；显式 SDK 清单关联；包级 availability/metadata/ABI/API/linking/overall/completeness/coverage | 传递依赖失败归属、明确 SDK 归属、未归属接口、多版本及数据包 N/A 测试 |
 | 包报告与规模 | 完整 JSON/package_results/packages.csv；Markdown 前 200 包，HTML 可过滤前 1000 包，逐字段预览最多 100 项；索引和流式 JSON/RPM XML | 格式/转义测试、2000 包清单回归、独立压力报告、超过 16 MiB 的 RPM 输出及损坏 XML 测试 |
 
-参考实现与使用边界见 [correctness.md](.agents/skills/tizen-image-compatibility/references/correctness.md)、[execution.md](.agents/skills/tizen-image-compatibility/references/execution.md)、[packages.md](.agents/skills/tizen-image-compatibility/references/packages.md)、[schema 1.2](.agents/skills/tizen-image-compatibility/references/report_schema.md)。README 与 skill 指令已经同步，继续支持 Cline 按 SKILL.md 调用 Python CLI。
+参考实现与使用边界见 [correctness.md](../../.agents/skills/tizen-image-compatibility/references/correctness.md)、[execution.md](../../.agents/skills/tizen-image-compatibility/references/execution.md)、[packages.md](../../.agents/skills/tizen-image-compatibility/references/packages.md)、[schema 1.2](../../.agents/skills/tizen-image-compatibility/references/report_schema.md)。README 与 skill 指令已经同步，继续支持 Cline 按 SKILL.md 调用 Python CLI。
 
 ## 首轮复现与测试（历史记录）
 
-修改前先验证分支/HEAD并阅读相关实现；原有 **69 项测试全部通过，无跳过**，记录见 [v12-baseline-tests.txt](.agents/skills/tizen-image-compatibility/tests/review/v12-baseline-tests.txt)。修改后 **105 项测试全部通过，无跳过**，包括 36 项新增测试。完整输出见 [v12-validation.txt](.agents/skills/tizen-image-compatibility/tests/review/v12-validation.txt)，新增测试见 [test_v12.py](.agents/skills/tizen-image-compatibility/tests/test_v12.py)。
+修改前先验证分支/HEAD并阅读相关实现；原有 **69 项测试全部通过，无跳过**，记录见 [v12-baseline-tests.txt](../../.agents/skills/tizen-image-compatibility/tests/review/v12-baseline-tests.txt)。修改后 **105 项测试全部通过，无跳过**，包括 36 项新增测试。完整输出见 [v12-validation.txt](../../.agents/skills/tizen-image-compatibility/tests/review/v12-validation.txt)，新增测试见 [test_v12.py](../../.agents/skills/tizen-image-compatibility/tests/test_v12.py)。
 
-[reproduce_v12.py](.agents/skills/tizen-image-compatibility/tests/review/reproduce_v12.py) 可使用 `COMPAT_SCRIPTS` 指定只读归档的旧版脚本。对同一合成输入：
+[reproduce_v12.py](../../.agents/skills/tizen-image-compatibility/tests/review/reproduce_v12.py) 可使用 `COMPAT_SCRIPTS` 指定只读归档的旧版脚本。对同一合成输入：
 
 | 观察 | 修改前 | 修改后 |
 |---|---|---|
@@ -30,7 +32,7 @@
 | 一个已确认链接失败并存 UNKNOWN 检查 | verified=1、coverage=100% | incompatible=1、verified=0、coverage=0% |
 | 一个无关 ARM 对象缺 ABI 属性 | 全 rootfs 前置条件 False | 明确配置主 ABI 时探针 COMPATIBLE；无关对象单独报告 |
 
-原始输出：[before](.agents/skills/tizen-image-compatibility/tests/review/v12-before.txt)、[after](.agents/skills/tizen-image-compatibility/tests/review/v12-after.txt)。
+原始输出：[before](../../.agents/skills/tizen-image-compatibility/tests/review/v12-before.txt)、[after](../../.agents/skills/tizen-image-compatibility/tests/review/v12-after.txt)。
 
 ```bash
 SKILL=.agents/skills/tizen-image-compatibility
@@ -60,7 +62,7 @@ python3 "$SKILL/tests/review/benchmark_v12.py" --packages 2000 --symbols 10 \
 - 所有包为 INCOMPATIBLE + PARTIAL；ABI 导出义务已确认失败，类型布局未验证，完整 ABI 覆盖 **50%**；100% 覆盖门禁正确失败。
 - 流式 JSON 改动前同一夹具峰值约 568.5 MiB；流式写入避免额外构造完整 JSON 字符串。全量数据依然占用内存和磁盘，不承诺固定内存或任意规模性能。
 
-指标原文：[v12-scale.json](.agents/skills/tizen-image-compatibility/tests/review/v12-scale.json)。本机完整压力产物位于 `/tmp/tizen-v12-scale-streamed/`，未将大体积报告加入仓库。RPM 输出另有超过 16 MiB 的合成 XML 回归，确认读取完整 raw evidence，而非被截断的 stdout 预览；原始 XML 损坏则清单为 UNKNOWN。
+指标原文：[v12-scale.json](../../.agents/skills/tizen-image-compatibility/tests/review/v12-scale.json)。本机完整压力产物位于 `/tmp/tizen-v12-scale-streamed/`，未将大体积报告加入仓库。RPM 输出另有超过 16 MiB 的合成 XML 回归，确认读取完整 raw evidence，而非被截断的 stdout 预览；原始 XML 损坏则清单为 UNKNOWN。
 
 ## 仍需真实产品证据
 
@@ -70,7 +72,7 @@ python3 "$SKILL/tests/review/benchmark_v12.py" --packages 2000 --symbols 10 \
 
 ## 补充验收：20 项必需回归逐项核对
 
-以下简称均为实际测试模块：**V** = [test_v12.py](.agents/skills/tizen-image-compatibility/tests/test_v12.py)，**C** = [test_correctness.py](.agents/skills/tizen-image-compatibility/tests/test_correctness.py)，**A** = [test_acceptance.py](.agents/skills/tizen-image-compatibility/tests/test_acceptance.py)，**F** = [test_framework.py](.agents/skills/tizen-image-compatibility/tests/test_framework.py)。这些用例调用生产 collector/comparator/ownership/coverage/reconcile/report/CLI；断言不重新实现聚合算法。合成元数据、模拟回执与真实工具集成分别标注。
+以下简称均为实际测试模块：**V** = [test_v12.py](../../.agents/skills/tizen-image-compatibility/tests/test_v12.py)，**C** = [test_correctness.py](../../.agents/skills/tizen-image-compatibility/tests/test_correctness.py)，**A** = [test_acceptance.py](../../.agents/skills/tizen-image-compatibility/tests/test_acceptance.py)，**F** = [test_framework.py](../../.agents/skills/tizen-image-compatibility/tests/test_framework.py)。这些用例调用生产 collector/comparator/ownership/coverage/reconcile/report/CLI；断言不重新实现聚合算法。合成元数据、模拟回执与真实工具集成分别标注。
 
 | # | 场景及精确测试函数 | 正/反行为与证据范围 |
 |---|---|---|
@@ -101,7 +103,7 @@ python3 "$SKILL/tests/review/benchmark_v12.py" --packages 2000 --symbols 10 \
 
 ## 补充验收最终执行记录
 
-本轮修改前重跑 **105/105 通过、0 失败、0 跳过**：[基线日志](.agents/skills/tizen-image-compatibility/tests/review/v12-acceptance-baseline.txt)。新增 **15 项** AcceptanceTests，另增强原 RPM 集成用例的独立 source inventory 对账，保留原有测试。最终 **120/120 通过、0 失败、0 跳过**：测试计时 3.287 秒；整个命令 wall 3.37 秒、峰值 RSS 88,104 KiB，退出码 0。见 [最终测试日志](.agents/skills/tizen-image-compatibility/tests/review/v12-acceptance-validation.txt) 和 [命令计时](.agents/skills/tizen-image-compatibility/tests/review/v12-acceptance-suite-metrics.txt)。探索中两处测试断言失败及修正说明保留在 [探索日志](.agents/skills/tizen-image-compatibility/tests/review/v12-acceptance-exploratory.txt) 和审查发现文件中；不混计为最终结果。
+本轮修改前重跑 **105/105 通过、0 失败、0 跳过**：[基线日志](../../.agents/skills/tizen-image-compatibility/tests/review/v12-acceptance-baseline.txt)。新增 **15 项** AcceptanceTests，另增强原 RPM 集成用例的独立 source inventory 对账，保留原有测试。最终 **120/120 通过、0 失败、0 跳过**：测试计时 3.287 秒；整个命令 wall 3.37 秒、峰值 RSS 88,104 KiB，退出码 0。见 [最终测试日志](../../.agents/skills/tizen-image-compatibility/tests/review/v12-acceptance-validation.txt) 和 [命令计时](../../.agents/skills/tizen-image-compatibility/tests/review/v12-acceptance-suite-metrics.txt)。探索中两处测试断言失败及修正说明保留在 [探索日志](../../.agents/skills/tizen-image-compatibility/tests/review/v12-acceptance-exploratory.txt) 和审查发现文件中；不混计为最终结果。
 
 最终套件的精确命令（在仓库根目录）：
 
@@ -140,7 +142,7 @@ python3 .agents/skills/tizen-image-compatibility/tests/review/benchmark_v12.py \
   --output /tmp/tizen-acceptance-budget-negative
 ```
 
-实际测量日志：[1000 包](.agents/skills/tizen-image-compatibility/tests/review/v12-acceptance-scale-1000.json)、[2000 包](.agents/skills/tizen-image-compatibility/tests/review/v12-acceptance-scale-2000.json)、[参考测量](.agents/skills/tizen-image-compatibility/tests/review/v12-acceptance-reference.json)、[预期预算失败](.agents/skills/tizen-image-compatibility/tests/review/v12-acceptance-budget-negative.json)。首次参考测量同为版本 2/2000 包；声明了源码夹具而非真实 RPM/ELF 扫描。完整大报告保留在上述本机 `/tmp` 目录，不加入仓库。可供代码审查的小型示例已加入 [examples/package-report](.agents/skills/tizen-image-compatibility/examples/package-report/README.md)，生成器退出码 0，且运行同一个独立序列化核对器；报告内的失败门禁是夹具的预期结果。
+实际测量日志：[1000 包](../../.agents/skills/tizen-image-compatibility/tests/review/v12-acceptance-scale-1000.json)、[2000 包](../../.agents/skills/tizen-image-compatibility/tests/review/v12-acceptance-scale-2000.json)、[参考测量](../../.agents/skills/tizen-image-compatibility/tests/review/v12-acceptance-reference.json)、[预期预算失败](../../.agents/skills/tizen-image-compatibility/tests/review/v12-acceptance-budget-negative.json)。首次参考测量同为版本 2/2000 包；声明了源码夹具而非真实 RPM/ELF 扫描。完整大报告保留在上述本机 `/tmp` 目录，不加入仓库。可供代码审查的小型示例已加入 [examples/package-report](../../.agents/skills/tizen-image-compatibility/examples/package-report/README.md)，生成器退出码 0，且运行同一个独立序列化核对器；报告内的失败门禁是夹具的预期结果。
 
 ### 验收结论与边界
 
@@ -148,4 +150,4 @@ python3 .agents/skills/tizen-image-compatibility/tests/review/benchmark_v12.py \
 
 所有兼容/完整度结论以证据为准。未使用 sudo；未修改 main、切换分支、提交、推送、合并或重置。本轮精确文件清单见 [V1_2_ACCEPTANCE_FILES.md](V1_2_ACCEPTANCE_FILES.md)。
 
-补充静态检查均退出 0：`python3 -m compileall -q .agents/skills/tizen-image-compatibility/scripts .agents/skills/tizen-image-compatibility/tests`、skill-creator `quick_validate.py`、`git diff --check`。示例配置、两侧生成 manifest 可读取，18 个 Markdown 文件的本地链接核对通过。精确 argv/退出码/输出见 [v12-acceptance-checks.json](.agents/skills/tizen-image-compatibility/tests/review/v12-acceptance-checks.json)。最终分支仍为 `review/tizen-compatibility-correctness-1.1`，HEAD 仍为 `b5fe963efe4243e969638846fd5523e685dc3928`；原有 `design.md`、`require.md` 哈希与本轮开始时一致。
+补充静态检查均退出 0：`python3 -m compileall -q .agents/skills/tizen-image-compatibility/scripts .agents/skills/tizen-image-compatibility/tests`、skill-creator `quick_validate.py`、`git diff --check`。示例配置、两侧生成 manifest 可读取，18 个 Markdown 文件的本地链接核对通过。精确 argv/退出码/输出见 [v12-acceptance-checks.json](../../.agents/skills/tizen-image-compatibility/tests/review/v12-acceptance-checks.json)。最终分支仍为 `review/tizen-compatibility-correctness-1.1`，HEAD 仍为 `b5fe963efe4243e969638846fd5523e685dc3928`；原有 `design.md`、`require.md` 哈希与本轮开始时一致。
