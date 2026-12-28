@@ -1,6 +1,6 @@
 # Tizen Image Compatibility Skill
 
-Formal **v1.11.0** local delivery, not product compatibility certification. The [archive, checksum and acceptance](docs/pm/hq-package/v1.11.0/) are sealed locally only; no GitHub upload or tag is part of this task. Older archives remain unchanged.
+Formal **v1.11.0** local delivery, not product compatibility certification. The [archive, checksum and acceptance](docs/pm/hq-package/v1.11.0/) are sealed locally only; no GitHub upload or tag is part of this task. Older archives remain unchanged. Archive SHA-256: `18967baf882d90937aff8801b0df6cfe630f1011e32814f21082cd27bb15df7a` (909210 bytes, 335 files); G1–G5 pass.
 
 Compare baseline requirements with candidate evidence on Linux. Use the complete Skill directory as an offline CLI or Agent Skill.
 
