@@ -1514,3 +1514,7 @@ Pre-final checking caught that total test records can include compile/link-only 
 ### WP-22 superseded presentation test contracts
 
 The first completed normal suite found four old presentation expectations superseded by this task: old first-section ordering and default full summary output. The integrity test now explicitly exercises --full while retaining its exact large-receipt equality assertion; front/focus tests enforce conclusions first and declared replacement detail after next steps. Original review notices, counts and gates remain asserted. These are required contract migrations, separate from the environment failures; no retry-count assertion, collector result or skip is weakened. Final full suites are rerun with the failed attempt preserved.
+
+### WP-22 final snapshot and archival wording
+
+The final synthetic snapshot is regenerated after provider annotations. Repository CSV record separators and Markdown whitespace are canonicalized for review, with artifact metadata republished and both top-level/nested summary references synchronized. Semantic and full artifact digest/CRC/length checks pass. Two archival terminology lines are rephrased as “hard link” to meet the unchanged native-token scanner; originals remain in history and verified backups. No scanner/allowlist or production judgment changes.

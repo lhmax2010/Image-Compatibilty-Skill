@@ -20,5 +20,6 @@ def normalize(root):
     ref=publish_integrity(root,ledger)
     for name in ('run-summary.json','results.json'):
         p=root/name;data=json.loads(p.read_text());data['artifact_integrity']=ref
+        if isinstance(data.get('run_summary'),dict):data['run_summary']['artifact_integrity']=ref
         p.write_text(json.dumps(data,ensure_ascii=False,separators=(',',':'))+'\n')
 if __name__=='__main__':normalize(Path(sys.argv[1]))

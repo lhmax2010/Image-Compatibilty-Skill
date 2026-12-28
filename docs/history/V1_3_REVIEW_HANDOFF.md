@@ -96,7 +96,7 @@ Profile `tizen-headless-armv7l`，架构 `armv7l`，方向 baseline → candidat
 - `report_store.py` / `report_symbols.py`：原载荷/ID/状态保留、canonical ELF、共享所有权、完整与 observed 计数、歧义配对、符号多属性变化。动态导出不等于 Public API；等量不证明兼容。
 - `report_groups.py` / `report_enhance.py`：导航组保留需求、方向、状态、provider、全部成员；对账和源文件不变性；不可把组数降低理解为风险降低。
 
-仍有限制：缺失 SDK/debug/loader/runtime 证据、未记录 hardlink、原 evidence 绝对路径可移植性、单机浏览器测量、重详情延迟、I/O 生成成本，以及 5 项可选集成未执行。`file://` 只支持静态概览，完整交互需本机只读服务。详见 [V1_3_KNOWN_LIMITATIONS.md](V1_3_KNOWN_LIMITATIONS.md)。
+仍有限制：缺失 SDK/debug/loader/runtime 证据、未记录 hard link、原 evidence 绝对路径可移植性、单机浏览器测量、重详情延迟、I/O 生成成本，以及 5 项可选集成未执行。`file://` 只支持静态概览，完整交互需本机只读服务。详见 [V1_3_KNOWN_LIMITATIONS.md](V1_3_KNOWN_LIMITATIONS.md)。
 
 ## 8. 交付文件与排除项
 

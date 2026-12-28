@@ -6,7 +6,7 @@
 - **Objective:** STATIC_REPORT / COMPLETE
 - **CI gate:** FAIL
 - **Export inventory coverage (observed applicable objects):** baseline COMPLETE (1/1); candidate COMPLETE (1/1)
-- **Runtime tests executed:** 0 (NOT_REQUESTED)
+- **Runtime tests executed:** 0 (NOT_REQUESTED; retained evidence is not rerun)
 
 ## Confirmed incompatibilities
 
@@ -62,7 +62,7 @@ Report complete. Analysis coverage: partial. candidate self consistency: No cand
 
 Baseline: baseline; candidate: candidate.
 
-Runtime tests executed: 0 (NOT_REQUESTED); passed: 0; failed: 0; unknown: 0.
+Build/test records: 0; records passed: 0; failed: 0; unknown: 0.
 Findings: 54; incompatible: 6; unknown: 44.
 
 Static findings are not executable test counts. No runtime execution means no runtime pass.

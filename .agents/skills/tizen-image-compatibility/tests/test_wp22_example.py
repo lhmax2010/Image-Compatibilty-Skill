@@ -10,7 +10,17 @@ class SyntheticExampleSemanticsTests(Environment):
         with (root/'findings.csv').open(newline='') as f:value['finding_reason_counts']=dict(Counter(r['reason_code'] or 'NONE' for r in csv.DictReader(f)))
         return value,e
     def test_checked_example_has_current_semantic_expectations(self):
-        actual,expected=self.facts(SKILL/'examples/synthetic-report');self.assertEqual(actual,expected)
+        root=SKILL/'examples/synthetic-report';actual,expected=self.facts(root);self.assertEqual(actual,expected)
+        import hashlib,gzip
+        from compat.artifacts import load_integrity
+        summary=json.loads((root/'run-summary.json').read_text());ledger=load_integrity(root,summary['artifact_integrity'])
+        data=json.loads((root/'results.json').read_text())
+        self.assertEqual(data['artifact_integrity'],summary['artifact_integrity'])
+        if 'run_summary' in data:self.assertEqual(data['run_summary']['artifact_integrity'],summary['artifact_integrity'])
+        for name,record in ledger.items():
+            path=root/name;raw=path.read_bytes();self.assertEqual(hashlib.sha256(raw).hexdigest(),record['sha256'])
+            if path.suffix=='.gz':self.assertEqual(len(gzip.decompress(raw)),record['uncompressed_bytes'])
+            else:self.assertEqual(len(raw),record['bytes'])
     def test_synthetic_replay_preserves_objective_execution_coverage_and_populations(self):
         config=self.base/'config.json';config.write_text(json.dumps({'tools':{'llvm-objdump':False,'c++filt':False,'llvm-cxxfilt':False},'report':{'evidence_storage':'files'}}))
         dest=self.base/'replayed'
