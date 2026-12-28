@@ -1392,3 +1392,8 @@ Add triage.csv from the existing confirmed-importer risk predicate and full base
 ## WP-20 lossless blocked evidence storage
 
 Pack eligible large-report object detail and raw evidence into bounded indexed gzip blocks, retaining every original compressed byte and logical CSV reference. Shard and member SHA/length/CRC verification and filesystem durability precede original-file removal and schema-2 ledger publication; failures remain incomplete. Keep schema-1/per-file reads and report.evidence_storage=files, bounded random access, object-ID/ref retrieval, virtual-source integrity checks and unchanged enhanced-index input budgeting. Do not pack manifests, CSVs or navigation pages. Small reports and oversized individual members retain per-file storage. Existing ArtifactBatch durability regressions and new packed/read/reuse/corruption/failure tests pass; the real SR file/byte target remains for final measured acceptance.
+
+### WP-20 codegen scheduling
+
+- Changed object pairs use deterministic barriers: observed-importer confirmed risks, other existing risks, pending review, other uncertainty, then ordinary pairs; identical bytes stay skipped. The original decoder budget and worker count remain unchanged.
+- The summary records pair categories, completed/partial/deferred counts and ranking. Manifest replay retains inherited observations and explicitly does not invent a new scheduling measurement. Three host-only scheduling tests pass; no Finding is reclassified.

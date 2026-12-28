@@ -118,9 +118,10 @@ def priority_paths(findings):
     result={}
     for row in findings:
         status=row.get('status');severity=row.get('severity')
-        if status=='INCOMPATIBLE':score=0 if severity=='HIGH' else 1
-        elif status=='UNKNOWN' and severity in ('HIGH','MEDIUM'):score=2 if severity=='HIGH' else 3
-        elif row.get('review'):score=4
+        if status=='INCOMPATIBLE':
+            score=0 if row.get('removal_context',{}).get('observed_importers',{}).get('baseline',0)>0 else 1
+        elif row.get('review') and not row['review'].get('review_decision'):score=2
+        elif status=='UNKNOWN' and severity in ('HIGH','MEDIUM'):score=3 if severity=='HIGH' else 4
         else:continue
         for key in ('component','consumer_path','provider_path'):
             if isinstance(row.get(key),str):result[row[key]]=min(result.get(row[key],score),score)
@@ -192,8 +193,8 @@ def run_codegen_phase(manifests,roots,tools,mode,*,priorities=(),repository=None
         workers=tools.config['codegen']['workers'] or tools.config['analysis']['workers']
         with ThreadPoolExecutor(max_workers=workers) as pool:
             # A barrier retains risk priority even with bounded concurrent pairs.
-            for wanted in (True,False):
-                batch=(p for p in jobs if any(o['path'] in priorities for o in p[1:])==wanted)
+            for wanted in sorted({min(rank(o) for o in p[1:]) for p in jobs}):
+                batch=(p for p in jobs if min(rank(o) for o in p[1:])==wanted)
                 for _ in pool.map(collect_pair,batch):advance(tools,'PHASE2_CODEGEN')
         counts=Counter();reasons=Counter()
         for _,left,right in pairs:
@@ -208,8 +209,22 @@ def run_codegen_phase(manifests,roots,tools,mode,*,priorities=(),repository=None
                 reasons.update({r for v in values for r in v.get('reason_codes',[])})
         projection={key:counts[key] for key in ('same_content','compared','partial_compared','deferred','unpaired')}
         projection['deferred_by_reason']=dict(sorted(reasons.items()))
+        categories={name:Counter() for name in ('confirmed_risk','other_risk','review','uncertain','ordinary')}
+        for _,left,right in jobs:
+            value=min(rank(o) for o in (left,right))
+            category=('confirmed_risk' if value==0 else 'other_risk' if value==1 else 'review' if value==2 else 'uncertain' if value in (3,4) else 'ordinary')
+            values=[o.get('functions',{}) for o in (left,right)]
+            categories[category]['pairs']+=1
+            categories[category]['completed' if all(v.get('status')=='COMPLETE' for v in values) else 'partial' if all(v.get('detail_file') for v in values) else 'deferred']+=1
+        scheduling={'status':'MEASURED_FRESH_COLLECTION','ranking':['confirmed_risk','other_risk','review','uncertain','ordinary'],
+            'tie_break':['combined_object_bytes','component'], 'unit':'object_pairs',
+            'budget_seconds':tools.config['codegen']['budget_seconds'],
+            'categories':{key:{c:value[c] for c in ('pairs','completed','partial','deferred')} for key,value in categories.items()},
+            'same_content_skipped':counts['same_content'],'unpaired':counts['unpaired']}
+
         for index,side in enumerate(('baseline','candidate')):
             manifests[index]['codegen_pair_counts']=dict(projection)
+            manifests[index]['codegen_scheduling']=scheduling
             previous=getattr(tools,'image_measurements',{}).get(side,{})
             finish_image(tools,side,starts[index])
             tools.image_measurements[side]=previous|tools.image_measurements.get(side,{})

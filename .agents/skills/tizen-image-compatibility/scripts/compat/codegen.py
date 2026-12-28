@@ -436,6 +436,7 @@ def compare_codegen(a,b,config,output,repository=None):
                        'by_reason':dict(reasons),'synthetic_fixture_objects':fixtures,'observed_features':dict(features)}
     summary['isa_candidates']=len(findings)
     summary['pair_scheduling']=b.get('codegen_pair_counts',a.get('codegen_pair_counts',{}))
+    summary['scheduling']=b.get('codegen_scheduling',a.get('codegen_scheduling',{'status':'NOT_EXECUTED','reason_code':'MANIFEST_REUSE_OR_LEGACY_NO_SCHEDULING_MEASUREMENT'}))
     summary['tool']=next((m['analysis_codegen_tool'] for m in (b,a) if m.get('analysis_codegen_tool')),
         next((obj['functions']['tool'] for m in (b,a) for obj in m.get('elf_objects',[])
               if obj.get('functions',{}).get('tool')),{'status':'NOT_EXECUTED'}))
