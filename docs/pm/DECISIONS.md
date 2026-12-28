@@ -1442,3 +1442,7 @@ Jobs accept only the six explicit replacement categories, also available through
 ### WP-21 cross-runtime standard-type boundaries
 
 Existing bounded SONAME/ABI traversal supplies conditional available-set process closures. A version-matched imported/exported mangled standard-type candidate between differently attributed C++ runtime families produces UNKNOWN/HIGH. Ambiguous or incomplete closure stays unverified; no actual loading or binding is asserted. Three synthetic tests pass.
+
+### WP-21 exception/unwind provider conflicts
+
+Multiple distinct objects exposing unwind/exception functions from disjoint attributed runtime families generate UNKNOWN/HIGH per conditional process closure. Providers outside the dependency closure do not count; incomplete providers keep the check unverified. Three synthetic tests pass; actual symbol selection remains unproven.
