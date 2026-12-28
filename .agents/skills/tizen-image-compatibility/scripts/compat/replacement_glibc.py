@@ -8,6 +8,28 @@ def glibc_object(obj):
     name=obj.get('soname') or PurePosixPath(obj['path']).name
     return bool(re.fullmatch(r'(?:lib(?:c|m|dl|pthread|rt|resolv|util|anl)|ld-linux[^/]*)\.so(?:\..*)?',name))
 
+def runtime_anchor(obj):
+    name=obj.get('soname') or PurePosixPath(obj['path']).name
+    return bool(re.fullmatch(r'(?:libc|ld|ld-linux[^/]*)\.so(?:\..*)?',name))
+
+def gconv_object(obj):
+    parts=PurePosixPath(obj['path']).parts
+    # Standard library roots, including a multiarch subdirectory; not arbitrary
+    # directories merely named gconv or paths traversing out of the module tree.
+    return ('..' not in parts and 'gconv' in parts
+            and parts.index('gconv')>1 and parts.index('gconv')<len(parts)-1
+            and (parts[1] in ('lib','lib64') or len(parts)>2
+                 and parts[1]=='usr' and parts[2] in ('lib','lib64')))
+
+def private_imports(obj):
+    result=set()
+    for row in obj.get('imports',[]):
+        identity=symbol_identity(row.get('name',''))
+        version=identity['version'] or row.get('version')
+        if isinstance(version,dict):version=version.get('name')
+        if version=='GLIBC_PRIVATE':result.add(identity['base_name']+'@GLIBC_PRIVATE')
+    return result
+
 def text_inputs(manifest):
     return {row['path']:row.get('normalized','') for group in ('configurations','replacement_inputs') for row in manifest.get(group,[]) if row.get('status','COMPLETE')=='COMPLETE' and isinstance(row.get('normalized'),str)}
 
@@ -55,15 +77,42 @@ def components(a,b,config,output,repository):
     else:rows.append({'component':'locale','kind':'LOCALE','status':'NOT_EXECUTED','reason':'GLIBC_IDENTITY_UNAVAILABLE'})
     from .resources import package_sources
     owners,_=package_sources(b)
-    runtime_owners={owners[o['path']] for o in b.get('elf_objects',[]) if glibc_object(o) and o['path'] in owners}
+    # Ownership is observed, never guessed from a binary-package name.
+    runtime_owners={owners[o['path']] for o in b.get('elf_objects',[])
+                    if runtime_anchor(o) and o['path'] in owners}
     source_by_owner={(p.get('name'),p.get('arch')):p.get('sourcerpm') for p in b.get('packages',[])}
-    runtime_sources={source_by_owner[key] for key in runtime_owners if source_by_owner.get(key)}
+    runtime_sources={source_by_owner[key] for key in runtime_owners
+                     if source_by_owner.get(key) not in (None,'','(none)','None')}
+    baseline={}
+    for obj in a.get('elf_objects',[]):baseline.setdefault(obj['path'],[]).append(obj)
     for obj in b.get('elf_objects',[]):
         owner=owners.get(obj['path']);source=source_by_owner.get(owner)
-        if glibc_object(obj) or owner in runtime_owners or source and source in runtime_sources:continue
-        private=[s['name'] for s in obj.get('imports',[]) if symbol_identity(s['name'])['version']=='GLIBC_PRIVATE' or s.get('version')=='GLIBC_PRIVATE']
-        if private:
-            rows.append({'component':obj['path'],'kind':'GLIBC_PRIVATE','status':'OBSERVED','target':private,'reason':'GLIBC_PRIVATE_IMPORTED'})
-            findings.append(Pair(obj['path'],None,obj,output).emit('GLIBC_PRIVATE_IMPORTED',None,{'symbols':private,'owner_class':'DIFFERENT_OBSERVED_SOURCE' if owner and runtime_sources and source else 'OUTSIDE_KNOWN_RUNTIME_IDENTITIES_OWNER_UNVERIFIED'},dimension='linking'))
+        if (runtime_anchor(obj) or gconv_object(obj) or owner in runtime_owners
+                or source and source in runtime_sources):continue
+        private=private_imports(obj)
+        if not private:continue
+        old=baseline.get(obj['path'],[])
+        previous=private_imports(old[0]) if len(old)==1 else set()
+        shared=sorted(private & previous)
+        if shared:
+            rows.append({'component':obj['path'],'kind':'GLIBC_PRIVATE','status':'PRE_EXISTING',
+                         'target':shared,'reason':'BASELINE_PRIVATE_IMPORT_PRESENT','scope':'SAME_PATH_IMPORT_DIFFERENCE'})
+        added=sorted(private-previous)
+        if not added:continue
+        # A partial or ambiguous baseline cannot establish that an import was absent.
+        complete=(len(old)==1 and old[0].get('complete') is True
+                  and old[0].get('export_inventory_complete') is True
+                  and old[0].get('export_inventory_status') in (None,'COMPLETE')
+                  and obj.get('complete') is True)
+        if not complete:
+            rows.append({'component':obj['path'],'kind':'GLIBC_PRIVATE','status':'NOT_VERIFIED',
+                         'target':added,'reason':'BASELINE_IMPORT_DIFFERENCE_UNVERIFIED','scope':'SAME_PATH_IMPORT_DIFFERENCE'})
+            continue
+        rows.append({'component':obj['path'],'kind':'GLIBC_PRIVATE','status':'OBSERVED',
+                     'target':added,'reason':'GLIBC_PRIVATE_IMPORT_ADDED','scope':'SAME_PATH_IMPORT_DIFFERENCE'})
+        findings.append(Pair(obj['path'],old[0],obj,output).emit('GLIBC_PRIVATE_IMPORT_ADDED',
+            {'symbols':sorted(previous)}, {'symbols':added,'owner_class':
+             'DIFFERENT_OBSERVED_SOURCE' if owner and runtime_sources and source
+             else 'OUTSIDE_KNOWN_RUNTIME_IDENTITIES_OWNER_UNVERIFIED'},dimension='linking'))
     return rows,findings
 GLIBC_PROBE=('glibc_components','glibc-dynamic-components.csv',('component','kind','target','status','reason','scope'),components)

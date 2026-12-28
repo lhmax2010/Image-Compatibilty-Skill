@@ -1478,3 +1478,7 @@ A public POSIX API spelling collided with an input executable basename in the un
 ### WP-21 local acceptance
 
 Both full suite modes pass 1202 tests with zero failures/errors (15/27 named skips), including 50 new synthetic tests. SR replay preserves all 114043 original core records and all original twenty-column rows, with 573 incompatible and 91 confirmed-risk unchanged. Added UNKNOWN findings: 4104 (2503 build-ID, 634 hash, 710 hardening, 256 private imports, 1 unwind table). Repeated packed-report replay has the identical complete core set; full artifact and JSON/CSV checks pass. Closure inventory, legacy exception-table content, debug producer and kernel config gaps remain explicit. No push, package, device or target execution.
+
+### WP-21 correction: differential private imports
+
+The earlier 256 private-import observations are rejected as a candidate-only inventory false positive; the historical acceptance remains preserved. Only a new private import at the same path against a complete baseline can emit GLIBC_PRIVATE_IMPORT_ADDED (UNKNOWN/MEDIUM). Shared imports are PRE_EXISTING CSV observations; runtime source-package companions and conversion modules are exempt. Incomplete or ambiguous baseline evidence cannot prove an addition. All other Finding identities, statuses and reasons stay unchanged. Seven additional synthetic tests cover the differential, exemption and incomplete-evidence cases; final suite and SR counts are recorded separately. No device contact, target execution, download, package or push is authorized.
