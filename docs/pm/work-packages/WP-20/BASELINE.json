@@ -1,0 +1,102 @@
+{
+  "status": "PASS",
+  "scope": "MANIFEST_REUSE",
+  "stage_wall_seconds": [
+    {
+      "stage": "TOOL_DISCOVERY",
+      "wall_seconds": 0.09441834600875154
+    },
+    {
+      "stage": "INPUT_PREPARATION",
+      "wall_seconds": 0.0003956349682994187
+    },
+    {
+      "stage": "REUSE_INTEGRITY",
+      "wall_seconds": 133.83985610102536
+    },
+    {
+      "stage": "MANIFEST_CHECKPOINT",
+      "wall_seconds": 13.957126189954579
+    },
+    {
+      "stage": "COMPARISON",
+      "wall_seconds": 23.452672865008935
+    },
+    {
+      "stage": "COVERAGE",
+      "wall_seconds": 6.638265699031763
+    },
+    {
+      "stage": "REPORT",
+      "wall_seconds": 232.5659724829602
+    },
+    {
+      "stage": "COMPLETE",
+      "wall_seconds": 0.5051164430333301
+    }
+  ],
+  "wall_seconds": 411.27249877300346,
+  "report_bytes": 2350642842,
+  "report_files": 30767,
+  "allocated_bytes": 2417434624,
+  "top_five_subdirectories": [
+    {
+      "directory": "report-pages",
+      "bytes": 132579464,
+      "files": 4315,
+      "allocated_bytes": 141447168,
+      "byte_share": 0.05640136461020053
+    },
+    {
+      "directory": "evidence",
+      "bytes": 103103730,
+      "files": 11705,
+      "allocated_bytes": 129155072,
+      "byte_share": 0.04386192923816369
+    },
+    {
+      "directory": "functions",
+      "bytes": 65517022,
+      "files": 4127,
+      "allocated_bytes": 75841536,
+      "byte_share": 0.027871959461206824
+    },
+    {
+      "directory": "relocations",
+      "bytes": 53049567,
+      "files": 5051,
+      "allocated_bytes": 64438272,
+      "byte_share": 0.022568110328008734
+    },
+    {
+      "directory": "structure",
+      "bytes": 19701484,
+      "files": 5481,
+      "allocated_bytes": 29630464,
+      "byte_share": 0.008381317505145683
+    }
+  ],
+  "codegen": {
+    "fresh_collection_executed": false,
+    "counts_source": "SAVED_MANIFEST_PAIR_SCHEDULING",
+    "comparison_wall_seconds": 7.663228870020248,
+    "pair_counts": {
+      "compared": 2244,
+      "deferred": 728,
+      "deferred_by_reason": {
+        "ANALYSIS_STAGE_TIMEOUT": 728,
+        "CODEGEN_BYTES_UNDECODED": 1,
+        "CODEGEN_DECODE_FAILED": 1,
+        "TOOL_TIMEOUT": 1,
+        "UNATTRIBUTED_BYTES": 1
+      },
+      "partial_compared": 2244,
+      "same_content": 65,
+      "unpaired": 8
+    }
+  },
+  "incompatible": 573,
+  "confirmed_risk": 91,
+  "device_contacts": 0,
+  "target_executions": 0
+}
