@@ -49,8 +49,9 @@ def presence(pair,totals):
         for dimension in ('performance','security'):emit(reason,hits,'INFO',dimension)
     emit('UNWIND_TABLE_REMOVED',removed&{'.ARM.exidx','.eh_frame'})
     imports={s.get('name','').split('@')[0] for s in (pair.old or {}).get('imports',[])}
+    candidates={n for n in removed if re.fullmatch(r'[A-Za-z_][A-Za-z0-9_]*',n) and any(s.get('flags',0)&2 for s in left[n])}
     reloc=(pair.old or {}).get('relocations',{})
-    if reloc.get('detail_file'):
+    if candidates and reloc.get('detail_file'):
         from .analysis_detail import read_detail
         detail=read_detail(pair.root,reloc['detail_file'])
         for record in detail.get('records',[]):

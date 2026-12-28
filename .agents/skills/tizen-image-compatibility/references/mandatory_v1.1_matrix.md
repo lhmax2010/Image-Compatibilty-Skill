@@ -141,15 +141,15 @@ The original 114 identifiers and grades above remain unchanged. The following ad
 
 | Probe | State | Code | Concrete tests |
 |---|---|---|---|
-| Section presence | PARTIAL | scripts/compat/replacement_sections.py | tests/test_wp21_sections.py::SectionPresenceTests |
-| ELF kind | PARTIAL | scripts/compat/replacement_kind.py | tests/test_wp21_kind.py::KindTests |
-| Hardening | PARTIAL | scripts/compat/replacement_hardening.py | tests/test_wp21_hardening.py::HardeningTests |
-| ARM unwind | PARTIAL | scripts/compat/replacement_unwind.py | tests/test_wp21_unwind.py::UnwindTests |
-| Comparison labels | PARTIAL | scripts/compat/comparison_labels.py | tests/test_wp21_labels.py::LabelTests |
-| Declared replacements | PARTIAL | scripts/compat/replacement_focus.py | tests/test_wp21_focus.py::FocusTests |
-| C++ boundaries | PARTIAL | scripts/compat/replacement_cxx.py | tests/test_wp21_cxx.py::CxxBoundaryTests |
-| Unwind providers | PARTIAL | scripts/compat/replacement_unwinder.py | tests/test_wp21_unwinder.py::UnwinderTests |
-| Time and large-file modes | PARTIAL | scripts/compat/replacement_modes.py | tests/test_wp21_modes.py::ModeTests |
-| Dynamic components | PARTIAL | scripts/compat/replacement_glibc.py | tests/test_wp21_glibc.py::GlibcComponentTests |
-| Producer options | PARTIAL | scripts/compat/replacement_flags.py | tests/test_wp21_flags.py::FlagTests |
-| Kernel compiler | PARTIAL | scripts/compat/replacement_kernel.py | tests/test_wp21_kernel.py::KernelCompilerTests |
+| Probe: Section presence | PARTIAL | scripts/compat/replacement_sections.py | tests/test_wp21_sections.py::SectionPresenceTests |
+| Probe: ELF kind | PARTIAL | scripts/compat/replacement_kind.py | tests/test_wp21_kind.py::KindTests |
+| Probe: Hardening | PARTIAL | scripts/compat/replacement_hardening.py | tests/test_wp21_hardening.py::HardeningTests |
+| Probe: ARM unwind | PARTIAL | scripts/compat/replacement_unwind.py | tests/test_wp21_unwind.py::UnwindTests |
+| Probe: Comparison labels | PARTIAL | scripts/compat/comparison_labels.py | tests/test_wp21_labels.py::LabelTests |
+| Probe: Declared replacements | PARTIAL | scripts/compat/replacement_focus.py | tests/test_wp21_focus.py::FocusTests |
+| Probe: C++ boundaries | PARTIAL | scripts/compat/replacement_cxx.py | tests/test_wp21_cxx.py::CxxBoundaryTests |
+| Probe: Unwind providers | PARTIAL | scripts/compat/replacement_unwinder.py | tests/test_wp21_unwinder.py::UnwinderTests |
+| Probe: Time and large-file modes | PARTIAL | scripts/compat/replacement_modes.py | tests/test_wp21_modes.py::ModeTests |
+| Probe: Dynamic components | PARTIAL | scripts/compat/replacement_glibc.py | tests/test_wp21_glibc.py::GlibcComponentTests |
+| Probe: Producer options | PARTIAL | scripts/compat/replacement_flags.py | tests/test_wp21_flags.py::FlagTests |
+| Probe: Kernel compiler | PARTIAL | scripts/compat/replacement_kernel.py | tests/test_wp21_kernel.py::KernelCompilerTests |

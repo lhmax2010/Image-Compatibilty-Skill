@@ -26,3 +26,12 @@ class GlibcComponentTests(ReplacementFixture):
         root=self.base/'image';path=root/'usr/lib/gconv';path.mkdir(parents=True);(path/'gconv-modules').write_text('module DEMO// OTHER// demo_codec 1')
         image=Image(root,self.output,self.tools,'candidate');m=collect(image,'synthetic','candidate','static',self.tools,self.output)
         self.assertTrue(m.get('replacement_inputs'));self.assertFalse(any('/gconv/' in r['path'] for r in m['configurations']))
+    def test_same_observed_runtime_source_is_not_misclassified_as_external(self):
+        m=self.manifest();obj=elf('/lib/companion.so',type='DYN',imports=[symbol('internal_demo@GLIBC_PRIVATE')]);m['elf_objects'].append(obj)
+        m['packages']=[{'name':'synthetic-core','arch':'armv7l','files':['/lib/runtime'],'sourcerpm':'synthetic-source.src.rpm'},
+                       {'name':'synthetic-companion','arch':'armv7l','files':['/lib/companion.so'],'sourcerpm':'synthetic-source.src.rpm'}]
+        rows,findings=components(m,m,self.config,self.output,None);self.assertFalse(any(f['reason_code']=='GLIBC_PRIVATE_IMPORTED' for f in findings))
+    def test_unknown_runtime_source_does_not_invent_verified_ownership(self):
+        m=self.manifest();m['elf_objects'].append(elf('/lib/demo.so',imports=[symbol('internal_demo@GLIBC_PRIVATE')]))
+        rows,findings=components(m,m,self.config,self.output,None);row=next(f for f in findings if f['reason_code']=='GLIBC_PRIVATE_IMPORTED')
+        self.assertIn('UNVERIFIED',row['candidate']['owner_class'])

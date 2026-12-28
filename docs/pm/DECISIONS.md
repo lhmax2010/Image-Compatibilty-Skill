@@ -1466,3 +1466,7 @@ Three explicit image kernel-config keys are compared. A candidate CFI declaratio
 ### WP-21 conservative integration checks
 
 Four additional host-only tests preserve same-contract legacy core records and output exit behavior, respect excluded dimensions, keep missing evidence partial, and accept explicit relocation references for linker-set candidates. Known runtime providers are attributed by their own identity before dependency hints; unknown family stays partial. All 44 new synthetic tests pass. Fresh-versus-reuse DWARF differences are pre-existing and are not used as an equality baseline.
+
+### WP-21 side-scoped closure evidence and attribution
+
+Runtime closure/mode rows cover both baseline and candidate with distinct side-scoped Finding identities; explicit private time-wide APIs are recognized. Known runtime-source packages exclude companion objects from external private-import attribution, while unknown ownership remains explicit. Four further synthetic tests pass, for 48 new tests total. The mandatory matrix supplement uses distinct probe labels, preserving exactly 114 original identifiers and both matrix regression tests. No native identities are committed.

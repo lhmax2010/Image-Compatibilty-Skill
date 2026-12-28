@@ -33,3 +33,19 @@ class IntegrationTests(ReplacementFixture):
             with (root/'findings.csv').open(newline='') as stream:return {r['id']:tuple(r[k] for k in ('id','status','reason_code','component')) for r in csv.DictReader(stream)}
         old,new=read(control),read(second);self.assertTrue(all(new.get(key)==value for key,value in old.items()));self.assertEqual(code1,code2)
         self.assertTrue((second/'section-presence.csv').exists());summary=json.loads((second/'run-summary.json').read_text());self.assertIn('replacement_checks',summary)
+    def test_runtime_observations_are_side_scoped_and_ids_do_not_collide(self):
+        from compat.replacement_checks import Pair
+        from compat.replacement_closure import Context
+        from test_static_fixes import elf
+        a=self.blank();b=self.blank();a['filesystem_path_inventory_complete']=b['filesystem_path_inventory_complete']=True
+        root=elf('/bin/demo');a['elf_objects']=[root];b['elf_objects']=[dict(root)]
+        summary,findings=run(a,b,self.config,self.output)
+        with (self.output/'unwinder-providers.csv').open(newline='') as f:rows=list(csv.DictReader(f))
+        self.assertEqual({r['side'] for r in rows},{'baseline','candidate'})
+        left=Pair('/bin/demo',None,root,self.output,Context(a,b,self.config,None),'baseline').emit('DEMO',None,1)
+        right=Pair('/bin/demo',None,root,self.output,Context(a,b,self.config,None),'candidate').emit('DEMO',None,1)
+        self.assertNotEqual(left['id'],right['id']);self.assertEqual(left['status'],'UNKNOWN')
+    def test_explicit_private_time64_import_is_a_wide_hint(self):
+        from compat.replacement_modes import infer
+        from test_static_fixes import elf,symbol
+        self.assertEqual(infer(elf(imports=[symbol('__stat64_time64')],**{'class':'ELF32'}))['time'],'WIDE_API')

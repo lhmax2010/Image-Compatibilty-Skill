@@ -16,6 +16,7 @@ class Pair:
     new:dict|None
     root:object
     context:object=None
+    side:str="comparison"
     _details:object=field(default=None,init=False)
     @property
     def details(self):
@@ -24,10 +25,10 @@ class Pair:
     @property
     def complete(self):return bool(self.old and self.new and all(d and d.get('status')=='COMPLETE' for d in self.details))
     def emit(self,reason,before,after,*,dimension='elf',severity='MEDIUM',subject=''):
-        row=finding(dimension,self.component,'Replacement probe / '+reason+(' / '+subject if subject else ''),before,after,'UNKNOWN',severity,
+        row=finding(dimension,self.component,'Replacement probe / '+reason+(' / '+subject if subject else '')+(' / '+self.side if self.side!='comparison' else ''),before,after,'UNKNOWN',severity,
             method='conditional static replacement observation',evidence=sorted(set((self.old or {}).get('evidence',[])+(self.new or {}).get('evidence',[]))),
             reason_code=reason,impact='Static evidence only; actual loading, behavior and performance remain unverified.')
-        row.update(analysis_origin=ORIGIN,replacement_probe=True)
+        row.update(analysis_origin=ORIGIN,replacement_probe=True,observation_side=self.side)
         return row
 
 # Entries are added by feature-specific modules; missing data is never absence.
@@ -71,7 +72,15 @@ def run(a,b,config,output,repository=None):
         for component,old,new in paired_objects(a,b,repository):
             pair=Pair(component,old,new,output,context)
             for name,filename,columns,probe in probes:
-                rows,added=probe(pair,counters[name]) if enabled(name,config) else ([{'status':'NOT_REQUESTED','reason':'DIMENSION_NOT_REQUESTED'}],[]);findings.extend(added);reasons[name].update(f['reason_code'] for f in added)
+                if name in ('cxx_boundary','unwinder','time64_lfs') and enabled(name,config):
+                    rows=[];added=[]
+                    for side,obj in (('baseline',old),('candidate',new)):
+                        side_pair=Pair(component,None,obj,output,context,side)
+                        observations,new_findings=probe(side_pair,counters[name])
+                        for row in observations:row['side']=side
+                        rows.extend(observations);added.extend(new_findings)
+                else:rows,added=probe(pair,counters[name]) if enabled(name,config) else ([{'status':'NOT_REQUESTED','reason':'DIMENSION_NOT_REQUESTED'}],[])
+                findings.extend(added);reasons[name].update(f['reason_code'] for f in added)
                 for row in rows:
                     writers[name][0].writerow(cell(row.get(k)) for k in columns)
                     states[name][row.get('status','OBSERVED')]+=1

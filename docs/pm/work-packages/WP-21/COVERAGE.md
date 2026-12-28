@@ -18,3 +18,5 @@ All rows are PARTIAL static observations, never product or Runtime certification
 | 12 kernel compiler | replacement_kernel.py | test_wp21_kernel.KernelCompilerTests (3) | Image config is not running-kernel identity; ambiguous configs and missing module comments unverified. |
 
 Integration: `test_wp21_integration.IntegrationTests` (4) checks same-contract append-only core records, explicit exclusions, missing-evidence status and relocation-derived linker references. The original 114-item grades remain unchanged; a replacement-probe supplement is added to the mandatory matrix.
+
+Side-scoped integration adds two tests in `test_wp21_integration.IntegrationTests`; runtime-source attribution adds two tests in `test_wp21_glibc.GlibcComponentTests` (now 6 tests). The added-test total is 48. Both sides are observed independently; runtime-family and package-source identity remain explicitly conditional.

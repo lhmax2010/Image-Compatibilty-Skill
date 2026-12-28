@@ -53,11 +53,17 @@ def components(a,b,config,output,repository):
         present=any(exists(path) and (path.startswith('/usr/lib/locale/') or path.startswith('/usr/share/locale/')) for path in files)
         emit('/usr/lib/locale','LOCALE','locale data','LOCALE_DATA_MISSING',present)
     else:rows.append({'component':'locale','kind':'LOCALE','status':'NOT_EXECUTED','reason':'GLIBC_IDENTITY_UNAVAILABLE'})
+    from .resources import package_sources
+    owners,_=package_sources(b)
+    runtime_owners={owners[o['path']] for o in b.get('elf_objects',[]) if glibc_object(o) and o['path'] in owners}
+    source_by_owner={(p.get('name'),p.get('arch')):p.get('sourcerpm') for p in b.get('packages',[])}
+    runtime_sources={source_by_owner[key] for key in runtime_owners if source_by_owner.get(key)}
     for obj in b.get('elf_objects',[]):
-        if glibc_object(obj):continue
+        owner=owners.get(obj['path']);source=source_by_owner.get(owner)
+        if glibc_object(obj) or owner in runtime_owners or source and source in runtime_sources:continue
         private=[s['name'] for s in obj.get('imports',[]) if symbol_identity(s['name'])['version']=='GLIBC_PRIVATE' or s.get('version')=='GLIBC_PRIVATE']
         if private:
             rows.append({'component':obj['path'],'kind':'GLIBC_PRIVATE','status':'OBSERVED','target':private,'reason':'GLIBC_PRIVATE_IMPORTED'})
-            findings.append(Pair(obj['path'],None,obj,output).emit('GLIBC_PRIVATE_IMPORTED',None,private,dimension='linking'))
+            findings.append(Pair(obj['path'],None,obj,output).emit('GLIBC_PRIVATE_IMPORTED',None,{'symbols':private,'owner_class':'DIFFERENT_OBSERVED_SOURCE' if owner and runtime_sources and source else 'OUTSIDE_KNOWN_RUNTIME_IDENTITIES_OWNER_UNVERIFIED'},dimension='linking'))
     return rows,findings
 GLIBC_PROBE=('glibc_components','glibc-dynamic-components.csv',('component','kind','target','status','reason','scope'),components)

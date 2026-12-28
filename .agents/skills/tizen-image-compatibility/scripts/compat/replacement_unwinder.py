@@ -4,7 +4,7 @@ from .replacement_closure import process,runtime_families,dynamic_exports,family
 def unwinder(pair,totals):
     if not process(pair.new):return [{'component':pair.component,'status':'NOT_APPLICABLE','reason':'NOT_PROCESS_ROOT'}],[]
     if pair.context is None:return [{'component':pair.component,'status':'NOT_EXECUTED','reason':'CLOSURE_CONTEXT_UNAVAILABLE'}],[]
-    members,scope=pair.context.closure(pair.new)
+    members,scope=pair.context.closure(pair.new,0 if pair.side=='baseline' else 1)
     if members is None:return [{'component':pair.component,'status':'NOT_VERIFIED','reason':scope}],[]
     providers=[]
     for obj in members:
@@ -18,4 +18,4 @@ def unwinder(pair,totals):
     unknown=any(len(p['families'])!=1 for p in providers)
     row={'component':pair.component,'status':'PARTIAL' if unknown else 'COMPLETE','reason':'PROVIDER_FAMILY_UNVERIFIED' if unknown else '','scope':scope,'providers':providers,'conflict':conflict}
     return [row],[pair.emit('UNWINDER_PROVIDER_CONFLICT',None,{'providers':providers,'scope':scope},dimension='compiler_runtime',severity='HIGH')] if conflict else []
-UNWINDER_PROBE=('unwinder','unwinder-providers.csv',('component','status','reason','scope','providers','conflict'),unwinder)
+UNWINDER_PROBE=('unwinder','unwinder-providers.csv',('component','side','status','reason','scope','providers','conflict'),unwinder)

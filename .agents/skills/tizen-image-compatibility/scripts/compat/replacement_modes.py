@@ -9,14 +9,14 @@ def infer(obj):
     def mode(old,new):
         flags={label for label,values in (('LEGACY_API',old),('WIDE_API',new)) if names&values}
         return next(iter(flags)) if len(flags)==1 else 'MIXED_API' if flags else 'UNKNOWN'
-    return {'status':'OBSERVED','time':mode(TIME,{'__'+s+'64' for s in TIME}|{'__'+s+'_time64' for s in TIME}),
+    return {'status':'OBSERVED','time':mode(TIME,{'__'+s+'64' for s in TIME}|{name for name in names if name.startswith('__') and name.endswith('_time64')}),
             'large_file':mode(LFS,{s+'64' for s in LFS}),'source':'IMPORTED_API_HINT_NOT_MACRO_PROOF'}
 
 def modes(pair,totals):
     if not process(pair.new):return [{'component':pair.component,'status':'NOT_APPLICABLE','reason':'NOT_PROCESS_ROOT'}],[]
     if pair.new.get('class')!='ELF32':return [{'component':pair.component,'status':'NOT_APPLICABLE','reason':'NOT_32_BIT'}],[]
     if pair.context is None:return [{'component':pair.component,'status':'NOT_EXECUTED','reason':'CLOSURE_CONTEXT_UNAVAILABLE'}],[]
-    members,scope=pair.context.closure(pair.new)
+    members,scope=pair.context.closure(pair.new,0 if pair.side=='baseline' else 1)
     if members is None:return [{'component':pair.component,'status':'NOT_VERIFIED','reason':scope}],[]
     index={o.get('soname'):o for o in members if o.get('soname')};observed={o['path']:infer(o) for o in members};examples=[];count=0
     for consumer in members:
@@ -32,4 +32,4 @@ def modes(pair,totals):
     row={'component':pair.component,'status':'PARTIAL' if any(not v or v.get('status')!='OBSERVED' or 'UNKNOWN' in v.values() or 'MIXED_API' in v.values() for v in observed.values()) else 'COMPLETE',
          'reason':'API_MODE_INFERENCE_INCOMPLETE','scope':scope,'object_modes':observed,'mismatched_edges':count,'examples':examples}
     return [row],[pair.emit('TIME64_LFS_MODE_MISMATCH',None,{'edges':count,'examples':examples,'scope':scope},dimension='abi')] if count else []
-MODE_PROBE=('time64_lfs','time64-lfs-modes.csv',('component','status','reason','scope','object_modes','mismatched_edges','examples'),modes)
+MODE_PROBE=('time64_lfs','time64-lfs-modes.csv',('component','side','status','reason','scope','object_modes','mismatched_edges','examples'),modes)

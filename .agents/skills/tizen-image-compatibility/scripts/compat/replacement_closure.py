@@ -35,6 +35,8 @@ def runtime_families(obj):
     return values
 
 def cxx_family(obj):
+    primary=family(obj.get('soname') or obj['path'])
+    if primary in ('libstdcxx','libcxx'):return primary
     values=runtime_families(obj)&{'libstdcxx','libcxx'}
     return next(iter(values)) if len(values)==1 else None
 
