@@ -201,6 +201,9 @@ def generate(output: Path, a: dict[str, Any], b: dict[str, Any], results: dict[s
              *, objective=None, reused=False, tools=None, checkpoint_manifests=None) -> None:
     from itertools import chain
     report = config['report']
+    from .comparison_labels import labels
+    display=labels(config);results['comparison_labels']=display
+    display_title='Tizen image compatibility — '+display['baseline']+' → '+display['candidate']
     from . import sanitizer_report
     results['sanitizer']=sanitizer_report.summarize(a,b)
     sanitizer_banner=sanitizer_report.banner(results['sanitizer'])
@@ -396,7 +399,7 @@ def generate(output: Path, a: dict[str, Any], b: dict[str, Any], results: dict[s
                     [(row['name'],row['delta_bytes'],round(row['growth_percent'],2)
                       if row['growth_percent'] is not None else 'not recorded') for row in rows]))
     if report['markdown']:
-        lines = ['# Tizen image compatibility', '', f"**Result: {results['status']}** — baseline consumers on candidate.", '',
+        lines = ['# '+markdown_text(display_title), '', f"**Result: {results['status']}** — baseline consumers on candidate.", '',
             f"Baseline: {markdown_text(a['image']['name'])}; candidate: {markdown_text(b['image']['name'])}.", '',
             f"Tests: {summary['total_tests']}; passed: {summary['passed_tests']}; failed: {summary['failed_tests']}; unknown: {summary['unknown_tests']}.",
             f"Findings: {summary['findings']}; incompatible: {summary['by_status']['INCOMPATIBLE']}; unknown: {summary['by_status']['UNKNOWN']}.", '',
@@ -458,7 +461,7 @@ def generate(output: Path, a: dict[str, Any], b: dict[str, Any], results: dict[s
             if item['status'] == 'INCOMPATIBLE':
                 lines.append(f"- {item['severity']} `{markdown_text(item['component'])}` / `{markdown_text(item['interface'])}`: {markdown_text(item['potential_impact'])} ({item['id']})")
         lines += ['', '## Package compatibility', '', 'Installed package counts: baseline=' + str(results['package_inventory']['baseline_package_count']) + '; candidate=' + str(results['package_inventory']['candidate_package_count']) + '. An unrecorded count is UNKNOWN, not zero.', '',
-                  '| Package | GCC baseline version | LLVM candidate version | ABI | API | Linking | Complete coverage % | Overall |', '|---|---|---|---|---|---|---:|---|']
+                  '| Package | '+markdown_text(display['baseline']).replace('|','&#124;')+' baseline version | '+markdown_text(display['candidate']).replace('|','&#124;')+' candidate version | ABI | API | Linking | Complete coverage % | Overall |', '|---|---|---|---|---|---|---:|---|']
         for package in results['package_results'][:200]:
             lines.append('| ' + ' | '.join(markdown_text(v) for v in [package['scope'] + ':' + package['name'], package['baseline_version'], package['candidate_version'], package['abi']['status'], package['api']['status'], package['linking']['status'], package['coverage']['coverage_percent'], package['overall']]) + ' |')
         lines += ['', 'First 200 packages shown; full records, ownership, findings and gaps are in results.json and packages.csv.']
@@ -616,7 +619,7 @@ def generate(output: Path, a: dict[str, Any], b: dict[str, Any], results: dict[s
         content += '<input id="package-filter" aria-label="Filter packages" placeholder="Filter packages…">'
         for package in results['package_results'][:1000]:
             content += '<details class="package" data-package-id="' + html_text(package['id']) + '" data-status="' + html_text(package['overall']) + '" data-verification="' + html_text(package['verification']) + '"><summary>' + html_text(package['scope'] + ':' + package['name'] + ' · ' + package['overall'] + ' · ' + package['verification']) + '</summary>'
-            content += table([[package['baseline_version'], package['candidate_version'], package['abi']['status'], package['api']['status'], package['linking']['status'], package['coverage']['coverage_percent'], package['overall']]], ['GCC baseline version', 'LLVM candidate version', 'ABI', 'API', 'Linking', 'Complete coverage %', 'Overall'])
+            content += table([[package['baseline_version'], package['candidate_version'], package['abi']['status'], package['api']['status'], package['linking']['status'], package['coverage']['coverage_percent'], package['overall']]], [display['baseline']+' baseline version', display['candidate']+' candidate version', 'ABI', 'API', 'Linking', 'Complete coverage %', 'Overall'])
             # Full symbol sets remain in JSON; a bounded per-package preview avoids huge DOMs.
             preview = {k: package[k] for k in ('id', 'match_status', 'replacement_hint', 'finding_ids', 'missing_interfaces', 'limitations', 'evidence')}
             preview['owned ELF'] = [{k: e.get(k) for k in ('path', 'soname', 'type')} for e in package['owned_interfaces']['elf'][:100]]
@@ -655,7 +658,7 @@ def generate(output: Path, a: dict[str, Any], b: dict[str, Any], results: dict[s
             content+=replacement_html(results['replacement_checks'])
         if results.get('evidence_storage'):content='<p>Object evidence: <code>python report_evidence.py --report REPORT --list-objects</code>; use <code>--object-id ID --kind structure</code> or a CSV logical <code>--ref</code>. <a href="object-evidence.json.gz">Object ID catalog</a>. Legacy per-file mode: <code>report.evidence_storage: files</code>.</p>'+content
         content=triage_html(triage_rows)+content
-        page=template.replace('{{CONTENT}}', content)
+        page=template.replace('{{CONTENT}}', content).replace('<title>Tizen compatibility report</title>','<title>'+html_text(display_title)+'</title>')
         if len(page.encode())>report_paging.INDEX_LIMIT:
             report_paging.index(output,results,report_paging.write(output,results))
         else:

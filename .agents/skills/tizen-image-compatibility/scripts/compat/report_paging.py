@@ -141,6 +141,7 @@ def index(output,results,catalog):
     for name in (*STRUCTURE_CSV,*ANALYSIS_EXPORTS):
         if (output/name).is_file():body+='<li><a href="'+name+'">'+name+'</a></li>'
     body+='</ul><p>No full results JSON is automatically loaded. Display previews never remove original findings or evidence.</p>'
-    payload=document('Tizen image compatibility',body).encode()
+    display=results.get('comparison_labels',{'baseline':'baseline','candidate':'candidate'})
+    payload=document('Tizen image compatibility — '+display['baseline']+' → '+display['candidate'],body).encode()
     if len(payload)>INDEX_LIMIT:raise ValueError('REPORT_INDEX_BUDGET_EXCEEDED')
     (output/'index.html').write_bytes(payload)

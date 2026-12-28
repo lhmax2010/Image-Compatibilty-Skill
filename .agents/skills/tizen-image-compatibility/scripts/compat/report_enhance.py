@@ -207,6 +207,7 @@ def overview(store, reasons):
             'symbol_difference_rows': dict(db.execute('SELECT difference_type,count(*) FROM differences GROUP BY difference_type')),
             'linking': linking, 'original_coverage': store.metadata.get('coverage'),
             'original_verification': store.metadata.get('verification'), 'original_overall': store.metadata.get('status'),
+            'comparison_labels':store.metadata.get('comparison_labels',{'baseline':'baseline','candidate':'candidate'}),
             'original_probe_summary': store.metadata.get('summary'), 'original_matrix': store.metadata.get('matrix'),
             'original_quality_gate': store.metadata.get('quality_gate'),
             'notice': 'Display statistics only. Dynamic exports are not public API. Original compatibility, coverage and verification are unchanged. Counts marked UNKNOWN lack sufficient evidence; observed counts are partial. Groups retain distinct consumers and original outcomes.'}

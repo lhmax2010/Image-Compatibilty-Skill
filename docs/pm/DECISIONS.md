@@ -1430,3 +1430,7 @@ PIE, RELRO, immediate binding, stack protection, fortified imports and explicit 
 ### WP-21 ARM unwind coverage
 
 Bounded optional table reads occur after existing structure/inventory parsing and keep failures isolated. Exactly-one unwind words are counted in either byte order; a ten-percentage-point ratio rise is an UNKNOWN/INFO observation. Legacy manifests expose geometry-only counts with unknown contents. Four synthetic tests pass; budgets are unchanged.
+
+### WP-21 neutral comparison labels
+
+Display labels come from the two configured comparison toolchains, falling back to baseline/candidate. Static and enhanced pages escape labels; machine column keys and collected compiler evidence retain their original identities. Three synthetic tests pass.

@@ -3,6 +3,7 @@
 const app = document.getElementById('app');
 const statuses = ['', 'UNKNOWN', 'INCOMPATIBLE', 'COMPATIBLE', 'IDENTICAL', 'NOT_APPLICABLE'];
 let generation = 0;
+let comparisonLabels = {baseline:'baseline', candidate:'candidate'};
 function node(tag, text, parent, className) {
   const el = document.createElement(tag);
   if (text !== undefined) el.textContent = text === null ? 'UNKNOWN' : String(text);
@@ -94,16 +95,18 @@ const findingColumns = [
 async function findings(parent, params = {}) {
   await listing(parent, 'findings', params, findingColumns, [['id', 'Exact original finding ID'], ['status', 'Status', statuses], ['dimension', 'Dimension'], ['consumer', 'Exact direct consumer path'], ['root', 'Exact root consumer path'], ['provider', 'Exact provider path']]);
 }
-const elfColumns = [
+function elfColumns() { return [
   ['ELF', (r, td) => { link(td, r.gcc_path || r.llvm_path, 'elf/' + enc(r.pair_id)); }],
-  ['Match', r => r.match_status], ['GCC observed FUNC', r => r.gcc_observed_counts?.func ?? null], ['LLVM observed FUNC', r => r.llvm_observed_counts?.func ?? null],
+  ['Match', r => r.match_status], [comparisonLabels.baseline + ' observed FUNC', r => r.gcc_observed_counts?.func ?? null], [comparisonLabels.candidate + ' observed FUNC', r => r.llvm_observed_counts?.func ?? null],
   ['Missing', r => r.differences.missing], ['Added', r => r.differences.added], ['Changed', r => r.differences.changed], ['ABI', r => r.abi_status]
-];
+]; }
 async function render() {
   const token = ++generation; app.replaceChildren();
   const parts = (location.hash || '#/overview').slice(2).split('/').map(decodeURIComponent);
   const [route, id, detail] = parts;
   try {
+    const labelOverview = await api('overview'); if (token !== generation) return;
+    comparisonLabels = labelOverview.comparison_labels || {baseline:'baseline', candidate:'candidate'};
     if (route === 'overview') {
       const data = await api('overview'); if (token !== generation) return;
       node('h2', 'Overview', app); node('p', data.notice, app);
@@ -126,7 +129,7 @@ async function render() {
       const data = await api('package', {side: id, id: detail}); if (token !== generation) return;
       node('h2', data.summary.name + ' · ' + id, app);
       pretty(app, data.summary, 'Package statistics and original outcomes'); pretty(app, data.original_assessment, 'Original assessment fields');
-      node('h2', 'Owned canonical ELF pairs', app); await listing(app, 'elfs', {side: id, package: detail}, elfColumns);
+      node('h2', 'Owned canonical ELF pairs', app); await listing(app, 'elfs', {side: id, package: detail}, elfColumns());
       if (token !== generation) return;
       node('h2', 'Original package findings', app); await findings(app, {side: id, package: detail});
     } else if (route === 'elf') {
@@ -134,7 +137,7 @@ async function render() {
       node('h2', data.gcc_path || data.llvm_path, app);
       pretty(app, data, 'ELF counts, aliases, owners, SONAME, DT_NEEDED and recorded ABI'); evidence(app, data.evidence);
       node('h2', 'Dynamic exports and difference observations', app);
-      await listing(app, 'symbols', {pair: id}, [['Symbol', r => r.symbol_name], ['Version', r => r.symbol_version], ['Type', r => r.symbol_type], ['Difference', r => r.difference_type], ['Original compatibility', r => r.compatibility_status], ['GCC attributes', r => r.gcc_symbol_attributes], ['LLVM attributes', r => r.llvm_symbol_attributes], ['Findings / evidence', (r, td) => { for (const fid of r.finding_ids) { link(td, fid, 'finding/' + enc(fid)); node('br', undefined, td); } evidence(td, r.evidence); }]],
+      await listing(app, 'symbols', {pair: id}, [['Symbol', r => r.symbol_name], ['Version', r => r.symbol_version], ['Type', r => r.symbol_type], ['Difference', r => r.difference_type], ['Original compatibility', r => r.compatibility_status], [comparisonLabels.baseline + ' attributes', r => r.gcc_symbol_attributes], [comparisonLabels.candidate + ' attributes', r => r.llvm_symbol_attributes], ['Findings / evidence', (r, td) => { for (const fid of r.finding_ids) { link(td, fid, 'finding/' + enc(fid)); node('br', undefined, td); } evidence(td, r.evidence); }]],
         [['q', 'Symbol name'], ['type', 'Difference type', ['', 'MISSING', 'ADDED', 'TYPE_CHANGED', 'CODE_SIZE_CHANGED', 'DATA_SIZE_CHANGED', 'SIZE_CHANGED_UNKNOWN', 'VISIBILITY_CHANGED', 'BINDING_CHANGED', 'VERSION_CHANGED', 'MATCHED', 'UNKNOWN']]]);
       if (token !== generation) return;
       node('h2', 'Original ELF findings', app); await findings(app, {elf: id});
