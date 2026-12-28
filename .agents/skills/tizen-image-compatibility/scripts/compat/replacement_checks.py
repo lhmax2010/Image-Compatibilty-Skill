@@ -32,7 +32,8 @@ class Pair:
 # Entries are added by feature-specific modules; missing data is never absence.
 def specs():
     from .replacement_sections import SECTION_PROBE
-    return [SECTION_PROBE]
+    from .replacement_kind import KIND_PROBE
+    return [SECTION_PROBE,KIND_PROBE]
 
 
 def run(a,b,config,output,repository=None):

@@ -1418,3 +1418,7 @@ Pack eligible large-report object detail and raw evidence into bounded indexed g
 
 - Add replacement probes after existing Finding finalization, with a distinct analysis origin and UNKNOWN-only findings; confirmed-risk and original core fields remain separate. New CSVs retain full section type/flags/bytes and normalized-name aggregates.
 - Build-ID removal is independent of the old ignore setting. Prelink observes both performance and security; referenced loadable linker sets need explicit baseline symbol references. Incomplete/unpaired structure never proves absence. Four synthetic tests pass. No device, target execution, download, package or push is authorized.
+
+### WP-21 ELF-kind transitions
+
+Complete paired execution-kind and interpreter evidence produces additive ELF_KIND_CHANGED observations. Executable-to-library transitions are HIGH; other supported transitions are MEDIUM. UNCERTAIN remains unverified. Three synthetic tests pass.
