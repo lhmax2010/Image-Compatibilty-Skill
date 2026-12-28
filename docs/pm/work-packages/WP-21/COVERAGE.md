@@ -20,3 +20,5 @@ All rows are PARTIAL static observations, never product or Runtime certification
 Integration: `test_wp21_integration.IntegrationTests` (4) checks same-contract append-only core records, explicit exclusions, missing-evidence status and relocation-derived linker references. The original 114-item grades remain unchanged; a replacement-probe supplement is added to the mandatory matrix.
 
 Side-scoped integration adds two tests in `test_wp21_integration.IntegrationTests`; runtime-source attribution adds two tests in `test_wp21_glibc.GlibcComponentTests` (now 6 tests). The added-test total is 48. Both sides are observed independently; runtime-family and package-source identity remain explicitly conditional.
+
+Publication/input closure adds one mode test (now 4) and one optional-text test (glibc now 7). Total new synthetic tests: 50. API inventory equivalence is proved without performing a host file operation; optional new text failures leave legacy file collection unchanged.

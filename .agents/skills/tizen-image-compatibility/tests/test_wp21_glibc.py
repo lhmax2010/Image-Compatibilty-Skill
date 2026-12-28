@@ -35,3 +35,17 @@ class GlibcComponentTests(ReplacementFixture):
         m=self.manifest();m['elf_objects'].append(elf('/lib/demo.so',imports=[symbol('internal_demo@GLIBC_PRIVATE')]))
         rows,findings=components(m,m,self.config,self.output,None);row=next(f for f in findings if f['reason_code']=='GLIBC_PRIVATE_IMPORTED')
         self.assertIn('UNVERIFIED',row['candidate']['owner_class'])
+    def test_optional_text_read_failure_does_not_poison_legacy_collection(self):
+        from pathlib import Path
+        from unittest.mock import patch
+        from compat.images import Image
+        from compat.collect import collect
+        root=self.base/'image';directory=root/'usr/lib/gconv';directory.mkdir(parents=True);target=directory/'gconv-modules';target.write_text('module DEMO// OTHER// demo_codec 1')
+        original=Path.read_bytes
+        def read(path):
+            if path==target:raise PermissionError('Synthetic optional text read denied')
+            return original(path)
+        image=Image(root,self.output,self.tools,'candidate')
+        with patch.object(Path,'read_bytes',read):m=collect(image,'synthetic','candidate','static',self.tools,self.output)
+        self.assertEqual(m['replacement_inputs'][0]['reason'],'TEXT_READ_UNAVAILABLE')
+        self.assertFalse(any(row.get('component')=='/usr/lib/gconv/gconv-modules' for row in m['limitations']))

@@ -238,7 +238,11 @@ def collect(image: Image, name: str, label: str, mode: str, tools: Tools,
                     header_failures.append(virtual)
                 m['limitations'].append(limitation('api' if is_header else 'filesystem', 'Text exceeds max_text_bytes', virtual))
                 continue
-            raw = path.read_bytes()
+            try:raw = path.read_bytes()
+            except OSError as exc:
+                if is_replacement_text and not is_config and not is_header and not SECURITY.search(virtual):
+                    m.setdefault('replacement_inputs',[]).append({'path':virtual,'status':'NOT_VERIFIED','reason':'TEXT_READ_UNAVAILABLE','exception_class':type(exc).__name__});continue
+                raise
             if b'\x00' in raw:
                 if is_header:
                     header_failures.append(virtual)

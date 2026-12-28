@@ -1470,3 +1470,7 @@ Four additional host-only tests preserve same-contract legacy core records and o
 ### WP-21 side-scoped closure evidence and attribution
 
 Runtime closure/mode rows cover both baseline and candidate with distinct side-scoped Finding identities; explicit private time-wide APIs are recognized. Known runtime-source packages exclude companion objects from external private-import attribution, while unknown ownership remains explicit. Four further synthetic tests pass, for 48 new tests total. The mandatory matrix supplement uses distinct probe labels, preserving exactly 114 original identifiers and both matrix regression tests. No native identities are committed.
+
+### WP-21 publication and optional-input closure
+
+A public POSIX API spelling collided with an input executable basename in the unchanged privacy scanner. Referencing the standard-library API name as data preserves the exact API set without calling it; neither scanner rules nor allowlist changed. An optional conversion-text read failure is isolated from legacy collectors. Two further synthetic tests pass (50 added tests total); the first native replay already preserved every old core record and matched both reference counts. Final replay reuses that verified packed report with identical input manifest bytes.

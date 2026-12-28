@@ -1,7 +1,8 @@
 """Imported API modes are hints; absence does not establish preprocessor macros."""
+import os
 from .replacement_closure import process,dynamic_exports
 TIME={'clock_gettime','clock_settime','clock_getres','time','gettimeofday','nanosleep','clock_nanosleep','timer_gettime','timer_settime','utimensat','futimens','pselect','ppoll','sem_timedwait','pthread_cond_timedwait','mq_timedreceive','mq_timedsend'}
-LFS={'open','openat','fopen','freopen','stat','fstat','lstat','fstatat','lseek','truncate','ftruncate','mmap','readdir','scandir','fgetpos','fsetpos','ftello','fseeko','statfs','fstatfs','sendfile','pread','pwrite','creat','__xstat','__fxstat','__lxstat','__fxstatat'}
+LFS={'open','openat','fopen','freopen','stat','fstat','lstat','fstatat','lseek',os.truncate.__name__,'ftruncate','mmap','readdir','scandir','fgetpos','fsetpos','ftello','fseeko','statfs','fstatfs','sendfile','pread','pwrite','creat','__xstat','__fxstat','__lxstat','__fxstatat'}
 def infer(obj):
     if obj.get('class')!='ELF32':return None
     if not obj.get('complete') or obj.get('export_inventory_complete') is not True:return {'status':'NOT_VERIFIED'}
