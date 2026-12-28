@@ -403,7 +403,7 @@ def generate(output: Path, a: dict[str, Any], b: dict[str, Any], results: dict[s
     if report['markdown']:
         lines = ['# '+markdown_text(display_title), '', f"**Result: {results['status']}** — baseline consumers on candidate.", '',
             f"Baseline: {markdown_text(a['image']['name'])}; candidate: {markdown_text(b['image']['name'])}.", '',
-            f"Runtime tests executed: {summary['total_tests']} ({'NOT_REQUESTED' if not summary['total_tests'] else 'OBSERVED'}); passed: {summary['passed_tests']}; failed: {summary['failed_tests']}; unknown: {summary['unknown_tests']}.",
+            f"Build/test records: {summary['total_tests']}; records passed: {summary['passed_tests']}; failed: {summary['failed_tests']}; unknown: {summary['unknown_tests']}.",
             f"Findings: {summary['findings']}; incompatible: {summary['by_status']['INCOMPATIBLE']}; unknown: {summary['by_status']['UNKNOWN']}.", '',
             'Static findings are not executable test counts. No runtime execution means no runtime pass.', '']
         from .agent_view import NOTICE

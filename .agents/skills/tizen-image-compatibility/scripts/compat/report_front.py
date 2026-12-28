@@ -19,9 +19,15 @@ def export_coverage(summary):
         rows.append(side+' '+str(status)+' ('+str(complete if complete is not None else 'not recorded')+'/'+str(total if total is not None else 'not recorded')+')')
     return '; '.join(rows)
 
+def runtime_observations(results):
+    s=results.get('run_summary',{})
+    requested=s.get('checks',{}).get('runtime',{}).get('status','NOT_REQUESTED')
+    if s.get('source_evidence')=='MANIFEST_REUSE':return 0,'NOT_REQUESTED; retained evidence is not rerun'
+    count=sum(row.get('execution_status') in ('SUCCESS','FAILURE') for row in results.get('tests',[]))
+    return count,'OBSERVED' if count else 'NOT_REQUESTED' if requested=='NOT_REQUESTED' else 'NOT_EXECUTED'
+
 def state_rows(results):
-    s=results.get('run_summary',{});tests=results.get('summary',{}).get('total_tests',0)
-    runtime=s.get('checks',{}).get('runtime',{}).get('status','NOT_REQUESTED' if not tests else 'OBSERVED')
+    s=results.get('run_summary',{});tests,runtime=runtime_observations(results)
     return [('Compatibility',s.get('compatibility_status',results.get('status','UNKNOWN'))),
             ('Execution',s.get('execution_status',results.get('execution',{}).get('status','NOT_VERIFIED'))),
             ('Overall analysis coverage',s.get('coverage_status','NOT_VERIFIED')),

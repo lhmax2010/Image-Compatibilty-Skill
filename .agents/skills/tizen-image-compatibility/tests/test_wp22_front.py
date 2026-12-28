@@ -46,3 +46,11 @@ class ReportFrontTests(triage_tests.ReplayFixture):
         parser=compat_workflow.argument_parser();commands=next(a for a in parser._actions if hasattr(a,'choices') and isinstance(a.choices,dict)).choices
         for name,command in commands.items():
             self.assertTrue(command.description);self.assertIn('Example:',command.format_help())
+
+    def test_build_records_and_reused_receipts_are_not_current_runtime_executions(self):
+        from compat.report_front import runtime_observations
+        data={'summary':{'total_tests':16},'tests':[{'execution_status':'UNKNOWN','compile_status':'COMPATIBLE'}]*16}
+        self.assertEqual(runtime_observations(data),(0,'NOT_REQUESTED'))
+        data['tests']=[{'execution_status':'SUCCESS'}];self.assertEqual(runtime_observations(data),(1,'OBSERVED'))
+        data['run_summary']={'source_evidence':'MANIFEST_REUSE'}
+        self.assertEqual(runtime_observations(data)[0],0)

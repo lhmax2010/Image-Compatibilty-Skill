@@ -1506,3 +1506,7 @@ Markdown, ordinary HTML and paged HTML share the fixed conclusions / incompatibl
 ### WP-22 triage alternative providers
 
 A report-only annotation indexes matching candidate exports for the confirmed removal targets and reuses the bounded observed SONAME/ABI graph with the baseline consumers' existing contracts. POSSIBLE means every observed association has another matching provider in that conditional graph; it never proves actual Loader selection, Runtime binding or compatibility. Ambiguous path/environment context remains unverified, absent evidence is not declared absence, and partial association coverage is explicit. Uncovered confirmed-risk libraries precede all-association possible-alternative libraries, then review-only rows; original ordering remains within groups. Six synthetic tests cover graph membership, ABI/inventory/visibility/version/default matching and unchanged Findings. No grading or risk count changes.
+
+### WP-22 Runtime-count presentation boundary
+
+Pre-final checking caught that total test records can include compile/link-only records. The front now counts explicit execution-stage observations separately and labels retained manifest evidence as not rerun. A new synthetic regression preserves this distinction; no Runtime trust, authorization or compatibility gate changes. The first source-gate attempt was intentionally interrupted before completion, its logs retained, and final gates are rerun.
