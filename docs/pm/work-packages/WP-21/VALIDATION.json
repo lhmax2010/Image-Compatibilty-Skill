@@ -1,0 +1,244 @@
+{
+  "status": "PASS_WITH_EXPLICIT_NATIVE_EVIDENCE_GAPS",
+  "measurement_head": "ba2e9497d1112d73790671a5d4c73457b9ba4a4a",
+  "version": "1.12.0-dev",
+  "old_findings": 114043,
+  "old_core_changed": 0,
+  "old_rows_all_columns_unchanged": 114043,
+  "added_findings": 4104,
+  "new_total_findings": 118147,
+  "incompatible": 573,
+  "confirmed_risk": 91,
+  "all_new_unknown": true,
+  "new_by_reason": {
+    "BUILD_ID_REMOVED": 2503,
+    "DT_HASH_REMOVED": 634,
+    "PRELINK_REMOVED": 0,
+    "PRELINK_ADDED": 0,
+    "UNWIND_TABLE_REMOVED": 1,
+    "LINKER_SET_SECTION_REMOVED": 0,
+    "ELF_KIND_CHANGED": 0,
+    "HARDENING_REGRESSED": 710,
+    "EXIDX_CANTUNWIND_INCREASED": 0,
+    "CXX_RUNTIME_BOUNDARY_MISMATCH": 0,
+    "UNWINDER_PROVIDER_CONFLICT": 0,
+    "TIME64_LFS_MODE_MISMATCH": 0,
+    "NSS_MODULE_MISSING": 0,
+    "GCONV_MODULE_MISSING": 0,
+    "LOCALE_DATA_MISSING": 0,
+    "GLIBC_PRIVATE_IMPORTED": 256,
+    "KERNEL_MODULE_CFI_RISK": 0
+  },
+  "reference_deviations": {
+    "BUILD_ID_REMOVED": 0,
+    "DT_HASH_REMOVED": 0
+  },
+  "first_and_final_core_identical": true,
+  "new_csv_count": 11,
+  "old_csv_count": 71,
+  "old_csv_unchanged": 63,
+  "derived_csv_changes": [
+    "dependency-missing.csv",
+    "external-referrals.csv",
+    "findings-unknown.csv",
+    "findings.csv",
+    "package-attribution.csv",
+    "packages.csv",
+    "static-toolchain-edges.csv",
+    "static-toolchain-matrix.csv"
+  ],
+  "manifests_unchanged": {
+    "baseline-manifest.json.gz": true,
+    "candidate-manifest.json.gz": true
+  },
+  "checks": {
+    "section_presence": {
+      "status": "PARTIAL",
+      "rows": 3045,
+      "by_status": {
+        "COMPLETE": 3035,
+        "NOT_VERIFIED": 10
+      },
+      "file": "section-presence.csv",
+      "new_findings_by_reason": {
+        "BUILD_ID_REMOVED": 2503,
+        "DT_HASH_REMOVED": 634,
+        "UNWIND_TABLE_REMOVED": 1
+      }
+    },
+    "elf_kind": {
+      "status": "PARTIAL",
+      "rows": 3045,
+      "by_status": {
+        "COMPLETE": 3031,
+        "NOT_VERIFIED": 14
+      },
+      "file": "elf-kind-changes.csv",
+      "new_findings_by_reason": {}
+    },
+    "hardening": {
+      "status": "PARTIAL",
+      "rows": 3045,
+      "by_status": {
+        "PARTIAL": 2090,
+        "COMPLETE": 945,
+        "NOT_VERIFIED": 10
+      },
+      "file": "hardening-changes.csv",
+      "new_findings_by_reason": {
+        "HARDENING_REGRESSED": 710
+      }
+    },
+    "arm_unwind": {
+      "status": "PARTIAL",
+      "rows": 3045,
+      "by_status": {
+        "NOT_VERIFIED": 3045
+      },
+      "file": "arm-unwind-coverage.csv",
+      "new_findings_by_reason": {}
+    },
+    "cxx_boundary": {
+      "status": "PARTIAL",
+      "rows": 6090,
+      "by_status": {
+        "NOT_APPLICABLE": 4178,
+        "NOT_VERIFIED": 1912
+      },
+      "file": "cxx-runtime-boundaries.csv",
+      "new_findings_by_reason": {}
+    },
+    "unwinder": {
+      "status": "PARTIAL",
+      "rows": 6090,
+      "by_status": {
+        "NOT_APPLICABLE": 4178,
+        "NOT_VERIFIED": 1912
+      },
+      "file": "unwinder-providers.csv",
+      "new_findings_by_reason": {}
+    },
+    "time64_lfs": {
+      "status": "PARTIAL",
+      "rows": 6090,
+      "by_status": {
+        "NOT_APPLICABLE": 4178,
+        "NOT_VERIFIED": 1912
+      },
+      "file": "time64-lfs-modes.csv",
+      "new_findings_by_reason": {}
+    },
+    "build_flags": {
+      "status": "NOT_EXECUTED",
+      "rows": 3045,
+      "by_status": {
+        "NOT_EXECUTED": 3045
+      },
+      "file": "build-flags-diff.csv",
+      "new_findings_by_reason": {}
+    },
+    "glibc_components": {
+      "status": "PARTIAL",
+      "rows": 264,
+      "by_status": {
+        "OBSERVED": 262,
+        "NOT_VERIFIED": 1,
+        "NOT_EXECUTED": 1
+      },
+      "file": "glibc-dynamic-components.csv",
+      "new_findings_by_reason": {
+        "GLIBC_PRIVATE_IMPORTED": 256
+      }
+    },
+    "kernel_compiler": {
+      "status": "PARTIAL",
+      "rows": 3,
+      "by_status": {
+        "NOT_VERIFIED": 3
+      },
+      "file": "kernel-compiler-changes.csv",
+      "new_findings_by_reason": {}
+    }
+  },
+  "detail_counts": {
+    "cxx-runtime-boundaries.csv": {
+      "NOT_PROCESS_ROOT": 4178,
+      "PATH_INVENTORY_INCOMPLETE": 1912
+    },
+    "unwinder-providers.csv": {
+      "NOT_PROCESS_ROOT": 4178,
+      "PATH_INVENTORY_INCOMPLETE": 1912
+    },
+    "time64-lfs-modes.csv": {
+      "NOT_PROCESS_ROOT": 4178,
+      "PATH_INVENTORY_INCOMPLETE": 1912
+    },
+    "arm-unwind-coverage.csv": {
+      "EXIDX_CONTENT_UNAVAILABLE": 3045
+    },
+    "build-flags-diff.csv": {
+      "DEBUG_PRODUCER_NOT_RECORDED": 3045
+    },
+    "hardening_features": {
+      "stack_protector": 372,
+      "fortified_imports": 331,
+      "bind_now": 16,
+      "relro": 12
+    },
+    "old_finding_rows_all_columns_unchanged": 114043,
+    "old_csv_changed_files": [
+      "dependency-missing.csv",
+      "external-referrals.csv",
+      "findings-unknown.csv",
+      "findings.csv",
+      "package-attribution.csv",
+      "packages.csv",
+      "static-toolchain-edges.csv",
+      "static-toolchain-matrix.csv"
+    ],
+    "private_import_owner_classes": {
+      "DIFFERENT_OBSERVED_SOURCE": 250,
+      "OUTSIDE_KNOWN_RUNTIME_IDENTITIES_OWNER_UNVERIFIED": 6
+    }
+  },
+  "independent_artifact_checks": {
+    "plain": 36,
+    "gzip": 134,
+    "packed_member": 26369
+  },
+  "json_csv_all_columns_equal": true,
+  "csv_columns": 20,
+  "tests": {
+    "baseline": 1152,
+    "added": 50,
+    "normal": {
+      "run": 1202,
+      "pass": 1187,
+      "skip": 15,
+      "fail": 0,
+      "error": 0
+    },
+    "restricted_optional_tools": {
+      "run": 1202,
+      "pass": 1175,
+      "skip": 27,
+      "fail": 0,
+      "error": 0
+    }
+  },
+  "api_inventory_equivalence": {
+    "status": "PASS",
+    "before_count": 28,
+    "after_count": 28,
+    "identical": true,
+    "host_file_operations": 0
+  },
+  "kits": {
+    "wp16_validate.sh": "6e680e422aab1b9c18044810378571a5ff7286b078d01cdeb5eefb6a2d46f4dd",
+    "wp15_vd_validate.sh": "289133a2aba87f0fba8766f7d3b612f03b50c76cc3d49ce8b61db9ff3095322c"
+  },
+  "devices": 0,
+  "target_executions": 0,
+  "pushes": 0,
+  "packages_built": 0
+}

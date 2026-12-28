@@ -1474,3 +1474,7 @@ Runtime closure/mode rows cover both baseline and candidate with distinct side-s
 ### WP-21 publication and optional-input closure
 
 A public POSIX API spelling collided with an input executable basename in the unchanged privacy scanner. Referencing the standard-library API name as data preserves the exact API set without calling it; neither scanner rules nor allowlist changed. An optional conversion-text read failure is isolated from legacy collectors. Two further synthetic tests pass (50 added tests total); the first native replay already preserved every old core record and matched both reference counts. Final replay reuses that verified packed report with identical input manifest bytes.
+
+### WP-21 local acceptance
+
+Both full suite modes pass 1202 tests with zero failures/errors (15/27 named skips), including 50 new synthetic tests. SR replay preserves all 114043 original core records and all original twenty-column rows, with 573 incompatible and 91 confirmed-risk unchanged. Added UNKNOWN findings: 4104 (2503 build-ID, 634 hash, 710 hardening, 256 private imports, 1 unwind table). Repeated packed-report replay has the identical complete core set; full artifact and JSON/CSV checks pass. Closure inventory, legacy exception-table content, debug producer and kernel config gaps remain explicit. No push, package, device or target execution.

@@ -86,3 +86,5 @@ Repository URL components accept an original literal colon after the first chara
 Failed runs finish with `execution_status: FAILED`, a concrete error reason code and a final receipt. Use `status --output DIR` or `summary --output DIR`; URL, HTTP and missing/ambiguous-root failures are shown as REPOSITORY_URL_COMPONENT_REJECTED, REPOSITORY_HTTP_ERROR, REPOSITORY_ROOT_NOT_FOUND or REPOSITORY_ROOT_AMBIGUOUS. A root failure includes the candidate count without echoing addresses. Use a new report directory for a new attempt.
 
 Replacement-scenario jobs can declare `changes` as a list of `libc`, `cxx_runtime`, `compiler`, `linker`, `opt_level`, `kernel_compiler`. The focused report lists related observations and unverified checks. Use comparison toolchain fields for display labels; default labels are baseline/candidate. New replacement findings are UNKNOWN static candidates, excluded from confirmed risk; missing evidence is not a pass.
+
+For the job schema, per-probe CSVs and evidence prerequisites, see [replacement-scenario probes](references/replacement_probes.md). Zero observations from a NOT_EXECUTED or unverified probe never establishes a clean result.
