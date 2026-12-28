@@ -1454,3 +1454,7 @@ Only 32-bit observed API imports provide mode hints; absent or mixed APIs never 
 ### WP-21 dynamic glibc component observations
 
 NSS declarations, bounded conversion-module configuration, locale data and external private imports are observed separately. Missing-file findings require a complete image path inventory; repositories never masquerade as installed files. Newly collected conversion text has a separate manifest field, leaving legacy configuration grading intact. Four synthetic tests pass. Built-in NSS services and actual dynamic search remain verification limits.
+
+### WP-21 producer-derived option comparisons
+
+Per-object option CSVs use explicit recorded debug producers. Absent switches are unknown, multiple translation-unit options stay partial, and no producer evidence makes the pair NOT_EXECUTED. No Finding or macro default is inferred from missing options. Three synthetic tests pass.

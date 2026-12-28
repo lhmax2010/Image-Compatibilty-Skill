@@ -39,7 +39,8 @@ def specs():
     from .replacement_cxx import CXX_PROBE
     from .replacement_unwinder import UNWINDER_PROBE
     from .replacement_modes import MODE_PROBE
-    return [SECTION_PROBE,KIND_PROBE,HARDENING_PROBE,UNWIND_PROBE,CXX_PROBE,UNWINDER_PROBE,MODE_PROBE]
+    from .replacement_flags import FLAGS_PROBE
+    return [SECTION_PROBE,KIND_PROBE,HARDENING_PROBE,UNWIND_PROBE,CXX_PROBE,UNWINDER_PROBE,MODE_PROBE,FLAGS_PROBE]
 
 
 def global_specs():
