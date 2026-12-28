@@ -191,7 +191,7 @@ class Policies(Environment):
         self.assertIn(notice,line)
         markdown = (output/'summary.md').read_text()
         html = (output/'index.html').read_text()
-        self.assertTrue(markdown.startswith('## 受影响最多的前 20 个库'))
+        self.assertTrue(markdown.startswith('# Analysis conclusions'))
         self.assertIn(notice,markdown.split('## Collector execution',1)[0])
         self.assertIn(notice,html.split('Collector execution',1)[0])
         self.assertIn('| cxx_other | 1 |',markdown)

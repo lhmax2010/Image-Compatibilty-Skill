@@ -1510,3 +1510,7 @@ A report-only annotation indexes matching candidate exports for the confirmed re
 ### WP-22 Runtime-count presentation boundary
 
 Pre-final checking caught that total test records can include compile/link-only records. The front now counts explicit execution-stage observations separately and labels retained manifest evidence as not rerun. A new synthetic regression preserves this distinction; no Runtime trust, authorization or compatibility gate changes. The first source-gate attempt was intentionally interrupted before completion, its logs retained, and final gates are rerun.
+
+### WP-22 superseded presentation test contracts
+
+The first completed normal suite found four old presentation expectations superseded by this task: old first-section ordering and default full summary output. The integrity test now explicitly exercises --full while retaining its exact large-receipt equality assertion; front/focus tests enforce conclusions first and declared replacement detail after next steps. Original review notices, counts and gates remain asserted. These are required contract migrations, separate from the environment failures; no retry-count assertion, collector result or skip is weakened. Final full suites are rerun with the failed attempt preserved.

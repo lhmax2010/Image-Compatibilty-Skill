@@ -29,7 +29,7 @@ class TriageTests(ReplayFixture):
         self.assertEqual(len(rows),1);self.assertEqual(rows[0]['baseline_importer_count'],'1');self.assertIn('/bin/consumer',rows[0]['example_importers'])
         summary=result['run_summary'];self.assertEqual(next(iter(summary)),'confirmed_risk_count');self.assertEqual(summary['confirmed_risk_count'],1)
         text=(self.output/'summary.md').read_text()
-        self.assertTrue(text.startswith('## 受影响最多的前 20 个库'))
+        self.assertTrue(text.startswith('# Analysis conclusions'))
         self.assertIn('**Confirmed risks with observed baseline importers: 1**',text)
 
     def test_pre_split_csvs_reconcile_with_original_cells(self):

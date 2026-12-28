@@ -14,13 +14,14 @@ class FocusTests(ReplayFixture):
             with self.assertRaises(InputError):validate_config(self.config)
             job=self.base/'job.json';job.write_text(json.dumps({'baseline':'old','candidate':'new','output':'report','changes':bad}))
             with self.assertRaises(InputError):compat_workflow.options(job)
-    def test_focus_is_first_in_static_and_paged_reports_only_when_declared(self):
+    def test_focus_follows_conclusions_in_static_and_paged_reports_only_when_declared(self):
         from compat.report import build_results,generate
         a,b=self.manifest(),self.manifest();result=build_results(a,b,[],[],[],self.config)
         result['replacement_checks']={'focus':focus({},['libc']),'checks':{}}
         generate(self.output,a,b,result,self.config)
-        self.assertTrue((self.output/'summary.md').read_text().startswith('## Declared replacements: libc'))
-        text=(self.output/'index.html').read_text();self.assertLess(text.index('id="replacement-focus"'),text.index('id="library-triage"'))
+        md=(self.output/'summary.md').read_text();self.assertTrue(md.startswith('# Analysis conclusions'))
+        self.assertLess(md.index('## Next steps'),md.index('## Declared replacements: libc'))
+        text=(self.output/'index.html').read_text();self.assertLess(text.index('id="next-steps"'),text.index('id="replacement-focus"'))
         self.assertEqual(markdown({'focus':focus({},[])}),[])
     def test_cli_accepts_changes_without_running_inputs_and_job_passes_them(self):
         import tizen_compat

@@ -82,7 +82,7 @@ class ArtifactTests(Environment):
             for i in range(2048)}}
         (self.output/'run-summary.json').write_text(json.dumps(receipt))
         with redirect_stdout(io.StringIO()) as result:
-            self.assertEqual(compat_workflow.main(['summary','--output',str(self.output)]),0)
+            self.assertEqual(compat_workflow.main(['summary','--output',str(self.output),'--full']),0)
         self.assertEqual(json.loads(result.getvalue()),receipt)
 
     def test_written_manifest_crc_fault_retries_once_then_succeeds(self):
