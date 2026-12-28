@@ -51,7 +51,7 @@ Of 114 requirements, 105 have implementation mappings: 99 are PARTIAL and six OP
 - VD headed native/reference and cross-image verification, the formal headless matrix (0/8), and an independent trusted target supervisor are pending. Product compatibility certification remains UNKNOWN.
 - Real SR full-size enhanced SQLite acceptance is pending. Small synthetic indexes and read-only queries are within the verified scope.
 - RPM reports cover available archives and observed ELF contracts. Installed loader/provider selection, completeness of a product image, and behavior still require matched Rootfs or Runtime evidence. The v1.5.2 real ARMv7 test used synthetic RPMs and matching local SR SDKs. The actual VD RPM repositories remain to be validated on an authorized workstation.
-- Standard EROFS execution needs compatible local erofs-utils, Bubblewrap, and tar. Samsung KantSU2e remains unverified and requires a matching trusted vendor adapter with the feature/algorithm attestations and any companion inputs, or a same-build replacement.
+- Standard EROFS execution needs compatible local erofs-utils, Bubblewrap, and tar. Vendor-specific EROFS features in VD images remain unverified and requires a matching trusted vendor adapter with the feature/algorithm attestations and any companion inputs, or a same-build replacement.
 - Company Agent execution and separate real user accounts remain rollout gates. The offline controller has been exercised in parallel with two clean installs and two HOME directories under one unprivileged UID. Whole-job production resource ceilings require OS isolation and quotas. [Production readiness](docs/production-readiness/PRODUCTION_READINESS.md)
 
 The image available-set scope establishes provider membership within the input.
