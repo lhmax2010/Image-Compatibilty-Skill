@@ -425,6 +425,7 @@ def make_summary(a, b, result, config, objective=None, reused=False):
     if coverage!='COMPLETE' and not reasons:
         reasons['aggregate']={'status':coverage,'by_reason':{'COVERAGE_EVIDENCE_MISSING':1},'count_unit':'aggregate_status'}
     summary['coverage']={'status':coverage,'partial_reasons':reasons}
+    if 'triage' in result:summary['triage']={'file':'triage.csv','libraries':result['triage']['libraries']}
     return summary
 
 

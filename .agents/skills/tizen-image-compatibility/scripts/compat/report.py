@@ -241,6 +241,12 @@ def generate(output: Path, a: dict[str, Any], b: dict[str, Any], results: dict[s
     if 'provenance' in results:
         results['provenance']['demangler'] = priority['demangler']
     review_groups = weak_review.export(output, results['findings'], tools, write_csv=report['csv'], predecoded=True)
+    from .report_triage import library_rows,triage_markdown,triage_html,TRIAGE_COLUMNS
+    triage_rows=library_rows(results['findings'],a,b,results.get('package_results',[]))
+    results['triage']={'file':'triage.csv','libraries':len(triage_rows),'top':triage_rows[:20]}
+    if report['csv']:
+        csv_rows(output/'triage.csv',TRIAGE_COLUMNS,triage_rows)
+        if artifacts is not None:artifacts['triage.csv']=record_report_artifact(output/'triage.csv')
     review_classes = Counter(row['cxx_class'] for rows in review_groups.values() for row in rows)
     review_libraries = sorted(review_groups, key=lambda key: (review_groups[key][0].get('priority_tier',3),-len(review_groups[key]),key))
     if report['csv'] and results.get('functions',{}).get('function_observations'):
@@ -499,6 +505,7 @@ def generate(output: Path, a: dict[str, Any], b: dict[str, Any], results: dict[s
         from .report_triage import confirmed
         lines[:0]=['**Confirmed risks with observed baseline importers: '+str(sum(1 for _ in confirmed(results['findings'])))+'** — see confirmed-risk.csv. Observed imports do not prove runtime binding.','']
         if sanitizer_banner:lines[2:2]=['**'+sanitizer_banner+'**','']
+        lines[:0]=triage_markdown(triage_rows)
         (output / 'summary.md').write_text('\n'.join(lines) + '\n')
     if report['html'] and paged:
         report_paging.index(output,results,report_paging.write(output,results))
@@ -632,6 +639,7 @@ def generate(output: Path, a: dict[str, Any], b: dict[str, Any], results: dict[s
         if handoff.get('checks'):
             content += '<h2>Requested work</h2><ul>'+''.join('<li>'+html_text(name.replace('_',' ')+': '+row['status']+' — '+row['reason'])+'</li>'
                 for name,row in handoff['checks'].items())+'</ul>'
+        content=triage_html(triage_rows)+content
         page=template.replace('{{CONTENT}}', content)
         if len(page.encode())>report_paging.INDEX_LIMIT:
             report_paging.index(output,results,report_paging.write(output,results))

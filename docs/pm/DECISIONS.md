@@ -1382,3 +1382,8 @@ Owner-authorized documentation-only continuation from 7974edf; fixed rebuild `53
 ## WP-20 baseline before changes
 
 Unmodified c1b8691 saved-input SR replay measured before any production edit: 411.272499 seconds, 2,350,642,842 logical report bytes / 30,767 files. Retain 573 INCOMPATIBLE, 91 confirmed-risk, all 70 old CSVs and both manifests, independently verified. Inherited codegen pairs: same-content 65, compared 2244, deferred 728, unpaired 8; replay does not rerun collection. Begin 1.12.0-dev local-only work; preserve detection, existing CSV bytes, guards, default budgets and both kits. No push/package/device/target execution.
+
+
+## WP-20 existing-result library triage
+
+Add triage.csv from the existing confirmed-importer risk predicate and full baseline importer sets, deduplicating consumers across symbols and review group IDs across rows. Do not infer Runtime binding or mutate Findings. Preserve unknown package ownership and incomplete importer inventories explicitly. Sort by distinct affected importers, then confirmed count and stable package/path; show twenty libraries first in Markdown and both HTML modes with closed details. Keep the original confirmed headline and CSVs; the former first-line-only assertion is updated for the explicitly requested new first section.

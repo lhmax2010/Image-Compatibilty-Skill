@@ -98,7 +98,9 @@ def write(output,results):
 def index(output,results,catalog):
     from .run_summary import verdict_rows
     handoff=results.get('run_summary',{})
-    body='<p>Static and runtime verification are separate. UNKNOWN is not a pass; '
+    from .report_triage import triage_html
+    body=triage_html(results.get('triage',{}).get('top',[]))
+    body+='<p>Static and runtime verification are separate. UNKNOWN is not a pass; '
     body+='these pages do not certify product runtime compatibility.</p>'
     body+='<h2>Executive summary</h2>'+table([{'field':'Scope','value':results.get('scope','UNKNOWN')},
         {'field':'Compatibility','value':results['status']},
