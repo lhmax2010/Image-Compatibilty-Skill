@@ -62,6 +62,26 @@ def blocker(info,tools):
     return None
 
 
+def extractor_capabilities(tools):
+    """Bounded host-tool feature admission shared with real integration tests."""
+    path=tools.path('fsck.erofs')
+    if not path:return {'status':'NOT_EXECUTED','reason_code':'EROFS_EXTRACTOR_UNAVAILABLE'}
+    binary=Path(path).resolve()
+    version = tools.run([str(binary),'--version'],max_capture_bytes=64*1024)
+    help_result = tools.run([str(binary),'--help'],max_capture_bytes=64*1024)
+    help_text = help_result['stdout']+help_result['stderr']
+    record = {'path':str(binary),'sha256':hash_file(binary),'implementation':'fsck.erofs',
+                           'version':(version['stdout'] or version['stderr']).strip()[:4096],
+                           'evidence':[version['stdout_evidence'],version['stderr_evidence'],
+                                       help_result['stdout_evidence'],help_result['stderr_evidence']]}
+    available=not (version.get('error') or version['returncode'] or not record['version']
+        or version.get('stdout_truncated') or version.get('stderr_truncated')
+        or help_result.get('error') or help_result.get('stdout_truncated') or help_result.get('stderr_truncated')
+        or '--extract' not in help_text or not re.search(r'--(?:no-|\[no-\])preserve(?![-\w])',help_text))
+    return record|{'status':'COMPLETE' if available else 'NOT_VERIFIED',
+                  'reason_code':None if available else 'EROFS_EXTRACTOR_UNAVAILABLE'}
+
+
 def extract(source,work,tools,record,info):
     blocked = blocker(info,tools)
     if blocked:
@@ -69,15 +89,8 @@ def extract(source,work,tools,record,info):
     binary = Path(tools.path('fsck.erofs')).resolve()
     if binary == source or binary.is_relative_to(work.parent):
         raise PreparationError('EROFS_EXTRACTOR_INVALID','Host tool must be outside the image and scratch output')
-    version = tools.run([str(binary),'--version'],max_capture_bytes=64*1024)
-    help_result = tools.run([str(binary),'--help'],max_capture_bytes=64*1024)
-    help_text = help_result['stdout']+help_result['stderr']
-    record['extractor'] = {'path':str(binary),'sha256':hash_file(binary),'implementation':'fsck.erofs',
-                           'version':(version['stdout'] or version['stderr']).strip()[:4096],
-                           'evidence':[version['stdout_evidence'],version['stderr_evidence'],
-                                       help_result['stdout_evidence'],help_result['stderr_evidence']]}
-    if (version.get('error') or version['returncode'] or not record['extractor']['version'] or
-            '--extract' not in help_text or not re.search(r'--(?:no-|\[no-\])preserve(?![-\w])',help_text)):
+    record['extractor']=extractor_capabilities(tools)
+    if record['extractor']['status']!='COMPLETE':
         raise PreparationError('EROFS_EXTRACTOR_UNAVAILABLE','fsck.erofs must support --extract and --no-preserve')
     archive = work/'erofs-rootfs.tar'
     reserve = 64*1024**2

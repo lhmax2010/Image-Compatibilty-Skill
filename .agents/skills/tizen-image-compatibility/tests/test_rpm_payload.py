@@ -497,6 +497,11 @@ class ErofsTests(unittest.TestCase):
     @unittest.skipUnless(all(shutil.which(x) for x in ('fsck.erofs','mkfs.erofs','bwrap','gcc','readelf')),
                          'Standard EROFS extraction requires local mkfs.erofs and fsck.erofs')
     def test_real_erofs_images_extract_and_collect_elf(self):
+        # Existence is insufficient on older erofs-utils releases.
+        with tempfile.TemporaryDirectory() as probe:
+            from compat.erofs import extractor_capabilities
+            if extractor_capabilities(Tools(Path(probe),copy.deepcopy(DEFAULTS)))['status']!='COMPLETE':
+                self.skipTest('EROFS_EXTRACT_CAPABILITY_UNAVAILABLE: requires --extract and --no-preserve')
         with tempfile.TemporaryDirectory() as temp:
             root=Path(temp)
             fixture=root/'fixture'

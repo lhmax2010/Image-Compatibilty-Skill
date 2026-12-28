@@ -92,6 +92,8 @@ class BuildCollectionTests(test_framework.Environment):
         self.assertNotIn('text',record['declarations'][0])
 
     def test_image_collection_wires_compact_build_evidence_and_reuses_verified_details(self):
+        # This contract tests inventory/cache behavior, not optional decoder discovery.
+        self.config['tools']['llvm-objdump']=None
         import shutil,subprocess
         from compat.images import Image
         from compat.collect import collect

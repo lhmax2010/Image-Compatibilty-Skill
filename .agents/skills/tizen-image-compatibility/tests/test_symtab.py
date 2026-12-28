@@ -79,6 +79,8 @@ class SymtabTests(Environment):
 
     @unittest.skipUnless(shutil.which('gcc') and shutil.which('readelf'),'Cache integration needs host GCC/readelf for data only')
     def test_cached_internal_details_restore_without_running_collectors(self):
+        # This contract tests inventory/cache behavior, not optional decoder discovery.
+        self.config['tools']['llvm-objdump']=None
         from compat.collect import collect
         from compat.images import Image
         from compat.core import Tools

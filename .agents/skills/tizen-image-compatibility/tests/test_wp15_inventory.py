@@ -105,6 +105,8 @@ class NativeInventoryTests(Environment):
         self.assertIn('VERSION_RECORDS_INCONSISTENT',obj['export_inventory_diagnostics'])
 
     def test_g9c_optional_attributes_retry_and_warning_controls(self):
+        # This contract tests inventory/cache behavior, not optional decoder discovery.
+        self.config['tools']['llvm-objdump']=None
         text=HEADER+table('  1: 00001000 4 FUNC GLOBAL DEFAULT 12 fixture')
         for both in (False,True):
             calls=[]

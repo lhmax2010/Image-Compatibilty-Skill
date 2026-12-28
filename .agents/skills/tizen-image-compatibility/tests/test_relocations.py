@@ -79,14 +79,26 @@ Relocation section '.rel.two' at offset 0x200 contains 1 entry:
         self.assertEqual(result['records'][0]['format'],'REL')
         self.assertEqual(parse_relocations(text)['status'],'PARTIAL')
 
-    @unittest.skipUnless(shutil.which('readelf'),'Read-only non-ARM integration requires readelf')
     def test_engine_collects_non_arm_without_replacing_abi_evidence(self):
         from compat.elf import collect_elf
         data=bytearray(128);data[:16]=b'\x7fELF'+bytes([2,1,1,0])+bytes(8)
         struct.pack_into('<HHIQQQIHHHHHH',data,16,2,183,1,0x400000,64,0,0,64,56,1,64,0,0)
         struct.pack_into('<IIQQQQQQ',data,64,1,5,0,0x400000,0x400000,128,160,4096)
         path=self.base/'fixture';path.write_bytes(data)
-        obj=collect_elf(path,'/bin/fixture',self.tools,'static')
+        from unittest.mock import patch
+        # The collection wiring contract must not assume optional flag behavior
+        # from whichever binutils release happens to be installed.
+        from compat.core import digest
+        def run(argv,**kw):
+            text=('There are no relocations in this file.\n' if '-r' in argv else
+                  "Symbol table '.symtab' contains 0 entries:\n" if '-s' in argv else
+                  "ELF Header:\n  Class: ELF64\n  Data: 2's complement, little endian\n  Type: EXEC (Executable file)\n  Machine: AArch64\n")
+            refs=[self.tools.store_evidence(__import__('io').BytesIO(text.encode()),digest(text.encode())),self.tools.store_evidence(__import__('io').BytesIO(b''),digest(b''))]
+            return dict(stdout=text,stderr='',returncode=0,error='',stdout_truncated=False,stderr_truncated=False,
+                        stdout_evidence=refs[0],stderr_evidence=refs[1])
+        self.config['tools']['llvm-objdump']=None
+        with patch.object(self.tools,'path',side_effect=lambda name:'synthetic-readelf' if name=='readelf' else None),patch.object(self.tools,'run',side_effect=run):
+            obj=collect_elf(path,'/bin/fixture',self.tools,'static')
         self.assertEqual(obj['relocations']['status'],'COMPLETE')
         self.assertEqual(obj['relocations']['counts']['total'],0)
         self.assertNotIn(obj['relocations']['evidence'][0],obj['evidence'])

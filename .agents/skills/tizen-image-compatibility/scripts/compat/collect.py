@@ -294,6 +294,8 @@ def collect(image: Image, name: str, label: str, mode: str, tools: Tools,
     def collect_content(path, virtual, before, content_sha256):
         cap = tools.config['analysis']['max_readelf_bytes']
         from .codegen import llvm_tool
+        # Decoder content/version is part of function-evidence cache identity.
+        # Admission can run before a cache hit; cached collectors themselves do not.
         decoder=llvm_tool(tools) if mode!='quick' and tools.config['codegen']['enabled'] and not getattr(tools,'defer_codegen',False) else None
         key = digest(canonical([VERSION, CACHE_REVISION, ELF_INVENTORY_REVISION, cap, mode, virtual, content_sha256,getattr(tools,'defer_codegen',False),
                                 tools.config.get('target',{}).get('page_size'),tools.config['analysis']['stage_timeout_seconds'],tools.config['analysis']['max_rss_bytes'],tools.config['analysis']['structure_timeout_seconds'],tools.config['analysis']['max_text_bytes'],
