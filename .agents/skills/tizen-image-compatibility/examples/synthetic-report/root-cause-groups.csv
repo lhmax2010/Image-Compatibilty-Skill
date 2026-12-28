@@ -1,0 +1,5 @@
+id,record_type,kind,component,finding_count,review_findings,by_status,finding_ids,evidence_level,limitation
+RCG-ed4864f046301fa20c8e6214,root_cause_group,UNGROUPED,/usr/bin/synthetic,1,0,"{""INCOMPATIBLE"":1}","[""TC-aff180d4c943f709""]",GROUPING_ONLY,"Owner-review hypothesis; not proof of cause, compatibility or safe removal."
+RCG-121439c9085d81de7e9b6d48,root_cause_group,UNGROUPED,/usr/include/synthetic.h,1,0,"{""INCOMPATIBLE"":1}","[""TC-2476f21c6d4db91e""]",GROUPING_ONLY,"Owner-review hypothesis; not proof of cause, compatibility or safe removal."
+RCG-6de2d2cbc9ac3cd77553e0d2,root_cause_group,UNGROUPED,/usr/lib/libsynthetic.so.1,3,0,"{""INCOMPATIBLE"":3}","[""TC-36ef5316b586af9e"",""TC-68c29f5339011c9b"",""TC-fc4c7b4be270b4fa""]",GROUPING_ONLY,"Owner-review hypothesis; not proof of cause, compatibility or safe removal."
+RCG-05de696959ac837672aa7436,root_cause_group,UNGROUPED,/usr/share/dbus-1/interfaces/synthetic.xml,1,0,"{""INCOMPATIBLE"":1}","[""TC-7317ae333d584c87""]",GROUPING_ONLY,"Owner-review hypothesis; not proof of cause, compatibility or safe removal."

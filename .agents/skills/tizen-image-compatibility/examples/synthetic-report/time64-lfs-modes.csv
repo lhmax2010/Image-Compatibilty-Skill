@@ -1,0 +1,3 @@
+component,side,status,reason,scope,object_modes,mismatched_edges,examples
+/usr/lib/libsynthetic.so.1,baseline,NOT_APPLICABLE,NOT_PROCESS_ROOT,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN
+/usr/lib/libsynthetic.so.1,candidate,NOT_APPLICABLE,NOT_PROCESS_ROOT,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN

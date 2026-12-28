@@ -1,0 +1,2 @@
+component,status,reason,baseline,candidate
+/usr/lib/libsynthetic.so.1,NOT_VERIFIED,EXIDX_CONTENT_UNAVAILABLE,"{""reason"":""STRUCTURE_UNAVAILABLE"",""status"":""NOT_VERIFIED""}","{""reason"":""STRUCTURE_UNAVAILABLE"",""status"":""NOT_VERIFIED""}"

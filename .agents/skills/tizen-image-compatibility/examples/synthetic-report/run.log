@@ -1,0 +1,8 @@
+STAGE TOOL_DISCOVERY completed=0 total=None budget_seconds=60
+STAGE INPUT_PREPARATION completed=0 total=None budget_seconds=3600
+STAGE REUSE_INTEGRITY completed=0 total=None budget_seconds=None
+STAGE MANIFEST_CHECKPOINT completed=0 total=None budget_seconds=None
+STAGE COMPARISON completed=0 total=None budget_seconds=None
+STAGE COVERAGE completed=0 total=None budget_seconds=None
+STAGE REPORT completed=0 total=None budget_seconds=None
+STAGE COMPLETE completed=0 total=None budget_seconds=None

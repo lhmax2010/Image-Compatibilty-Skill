@@ -1,0 +1,137 @@
+{
+  "requested_objective": "STATIC_REPORT",
+  "objective_completion": "COMPLETE",
+  "execution_status": "COMPLETE",
+  "coverage_status": "PARTIAL",
+  "compatibility_status": "INCOMPATIBLE",
+  "ci_gate_status": "FAIL",
+  "finding_counts": {
+    "IDENTICAL": 0,
+    "COMPATIBLE": 2,
+    "INCOMPATIBLE": 6,
+    "UNKNOWN": 44,
+    "NOT_APPLICABLE": 2
+  },
+  "required_checks_not_executed": [],
+  "coverage_partial_reasons": {
+    "abi": {
+      "status": "NOT_EXECUTED",
+      "by_reason": {
+        "DWARF_EVIDENCE_MISSING": 1
+      },
+      "count_unit": "unknown_observations_or_missing_required_checks"
+    },
+    "api": {
+      "status": "PARTIAL",
+      "by_reason": {
+        "CONTRACT_UNVERIFIED": 2
+      },
+      "count_unit": "unknown_observations_or_missing_required_checks"
+    },
+    "headers": {
+      "status": "NOT_EXECUTED",
+      "by_reason": {
+        "HEADERS_EVIDENCE_MISSING": 32
+      },
+      "count_unit": "unknown_observations_or_missing_required_checks"
+    },
+    "linking": {
+      "status": "NOT_EXECUTED",
+      "by_reason": {
+        "LOADER_ENV_MISSING": 2,
+        "LOADER_EVIDENCE_MISSING": 2
+      },
+      "count_unit": "unknown_observations_or_missing_required_checks"
+    },
+    "compiler_runtime": {
+      "status": "NOT_EXECUTED",
+      "by_reason": {
+        "COMPILER_RUNTIME_INVENTORY_UNAVAILABLE": 1
+      },
+      "count_unit": "unknown_observations_or_missing_required_checks"
+    },
+    "kernel": {
+      "status": "NOT_EXECUTED",
+      "by_reason": {
+        "KERNEL_INVENTORY_UNAVAILABLE": 1
+      },
+      "count_unit": "unknown_observations_or_missing_required_checks"
+    },
+    "ipc": {
+      "status": "PARTIAL",
+      "by_reason": {
+        "BEHAVIOR_NOT_VERIFIED": 1
+      },
+      "count_unit": "unknown_observations_or_missing_required_checks"
+    },
+    "commands": {
+      "status": "PARTIAL",
+      "by_reason": {
+        "BEHAVIOR_NOT_VERIFIED": 1
+      },
+      "count_unit": "unknown_observations_or_missing_required_checks"
+    },
+    "filesystem": {
+      "status": "PARTIAL",
+      "by_reason": {
+        "FILESYSTEM_EVIDENCE_MISSING": 14,
+        "BEHAVIOR_NOT_VERIFIED": 18,
+        "CONTRACT_UNVERIFIED": 4
+      },
+      "count_unit": "unknown_observations_or_missing_required_checks"
+    },
+    "packages": {
+      "status": "NOT_EXECUTED",
+      "by_reason": {
+        "PACKAGES_INVENTORY_UNAVAILABLE": 1
+      },
+      "count_unit": "unknown_observations_or_missing_required_checks"
+    },
+    "services": {
+      "status": "PARTIAL",
+      "by_reason": {
+        "CONTRACT_UNVERIFIED": 1,
+        "BEHAVIOR_NOT_VERIFIED": 1
+      },
+      "count_unit": "unknown_observations_or_missing_required_checks"
+    },
+    "security": {
+      "status": "NOT_EXECUTED",
+      "by_reason": {
+        "SECURITY_INVENTORY_UNAVAILABLE": 1
+      },
+      "count_unit": "unknown_observations_or_missing_required_checks"
+    },
+    "runtime": {
+      "status": "NOT_EXECUTED",
+      "by_reason": {
+        "RUNTIME_EVIDENCE_MISSING": 24
+      },
+      "count_unit": "unknown_observations_or_missing_required_checks"
+    },
+    "hardware": {
+      "status": "NOT_EXECUTED",
+      "by_reason": {
+        "HARDWARE_INVENTORY_UNAVAILABLE": 1
+      },
+      "count_unit": "unknown_observations_or_missing_required_checks"
+    },
+    "network": {
+      "status": "NOT_EXECUTED",
+      "by_reason": {
+        "NETWORK_INVENTORY_UNAVAILABLE": 1
+      },
+      "count_unit": "unknown_observations_or_missing_required_checks"
+    }
+  },
+  "finding_reason_counts": {
+    "CONTRACT_DIFFERENCE": 3,
+    "CONTRACT_UNVERIFIED": 37,
+    "DATA_SIZE_INCREASED": 1,
+    "DEFAULT_VERSION_LOOKUP_LOST": 1,
+    "DIMENSION_NOT_EXECUTED": 5,
+    "EXPORT_REMOVED": 1,
+    "LOADER_ENV_MISSING": 2,
+    "NONE": 4
+  }
+}

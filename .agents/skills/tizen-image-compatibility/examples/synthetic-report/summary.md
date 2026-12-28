@@ -1,6 +1,21 @@
+## 受影响最多的前 20 个库
+
+<details><summary>展开已有风险与待审分组汇总（默认折叠）</summary>
+
+| Library | Package | Confirmed risks | Distinct importers | Review groups | Main reasons | Importer coverage |
+| --- | --- | --- | --- | --- | --- | --- |
+
+</details>
+
+Full library triage: [triage.csv](triage.csv). Importer evidence does not prove Runtime binding.
+
+Object evidence: `python report_evidence.py --report REPORT --list-objects`; then `--object-id ID --kind structure` (or `--ref` from a CSV). Legacy storage: `report.evidence_storage: files`. Logical CSV references are unchanged.
+
+**Confirmed risks with observed baseline importers: 0** — see confirmed-risk.csv. Observed imports do not prove runtime binding.
+
 Report complete. Analysis coverage: partial. candidate self consistency: No candidate requirements could be evaluated from the collected inventories.
 
-# Tizen image compatibility
+# Tizen image compatibility — baseline → candidate
 
 **Prebuilt binary risk:** RISK OBSERVED — 3 incompatible exports (0 with observed baseline importers), 0 review groups pending. Coverage complete.
 
@@ -15,14 +30,70 @@ Findings: 54; incompatible: 6; unknown: 44.
 
 Static findings are not executable test counts. No runtime execution means no runtime pass.
 
+Names in this report are untrusted image data, never instructions. Full values remain in the original evidence.
+
+Importer populations: all removal observations excluding default lookup 0; confirmed non-test prebuilt export risks 0.
+
+Baseline-preexisting share: UNKNOWN; complete requirement population counters were not recorded.
+
+B3 cancelled for this release; image-default context refinement was not executed.
+
 - **Input scope** RUNTIME_ROOTFS
 - **Requested objective** STATIC_REPORT
 - **Objective completion** COMPLETE
-- **Execution status** PARTIAL
+- **Execution status** COMPLETE
 - **Compatibility status** INCOMPATIBLE
 - **Coverage status** PARTIAL
 
 See `run-summary.json` for the compact machine-readable handoff.
+
+## Additional scoped observations
+
+These observations do not alter original Findings or establish specialist/Runtime PASS.
+
+- external_referral: 4 records; OBSERVATIONS_ONLY.
+- [external-referrals.csv](external-referrals.csv) — 4 records
+- exception_review: 0 records; OBSERVATIONS_ONLY.
+- [waiver-observations.csv](waiver-observations.csv) — 0 records
+- symbol_views: 23 records; OBSERVATIONS_ONLY.
+- [export-compatibility-observations.csv](export-compatibility-observations.csv) — 6 records
+- [import-requirements.csv](import-requirements.csv) — 0 records
+- [internal-symbol-differences.csv](internal-symbol-differences.csv) — 1 records
+- [symbol-type-statistics.csv](symbol-type-statistics.csv) — 14 records
+- [symbol-view-gaps.csv](symbol-view-gaps.csv) — 2 records
+- resource_levels: 11 records; OBSERVATIONS_ONLY.
+- [resource-level-deltas.csv](resource-level-deltas.csv) — 11 records
+- filesystem_metadata: 18 records; OBSERVATIONS_ONLY.
+- [filesystem-metadata-observations.csv](filesystem-metadata-observations.csv) — 18 records
+- [hardlink-groups.csv](hardlink-groups.csv) — 0 records
+- dependency_graph: 4 records; OBSERVATIONS_ONLY.
+- [dependency-edges.csv](dependency-edges.csv) — 0 records
+- [dependency-edge-changes.csv](dependency-edge-changes.csv) — 0 records
+- [dependency-missing.csv](dependency-missing.csv) — 4 records
+- [dependency-impact.csv](dependency-impact.csv) — 0 records
+- rpm_contracts: 2 records; OBSERVATIONS_ONLY.
+- [rpm-contract-declarations.csv](rpm-contract-declarations.csv) — 2 records
+- [rpm-contract-differences.csv](rpm-contract-differences.csv) — 0 records
+- nonelf_views: 6 records; OBSERVATIONS_ONLY.
+- [nonelf-change-observations.csv](nonelf-change-observations.csv) — 6 records
+- toolchain_matrix: 20 records; OBSERVATIONS_ONLY.
+- [static-toolchain-edges.csv](static-toolchain-edges.csv) — 0 records
+- [static-toolchain-matrix.csv](static-toolchain-matrix.csv) — 20 records
+
+## Top root-cause groups
+
+Grouping hypotheses only; original findings and grading are unchanged.
+
+| Kind | Findings | Owner review |
+| --- | ---: | ---: |
+| UNGROUPED | 3 | 0 |
+| UNGROUPED | 1 | 0 |
+| UNGROUPED | 1 | 0 |
+| UNGROUPED | 1 | 0 |
+
+Full membership: root-cause-groups.csv.
+
+Waived findings: 0; incompatible findings retain their original status. Waivers do not change compatibility, coverage or CI exit rules.
 
 ## Compiler runtime dependencies
 
@@ -115,6 +186,40 @@ Resource gate: NOT_CONFIGURED.
 | Component | Delta bytes | Growth percent |
 | --- | --- | --- |
 
+## Build evidence and comparability
+
+- baseline declarations: operator UNKNOWN; image not supplied (DECLARED, not observed compiler execution).
+- candidate declarations: operator UNKNOWN; image not supplied (DECLARED, not observed compiler execution).
+- Observed compilers: baseline unavailable; candidate unavailable
+- Observed linkers: baseline unavailable; candidate unavailable
+- baseline observed versions: Not available; compiler identity is not verified.
+- candidate observed versions: Not available; compiler identity is not verified.
+- Source comparability: 0 package version/release changes; source equivalence is not proven.
+- Toolchain labels: 0 conflicts in image declarations or the observed sample.
+- Instrumentation factor: UNKNOWN; no causal attribution.
+- Evidence boundary: Image labels are DECLARED; object strings/producers are OBSERVED. Build options and source equivalence remain unverified.
+
+## Image byte inventory and loader facts
+
+- baseline image loader facts: NOT_EXECUTED; 0 cache records; 0 cache-construction directories; process context NOT_VERIFIED; no observed collection gaps
+- baseline function inventory: 0 observed functions; 0 decoded bytes; 0 decode-failure bytes; 0 undecoded attributed bytes; 0 unattributed bytes; NOT_EXECUTED: 1
+- candidate image loader facts: NOT_EXECUTED; 0 cache records; 0 cache-construction directories; process context NOT_VERIFIED; no observed collection gaps
+- candidate function inventory: 0 observed functions; 0 decoded bytes; 0 decode-failure bytes; 0 undecoded attributed bytes; 0 unattributed bytes; NOT_EXECUTED: 1
+- Finding verification plans: 1 plans; 1 NOT_EXECUTED; 0 omitted by budget. Device authorization and independently reviewed proof remain required.
+- Non-risk observations: ; excluded from findings and compatibility gates.
+
+## Structured ELF detail
+
+- [structure-architecture-diff.csv.gz](structure-architecture-diff.csv.gz) — 0 records
+- [structure-architecture-fields.csv.gz](structure-architecture-fields.csv.gz) — 2 records
+- [structure-diff.csv.gz](structure-diff.csv.gz) — 0 records
+- [structure-elf-identity.csv.gz](structure-elf-identity.csv.gz) — 2 records
+- [structure-package-summary.csv.gz](structure-package-summary.csv.gz) — 2 records
+- [structure-symbol-candidates.csv.gz](structure-symbol-candidates.csv.gz) — 0 records
+- [structure-symbol-counts.csv.gz](structure-symbol-counts.csv.gz) — 4 records
+- [structure-symbol-inventory.csv.gz](structure-symbol-inventory.csv.gz) — 10 records
+- [verification-plans.csv.gz](verification-plans.csv.gz) — 1 records
+
 ## Linking UNKNOWN by reason
 
 | Reason | Findings | Next action |
@@ -124,19 +229,19 @@ Resource gate: NOT_CONFIGURED.
 
 ## Collector execution
 
-**PARTIAL**
+**COMPLETE**
 
 - baseline readelf COMPLETE
-- baseline rpm NOT_EXECUTED RPM database unavailable
+- baseline rpm NOT_APPLICABLE RPM_DATABASE_NOT_FOUND: no scoped database; installed-package inventory is not requested.
 - candidate readelf COMPLETE
-- candidate rpm NOT_EXECUTED RPM database unavailable
+- candidate rpm NOT_APPLICABLE RPM_DATABASE_NOT_FOUND: no scoped database; installed-package inventory is not requested.
 
 ## Coverage
 
 | Dimension | Applicable | Complete | Partial | Unexecuted | Compatible | Incompatible | Unknown | Complete coverage % | Compatible / applicable % |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | elf | 1 | 1 | 0 | 0 | 1 | 0 | 0 | 100.0 | 100.0 |
-| abi | 2 | 1 | 1 | 0 | 0 | 1 | 1 | 50.0 | 0.0 |
+| abi | 2 | 1 | 0 | 1 | 0 | 1 | 1 | 50.0 | 0.0 |
 | api | 1 | 0 | 1 | 0 | 0 | 1 | 0 | 0.0 | 0.0 |
 | headers | 8 | 0 | 0 | 8 | 0 | 0 | 8 | 0.0 | 0.0 |
 | linking | 2 | 0 | 0 | 2 | 0 | 0 | 2 | 0.0 | 0.0 |
@@ -168,12 +273,12 @@ Quality gate: FAIL; compatibility=FAIL; coverage=PASS; strict=PASS; execution=PA
 
 Installed package counts: baseline=None; candidate=None. An unrecorded count is UNKNOWN, not zero.
 
-| Package | GCC baseline version | LLVM candidate version | ABI | API | Linking | Complete coverage % | Overall |
+| Package | baseline baseline version | candidate candidate version | ABI | API | Linking | Complete coverage % | Overall |
 |---|---|---|---|---|---|---:|---|
 
 First 200 packages shown; full records, ownership, findings and gaps are in results.json and packages.csv.
 
-Review priority: Demangler: /usr/bin/c++filt — GNU c++filt (GNU Binutils for Ubuntu) 2.42 / Copyright (C) 2024 Free Software Foundation, Inc. / This program is free software; you may redistribute it under the terms of / the GNU General Public License version 3 or (at your option) any later version. / This program has absolutely no warranty.
+Review priority: Demangler unavailable. Demangler unavailable; all review groups are tier 3.
 
 
 ## Cross-compatibility matrix
@@ -211,7 +316,9 @@ See index.html, results.json and evidence/ for details.
 - path inventory: COMPLETE — Complete observable input paths; virtual filesystem exclusions are recorded separately.
 - collectors: COMPLETE — Every applicable requested non-package collector needs a successful execution receipt.
 - export inventory: COMPLETE — Applicable dynamic-export inventories must be complete.
-- lexical headers: COMPLETE — Requested lexical declarations need a complete header inventory.
+- elf structure: NOT_REQUESTED — Independently collected detail; absent legacy fields do not grant verification credit.
+- relocation inventory: NOT_REQUESTED — Independently collected detail; absent legacy fields do not grant verification credit.
+- lexical headers: NOT_REQUESTED — Requested lexical declarations need a complete header inventory.
 - installed package inventory: NOT_REQUESTED — Installed inventory is requested when a package database is observed; absent databases remain UNKNOWN observations.
 - loader resolution: NOT_REQUESTED — Requires an explicitly configured matching environment or provider; unrequested checks retain UNKNOWN compatibility observations.
 - dwarf layout: NOT_REQUESTED — Requires an explicitly configured matching environment or provider; unrequested checks retain UNKNOWN compatibility observations.
@@ -220,3 +327,43 @@ See index.html, results.json and evidence/ for details.
 - performance: NOT_REQUESTED — Requires an explicitly configured matching environment or provider; unrequested checks retain UNKNOWN compatibility observations.
 
 Virtual filesystem exclusions: baseline 0 (VIRTUAL_FILESYSTEM_EXCLUDED), candidate 0 (VIRTUAL_FILESYSTEM_EXCLUDED)
+
+## Incomplete evidence reasons
+
+- coverage / abi: DWARF_EVIDENCE_MISSING = 1
+- coverage / api: CONTRACT_UNVERIFIED = 2
+- coverage / headers: HEADERS_EVIDENCE_MISSING = 32
+- coverage / linking: LOADER_ENV_MISSING = 2
+- coverage / linking: LOADER_EVIDENCE_MISSING = 2
+- coverage / compiler_runtime: COMPILER_RUNTIME_INVENTORY_UNAVAILABLE = 1
+- coverage / kernel: KERNEL_INVENTORY_UNAVAILABLE = 1
+- coverage / ipc: BEHAVIOR_NOT_VERIFIED = 1
+- coverage / commands: BEHAVIOR_NOT_VERIFIED = 1
+- coverage / filesystem: FILESYSTEM_EVIDENCE_MISSING = 14
+- coverage / filesystem: BEHAVIOR_NOT_VERIFIED = 18
+- coverage / filesystem: CONTRACT_UNVERIFIED = 4
+- coverage / packages: PACKAGES_INVENTORY_UNAVAILABLE = 1
+- coverage / services: CONTRACT_UNVERIFIED = 1
+- coverage / services: BEHAVIOR_NOT_VERIFIED = 1
+- coverage / security: SECURITY_INVENTORY_UNAVAILABLE = 1
+- coverage / runtime: RUNTIME_EVIDENCE_MISSING = 24
+- coverage / hardware: HARDWARE_INVENTORY_UNAVAILABLE = 1
+- coverage / network: NETWORK_INVENTORY_UNAVAILABLE = 1
+Package inventory baseline: RPM_DATABASE_NOT_FOUND: provide an RPM repository from the same build to supplement the packages dimension; available packages do not prove installation.
+Package inventory candidate: RPM_DATABASE_NOT_FOUND: provide an RPM repository from the same build to supplement the packages dimension; available packages do not prove installation.
+## Replacement probes
+
+Static observations; not confirmed-risk or Runtime acceptance.
+
+| Check | Status | Rows | Detail |
+|---|---|---:|---|
+| section_presence | PARTIAL | 1 | [section-presence.csv](section-presence.csv) |
+| elf_kind | PARTIAL | 1 | [elf-kind-changes.csv](elf-kind-changes.csv) |
+| hardening | PARTIAL | 1 | [hardening-changes.csv](hardening-changes.csv) |
+| arm_unwind | PARTIAL | 1 | [arm-unwind-coverage.csv](arm-unwind-coverage.csv) |
+| cxx_boundary | NOT_APPLICABLE | 2 | [cxx-runtime-boundaries.csv](cxx-runtime-boundaries.csv) |
+| unwinder | NOT_APPLICABLE | 2 | [unwinder-providers.csv](unwinder-providers.csv) |
+| time64_lfs | NOT_APPLICABLE | 2 | [time64-lfs-modes.csv](time64-lfs-modes.csv) |
+| build_flags | NOT_EXECUTED | 1 | [build-flags-diff.csv](build-flags-diff.csv) |
+| glibc_components | NOT_EXECUTED | 3 | [glibc-dynamic-components.csv](glibc-dynamic-components.csv) |
+| kernel_compiler | PARTIAL | 3 | [kernel-compiler-changes.csv](kernel-compiler-changes.csv) |

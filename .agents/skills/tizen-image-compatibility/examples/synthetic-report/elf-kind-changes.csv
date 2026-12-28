@@ -1,0 +1,2 @@
+component,status,reason,baseline_kind,candidate_kind,baseline_interp,candidate_interp
+/usr/lib/libsynthetic.so.1,NOT_VERIFIED,KIND_EVIDENCE_UNAVAILABLE,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN

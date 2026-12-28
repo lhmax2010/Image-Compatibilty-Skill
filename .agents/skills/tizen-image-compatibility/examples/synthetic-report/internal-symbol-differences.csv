@@ -1,0 +1,2 @@
+status,reason_code,component,finding_id,record
+UNKNOWN,INTERNAL_INVENTORY_NOT_COMPARABLE,/usr/lib/libsynthetic.so.1,UNKNOWN,"{""baseline_reasons"":[""SYMTAB_NOT_OBSERVED""],""baseline_status"":""NOT_EXECUTED"",""candidate_reasons"":[""SYMTAB_NOT_OBSERVED""],""candidate_status"":""NOT_EXECUTED"",""component"":""/usr/lib/libsynthetic.so.1"",""reason_code"":""INTERNAL_INVENTORY_NOT_COMPARABLE"",""status"":""UNKNOWN""}"

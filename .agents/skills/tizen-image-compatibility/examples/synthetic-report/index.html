@@ -1,71 +1,70 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Tizen compatibility report</title>
+<title>Tizen image compatibility — baseline → candidate</title>
 <style>body{font:16px system-ui,sans-serif;max-width:1440px;margin:40px auto;padding:0 24px;color:#172332;background:#f5f7fa}h1,h2{color:#183d60}table{border-collapse:collapse;width:100%;background:white;margin:16px 0;table-layout:fixed}th,td{text-align:left;border:1px solid #ccd5df;padding:10px;vertical-align:top}pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:0;font-size:13px}details{background:white;border:1px solid #ccd5df;margin:8px 0;padding:12px}summary{cursor:pointer;overflow-wrap:anywhere}.status{font-weight:bold;font-size:24px}input{box-sizing:border-box;width:100%;padding:12px;font:inherit}@media print{input{display:none}}</style>
-<main><p>Report complete. Analysis coverage: partial. candidate self consistency: No candidate requirements could be evaluated from the collected inventories.</p><h1>Tizen image compatibility</h1><h2>Executive summary</h2><p class="status">INCOMPATIBLE</p><table><thead><tr><th>Question</th><th>Assessment</th></tr></thead><tbody><tr><td><pre>Prebuilt binary risk</pre></td><td><pre>RISK OBSERVED — 3 incompatible exports (0 with observed baseline importers), 0 review groups pending. Coverage complete.</pre></td></tr><tr><td><pre>Candidate self-consistency</pre></td><td><pre>NOT_EXECUTED — No candidate requirements could be evaluated from the collected inventories.</pre></td></tr></tbody></table><table><thead><tr><th>Status field</th><th>Value</th></tr></thead><tbody><tr><td><pre>Input scope</pre></td><td><pre>RUNTIME_ROOTFS</pre></td></tr><tr><td><pre>Requested objective</pre></td><td><pre>STATIC_REPORT</pre></td></tr><tr><td><pre>Objective completion</pre></td><td><pre>COMPLETE</pre></td></tr><tr><td><pre>Execution status</pre></td><td><pre>PARTIAL</pre></td></tr><tr><td><pre>Compatibility status</pre></td><td><pre>INCOMPATIBLE</pre></td></tr><tr><td><pre>Coverage status</pre></td><td><pre>PARTIAL</pre></td></tr></tbody></table><p><a href="run-summary.json">Download the compact run summary</a></p><h2>Run details</h2><table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody><tr><td><pre>tool_version</pre></td><td><pre>1.7.0-rc2</pre></td></tr><tr><td><pre>packaged_files_sha256</pre></td><td><pre>58b1f305b47d5a3163bd62be80ffeae5ae59ef2fbe08ad3a7bbff21928b60062</pre></td></tr><tr><td><pre>inputs</pre></td><td><pre>baseline:
-  kind: collection_manifest
+<main><section id="library-triage"><h2>受影响最多的前 20 个库</h2><details><summary>展开已有风险与待审分组汇总（默认折叠）</summary><table><thead><tr><th>Library</th><th>Package</th><th>Confirmed risks</th><th>Distinct importers</th><th>Review groups</th><th>Main reasons</th><th>Importer coverage</th></tr></thead><tbody></tbody></table></details><p><a href="triage.csv">Full triage CSV</a>; observed imports are not Runtime binding proof.</p></section><p>Object evidence: <code>python report_evidence.py --report REPORT --list-objects</code>; use <code>--object-id ID --kind structure</code> or a CSV logical <code>--ref</code>. <a href="object-evidence.json.gz">Object ID catalog</a>. Legacy per-file mode: <code>report.evidence_storage: files</code>.</p><p>Report complete. Analysis coverage: partial. candidate self consistency: No candidate requirements could be evaluated from the collected inventories.</p><h1>Tizen image compatibility</h1><p><strong>Confirmed risks with observed baseline importers: 0</strong> — <a href="confirmed-risk.csv">CSV</a>; actual runtime binding remains unverified.</p><h2>Executive summary</h2><p>Waived findings: 0; incompatible findings retain their original status. Waivers do not change compatibility, coverage or CI exit rules.</p><h2>Build evidence and comparability</h2><table><thead><tr><th>Observation</th><th>Value</th></tr></thead><tbody><tr><td><pre>baseline declarations</pre></td><td><pre>operator UNKNOWN; image not supplied (DECLARED, not observed compiler execution).</pre></td></tr><tr><td><pre>candidate declarations</pre></td><td><pre>operator UNKNOWN; image not supplied (DECLARED, not observed compiler execution).</pre></td></tr><tr><td><pre>Observed compilers</pre></td><td><pre>baseline unavailable; candidate unavailable</pre></td></tr><tr><td><pre>Observed linkers</pre></td><td><pre>baseline unavailable; candidate unavailable</pre></td></tr><tr><td><pre>baseline observed versions</pre></td><td><pre>Not available; compiler identity is not verified.</pre></td></tr><tr><td><pre>candidate observed versions</pre></td><td><pre>Not available; compiler identity is not verified.</pre></td></tr><tr><td><pre>Source comparability</pre></td><td><pre>0 package version/release changes; source equivalence is not proven.</pre></td></tr><tr><td><pre>Toolchain labels</pre></td><td><pre>0 conflicts in image declarations or the observed sample.</pre></td></tr><tr><td><pre>Instrumentation factor</pre></td><td><pre>UNKNOWN; no causal attribution.</pre></td></tr><tr><td><pre>Evidence boundary</pre></td><td><pre>Image labels are DECLARED; object strings/producers are OBSERVED. Build options and source equivalence remain unverified.</pre></td></tr></tbody></table><h2>Image byte inventory and loader facts</h2><table><thead><tr><th>Observation</th><th>Value</th></tr></thead><tbody><tr><td><pre>baseline image loader facts</pre></td><td><pre>NOT_EXECUTED; 0 cache records; 0 cache-construction directories; process context NOT_VERIFIED; no observed collection gaps</pre></td></tr><tr><td><pre>baseline function inventory</pre></td><td><pre>0 observed functions; 0 decoded bytes; 0 decode-failure bytes; 0 undecoded attributed bytes; 0 unattributed bytes; NOT_EXECUTED: 1</pre></td></tr><tr><td><pre>candidate image loader facts</pre></td><td><pre>NOT_EXECUTED; 0 cache records; 0 cache-construction directories; process context NOT_VERIFIED; no observed collection gaps</pre></td></tr><tr><td><pre>candidate function inventory</pre></td><td><pre>0 observed functions; 0 decoded bytes; 0 decode-failure bytes; 0 undecoded attributed bytes; 0 unattributed bytes; NOT_EXECUTED: 1</pre></td></tr><tr><td><pre>Finding verification plans</pre></td><td><pre>1 plans; 1 NOT_EXECUTED; 0 omitted by budget. Device authorization and independently reviewed proof remain required.</pre></td></tr><tr><td><pre>Non-risk observations</pre></td><td><pre>; excluded from findings and compatibility gates.</pre></td></tr></tbody></table><h2>Structured ELF detail</h2><ul><li><a href="structure-architecture-diff.csv.gz">structure-architecture-diff.csv.gz</a>: 0 records</li><li><a href="structure-architecture-fields.csv.gz">structure-architecture-fields.csv.gz</a>: 2 records</li><li><a href="structure-diff.csv.gz">structure-diff.csv.gz</a>: 0 records</li><li><a href="structure-elf-identity.csv.gz">structure-elf-identity.csv.gz</a>: 2 records</li><li><a href="structure-package-summary.csv.gz">structure-package-summary.csv.gz</a>: 2 records</li><li><a href="structure-symbol-candidates.csv.gz">structure-symbol-candidates.csv.gz</a>: 0 records</li><li><a href="structure-symbol-counts.csv.gz">structure-symbol-counts.csv.gz</a>: 4 records</li><li><a href="structure-symbol-inventory.csv.gz">structure-symbol-inventory.csv.gz</a>: 10 records</li><li><a href="verification-plans.csv.gz">verification-plans.csv.gz</a>: 1 records</li></ul><p>Importer populations: all removal observations excluding default lookup 0; confirmed non-test prebuilt export risks 0.</p><p>Baseline-preexisting share: UNKNOWN; complete requirement population counters were not recorded.</p><p>B3 cancelled for this release; image-default context refinement was not executed.</p><p class="status">INCOMPATIBLE</p><table><thead><tr><th>Question</th><th>Assessment</th></tr></thead><tbody><tr><td><pre>Prebuilt binary risk</pre></td><td><pre>RISK OBSERVED — 3 incompatible exports (0 with observed baseline importers), 0 review groups pending. Coverage complete.</pre></td></tr><tr><td><pre>Candidate self-consistency</pre></td><td><pre>NOT_EXECUTED — No candidate requirements could be evaluated from the collected inventories.</pre></td></tr></tbody></table><table><thead><tr><th>Status field</th><th>Value</th></tr></thead><tbody><tr><td><pre>Input scope</pre></td><td><pre>RUNTIME_ROOTFS</pre></td></tr><tr><td><pre>Requested objective</pre></td><td><pre>STATIC_REPORT</pre></td></tr><tr><td><pre>Objective completion</pre></td><td><pre>COMPLETE</pre></td></tr><tr><td><pre>Execution status</pre></td><td><pre>COMPLETE</pre></td></tr><tr><td><pre>Compatibility status</pre></td><td><pre>INCOMPATIBLE</pre></td></tr><tr><td><pre>Coverage status</pre></td><td><pre>PARTIAL</pre></td></tr></tbody></table><p><a href="run-summary.json">Download the compact run summary</a></p><p>Package inventory baseline: RPM_DATABASE_NOT_FOUND: provide an RPM repository from the same build to supplement the packages dimension; available packages do not prove installation.</p><p>Package inventory candidate: RPM_DATABASE_NOT_FOUND: provide an RPM repository from the same build to supplement the packages dimension; available packages do not prove installation.</p><h2>Incomplete evidence reasons</h2><table><thead><tr><th>Status</th><th>Check</th><th>Reason code</th><th>Count</th></tr></thead><tbody><tr><td><pre>coverage</pre></td><td><pre>abi</pre></td><td><pre>DWARF_EVIDENCE_MISSING</pre></td><td><pre>1</pre></td></tr><tr><td><pre>coverage</pre></td><td><pre>api</pre></td><td><pre>CONTRACT_UNVERIFIED</pre></td><td><pre>2</pre></td></tr><tr><td><pre>coverage</pre></td><td><pre>headers</pre></td><td><pre>HEADERS_EVIDENCE_MISSING</pre></td><td><pre>32</pre></td></tr><tr><td><pre>coverage</pre></td><td><pre>linking</pre></td><td><pre>LOADER_ENV_MISSING</pre></td><td><pre>2</pre></td></tr><tr><td><pre>coverage</pre></td><td><pre>linking</pre></td><td><pre>LOADER_EVIDENCE_MISSING</pre></td><td><pre>2</pre></td></tr><tr><td><pre>coverage</pre></td><td><pre>compiler_runtime</pre></td><td><pre>COMPILER_RUNTIME_INVENTORY_UNAVAILABLE</pre></td><td><pre>1</pre></td></tr><tr><td><pre>coverage</pre></td><td><pre>kernel</pre></td><td><pre>KERNEL_INVENTORY_UNAVAILABLE</pre></td><td><pre>1</pre></td></tr><tr><td><pre>coverage</pre></td><td><pre>ipc</pre></td><td><pre>BEHAVIOR_NOT_VERIFIED</pre></td><td><pre>1</pre></td></tr><tr><td><pre>coverage</pre></td><td><pre>commands</pre></td><td><pre>BEHAVIOR_NOT_VERIFIED</pre></td><td><pre>1</pre></td></tr><tr><td><pre>coverage</pre></td><td><pre>filesystem</pre></td><td><pre>FILESYSTEM_EVIDENCE_MISSING</pre></td><td><pre>14</pre></td></tr><tr><td><pre>coverage</pre></td><td><pre>filesystem</pre></td><td><pre>BEHAVIOR_NOT_VERIFIED</pre></td><td><pre>18</pre></td></tr><tr><td><pre>coverage</pre></td><td><pre>filesystem</pre></td><td><pre>CONTRACT_UNVERIFIED</pre></td><td><pre>4</pre></td></tr><tr><td><pre>coverage</pre></td><td><pre>packages</pre></td><td><pre>PACKAGES_INVENTORY_UNAVAILABLE</pre></td><td><pre>1</pre></td></tr><tr><td><pre>coverage</pre></td><td><pre>services</pre></td><td><pre>CONTRACT_UNVERIFIED</pre></td><td><pre>1</pre></td></tr><tr><td><pre>coverage</pre></td><td><pre>services</pre></td><td><pre>BEHAVIOR_NOT_VERIFIED</pre></td><td><pre>1</pre></td></tr><tr><td><pre>coverage</pre></td><td><pre>security</pre></td><td><pre>SECURITY_INVENTORY_UNAVAILABLE</pre></td><td><pre>1</pre></td></tr><tr><td><pre>coverage</pre></td><td><pre>runtime</pre></td><td><pre>RUNTIME_EVIDENCE_MISSING</pre></td><td><pre>24</pre></td></tr><tr><td><pre>coverage</pre></td><td><pre>hardware</pre></td><td><pre>HARDWARE_INVENTORY_UNAVAILABLE</pre></td><td><pre>1</pre></td></tr><tr><td><pre>coverage</pre></td><td><pre>network</pre></td><td><pre>NETWORK_INVENTORY_UNAVAILABLE</pre></td><td><pre>1</pre></td></tr></tbody></table><h2>Run details</h2><table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody><tr><td><pre>tool_version</pre></td><td><pre>1.12.0-dev</pre></td></tr><tr><td><pre>git_commit</pre></td><td><pre>1a5c875086a6ac0265b93b5d2ed0ba99ce4012c4</pre></td></tr><tr><td><pre>dirty</pre></td><td><pre>False</pre></td></tr><tr><td><pre>inputs</pre></td><td><pre>baseline:
+  kind: manifest
   sha256: 3840ba3cfa0fc0e7657b0646fb1a1f46a7de5d81865b198ac096d01d3b2f4264
 candidate:
-  kind: collection_manifest
-  sha256: bfcab8d61ce6e981eec64c9bbd4887419ad8a295ca29c682b00f75f4880ac327</pre></td></tr><tr><td><pre>effective_config_sha256</pre></td><td><pre>2fb3e4148ce737891e80250219c77276e61d43f7a0e3092719e8c55a209ceefd</pre></td></tr><tr><td><pre>host_os</pre></td><td><pre>Linux 7.0.0-44-generic</pre></td></tr><tr><td><pre>python_version</pre></td><td><pre>3.12.3</pre></td></tr><tr><td><pre>readelf_version</pre></td><td><pre>- GNU readelf (GNU Binutils for Ubuntu) 2.42
-- Copyright (C) 2024 Free Software Foundation, Inc.</pre></td></tr><tr><td><pre>started_at</pre></td><td><pre>2026-12-04T08:30:45.060614+00:00</pre></td></tr><tr><td><pre>ended_at</pre></td><td><pre>2026-12-04T08:30:48.891470+00:00</pre></td></tr><tr><td><pre>demangler</pre></td><td><pre>path: /usr/bin/c++filt
-version:
-  - GNU c++filt (GNU Binutils for Ubuntu) 2.42
-  - Copyright (C) 2024 Free Software Foundation, Inc.
-  - This program is free software; you may redistribute it under the terms of
-  - the GNU General Public License version 3 or (at your option) any later version.
-  - This program has absolutely no warranty.
-status: COMPLETE
+  kind: manifest
+  sha256: bfcab8d61ce6e981eec64c9bbd4887419ad8a295ca29c682b00f75f4880ac327</pre></td></tr><tr><td><pre>effective_config_sha256</pre></td><td><pre>e37940e7a2479efe891e749fa362959e326caa1ce6417a2ba9d2f21b3d131961</pre></td></tr><tr><td><pre>host_os</pre></td><td><pre>Linux 7.0.0-44-generic</pre></td></tr><tr><td><pre>python_version</pre></td><td><pre>3.12.3</pre></td></tr><tr><td><pre>readelf_version</pre></td><td><pre>- GNU readelf (GNU Binutils for Ubuntu) 2.42
+- Copyright (C) 2024 Free Software Foundation, Inc.</pre></td></tr><tr><td><pre>started_at</pre></td><td><pre>2026-12-28T14:45:02.073857+00:00</pre></td></tr><tr><td><pre>ended_at</pre></td><td><pre>2026-12-28T14:45:02.305737+00:00</pre></td></tr><tr><td><pre>demangler</pre></td><td><pre>path: Not recorded
+version: None recorded
+status: NOT_EXECUTED
 names: 0
 undemangled_names: 0
-version_status: COMPLETE
-undemangled_candidate_names: 0
-undemangled_removed_names: 0</pre></td></tr></tbody></table><h2>Size and resources</h2><p>Resource gate: NOT_CONFIGURED</p><h3>Totals</h3><table><thead><tr><th>Scope</th><th>Metric</th><th>Baseline bytes</th><th>Candidate bytes</th><th>Paired delta bytes</th><th>Added bytes</th><th>Removed bytes</th><th>Baseline measured</th><th>Baseline unmeasured</th><th>Candidate measured</th><th>Candidate unmeasured</th></tr></thead><tbody><tr><td><pre>runtime</pre></td><td><pre>file_bytes</pre></td><td><pre>15032</pre></td><td><pre>15064</pre></td><td><pre>32</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>1</pre></td><td><pre>0</pre></td><td><pre>1</pre></td><td><pre>0</pre></td></tr><tr><td><pre>runtime</pre></td><td><pre>load_file_bytes</pre></td><td><pre>1471</pre></td><td><pre>1471</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>1</pre></td><td><pre>0</pre></td><td><pre>1</pre></td><td><pre>0</pre></td></tr><tr><td><pre>runtime</pre></td><td><pre>load_mem_bytes</pre></td><td><pre>1479</pre></td><td><pre>1479</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>1</pre></td><td><pre>0</pre></td><td><pre>1</pre></td><td><pre>0</pre></td></tr><tr><td><pre>runtime</pre></td><td><pre>section_total_bytes</pre></td><td><pre>2052</pre></td><td><pre>2080</pre></td><td><pre>28</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>1</pre></td><td><pre>0</pre></td><td><pre>1</pre></td><td><pre>0</pre></td></tr><tr><td><pre>runtime</pre></td><td><pre>text</pre></td><td><pre>39</pre></td><td><pre>39</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>1</pre></td><td><pre>0</pre></td><td><pre>1</pre></td><td><pre>0</pre></td></tr><tr><td><pre>runtime</pre></td><td><pre>rodata</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>1</pre></td><td><pre>0</pre></td><td><pre>1</pre></td><td><pre>0</pre></td></tr><tr><td><pre>runtime</pre></td><td><pre>data</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>1</pre></td><td><pre>0</pre></td><td><pre>1</pre></td><td><pre>0</pre></td></tr><tr><td><pre>runtime</pre></td><td><pre>bss</pre></td><td><pre>8</pre></td><td><pre>8</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>1</pre></td><td><pre>0</pre></td><td><pre>1</pre></td><td><pre>0</pre></td></tr><tr><td><pre>runtime</pre></td><td><pre>eh</pre></td><td><pre>116</pre></td><td><pre>116</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>1</pre></td><td><pre>0</pre></td><td><pre>1</pre></td><td><pre>0</pre></td></tr><tr><td><pre>runtime</pre></td><td><pre>dynlink</pre></td><td><pre>554</pre></td><td><pre>552</pre></td><td><pre>-2</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>1</pre></td><td><pre>0</pre></td><td><pre>1</pre></td><td><pre>0</pre></td></tr><tr><td><pre>runtime</pre></td><td><pre>debug</pre></td><td><pre>657</pre></td><td><pre>688</pre></td><td><pre>31</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>1</pre></td><td><pre>0</pre></td><td><pre>1</pre></td><td><pre>0</pre></td></tr><tr><td><pre>runtime</pre></td><td><pre>symtab</pre></td><td><pre>313</pre></td><td><pre>312</pre></td><td><pre>-1</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>1</pre></td><td><pre>0</pre></td><td><pre>1</pre></td><td><pre>0</pre></td></tr><tr><td><pre>runtime</pre></td><td><pre>other</pre></td><td><pre>365</pre></td><td><pre>365</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>1</pre></td><td><pre>0</pre></td><td><pre>1</pre></td><td><pre>0</pre></td></tr><tr><td><pre>debug</pre></td><td><pre>file_bytes</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td></tr><tr><td><pre>debug</pre></td><td><pre>load_file_bytes</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td></tr><tr><td><pre>debug</pre></td><td><pre>load_mem_bytes</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td></tr><tr><td><pre>debug</pre></td><td><pre>section_total_bytes</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td></tr><tr><td><pre>debug</pre></td><td><pre>text</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td></tr><tr><td><pre>debug</pre></td><td><pre>rodata</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td></tr><tr><td><pre>debug</pre></td><td><pre>data</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td></tr><tr><td><pre>debug</pre></td><td><pre>bss</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td></tr><tr><td><pre>debug</pre></td><td><pre>eh</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td></tr><tr><td><pre>debug</pre></td><td><pre>dynlink</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td></tr><tr><td><pre>debug</pre></td><td><pre>debug</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td></tr><tr><td><pre>debug</pre></td><td><pre>symtab</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td></tr><tr><td><pre>debug</pre></td><td><pre>other</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td></tr><tr><td><pre>test</pre></td><td><pre>file_bytes</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td></tr><tr><td><pre>test</pre></td><td><pre>load_file_bytes</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td></tr><tr><td><pre>test</pre></td><td><pre>load_mem_bytes</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td></tr><tr><td><pre>test</pre></td><td><pre>section_total_bytes</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td></tr><tr><td><pre>test</pre></td><td><pre>text</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td></tr><tr><td><pre>test</pre></td><td><pre>rodata</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td></tr><tr><td><pre>test</pre></td><td><pre>data</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td></tr><tr><td><pre>test</pre></td><td><pre>bss</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td></tr><tr><td><pre>test</pre></td><td><pre>eh</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td></tr><tr><td><pre>test</pre></td><td><pre>dynlink</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td></tr><tr><td><pre>test</pre></td><td><pre>debug</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td></tr><tr><td><pre>test</pre></td><td><pre>symtab</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td></tr><tr><td><pre>test</pre></td><td><pre>other</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td></tr><tr><td><pre>package inventory</pre></td><td><pre>size</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td></tr><tr><td><pre>package inventory</pre></td><td><pre>archivesize</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td></tr><tr><td><pre>package inventory</pre></td><td><pre>longsize</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td></tr><tr><td><pre>package inventory</pre></td><td><pre>longarchivesize</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td></tr><tr><td><pre>package inventory</pre></td><td><pre>rpm_bytes</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td></tr></tbody></table><h3>Top objects growth by bytes</h3><table><thead><tr><th>Component</th><th>Delta bytes</th><th>Growth percent</th></tr></thead><tbody></tbody></table><h3>Top objects growth by percent</h3><table><thead><tr><th>Component</th><th>Delta bytes</th><th>Growth percent</th></tr></thead><tbody></tbody></table><h3>Top packages growth by bytes</h3><table><thead><tr><th>Component</th><th>Delta bytes</th><th>Growth percent</th></tr></thead><tbody></tbody></table><h3>Top packages growth by percent</h3><table><thead><tr><th>Component</th><th>Delta bytes</th><th>Growth percent</th></tr></thead><tbody></tbody></table><h2>Compiler runtime dependencies</h2><table><thead><tr><th>Family</th><th>Baseline objects</th><th>Candidate objects</th><th>Baseline packages</th><th>Candidate packages</th><th>Gained</th><th>Dropped</th></tr></thead><tbody><tr><td><pre>libgcc_s</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td></tr><tr><td><pre>libstdcxx</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td></tr><tr><td><pre>libcxx</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td></tr><tr><td><pre>libunwind</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td></tr><tr><td><pre>libatomic</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td></tr><tr><td><pre>openmp</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td></tr><tr><td><pre>compiler_rt</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td></tr><tr><td><pre>sanitizer</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td></tr></tbody></table><table><thead><tr><th>Measurement</th><th>Counts</th></tr></thead><tbody><tr><td><pre>Transitions</pre></td><td><pre>None observed</pre></td></tr><tr><td><pre>Mixed C++ runtimes</pre></td><td><pre>baseline 0, candidate 0 (0 already on baseline)</pre></td></tr><tr><td><pre>Mixed unwinders</pre></td><td><pre>baseline 0, candidate 0 (0 already on baseline)</pre></td></tr><tr><td><pre>Closure coverage (image available set)</pre></td><td><pre>baseline 1 verified / 0 incomplete of 1; candidate 1 verified / 0 incomplete of 1</pre></td></tr></tbody></table><table><thead><tr><th>Baseline image</th><th>Candidate image</th><th>Tests and findings</th></tr></thead><tbody><tr><td><pre>name: baseline
+selection:
+  status: NOT_EXECUTED
+  reason_codes:
+    - TOOL_UNAVAILABLE
+  source: EXPLICIT
+  rejected_candidates_by_reason:
+    TOOL_UNAVAILABLE: 1</pre></td></tr></tbody></table><h2>Size and resources</h2><p>Resource gate: NOT_CONFIGURED</p><h3>Totals</h3><table><thead><tr><th>Scope</th><th>Metric</th><th>Baseline bytes</th><th>Candidate bytes</th><th>Paired delta bytes</th><th>Added bytes</th><th>Removed bytes</th><th>Baseline measured</th><th>Baseline unmeasured</th><th>Candidate measured</th><th>Candidate unmeasured</th></tr></thead><tbody><tr><td><pre>runtime</pre></td><td><pre>file_bytes</pre></td><td><pre>15032</pre></td><td><pre>15064</pre></td><td><pre>32</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>1</pre></td><td><pre>0</pre></td><td><pre>1</pre></td><td><pre>0</pre></td></tr><tr><td><pre>runtime</pre></td><td><pre>load_file_bytes</pre></td><td><pre>1471</pre></td><td><pre>1471</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>1</pre></td><td><pre>0</pre></td><td><pre>1</pre></td><td><pre>0</pre></td></tr><tr><td><pre>runtime</pre></td><td><pre>load_mem_bytes</pre></td><td><pre>1479</pre></td><td><pre>1479</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>1</pre></td><td><pre>0</pre></td><td><pre>1</pre></td><td><pre>0</pre></td></tr><tr><td><pre>runtime</pre></td><td><pre>section_total_bytes</pre></td><td><pre>2052</pre></td><td><pre>2080</pre></td><td><pre>28</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>1</pre></td><td><pre>0</pre></td><td><pre>1</pre></td><td><pre>0</pre></td></tr><tr><td><pre>runtime</pre></td><td><pre>text</pre></td><td><pre>39</pre></td><td><pre>39</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>1</pre></td><td><pre>0</pre></td><td><pre>1</pre></td><td><pre>0</pre></td></tr><tr><td><pre>runtime</pre></td><td><pre>rodata</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>1</pre></td><td><pre>0</pre></td><td><pre>1</pre></td><td><pre>0</pre></td></tr><tr><td><pre>runtime</pre></td><td><pre>data</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>1</pre></td><td><pre>0</pre></td><td><pre>1</pre></td><td><pre>0</pre></td></tr><tr><td><pre>runtime</pre></td><td><pre>bss</pre></td><td><pre>8</pre></td><td><pre>8</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>1</pre></td><td><pre>0</pre></td><td><pre>1</pre></td><td><pre>0</pre></td></tr><tr><td><pre>runtime</pre></td><td><pre>eh</pre></td><td><pre>116</pre></td><td><pre>116</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>1</pre></td><td><pre>0</pre></td><td><pre>1</pre></td><td><pre>0</pre></td></tr><tr><td><pre>runtime</pre></td><td><pre>dynlink</pre></td><td><pre>554</pre></td><td><pre>552</pre></td><td><pre>-2</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>1</pre></td><td><pre>0</pre></td><td><pre>1</pre></td><td><pre>0</pre></td></tr><tr><td><pre>runtime</pre></td><td><pre>debug</pre></td><td><pre>657</pre></td><td><pre>688</pre></td><td><pre>31</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>1</pre></td><td><pre>0</pre></td><td><pre>1</pre></td><td><pre>0</pre></td></tr><tr><td><pre>runtime</pre></td><td><pre>symtab</pre></td><td><pre>313</pre></td><td><pre>312</pre></td><td><pre>-1</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>1</pre></td><td><pre>0</pre></td><td><pre>1</pre></td><td><pre>0</pre></td></tr><tr><td><pre>runtime</pre></td><td><pre>other</pre></td><td><pre>365</pre></td><td><pre>365</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>1</pre></td><td><pre>0</pre></td><td><pre>1</pre></td><td><pre>0</pre></td></tr><tr><td><pre>debug</pre></td><td><pre>file_bytes</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td></tr><tr><td><pre>debug</pre></td><td><pre>load_file_bytes</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td></tr><tr><td><pre>debug</pre></td><td><pre>load_mem_bytes</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td></tr><tr><td><pre>debug</pre></td><td><pre>section_total_bytes</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td></tr><tr><td><pre>debug</pre></td><td><pre>text</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td></tr><tr><td><pre>debug</pre></td><td><pre>rodata</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td></tr><tr><td><pre>debug</pre></td><td><pre>data</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td></tr><tr><td><pre>debug</pre></td><td><pre>bss</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td></tr><tr><td><pre>debug</pre></td><td><pre>eh</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td></tr><tr><td><pre>debug</pre></td><td><pre>dynlink</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td></tr><tr><td><pre>debug</pre></td><td><pre>debug</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td></tr><tr><td><pre>debug</pre></td><td><pre>symtab</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td></tr><tr><td><pre>debug</pre></td><td><pre>other</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td></tr><tr><td><pre>test</pre></td><td><pre>file_bytes</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td></tr><tr><td><pre>test</pre></td><td><pre>load_file_bytes</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td></tr><tr><td><pre>test</pre></td><td><pre>load_mem_bytes</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td></tr><tr><td><pre>test</pre></td><td><pre>section_total_bytes</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td></tr><tr><td><pre>test</pre></td><td><pre>text</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td></tr><tr><td><pre>test</pre></td><td><pre>rodata</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td></tr><tr><td><pre>test</pre></td><td><pre>data</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td></tr><tr><td><pre>test</pre></td><td><pre>bss</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td></tr><tr><td><pre>test</pre></td><td><pre>eh</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td></tr><tr><td><pre>test</pre></td><td><pre>dynlink</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td></tr><tr><td><pre>test</pre></td><td><pre>debug</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td></tr><tr><td><pre>test</pre></td><td><pre>symtab</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td></tr><tr><td><pre>test</pre></td><td><pre>other</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td></tr><tr><td><pre>package inventory</pre></td><td><pre>size</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td></tr><tr><td><pre>package inventory</pre></td><td><pre>archivesize</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td></tr><tr><td><pre>package inventory</pre></td><td><pre>longsize</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td></tr><tr><td><pre>package inventory</pre></td><td><pre>longarchivesize</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td></tr><tr><td><pre>package inventory</pre></td><td><pre>rpm_bytes</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td></tr></tbody></table><h3>Top objects growth by bytes</h3><table><thead><tr><th>Component</th><th>Delta bytes</th><th>Growth percent</th></tr></thead><tbody></tbody></table><h3>Top objects growth by percent</h3><table><thead><tr><th>Component</th><th>Delta bytes</th><th>Growth percent</th></tr></thead><tbody></tbody></table><h3>Top packages growth by bytes</h3><table><thead><tr><th>Component</th><th>Delta bytes</th><th>Growth percent</th></tr></thead><tbody></tbody></table><h3>Top packages growth by percent</h3><table><thead><tr><th>Component</th><th>Delta bytes</th><th>Growth percent</th></tr></thead><tbody></tbody></table><h2>Compiler runtime dependencies</h2><table><thead><tr><th>Family</th><th>Baseline objects</th><th>Candidate objects</th><th>Baseline packages</th><th>Candidate packages</th><th>Gained</th><th>Dropped</th></tr></thead><tbody><tr><td><pre>libgcc_s</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td></tr><tr><td><pre>libstdcxx</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td></tr><tr><td><pre>libcxx</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td></tr><tr><td><pre>libunwind</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td></tr><tr><td><pre>libatomic</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td></tr><tr><td><pre>openmp</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td></tr><tr><td><pre>compiler_rt</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td></tr><tr><td><pre>sanitizer</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td><td><pre>0</pre></td></tr></tbody></table><table><thead><tr><th>Measurement</th><th>Counts</th></tr></thead><tbody><tr><td><pre>Transitions</pre></td><td><pre>None observed</pre></td></tr><tr><td><pre>Mixed C++ runtimes</pre></td><td><pre>baseline 0, candidate 0 (0 already on baseline)</pre></td></tr><tr><td><pre>Mixed unwinders</pre></td><td><pre>baseline 0, candidate 0 (0 already on baseline)</pre></td></tr><tr><td><pre>Closure coverage (image available set)</pre></td><td><pre>baseline 1 verified / 0 incomplete of 1; candidate 1 verified / 0 incomplete of 1</pre></td></tr></tbody></table><table><thead><tr><th>Baseline image</th><th>Candidate image</th><th>Tests and findings</th></tr></thead><tbody><tr><td><pre>architecture:
+  - Advanced Micro Devices X86-64
+format: directory
+input_evidence_scope:
+  acl: OBSERVABLE
+  file_capabilities: OBSERVABLE
+  file_contents: OBSERVABLE
+  hardlinks: OBSERVABLE
+  paths: OBSERVABLE
+  ramdisk: UNKNOWN
+  smack: OBSERVABLE
+  special_files: OBSERVABLE
+  uid_gid_mode: OBSERVABLE
+  xattrs: OBSERVABLE
+kernel_version: None recorded
+name: baseline
+os_version:
+  NAME:
+    - &quot;SYNTHETIC FIXTURE - NOT TIZEN&quot;
+  VERSION_ID:
+    - &quot;1&quot;
+scope: RUNTIME_ROOTFS
 source: /work/fixture/baseline
-format: directory
-toolchain: unknown
-architecture:
+toolchain: unknown</pre></td><td><pre>architecture:
   - Advanced Micro Devices X86-64
+format: directory
+input_evidence_scope:
+  acl: OBSERVABLE
+  file_capabilities: OBSERVABLE
+  file_contents: OBSERVABLE
+  hardlinks: OBSERVABLE
+  paths: OBSERVABLE
+  ramdisk: UNKNOWN
+  smack: OBSERVABLE
+  special_files: OBSERVABLE
+  uid_gid_mode: OBSERVABLE
+  xattrs: OBSERVABLE
+kernel_version: None recorded
+name: candidate
 os_version:
   NAME:
     - &quot;SYNTHETIC FIXTURE - NOT TIZEN&quot;
   VERSION_ID:
     - &quot;1&quot;
-kernel_version: None recorded
-input_evidence_scope:
-  paths: OBSERVABLE
-  file_contents: OBSERVABLE
-  uid_gid_mode: OBSERVABLE
-  xattrs: OBSERVABLE
-  acl: OBSERVABLE
-  smack: OBSERVABLE
-  file_capabilities: OBSERVABLE
-  hardlinks: OBSERVABLE
-  ramdisk: UNKNOWN
-  special_files: OBSERVABLE
-scope: RUNTIME_ROOTFS</pre></td><td><pre>name: candidate
+scope: RUNTIME_ROOTFS
 source: /work/fixture/candidate
-format: directory
-toolchain: unknown
-architecture:
-  - Advanced Micro Devices X86-64
-os_version:
-  NAME:
-    - &quot;SYNTHETIC FIXTURE - NOT TIZEN&quot;
-  VERSION_ID:
-    - &quot;1&quot;
-kernel_version: None recorded
-input_evidence_scope:
-  paths: OBSERVABLE
-  file_contents: OBSERVABLE
-  uid_gid_mode: OBSERVABLE
-  xattrs: OBSERVABLE
-  acl: OBSERVABLE
-  smack: OBSERVABLE
-  file_capabilities: OBSERVABLE
-  hardlinks: OBSERVABLE
-  ramdisk: UNKNOWN
-  special_files: OBSERVABLE
-scope: RUNTIME_ROOTFS</pre></td><td><pre>findings: 54
+toolchain: unknown</pre></td><td><pre>findings: 54
 by_status:
   IDENTICAL: 0
   COMPATIBLE: 2
@@ -77,24 +76,39 @@ complete_expected_tests: 0
 total_tests: 0
 passed_tests: 0
 failed_tests: 0
-unknown_tests: 0</pre></td></tr></tbody></table><p>Direction: baseline consumers on candidate. UNKNOWN is not a pass. Static findings and executable tests are counted separately.</p><h2>Collector execution</h2><p>PARTIAL</p><table><thead><tr><th>Image</th><th>Collector</th><th>Recorded execution (first 10 errors)</th></tr></thead><tbody><tr><td><pre>baseline</pre></td><td><pre>readelf</pre></td><td><pre>status: COMPLETE
-successful: 1
-attempted: 1
-errors: None recorded</pre></td></tr><tr><td><pre>baseline</pre></td><td><pre>rpm</pre></td><td><pre>status: NOT_EXECUTED
-reason: RPM database unavailable
-evidence: None recorded
+unknown_tests: 0</pre></td></tr></tbody></table><p>Direction: baseline consumers on candidate. UNKNOWN is not a pass. Static findings and executable tests are counted separately.</p><h2>Collector execution</h2><p>COMPLETE</p><table><thead><tr><th>Image</th><th>Collector</th><th>Recorded execution (first 10 errors)</th></tr></thead><tbody><tr><td><pre>baseline</pre></td><td><pre>readelf</pre></td><td><pre>attempted: 1
+errors: None recorded
+status: COMPLETE
+successful: 1</pre></td></tr><tr><td><pre>baseline</pre></td><td><pre>rpm</pre></td><td><pre>evidence: None recorded
+reason: RPM_DATABASE_NOT_FOUND: no scoped database; installed-package inventory is not requested.
 reason_code: RPM_DATABASE_NOT_FOUND
-errors: None recorded</pre></td></tr><tr><td><pre>candidate</pre></td><td><pre>readelf</pre></td><td><pre>status: COMPLETE
-successful: 1
-attempted: 1
-errors: None recorded</pre></td></tr><tr><td><pre>candidate</pre></td><td><pre>rpm</pre></td><td><pre>status: NOT_EXECUTED
-reason: RPM database unavailable
-evidence: None recorded
+status: NOT_APPLICABLE
+applicable: False
+informational: True
+recorded_status: NOT_EXECUTED
+errors: None recorded</pre></td></tr><tr><td><pre>candidate</pre></td><td><pre>readelf</pre></td><td><pre>attempted: 1
+errors: None recorded
+status: COMPLETE
+successful: 1</pre></td></tr><tr><td><pre>candidate</pre></td><td><pre>rpm</pre></td><td><pre>evidence: None recorded
+reason: RPM_DATABASE_NOT_FOUND: no scoped database; installed-package inventory is not requested.
 reason_code: RPM_DATABASE_NOT_FOUND
+status: NOT_APPLICABLE
+applicable: False
+informational: True
+recorded_status: NOT_EXECUTED
 errors: None recorded</pre></td></tr></tbody></table><h2>Coverage and gate</h2><table><thead><tr><th>Dimension</th><th>Coverage</th></tr></thead><tbody><tr><td><pre>elf</pre></td><td><pre>excluded: False
 applicable: 1
 verified: 1
 completely_verified: 1
+analysis_counts:
+  D: 1
+  A: 1
+  P: 1
+  F: 0
+analysis_rates:
+  A_over_D: 1.0
+  P_over_P_plus_F: 1.0
+  P_over_D: 1.0
 partially_verified: 0
 unexecuted: 0
 not_applicable: 0
@@ -105,12 +119,22 @@ confirmed_incompatible: 0
 unknown: 0
 coverage_percent: 100.0
 complete_verification_coverage_percent: 100.0
-compatibility_percent: 100.0</pre></td></tr><tr><td><pre>abi</pre></td><td><pre>excluded: False
+compatibility_percent: 100.0
+partial_reasons: None recorded</pre></td></tr><tr><td><pre>abi</pre></td><td><pre>excluded: False
 applicable: 2
 verified: 1
 completely_verified: 1
-partially_verified: 1
-unexecuted: 0
+analysis_counts:
+  D: 2
+  A: 1
+  P: 0
+  F: 1
+analysis_rates:
+  A_over_D: 0.5
+  P_over_P_plus_F: 0.0
+  P_over_D: 0.0
+partially_verified: 0
+unexecuted: 1
 not_applicable: 0
 compatible: 0
 confirmed_compatible: 0
@@ -119,10 +143,24 @@ confirmed_incompatible: 1
 unknown: 1
 coverage_percent: 50.0
 complete_verification_coverage_percent: 50.0
-compatibility_percent: 0.0</pre></td></tr><tr><td><pre>api</pre></td><td><pre>excluded: False
+compatibility_percent: 0.0
+malformed_elf_files:
+  baseline: 0
+  candidate: 0
+partial_reasons:
+  DWARF_EVIDENCE_MISSING: 1</pre></td></tr><tr><td><pre>api</pre></td><td><pre>excluded: False
 applicable: 1
 verified: 0
 completely_verified: 0
+analysis_counts:
+  D: 1
+  A: 1
+  P: 0
+  F: 1
+analysis_rates:
+  A_over_D: 1.0
+  P_over_P_plus_F: 0.0
+  P_over_D: 0.0
 partially_verified: 1
 unexecuted: 0
 not_applicable: 0
@@ -133,10 +171,21 @@ confirmed_incompatible: 1
 unknown: 0
 coverage_percent: 0.0
 complete_verification_coverage_percent: 0.0
-compatibility_percent: 0.0</pre></td></tr><tr><td><pre>headers</pre></td><td><pre>excluded: False
+compatibility_percent: 0.0
+partial_reasons:
+  CONTRACT_UNVERIFIED: 2</pre></td></tr><tr><td><pre>headers</pre></td><td><pre>excluded: False
 applicable: 8
 verified: 0
 completely_verified: 0
+analysis_counts:
+  D: 8
+  A: 0
+  P: 0
+  F: 0
+analysis_rates:
+  A_over_D: 0.0
+  P_over_P_plus_F: Not recorded
+  P_over_D: 0.0
 partially_verified: 0
 unexecuted: 8
 not_applicable: 0
@@ -147,10 +196,21 @@ confirmed_incompatible: 0
 unknown: 8
 coverage_percent: 0.0
 complete_verification_coverage_percent: 0.0
-compatibility_percent: 0.0</pre></td></tr><tr><td><pre>linking</pre></td><td><pre>excluded: False
+compatibility_percent: 0.0
+partial_reasons:
+  HEADERS_EVIDENCE_MISSING: 32</pre></td></tr><tr><td><pre>linking</pre></td><td><pre>excluded: False
 applicable: 2
 verified: 0
 completely_verified: 0
+analysis_counts:
+  D: 2
+  A: 0
+  P: 0
+  F: 0
+analysis_rates:
+  A_over_D: 0.0
+  P_over_P_plus_F: Not recorded
+  P_over_D: 0.0
 partially_verified: 0
 unexecuted: 2
 not_applicable: 0
@@ -161,10 +221,22 @@ confirmed_incompatible: 0
 unknown: 2
 coverage_percent: 0.0
 complete_verification_coverage_percent: 0.0
-compatibility_percent: 0.0</pre></td></tr><tr><td><pre>compiler_runtime</pre></td><td><pre>excluded: False
+compatibility_percent: 0.0
+partial_reasons:
+  LOADER_ENV_MISSING: 2
+  LOADER_EVIDENCE_MISSING: 2</pre></td></tr><tr><td><pre>compiler_runtime</pre></td><td><pre>excluded: False
 applicable: 1
 verified: 0
 completely_verified: 0
+analysis_counts:
+  D: 1
+  A: 0
+  P: 0
+  F: 0
+analysis_rates:
+  A_over_D: 0.0
+  P_over_P_plus_F: Not recorded
+  P_over_D: 0.0
 partially_verified: 0
 unexecuted: 1
 not_applicable: 0
@@ -175,10 +247,21 @@ confirmed_incompatible: 0
 unknown: 1
 coverage_percent: 0.0
 complete_verification_coverage_percent: 0.0
-compatibility_percent: 0.0</pre></td></tr><tr><td><pre>kernel</pre></td><td><pre>excluded: False
+compatibility_percent: 0.0
+partial_reasons:
+  COMPILER_RUNTIME_INVENTORY_UNAVAILABLE: 1</pre></td></tr><tr><td><pre>kernel</pre></td><td><pre>excluded: False
 applicable: 1
 verified: 0
 completely_verified: 0
+analysis_counts:
+  D: 1
+  A: 0
+  P: 0
+  F: 0
+analysis_rates:
+  A_over_D: 0.0
+  P_over_P_plus_F: Not recorded
+  P_over_D: 0.0
 partially_verified: 0
 unexecuted: 1
 not_applicable: 0
@@ -189,10 +272,21 @@ confirmed_incompatible: 0
 unknown: 1
 coverage_percent: 0.0
 complete_verification_coverage_percent: 0.0
-compatibility_percent: 0.0</pre></td></tr><tr><td><pre>ipc</pre></td><td><pre>excluded: False
+compatibility_percent: 0.0
+partial_reasons:
+  KERNEL_INVENTORY_UNAVAILABLE: 1</pre></td></tr><tr><td><pre>ipc</pre></td><td><pre>excluded: False
 applicable: 1
 verified: 0
 completely_verified: 0
+analysis_counts:
+  D: 1
+  A: 1
+  P: 0
+  F: 1
+analysis_rates:
+  A_over_D: 1.0
+  P_over_P_plus_F: 0.0
+  P_over_D: 0.0
 partially_verified: 1
 unexecuted: 0
 not_applicable: 0
@@ -203,10 +297,21 @@ confirmed_incompatible: 1
 unknown: 0
 coverage_percent: 0.0
 complete_verification_coverage_percent: 0.0
-compatibility_percent: 0.0</pre></td></tr><tr><td><pre>commands</pre></td><td><pre>excluded: False
+compatibility_percent: 0.0
+partial_reasons:
+  BEHAVIOR_NOT_VERIFIED: 1</pre></td></tr><tr><td><pre>commands</pre></td><td><pre>excluded: False
 applicable: 1
 verified: 0
 completely_verified: 0
+analysis_counts:
+  D: 1
+  A: 1
+  P: 0
+  F: 1
+analysis_rates:
+  A_over_D: 1.0
+  P_over_P_plus_F: 0.0
+  P_over_D: 0.0
 partially_verified: 1
 unexecuted: 0
 not_applicable: 0
@@ -217,10 +322,21 @@ confirmed_incompatible: 1
 unknown: 0
 coverage_percent: 0.0
 complete_verification_coverage_percent: 0.0
-compatibility_percent: 0.0</pre></td></tr><tr><td><pre>filesystem</pre></td><td><pre>excluded: False
+compatibility_percent: 0.0
+partial_reasons:
+  BEHAVIOR_NOT_VERIFIED: 1</pre></td></tr><tr><td><pre>filesystem</pre></td><td><pre>excluded: False
 applicable: 18
 verified: 0
 completely_verified: 0
+analysis_counts:
+  D: 18
+  A: 4
+  P: 0
+  F: 0
+analysis_rates:
+  A_over_D: 0.2222222222222222
+  P_over_P_plus_F: Not recorded
+  P_over_D: 0.0
 partially_verified: 4
 unexecuted: 14
 not_applicable: 0
@@ -232,18 +348,31 @@ unknown: 18
 coverage_percent: 0.0
 complete_verification_coverage_percent: 0.0
 compatibility_percent: 0.0
+partial_reasons:
+  FILESYSTEM_EVIDENCE_MISSING: 14
+  BEHAVIOR_NOT_VERIFIED: 18
+  CONTRACT_UNVERIFIED: 4
 inventory_exclusions:
   baseline:
-    reason_code: VIRTUAL_FILESYSTEM_EXCLUDED
-    paths: None recorded
     count: 0
-  candidate:
-    reason_code: VIRTUAL_FILESYSTEM_EXCLUDED
     paths: None recorded
-    count: 0</pre></td></tr><tr><td><pre>packages</pre></td><td><pre>excluded: False
+    reason_code: VIRTUAL_FILESYSTEM_EXCLUDED
+  candidate:
+    count: 0
+    paths: None recorded
+    reason_code: VIRTUAL_FILESYSTEM_EXCLUDED</pre></td></tr><tr><td><pre>packages</pre></td><td><pre>excluded: False
 applicable: 1
 verified: 0
 completely_verified: 0
+analysis_counts:
+  D: 1
+  A: 0
+  P: 0
+  F: 0
+analysis_rates:
+  A_over_D: 0.0
+  P_over_P_plus_F: Not recorded
+  P_over_D: 0.0
 partially_verified: 0
 unexecuted: 1
 not_applicable: 0
@@ -254,10 +383,21 @@ confirmed_incompatible: 0
 unknown: 1
 coverage_percent: 0.0
 complete_verification_coverage_percent: 0.0
-compatibility_percent: 0.0</pre></td></tr><tr><td><pre>services</pre></td><td><pre>excluded: False
+compatibility_percent: 0.0
+partial_reasons:
+  PACKAGES_INVENTORY_UNAVAILABLE: 1</pre></td></tr><tr><td><pre>services</pre></td><td><pre>excluded: False
 applicable: 1
 verified: 0
 completely_verified: 0
+analysis_counts:
+  D: 1
+  A: 1
+  P: 0
+  F: 0
+analysis_rates:
+  A_over_D: 1.0
+  P_over_P_plus_F: Not recorded
+  P_over_D: 0.0
 partially_verified: 1
 unexecuted: 0
 not_applicable: 0
@@ -268,10 +408,22 @@ confirmed_incompatible: 0
 unknown: 1
 coverage_percent: 0.0
 complete_verification_coverage_percent: 0.0
-compatibility_percent: 0.0</pre></td></tr><tr><td><pre>security</pre></td><td><pre>excluded: False
+compatibility_percent: 0.0
+partial_reasons:
+  CONTRACT_UNVERIFIED: 1
+  BEHAVIOR_NOT_VERIFIED: 1</pre></td></tr><tr><td><pre>security</pre></td><td><pre>excluded: False
 applicable: 1
 verified: 0
 completely_verified: 0
+analysis_counts:
+  D: 1
+  A: 0
+  P: 0
+  F: 0
+analysis_rates:
+  A_over_D: 0.0
+  P_over_P_plus_F: Not recorded
+  P_over_D: 0.0
 partially_verified: 0
 unexecuted: 1
 not_applicable: 0
@@ -282,10 +434,21 @@ confirmed_incompatible: 0
 unknown: 1
 coverage_percent: 0.0
 complete_verification_coverage_percent: 0.0
-compatibility_percent: 0.0</pre></td></tr><tr><td><pre>runtime</pre></td><td><pre>excluded: False
+compatibility_percent: 0.0
+partial_reasons:
+  SECURITY_INVENTORY_UNAVAILABLE: 1</pre></td></tr><tr><td><pre>runtime</pre></td><td><pre>excluded: False
 applicable: 4
 verified: 0
 completely_verified: 0
+analysis_counts:
+  D: 4
+  A: 0
+  P: 0
+  F: 0
+analysis_rates:
+  A_over_D: 0.0
+  P_over_P_plus_F: Not recorded
+  P_over_D: 0.0
 partially_verified: 0
 unexecuted: 4
 not_applicable: 0
@@ -296,10 +459,21 @@ confirmed_incompatible: 0
 unknown: 4
 coverage_percent: 0.0
 complete_verification_coverage_percent: 0.0
-compatibility_percent: 0.0</pre></td></tr><tr><td><pre>hardware</pre></td><td><pre>excluded: False
+compatibility_percent: 0.0
+partial_reasons:
+  RUNTIME_EVIDENCE_MISSING: 24</pre></td></tr><tr><td><pre>hardware</pre></td><td><pre>excluded: False
 applicable: 1
 verified: 0
 completely_verified: 0
+analysis_counts:
+  D: 1
+  A: 0
+  P: 0
+  F: 0
+analysis_rates:
+  A_over_D: 0.0
+  P_over_P_plus_F: Not recorded
+  P_over_D: 0.0
 partially_verified: 0
 unexecuted: 1
 not_applicable: 0
@@ -310,10 +484,21 @@ confirmed_incompatible: 0
 unknown: 1
 coverage_percent: 0.0
 complete_verification_coverage_percent: 0.0
-compatibility_percent: 0.0</pre></td></tr><tr><td><pre>network</pre></td><td><pre>excluded: False
+compatibility_percent: 0.0
+partial_reasons:
+  HARDWARE_INVENTORY_UNAVAILABLE: 1</pre></td></tr><tr><td><pre>network</pre></td><td><pre>excluded: False
 applicable: 1
 verified: 0
 completely_verified: 0
+analysis_counts:
+  D: 1
+  A: 0
+  P: 0
+  F: 0
+analysis_rates:
+  A_over_D: 0.0
+  P_over_P_plus_F: Not recorded
+  P_over_D: 0.0
 partially_verified: 0
 unexecuted: 1
 not_applicable: 0
@@ -324,10 +509,21 @@ confirmed_incompatible: 0
 unknown: 1
 coverage_percent: 0.0
 complete_verification_coverage_percent: 0.0
-compatibility_percent: 0.0</pre></td></tr><tr><td><pre>performance</pre></td><td><pre>excluded: False
+compatibility_percent: 0.0
+partial_reasons:
+  NETWORK_INVENTORY_UNAVAILABLE: 1</pre></td></tr><tr><td><pre>performance</pre></td><td><pre>excluded: False
 applicable: 1
 verified: 1
 completely_verified: 1
+analysis_counts:
+  D: 1
+  A: 1
+  P: 1
+  F: 0
+analysis_rates:
+  A_over_D: 1.0
+  P_over_P_plus_F: 1.0
+  P_over_D: 1.0
 partially_verified: 0
 unexecuted: 0
 not_applicable: 0
@@ -338,17 +534,18 @@ confirmed_incompatible: 0
 unknown: 0
 coverage_percent: 100.0
 complete_verification_coverage_percent: 100.0
-compatibility_percent: 100.0</pre></td></tr></tbody></table><h3>Quality gate</h3><table><thead><tr><th>Field</th><th>Result</th></tr></thead><tbody><tr><td><pre>status</pre></td><td><pre>FAIL</pre></td></tr><tr><td><pre>coverage_status</pre></td><td><pre>PASS</pre></td></tr><tr><td><pre>compatibility_status</pre></td><td><pre>FAIL</pre></td></tr><tr><td><pre>strict_status</pre></td><td><pre>PASS</pre></td></tr><tr><td><pre>failures</pre></td><td><pre>None recorded</pre></td></tr><tr><td><pre>compatibility_failures</pre></td><td><pre>- TC-36ef5316b586af9e
+compatibility_percent: 100.0
+partial_reasons: None recorded</pre></td></tr></tbody></table><h3>Quality gate</h3><table><thead><tr><th>Field</th><th>Result</th></tr></thead><tbody><tr><td><pre>status</pre></td><td><pre>FAIL</pre></td></tr><tr><td><pre>coverage_status</pre></td><td><pre>PASS</pre></td></tr><tr><td><pre>compatibility_status</pre></td><td><pre>FAIL</pre></td></tr><tr><td><pre>strict_status</pre></td><td><pre>PASS</pre></td></tr><tr><td><pre>failures</pre></td><td><pre>None recorded</pre></td></tr><tr><td><pre>compatibility_failures</pre></td><td><pre>- TC-36ef5316b586af9e
 - TC-68c29f5339011c9b
 - TC-fc4c7b4be270b4fa
 - TC-2476f21c6d4db91e
 - TC-aff180d4c943f709
 - TC-7317ae333d584c87</pre></td></tr><tr><td><pre>compatibility_obligation_failures</pre></td><td><pre>None recorded</pre></td></tr><tr><td><pre>thresholds</pre></td><td><pre>None recorded</pre></td></tr><tr><td><pre>execution_status</pre></td><td><pre>PASS</pre></td></tr><tr><td><pre>resource_status</pre></td><td><pre>NOT_CONFIGURED</pre></td></tr></tbody></table><h2>Compatibility overview</h2><table><thead><tr><th>Dimension</th><th>Statuses</th></tr></thead><tbody><tr><td><pre>elf</pre></td><td><pre>COMPATIBLE: 1</pre></td></tr><tr><td><pre>abi</pre></td><td><pre>INCOMPATIBLE: 3
-UNKNOWN: 3
-COMPATIBLE: 1</pre></td></tr><tr><td><pre>api</pre></td><td><pre>INCOMPATIBLE: 1
+COMPATIBLE: 1
+UNKNOWN: 2</pre></td></tr><tr><td><pre>api</pre></td><td><pre>INCOMPATIBLE: 1
 UNKNOWN: 4</pre></td></tr><tr><td><pre>headers</pre></td><td><pre>UNKNOWN: 2</pre></td></tr><tr><td><pre>linking</pre></td><td><pre>UNKNOWN: 4</pre></td></tr><tr><td><pre>compiler_runtime</pre></td><td><pre>UNKNOWN: 2</pre></td></tr><tr><td><pre>kernel</pre></td><td><pre>UNKNOWN: 2</pre></td></tr><tr><td><pre>ipc</pre></td><td><pre>INCOMPATIBLE: 1
 UNKNOWN: 2</pre></td></tr><tr><td><pre>commands</pre></td><td><pre>INCOMPATIBLE: 1
-UNKNOWN: 2</pre></td></tr><tr><td><pre>filesystem</pre></td><td><pre>UNKNOWN: 4</pre></td></tr><tr><td><pre>packages</pre></td><td><pre>UNKNOWN: 2</pre></td></tr><tr><td><pre>services</pre></td><td><pre>UNKNOWN: 3</pre></td></tr><tr><td><pre>security</pre></td><td><pre>UNKNOWN: 2</pre></td></tr><tr><td><pre>runtime</pre></td><td><pre>UNKNOWN: 8</pre></td></tr><tr><td><pre>hardware</pre></td><td><pre>NOT_APPLICABLE: 2</pre></td></tr><tr><td><pre>network</pre></td><td><pre>UNKNOWN: 2</pre></td></tr><tr><td><pre>performance</pre></td><td><pre>UNKNOWN: 2</pre></td></tr></tbody></table><h2>Cross-compatibility matrix</h2><table><thead><tr><th>Compiler</th><th>Image</th><th>Headers</th><th>Compile</th><th>Link</th><th>Deploy</th><th>Execute</th><th>Behavior</th><th>Overall</th></tr></thead><tbody><tr><td><pre>gcc</pre></td><td><pre>baseline</pre></td><td><pre>UNKNOWN</pre></td><td><pre>UNKNOWN</pre></td><td><pre>UNKNOWN</pre></td><td><pre>UNKNOWN</pre></td><td><pre>UNKNOWN</pre></td><td><pre>UNKNOWN</pre></td><td><pre>UNKNOWN</pre></td></tr><tr><td><pre>gcc</pre></td><td><pre>candidate</pre></td><td><pre>UNKNOWN</pre></td><td><pre>UNKNOWN</pre></td><td><pre>UNKNOWN</pre></td><td><pre>UNKNOWN</pre></td><td><pre>UNKNOWN</pre></td><td><pre>UNKNOWN</pre></td><td><pre>UNKNOWN</pre></td></tr><tr><td><pre>clang</pre></td><td><pre>baseline</pre></td><td><pre>UNKNOWN</pre></td><td><pre>UNKNOWN</pre></td><td><pre>UNKNOWN</pre></td><td><pre>UNKNOWN</pre></td><td><pre>UNKNOWN</pre></td><td><pre>UNKNOWN</pre></td><td><pre>UNKNOWN</pre></td></tr><tr><td><pre>clang</pre></td><td><pre>candidate</pre></td><td><pre>UNKNOWN</pre></td><td><pre>UNKNOWN</pre></td><td><pre>UNKNOWN</pre></td><td><pre>UNKNOWN</pre></td><td><pre>UNKNOWN</pre></td><td><pre>UNKNOWN</pre></td><td><pre>UNKNOWN</pre></td></tr></tbody></table><h2>Compile and runtime observations</h2><p>First 100 tests. Full results in JSON and test-results.csv.</p><table><thead><tr><th>ID</th><th>Test</th><th>Compiler</th><th>Image</th><th>Overall</th><th>Compile</th><th>Link</th><th>Deploy</th><th>Execute</th><th>Behavior</th><th>Reason</th><th>Evidence</th></tr></thead><tbody></tbody></table><p>Review priority: Demangler: /usr/bin/c++filt — GNU c++filt (GNU Binutils for Ubuntu) 2.42 / Copyright (C) 2024 Free Software Foundation, Inc. / This program is free software; you may redistribute it under the terms of / the GNU General Public License version 3 or (at your option) any later version. / This program has absolutely no warranty.</p><h2>Package compatibility</h2><p>Installed package counts: baseline=Not recorded; candidate=Not recorded. null means UNKNOWN. First 1000 packages shown; full records in JSON/CSV.</p><input id="package-filter" aria-label="Filter packages" placeholder="Filter packages…"><h3>Candidate-only inventory (first 1000)</h3><table><thead><tr><th>Package</th><th>Version</th><th>Assessment boundary</th></tr></thead><tbody></tbody></table><p>Finding integrity: missing_reason_codes: 0
+UNKNOWN: 2</pre></td></tr><tr><td><pre>filesystem</pre></td><td><pre>UNKNOWN: 4</pre></td></tr><tr><td><pre>packages</pre></td><td><pre>UNKNOWN: 2</pre></td></tr><tr><td><pre>services</pre></td><td><pre>UNKNOWN: 3</pre></td></tr><tr><td><pre>security</pre></td><td><pre>UNKNOWN: 2</pre></td></tr><tr><td><pre>runtime</pre></td><td><pre>UNKNOWN: 9</pre></td></tr><tr><td><pre>hardware</pre></td><td><pre>NOT_APPLICABLE: 2</pre></td></tr><tr><td><pre>network</pre></td><td><pre>UNKNOWN: 2</pre></td></tr><tr><td><pre>performance</pre></td><td><pre>UNKNOWN: 2</pre></td></tr></tbody></table><h2>Cross-compatibility matrix</h2><table><thead><tr><th>Compiler</th><th>Image</th><th>Headers</th><th>Compile</th><th>Link</th><th>Deploy</th><th>Execute</th><th>Behavior</th><th>Overall</th></tr></thead><tbody><tr><td><pre>gcc</pre></td><td><pre>baseline</pre></td><td><pre>UNKNOWN</pre></td><td><pre>UNKNOWN</pre></td><td><pre>UNKNOWN</pre></td><td><pre>UNKNOWN</pre></td><td><pre>UNKNOWN</pre></td><td><pre>UNKNOWN</pre></td><td><pre>UNKNOWN</pre></td></tr><tr><td><pre>gcc</pre></td><td><pre>candidate</pre></td><td><pre>UNKNOWN</pre></td><td><pre>UNKNOWN</pre></td><td><pre>UNKNOWN</pre></td><td><pre>UNKNOWN</pre></td><td><pre>UNKNOWN</pre></td><td><pre>UNKNOWN</pre></td><td><pre>UNKNOWN</pre></td></tr><tr><td><pre>clang</pre></td><td><pre>baseline</pre></td><td><pre>UNKNOWN</pre></td><td><pre>UNKNOWN</pre></td><td><pre>UNKNOWN</pre></td><td><pre>UNKNOWN</pre></td><td><pre>UNKNOWN</pre></td><td><pre>UNKNOWN</pre></td><td><pre>UNKNOWN</pre></td></tr><tr><td><pre>clang</pre></td><td><pre>candidate</pre></td><td><pre>UNKNOWN</pre></td><td><pre>UNKNOWN</pre></td><td><pre>UNKNOWN</pre></td><td><pre>UNKNOWN</pre></td><td><pre>UNKNOWN</pre></td><td><pre>UNKNOWN</pre></td><td><pre>UNKNOWN</pre></td></tr></tbody></table><h2>Compile and runtime observations</h2><p>First 100 tests. Full results in JSON and test-results.csv.</p><table><thead><tr><th>ID</th><th>Test</th><th>Compiler</th><th>Image</th><th>Overall</th><th>Compile</th><th>Link</th><th>Deploy</th><th>Execute</th><th>Behavior</th><th>Reason</th><th>Evidence</th></tr></thead><tbody></tbody></table><p>Review priority: Demangler unavailable. Demangler unavailable; all review groups are tier 3.</p><h2>Package compatibility</h2><p>Installed package counts: baseline=Not recorded; candidate=Not recorded. null means UNKNOWN. First 1000 packages shown; full records in JSON/CSV.</p><input id="package-filter" aria-label="Filter packages" placeholder="Filter packages…"><h3>Candidate-only inventory (first 1000)</h3><table><thead><tr><th>Package</th><th>Version</th><th>Assessment boundary</th></tr></thead><tbody></tbody></table><p>Finding integrity: missing_reason_codes: 0
 unique_findings: 54
 source_occurrences: 54
 deduplicated_ids: 0</p><h2>Detailed differences</h2><input id="filter" aria-label="Filter findings" placeholder="Filter findings…"><p>First 1000 findings shown. Complete details are in results.json and findings.csv.</p><details class="finding" data-finding-id="TC-36ef5316b586af9e" data-status="INCOMPATIBLE"><summary>HIGH · INCOMPATIBLE · /usr/lib/libsynthetic.so.1 · shared_counter@@TIZEN_SYNTH_1.0:size</summary><table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody><tr><td><pre>dimension</pre></td><td><pre>abi</pre></td></tr><tr><td><pre>component</pre></td><td><pre>/usr/lib/libsynthetic.so.1</pre></td></tr><tr><td><pre>interface</pre></td><td><pre>shared_counter@@TIZEN_SYNTH_1.0:size</pre></td></tr><tr><td><pre>baseline</pre></td><td><pre>4</pre></td></tr><tr><td><pre>candidate</pre></td><td><pre>8</pre></td></tr><tr><td><pre>status</pre></td><td><pre>INCOMPATIBLE</pre></td></tr><tr><td><pre>severity</pre></td><td><pre>HIGH</pre></td></tr><tr><td><pre>confidence</pre></td><td><pre>medium</pre></td></tr><tr><td><pre>evidence</pre></td><td><pre>- evidence/9c06d513e0e2e58f3a47eb11be8a00ea2b45913f9ddd47250e63e1919f171f74.txt
@@ -385,17 +582,17 @@ candidate_provider:
   owners: None recorded
   status: UNKNOWN
   target_owners: None recorded
-  reason: Missing, multiple, or incomplete installed RPM ownership</pre></td></tr></tbody></table></details><details class="finding" data-finding-id="TC-fc4c7b4be270b4fa" data-status="INCOMPATIBLE"><summary>HIGH · INCOMPATIBLE · /usr/lib/libsynthetic.so.1 · public_removed@@TIZEN_SYNTH_1.0</summary><table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody><tr><td><pre>dimension</pre></td><td><pre>abi</pre></td></tr><tr><td><pre>component</pre></td><td><pre>/usr/lib/libsynthetic.so.1</pre></td></tr><tr><td><pre>interface</pre></td><td><pre>public_removed@@TIZEN_SYNTH_1.0</pre></td></tr><tr><td><pre>baseline</pre></td><td><pre>name: public_removed@@TIZEN_SYNTH_1.0
-value: 4120
+  reason: Missing, multiple, or incomplete installed RPM ownership</pre></td></tr></tbody></table></details><details class="finding" data-finding-id="TC-fc4c7b4be270b4fa" data-status="INCOMPATIBLE"><summary>HIGH · INCOMPATIBLE · /usr/lib/libsynthetic.so.1 · public_removed@@TIZEN_SYNTH_1.0</summary><table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody><tr><td><pre>dimension</pre></td><td><pre>abi</pre></td></tr><tr><td><pre>component</pre></td><td><pre>/usr/lib/libsynthetic.so.1</pre></td></tr><tr><td><pre>interface</pre></td><td><pre>public_removed@@TIZEN_SYNTH_1.0</pre></td></tr><tr><td><pre>baseline</pre></td><td><pre>base_name: public_removed
+binding: GLOBAL
+default_version: True
+name: public_removed@@TIZEN_SYNTH_1.0
+section: 8
 size: 15
 type: FUNC
-binding: GLOBAL
-visibility: DEFAULT
-section: 8
-base_name: public_removed
+value: 4120
 version: TIZEN_SYNTH_1.0
-default_version: True
-version_index: Not recorded</pre></td></tr><tr><td><pre>candidate</pre></td><td><pre>Not recorded</pre></td></tr><tr><td><pre>status</pre></td><td><pre>INCOMPATIBLE</pre></td></tr><tr><td><pre>severity</pre></td><td><pre>HIGH</pre></td></tr><tr><td><pre>confidence</pre></td><td><pre>high</pre></td></tr><tr><td><pre>evidence</pre></td><td><pre>- evidence/9c06d513e0e2e58f3a47eb11be8a00ea2b45913f9ddd47250e63e1919f171f74.txt
+version_index: Not recorded
+visibility: DEFAULT</pre></td></tr><tr><td><pre>candidate</pre></td><td><pre>Not recorded</pre></td></tr><tr><td><pre>status</pre></td><td><pre>INCOMPATIBLE</pre></td></tr><tr><td><pre>severity</pre></td><td><pre>HIGH</pre></td></tr><tr><td><pre>confidence</pre></td><td><pre>high</pre></td></tr><tr><td><pre>evidence</pre></td><td><pre>- evidence/9c06d513e0e2e58f3a47eb11be8a00ea2b45913f9ddd47250e63e1919f171f74.txt
 - evidence/a2b2b9f195c0cccc94dcda4fe99b1346edb31c7d59d82f1b4b18b235135b7f4e.txt
 - evidence/e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855.txt</pre></td></tr><tr><td><pre>detection_method</pre></td><td><pre>ELF dynamic export/version comparison</pre></td></tr><tr><td><pre>potential_impact</pre></td><td><pre>Previously linkable symbol or default symbol version is absent.</pre></td></tr><tr><td><pre>recommended_action</pre></td><td><pre>Restore the exported ABI/version or rebuild and validate all affected consumers.</pre></td></tr><tr><td><pre>id</pre></td><td><pre>TC-fc4c7b4be270b4fa</pre></td></tr><tr><td><pre>reason_code</pre></td><td><pre>EXPORT_REMOVED</pre></td></tr><tr><td><pre>removal_context</pre></td><td><pre>binding: GLOBAL
 type: FUNC
@@ -494,23 +691,23 @@ candidate_provider:
   owners: None recorded
   status: UNKNOWN
   target_owners: None recorded
-  reason: Missing, multiple, or incomplete installed RPM ownership</pre></td></tr></tbody></table></details><details class="finding" data-finding-id="TC-7317ae333d584c87" data-status="INCOMPATIBLE"><summary>HIGH · INCOMPATIBLE · /usr/share/dbus-1/interfaces/synthetic.xml · /test:org.synthetic.Test:method:Call</summary><table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody><tr><td><pre>dimension</pre></td><td><pre>ipc</pre></td></tr><tr><td><pre>component</pre></td><td><pre>/usr/share/dbus-1/interfaces/synthetic.xml</pre></td></tr><tr><td><pre>interface</pre></td><td><pre>/test:org.synthetic.Test:method:Call</pre></td></tr><tr><td><pre>baseline</pre></td><td><pre>path: /usr/share/dbus-1/interfaces/synthetic.xml
-name: /test:org.synthetic.Test:method:Call
+  reason: Missing, multiple, or incomplete installed RPM ownership</pre></td></tr></tbody></table></details><details class="finding" data-finding-id="TC-7317ae333d584c87" data-status="INCOMPATIBLE"><summary>HIGH · INCOMPATIBLE · /usr/share/dbus-1/interfaces/synthetic.xml · /test:org.synthetic.Test:method:Call</summary><table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody><tr><td><pre>dimension</pre></td><td><pre>ipc</pre></td></tr><tr><td><pre>component</pre></td><td><pre>/usr/share/dbus-1/interfaces/synthetic.xml</pre></td></tr><tr><td><pre>interface</pre></td><td><pre>/test:org.synthetic.Test:method:Call</pre></td></tr><tr><td><pre>baseline</pre></td><td><pre>args:
+  - direction: in
+  type: s
 attributes:
   name: Call
-args:
-  - type: s
-  direction: in
 evidence:
-  - evidence/ade1be5f95c303aed41e612e21952945bf193a52cfe9342273a4dfed0855e040.txt</pre></td></tr><tr><td><pre>candidate</pre></td><td><pre>path: /usr/share/dbus-1/interfaces/synthetic.xml
+  - evidence/ade1be5f95c303aed41e612e21952945bf193a52cfe9342273a4dfed0855e040.txt
 name: /test:org.synthetic.Test:method:Call
+path: /usr/share/dbus-1/interfaces/synthetic.xml</pre></td></tr><tr><td><pre>candidate</pre></td><td><pre>args:
+  - direction: in
+  type: i
 attributes:
   name: Call
-args:
-  - type: i
-  direction: in
 evidence:
-  - evidence/5d35dab1e372aae913cbf71d05d3f83da18d4a49438936671bf3e13643749eab.txt</pre></td></tr><tr><td><pre>status</pre></td><td><pre>INCOMPATIBLE</pre></td></tr><tr><td><pre>severity</pre></td><td><pre>HIGH</pre></td></tr><tr><td><pre>confidence</pre></td><td><pre>high</pre></td></tr><tr><td><pre>evidence</pre></td><td><pre>- evidence/5d35dab1e372aae913cbf71d05d3f83da18d4a49438936671bf3e13643749eab.txt
+  - evidence/5d35dab1e372aae913cbf71d05d3f83da18d4a49438936671bf3e13643749eab.txt
+name: /test:org.synthetic.Test:method:Call
+path: /usr/share/dbus-1/interfaces/synthetic.xml</pre></td></tr><tr><td><pre>status</pre></td><td><pre>INCOMPATIBLE</pre></td></tr><tr><td><pre>severity</pre></td><td><pre>HIGH</pre></td></tr><tr><td><pre>confidence</pre></td><td><pre>high</pre></td></tr><tr><td><pre>evidence</pre></td><td><pre>- evidence/5d35dab1e372aae913cbf71d05d3f83da18d4a49438936671bf3e13643749eab.txt
 - evidence/ade1be5f95c303aed41e612e21952945bf193a52cfe9342273a4dfed0855e040.txt</pre></td></tr><tr><td><pre>detection_method</pre></td><td><pre>D-Bus introspection contract comparison</pre></td></tr><tr><td><pre>potential_impact</pre></td><td><pre>Review the observable contract before attributing this difference to a compiler.</pre></td></tr><tr><td><pre>recommended_action</pre></td><td><pre>Validate with the matching target SDK and representative consumer.</pre></td></tr><tr><td><pre>id</pre></td><td><pre>TC-7317ae333d584c87</pre></td></tr><tr><td><pre>reason_code</pre></td><td><pre>CONTRACT_DIFFERENCE</pre></td></tr><tr><td><pre>package_ownership</pre></td><td><pre>scope: runtime
 consumer_image: baseline
 consumer:
@@ -572,17 +769,17 @@ candidate_provider:
   owners: None recorded
   status: UNKNOWN
   target_owners: None recorded
-  reason: Missing, multiple, or incomplete installed RPM ownership</pre></td></tr></tbody></table></details><details class="finding" data-finding-id="TC-b8f114527381ba17" data-status="UNKNOWN"><summary>MEDIUM · UNKNOWN · /etc/synthetic.conf · configurations</summary><table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody><tr><td><pre>dimension</pre></td><td><pre>filesystem</pre></td></tr><tr><td><pre>component</pre></td><td><pre>/etc/synthetic.conf</pre></td></tr><tr><td><pre>interface</pre></td><td><pre>configurations</pre></td></tr><tr><td><pre>baseline</pre></td><td><pre>path: /etc/synthetic.conf
+  reason: Missing, multiple, or incomplete installed RPM ownership</pre></td></tr></tbody></table></details><details class="finding" data-finding-id="TC-b8f114527381ba17" data-status="UNKNOWN"><summary>MEDIUM · UNKNOWN · /etc/synthetic.conf · configurations</summary><table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody><tr><td><pre>dimension</pre></td><td><pre>filesystem</pre></td></tr><tr><td><pre>component</pre></td><td><pre>/etc/synthetic.conf</pre></td></tr><tr><td><pre>interface</pre></td><td><pre>configurations</pre></td></tr><tr><td><pre>baseline</pre></td><td><pre>keys:
+  feature.enabled:
+    - yes
 normalized: [feature]
 enabled=yes
-keys:
+path: /etc/synthetic.conf</pre></td></tr><tr><td><pre>candidate</pre></td><td><pre>keys:
   feature.enabled:
-    - yes</pre></td></tr><tr><td><pre>candidate</pre></td><td><pre>path: /etc/synthetic.conf
+    - no
 normalized: [feature]
 enabled=no
-keys:
-  feature.enabled:
-    - no</pre></td></tr><tr><td><pre>status</pre></td><td><pre>UNKNOWN</pre></td></tr><tr><td><pre>severity</pre></td><td><pre>MEDIUM</pre></td></tr><tr><td><pre>confidence</pre></td><td><pre>medium</pre></td></tr><tr><td><pre>evidence</pre></td><td><pre>- evidence/2810f462b36f5ff989267bc577dfd06c776cf85c86d327fcd1c4c397eea3a35c.txt
+path: /etc/synthetic.conf</pre></td></tr><tr><td><pre>status</pre></td><td><pre>UNKNOWN</pre></td></tr><tr><td><pre>severity</pre></td><td><pre>MEDIUM</pre></td></tr><tr><td><pre>confidence</pre></td><td><pre>medium</pre></td></tr><tr><td><pre>evidence</pre></td><td><pre>- evidence/2810f462b36f5ff989267bc577dfd06c776cf85c86d327fcd1c4c397eea3a35c.txt
 - evidence/42077ac6d5e6b620e5de9f06ea783679103a086d6435f48a852eadcc33c559be.txt</pre></td></tr><tr><td><pre>detection_method</pre></td><td><pre>static comparison</pre></td></tr><tr><td><pre>potential_impact</pre></td><td><pre>Review the observable contract before attributing this difference to a compiler.</pre></td></tr><tr><td><pre>recommended_action</pre></td><td><pre>Validate with the matching target SDK and representative consumer.</pre></td></tr><tr><td><pre>id</pre></td><td><pre>TC-b8f114527381ba17</pre></td></tr><tr><td><pre>reason_code</pre></td><td><pre>CONTRACT_UNVERIFIED</pre></td></tr><tr><td><pre>package_ownership</pre></td><td><pre>scope: runtime
 consumer_image: baseline
 consumer:
@@ -598,23 +795,23 @@ candidate_provider:
   owners: None recorded
   status: UNKNOWN
   target_owners: None recorded
-  reason: Missing, multiple, or incomplete installed RPM ownership</pre></td></tr></tbody></table></details><details class="finding" data-finding-id="TC-f0b82a859262ca90" data-status="UNKNOWN"><summary>MEDIUM · UNKNOWN · /usr/lib/systemd/system/synthetic.service · configurations</summary><table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody><tr><td><pre>dimension</pre></td><td><pre>filesystem</pre></td></tr><tr><td><pre>component</pre></td><td><pre>/usr/lib/systemd/system/synthetic.service</pre></td></tr><tr><td><pre>interface</pre></td><td><pre>configurations</pre></td></tr><tr><td><pre>baseline</pre></td><td><pre>path: /usr/lib/systemd/system/synthetic.service
+  reason: Missing, multiple, or incomplete installed RPM ownership</pre></td></tr></tbody></table></details><details class="finding" data-finding-id="TC-f0b82a859262ca90" data-status="UNKNOWN"><summary>MEDIUM · UNKNOWN · /usr/lib/systemd/system/synthetic.service · configurations</summary><table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody><tr><td><pre>dimension</pre></td><td><pre>filesystem</pre></td></tr><tr><td><pre>component</pre></td><td><pre>/usr/lib/systemd/system/synthetic.service</pre></td></tr><tr><td><pre>interface</pre></td><td><pre>configurations</pre></td></tr><tr><td><pre>baseline</pre></td><td><pre>keys:
+  Service.ExecStart:
+    - /usr/bin/synthetic
+  Service.User:
+    - root
 normalized: [Service]
 ExecStart=/usr/bin/synthetic
 User=root
-keys:
+path: /usr/lib/systemd/system/synthetic.service</pre></td></tr><tr><td><pre>candidate</pre></td><td><pre>keys:
   Service.ExecStart:
     - /usr/bin/synthetic
   Service.User:
-    - root</pre></td></tr><tr><td><pre>candidate</pre></td><td><pre>path: /usr/lib/systemd/system/synthetic.service
+    - nobody
 normalized: [Service]
 ExecStart=/usr/bin/synthetic
 User=nobody
-keys:
-  Service.ExecStart:
-    - /usr/bin/synthetic
-  Service.User:
-    - nobody</pre></td></tr><tr><td><pre>status</pre></td><td><pre>UNKNOWN</pre></td></tr><tr><td><pre>severity</pre></td><td><pre>MEDIUM</pre></td></tr><tr><td><pre>confidence</pre></td><td><pre>medium</pre></td></tr><tr><td><pre>evidence</pre></td><td><pre>- evidence/03199c9783f095bc0473a2cb9fc45626c8bc082e3ffcefee113e21266d1d7a26.txt
+path: /usr/lib/systemd/system/synthetic.service</pre></td></tr><tr><td><pre>status</pre></td><td><pre>UNKNOWN</pre></td></tr><tr><td><pre>severity</pre></td><td><pre>MEDIUM</pre></td></tr><tr><td><pre>confidence</pre></td><td><pre>medium</pre></td></tr><tr><td><pre>evidence</pre></td><td><pre>- evidence/03199c9783f095bc0473a2cb9fc45626c8bc082e3ffcefee113e21266d1d7a26.txt
 - evidence/6c9e128e14017ec2cec7fb5a98747ef3392b51ab0b742193468a22d161312b79.txt</pre></td></tr><tr><td><pre>detection_method</pre></td><td><pre>static comparison</pre></td></tr><tr><td><pre>potential_impact</pre></td><td><pre>Review the observable contract before attributing this difference to a compiler.</pre></td></tr><tr><td><pre>recommended_action</pre></td><td><pre>Validate with the matching target SDK and representative consumer.</pre></td></tr><tr><td><pre>id</pre></td><td><pre>TC-f0b82a859262ca90</pre></td></tr><tr><td><pre>reason_code</pre></td><td><pre>CONTRACT_UNVERIFIED</pre></td></tr><tr><td><pre>package_ownership</pre></td><td><pre>scope: runtime
 consumer_image: baseline
 consumer:
@@ -630,15 +827,15 @@ candidate_provider:
   owners: None recorded
   status: UNKNOWN
   target_owners: None recorded
-  reason: Missing, multiple, or incomplete installed RPM ownership</pre></td></tr></tbody></table></details><details class="finding" data-finding-id="TC-15c33b9d2a976101" data-status="UNKNOWN"><summary>MEDIUM · UNKNOWN · /usr/share/dbus-1/interfaces/synthetic.xml · configurations</summary><table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody><tr><td><pre>dimension</pre></td><td><pre>filesystem</pre></td></tr><tr><td><pre>component</pre></td><td><pre>/usr/share/dbus-1/interfaces/synthetic.xml</pre></td></tr><tr><td><pre>interface</pre></td><td><pre>configurations</pre></td></tr><tr><td><pre>baseline</pre></td><td><pre>path: /usr/share/dbus-1/interfaces/synthetic.xml
+  reason: Missing, multiple, or incomplete installed RPM ownership</pre></td></tr></tbody></table></details><details class="finding" data-finding-id="TC-15c33b9d2a976101" data-status="UNKNOWN"><summary>MEDIUM · UNKNOWN · /usr/share/dbus-1/interfaces/synthetic.xml · configurations</summary><table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody><tr><td><pre>dimension</pre></td><td><pre>filesystem</pre></td></tr><tr><td><pre>component</pre></td><td><pre>/usr/share/dbus-1/interfaces/synthetic.xml</pre></td></tr><tr><td><pre>interface</pre></td><td><pre>configurations</pre></td></tr><tr><td><pre>baseline</pre></td><td><pre>keys:
+  &lt;node name:
+    - &quot;/test&quot;&gt;&lt;interface name=&quot;org.synthetic.Test&quot;&gt;&lt;method name=&quot;Call&quot;&gt;&lt;arg type=&quot;s&quot; direction=&quot;in&quot;/&gt;&lt;/method&gt;&lt;/interface&gt;&lt;/node&gt;
 normalized: &lt;node name=&quot;/test&quot;&gt;&lt;interface name=&quot;org.synthetic.Test&quot;&gt;&lt;method name=&quot;Call&quot;&gt;&lt;arg type=&quot;s&quot; direction=&quot;in&quot;/&gt;&lt;/method&gt;&lt;/interface&gt;&lt;/node&gt;
-keys:
+path: /usr/share/dbus-1/interfaces/synthetic.xml</pre></td></tr><tr><td><pre>candidate</pre></td><td><pre>keys:
   &lt;node name:
-    - &quot;/test&quot;&gt;&lt;interface name=&quot;org.synthetic.Test&quot;&gt;&lt;method name=&quot;Call&quot;&gt;&lt;arg type=&quot;s&quot; direction=&quot;in&quot;/&gt;&lt;/method&gt;&lt;/interface&gt;&lt;/node&gt;</pre></td></tr><tr><td><pre>candidate</pre></td><td><pre>path: /usr/share/dbus-1/interfaces/synthetic.xml
+    - &quot;/test&quot;&gt;&lt;interface name=&quot;org.synthetic.Test&quot;&gt;&lt;method name=&quot;Call&quot;&gt;&lt;arg type=&quot;i&quot; direction=&quot;in&quot;/&gt;&lt;/method&gt;&lt;/interface&gt;&lt;/node&gt;
 normalized: &lt;node name=&quot;/test&quot;&gt;&lt;interface name=&quot;org.synthetic.Test&quot;&gt;&lt;method name=&quot;Call&quot;&gt;&lt;arg type=&quot;i&quot; direction=&quot;in&quot;/&gt;&lt;/method&gt;&lt;/interface&gt;&lt;/node&gt;
-keys:
-  &lt;node name:
-    - &quot;/test&quot;&gt;&lt;interface name=&quot;org.synthetic.Test&quot;&gt;&lt;method name=&quot;Call&quot;&gt;&lt;arg type=&quot;i&quot; direction=&quot;in&quot;/&gt;&lt;/method&gt;&lt;/interface&gt;&lt;/node&gt;</pre></td></tr><tr><td><pre>status</pre></td><td><pre>UNKNOWN</pre></td></tr><tr><td><pre>severity</pre></td><td><pre>MEDIUM</pre></td></tr><tr><td><pre>confidence</pre></td><td><pre>medium</pre></td></tr><tr><td><pre>evidence</pre></td><td><pre>- evidence/5d35dab1e372aae913cbf71d05d3f83da18d4a49438936671bf3e13643749eab.txt
+path: /usr/share/dbus-1/interfaces/synthetic.xml</pre></td></tr><tr><td><pre>status</pre></td><td><pre>UNKNOWN</pre></td></tr><tr><td><pre>severity</pre></td><td><pre>MEDIUM</pre></td></tr><tr><td><pre>confidence</pre></td><td><pre>medium</pre></td></tr><tr><td><pre>evidence</pre></td><td><pre>- evidence/5d35dab1e372aae913cbf71d05d3f83da18d4a49438936671bf3e13643749eab.txt
 - evidence/ade1be5f95c303aed41e612e21952945bf193a52cfe9342273a4dfed0855e040.txt</pre></td></tr><tr><td><pre>detection_method</pre></td><td><pre>static comparison</pre></td></tr><tr><td><pre>potential_impact</pre></td><td><pre>Review the observable contract before attributing this difference to a compiler.</pre></td></tr><tr><td><pre>recommended_action</pre></td><td><pre>Validate with the matching target SDK and representative consumer.</pre></td></tr><tr><td><pre>id</pre></td><td><pre>TC-15c33b9d2a976101</pre></td></tr><tr><td><pre>reason_code</pre></td><td><pre>CONTRACT_UNVERIFIED</pre></td></tr><tr><td><pre>package_ownership</pre></td><td><pre>scope: runtime
 consumer_image: baseline
 consumer:
@@ -684,23 +881,23 @@ candidate_provider:
   owners: None recorded
   status: UNKNOWN
   target_owners: None recorded
-  reason: Missing, multiple, or incomplete installed RPM ownership</pre></td></tr></tbody></table></details><details class="finding" data-finding-id="TC-e4f1cf7bf86166b3" data-status="UNKNOWN"><summary>MEDIUM · UNKNOWN · /usr/lib/systemd/system/synthetic.service · services</summary><table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody><tr><td><pre>dimension</pre></td><td><pre>services</pre></td></tr><tr><td><pre>component</pre></td><td><pre>/usr/lib/systemd/system/synthetic.service</pre></td></tr><tr><td><pre>interface</pre></td><td><pre>services</pre></td></tr><tr><td><pre>baseline</pre></td><td><pre>path: /usr/lib/systemd/system/synthetic.service
+  reason: Missing, multiple, or incomplete installed RPM ownership</pre></td></tr></tbody></table></details><details class="finding" data-finding-id="TC-e4f1cf7bf86166b3" data-status="UNKNOWN"><summary>MEDIUM · UNKNOWN · /usr/lib/systemd/system/synthetic.service · services</summary><table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody><tr><td><pre>dimension</pre></td><td><pre>services</pre></td></tr><tr><td><pre>component</pre></td><td><pre>/usr/lib/systemd/system/synthetic.service</pre></td></tr><tr><td><pre>interface</pre></td><td><pre>services</pre></td></tr><tr><td><pre>baseline</pre></td><td><pre>keys:
+  Service.ExecStart:
+    - /usr/bin/synthetic
+  Service.User:
+    - root
 normalized: [Service]
 ExecStart=/usr/bin/synthetic
 User=root
-keys:
+path: /usr/lib/systemd/system/synthetic.service</pre></td></tr><tr><td><pre>candidate</pre></td><td><pre>keys:
   Service.ExecStart:
     - /usr/bin/synthetic
   Service.User:
-    - root</pre></td></tr><tr><td><pre>candidate</pre></td><td><pre>path: /usr/lib/systemd/system/synthetic.service
+    - nobody
 normalized: [Service]
 ExecStart=/usr/bin/synthetic
 User=nobody
-keys:
-  Service.ExecStart:
-    - /usr/bin/synthetic
-  Service.User:
-    - nobody</pre></td></tr><tr><td><pre>status</pre></td><td><pre>UNKNOWN</pre></td></tr><tr><td><pre>severity</pre></td><td><pre>MEDIUM</pre></td></tr><tr><td><pre>confidence</pre></td><td><pre>medium</pre></td></tr><tr><td><pre>evidence</pre></td><td><pre>- evidence/03199c9783f095bc0473a2cb9fc45626c8bc082e3ffcefee113e21266d1d7a26.txt
+path: /usr/lib/systemd/system/synthetic.service</pre></td></tr><tr><td><pre>status</pre></td><td><pre>UNKNOWN</pre></td></tr><tr><td><pre>severity</pre></td><td><pre>MEDIUM</pre></td></tr><tr><td><pre>confidence</pre></td><td><pre>medium</pre></td></tr><tr><td><pre>evidence</pre></td><td><pre>- evidence/03199c9783f095bc0473a2cb9fc45626c8bc082e3ffcefee113e21266d1d7a26.txt
 - evidence/6c9e128e14017ec2cec7fb5a98747ef3392b51ab0b742193468a22d161312b79.txt</pre></td></tr><tr><td><pre>detection_method</pre></td><td><pre>static comparison</pre></td></tr><tr><td><pre>potential_impact</pre></td><td><pre>Review the observable contract before attributing this difference to a compiler.</pre></td></tr><tr><td><pre>recommended_action</pre></td><td><pre>Validate with the matching target SDK and representative consumer.</pre></td></tr><tr><td><pre>id</pre></td><td><pre>TC-e4f1cf7bf86166b3</pre></td></tr><tr><td><pre>reason_code</pre></td><td><pre>CONTRACT_UNVERIFIED</pre></td></tr><tr><td><pre>package_ownership</pre></td><td><pre>scope: runtime
 consumer_image: baseline
 consumer:
@@ -716,48 +913,17 @@ candidate_provider:
   owners: None recorded
   status: UNKNOWN
   target_owners: None recorded
-  reason: Missing, multiple, or incomplete installed RPM ownership</pre></td></tr></tbody></table></details><details class="finding" data-finding-id="TC-aa65811863a6d6b8" data-status="UNKNOWN"><summary>INFO · UNKNOWN · /usr/lib/libsynthetic.so.1 · DWARF type/layout ABI</summary><table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody><tr><td><pre>dimension</pre></td><td><pre>abi</pre></td></tr><tr><td><pre>component</pre></td><td><pre>/usr/lib/libsynthetic.so.1</pre></td></tr><tr><td><pre>interface</pre></td><td><pre>DWARF type/layout ABI</pre></td></tr><tr><td><pre>baseline</pre></td><td><pre>debug:
-  kind: embedded
-  location: image
-  path: /usr/lib/libsynthetic.so.1</pre></td></tr><tr><td><pre>candidate</pre></td><td><pre>debug:
-  kind: embedded
-  location: image
-  path: /usr/lib/libsynthetic.so.1
-returncode: Not recorded
-report: abidiff unavailable</pre></td></tr><tr><td><pre>status</pre></td><td><pre>UNKNOWN</pre></td></tr><tr><td><pre>severity</pre></td><td><pre>INFO</pre></td></tr><tr><td><pre>confidence</pre></td><td><pre>medium</pre></td></tr><tr><td><pre>evidence</pre></td><td><pre>None recorded</pre></td></tr><tr><td><pre>detection_method</pre></td><td><pre>libabigail abidiff</pre></td></tr><tr><td><pre>potential_impact</pre></td><td><pre>Coverage concerns externally reachable DWARF types, not every language/runtime behavior. Exit bit 4 alone is a difference, not a confirmed break.</pre></td></tr><tr><td><pre>recommended_action</pre></td><td><pre>Validate with the matching target SDK and representative consumer.</pre></td></tr><tr><td><pre>id</pre></td><td><pre>TC-aa65811863a6d6b8</pre></td></tr><tr><td><pre>reason_code</pre></td><td><pre>DWARF_ABI_UNAVAILABLE</pre></td></tr><tr><td><pre>coverage_unit</pre></td><td><pre>type-layout:/usr/lib/libsynthetic.so.1</pre></td></tr><tr><td><pre>debug_coverage</pre></td><td><pre>baseline:
-  kind: embedded
-  location: image
-  path: /usr/lib/libsynthetic.so.1
-candidate:
-  kind: embedded
-  location: image
-  path: /usr/lib/libsynthetic.so.1
-reason: abidiff unavailable</pre></td></tr><tr><td><pre>package_ownership</pre></td><td><pre>scope: runtime
-consumer_image: baseline
-consumer:
-  path: /usr/lib/libsynthetic.so.1
-  resolved_path: /usr/lib/libsynthetic.so.1
-  owners: None recorded
-  status: UNKNOWN
-  target_owners: None recorded
-  reason: Missing, multiple, or incomplete installed RPM ownership
-candidate_provider:
-  path: Not recorded
-  resolved_path: Not recorded
-  owners: None recorded
-  status: UNKNOWN
-  target_owners: None recorded
-  reason: Missing, multiple, or incomplete installed RPM ownership</pre></td></tr></tbody></table></details><details class="finding" data-finding-id="TC-ab9c7147bf034591" data-status="COMPATIBLE"><summary>INFO · COMPATIBLE · /usr/lib/libsynthetic.so.1 · public_added@@TIZEN_SYNTH_1.0</summary><table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody><tr><td><pre>dimension</pre></td><td><pre>abi</pre></td></tr><tr><td><pre>component</pre></td><td><pre>/usr/lib/libsynthetic.so.1</pre></td></tr><tr><td><pre>interface</pre></td><td><pre>public_added@@TIZEN_SYNTH_1.0</pre></td></tr><tr><td><pre>baseline</pre></td><td><pre>Not recorded</pre></td></tr><tr><td><pre>candidate</pre></td><td><pre>name: public_added@@TIZEN_SYNTH_1.0
-value: 4120
+  reason: Missing, multiple, or incomplete installed RPM ownership</pre></td></tr></tbody></table></details><details class="finding" data-finding-id="TC-ab9c7147bf034591" data-status="COMPATIBLE"><summary>INFO · COMPATIBLE · /usr/lib/libsynthetic.so.1 · public_added@@TIZEN_SYNTH_1.0</summary><table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody><tr><td><pre>dimension</pre></td><td><pre>abi</pre></td></tr><tr><td><pre>component</pre></td><td><pre>/usr/lib/libsynthetic.so.1</pre></td></tr><tr><td><pre>interface</pre></td><td><pre>public_added@@TIZEN_SYNTH_1.0</pre></td></tr><tr><td><pre>baseline</pre></td><td><pre>Not recorded</pre></td></tr><tr><td><pre>candidate</pre></td><td><pre>base_name: public_added
+binding: GLOBAL
+default_version: True
+name: public_added@@TIZEN_SYNTH_1.0
+section: 8
 size: 15
 type: FUNC
-binding: GLOBAL
-visibility: DEFAULT
-section: 8
-base_name: public_added
+value: 4120
 version: TIZEN_SYNTH_1.0
-default_version: True
-version_index: Not recorded</pre></td></tr><tr><td><pre>status</pre></td><td><pre>COMPATIBLE</pre></td></tr><tr><td><pre>severity</pre></td><td><pre>INFO</pre></td></tr><tr><td><pre>confidence</pre></td><td><pre>medium</pre></td></tr><tr><td><pre>evidence</pre></td><td><pre>- evidence/9c06d513e0e2e58f3a47eb11be8a00ea2b45913f9ddd47250e63e1919f171f74.txt
+version_index: Not recorded
+visibility: DEFAULT</pre></td></tr><tr><td><pre>status</pre></td><td><pre>COMPATIBLE</pre></td></tr><tr><td><pre>severity</pre></td><td><pre>INFO</pre></td></tr><tr><td><pre>confidence</pre></td><td><pre>medium</pre></td></tr><tr><td><pre>evidence</pre></td><td><pre>- evidence/9c06d513e0e2e58f3a47eb11be8a00ea2b45913f9ddd47250e63e1919f171f74.txt
 - evidence/a2b2b9f195c0cccc94dcda4fe99b1346edb31c7d59d82f1b4b18b235135b7f4e.txt
 - evidence/e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855.txt</pre></td></tr><tr><td><pre>detection_method</pre></td><td><pre>static comparison</pre></td></tr><tr><td><pre>potential_impact</pre></td><td><pre>Additional exported interface; existing exports are compared separately.</pre></td></tr><tr><td><pre>recommended_action</pre></td><td><pre>Validate with the matching target SDK and representative consumer.</pre></td></tr><tr><td><pre>id</pre></td><td><pre>TC-ab9c7147bf034591</pre></td></tr><tr><td><pre>package_ownership</pre></td><td><pre>scope: runtime
 consumer_image: baseline
@@ -1157,6 +1323,21 @@ candidate_provider:
   owners: None recorded
   status: UNKNOWN
   target_owners: None recorded
+  reason: Missing, multiple, or incomplete installed RPM ownership</pre></td></tr></tbody></table></details><details class="finding" data-finding-id="TC-c57d83efa3a44e65" data-status="UNKNOWN"><summary>INFO · UNKNOWN · * · manifest reuse</summary><table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody><tr><td><pre>dimension</pre></td><td><pre>runtime</pre></td></tr><tr><td><pre>component</pre></td><td><pre>*</pre></td></tr><tr><td><pre>interface</pre></td><td><pre>manifest reuse</pre></td></tr><tr><td><pre>baseline</pre></td><td><pre>Not recorded</pre></td></tr><tr><td><pre>candidate</pre></td><td><pre>No tests rerun; original test results retained.</pre></td></tr><tr><td><pre>status</pre></td><td><pre>UNKNOWN</pre></td></tr><tr><td><pre>severity</pre></td><td><pre>INFO</pre></td></tr><tr><td><pre>confidence</pre></td><td><pre>medium</pre></td></tr><tr><td><pre>evidence</pre></td><td><pre>None recorded</pre></td></tr><tr><td><pre>detection_method</pre></td><td><pre>static comparison</pre></td></tr><tr><td><pre>potential_impact</pre></td><td><pre>Review the observable contract before attributing this difference to a compiler.</pre></td></tr><tr><td><pre>recommended_action</pre></td><td><pre>Validate with the matching target SDK and representative consumer.</pre></td></tr><tr><td><pre>id</pre></td><td><pre>TC-c57d83efa3a44e65</pre></td></tr><tr><td><pre>reason_code</pre></td><td><pre>DIMENSION_NOT_EXECUTED</pre></td></tr><tr><td><pre>package_ownership</pre></td><td><pre>scope: runtime
+consumer_image: baseline
+consumer:
+  path: *
+  resolved_path: *
+  owners: None recorded
+  status: UNKNOWN
+  target_owners: None recorded
+  reason: Missing, multiple, or incomplete installed RPM ownership
+candidate_provider:
+  path: Not recorded
+  resolved_path: Not recorded
+  owners: None recorded
+  status: UNKNOWN
+  target_owners: None recorded
   reason: Missing, multiple, or incomplete installed RPM ownership</pre></td></tr></tbody></table></details><details class="finding" data-finding-id="TC-79f14fb936898080" data-status="UNKNOWN"><summary>INFO · UNKNOWN · baseline · gcc:cross-compatibility coverage</summary><table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody><tr><td><pre>dimension</pre></td><td><pre>runtime</pre></td></tr><tr><td><pre>component</pre></td><td><pre>baseline</pre></td></tr><tr><td><pre>interface</pre></td><td><pre>gcc:cross-compatibility coverage</pre></td></tr><tr><td><pre>baseline</pre></td><td><pre>Not recorded</pre></td></tr><tr><td><pre>candidate</pre></td><td><pre>Runtime environment missing or execution not explicitly enabled and authorized.</pre></td></tr><tr><td><pre>status</pre></td><td><pre>UNKNOWN</pre></td></tr><tr><td><pre>severity</pre></td><td><pre>INFO</pre></td></tr><tr><td><pre>confidence</pre></td><td><pre>medium</pre></td></tr><tr><td><pre>evidence</pre></td><td><pre>None recorded</pre></td></tr><tr><td><pre>detection_method</pre></td><td><pre>static comparison</pre></td></tr><tr><td><pre>potential_impact</pre></td><td><pre>Review the observable contract before attributing this difference to a compiler.</pre></td></tr><tr><td><pre>recommended_action</pre></td><td><pre>Validate with the matching target SDK and representative consumer.</pre></td></tr><tr><td><pre>id</pre></td><td><pre>TC-79f14fb936898080</pre></td></tr><tr><td><pre>reason_code</pre></td><td><pre>DIMENSION_NOT_EXECUTED</pre></td></tr><tr><td><pre>package_ownership</pre></td><td><pre>scope: runtime
 consumer_image: baseline
 consumer:
@@ -1337,5 +1518,5 @@ candidate_provider:
   owners: None recorded
   status: UNKNOWN
   target_owners: None recorded
-  reason: Missing, multiple, or incomplete installed RPM ownership</pre></td></tr></tbody></table></details><h2>Missing interfaces</h2><p>Total: 5; shown: 5; hidden: 0.</p><table><thead><tr><th>ID</th><th>Component</th><th>Interface</th><th>Reason / impact</th></tr></thead><tbody><tr><td><pre>TC-68c29f5339011c9b</pre></td><td><pre>/usr/lib/libsynthetic.so.1</pre></td><td><pre>public_removed:default lookup</pre></td><td><pre>Review the observable contract before attributing this difference to a compiler.</pre></td></tr><tr><td><pre>TC-fc4c7b4be270b4fa</pre></td><td><pre>/usr/lib/libsynthetic.so.1</pre></td><td><pre>public_removed@@TIZEN_SYNTH_1.0</pre></td><td><pre>Previously linkable symbol or default symbol version is absent.</pre></td></tr><tr><td><pre>TC-2476f21c6d4db91e</pre></td><td><pre>/usr/include/synthetic.h</pre></td><td><pre>public_removed</pre></td><td><pre>Declaration changed; literal include closure can establish only identical plain C prototype availability. Other contexts require SDK compilation.</pre></td></tr><tr><td><pre>TC-aff180d4c943f709</pre></td><td><pre>/usr/bin/synthetic</pre></td><td><pre>commands availability</pre></td><td><pre>Review the observable contract before attributing this difference to a compiler.</pre></td></tr><tr><td><pre>TC-e390114c17758d69</pre></td><td><pre>/usr/bin/synthetic</pre></td><td><pre>filesystem availability</pre></td><td><pre>Review the observable contract before attributing this difference to a compiler.</pre></td></tr></tbody></table><h2>Normalized differences</h2><p>Total: 2; shown: 2; hidden: 0.</p><table><thead><tr><th>ID</th><th>Component</th><th>Interface</th><th>Reason / impact</th></tr></thead><tbody><tr><td><pre>TC-ab9c7147bf034591</pre></td><td><pre>/usr/lib/libsynthetic.so.1</pre></td><td><pre>public_added@@TIZEN_SYNTH_1.0</pre></td><td><pre>Additional exported interface; existing exports are compared separately.</pre></td></tr><tr><td><pre>TC-c15ac2f6746b1bb7</pre></td><td><pre>/usr/lib/libsynthetic.so.1</pre></td><td><pre>target ABI metadata</pre></td><td><pre>Review the observable contract before attributing this difference to a compiler.</pre></td></tr></tbody></table><h2>Normalization policy</h2><ul><li>ELF build IDs, debug paths, .comment and binary hashes are evidence, not interface comparisons.</li><li>Filesystem timestamps are omitted; permissions, UID/GID, link targets are retained.</li><li>RPM release-only changes are informational; version and capability changes need semantic verification.</li><li>Header comments and token-separating whitespace are normalized; macro values and conditionals are retained.</li></ul><h2>Limitations</h2><table><thead><tr><th>Dimension</th><th>Component</th><th>Reason</th></tr></thead><tbody><tr><td><pre>abi</pre></td><td><pre>*</pre></td><td><pre>Function/data type layouts, calling convention, padding and member offsets require usable debug info and libabigail; symbol equality alone is not ABI proof.</pre></td></tr><tr><td><pre>api</pre></td><td><pre>*</pre></td><td><pre>Lexical declarations do not resolve conditional compilation, overloads or typedef-equivalent signatures. Use SDK compile probes for semantic confirmation.</pre></td></tr><tr><td><pre>commands</pre></td><td><pre>*</pre></td><td><pre>Command presence does not prove options, stdout/stderr or exit-code semantics.</pre></td></tr><tr><td><pre>compiler_runtime</pre></td><td><pre>*</pre></td><td><pre>Runtime-library inventory and ELF exports do not prove C++ ABI, builtin, sanitizer, atomic or OpenMP behavior.</pre></td></tr><tr><td><pre>headers</pre></td><td><pre>*</pre></td><td><pre>Header compilation needs explicit compilers and matching SDK sysroots; lexical API collection is not a compile pass.</pre></td></tr><tr><td><pre>ipc</pre></td><td><pre>*</pre></td><td><pre>Offline D-Bus XML does not prove bus accessibility, Unix socket/RPC semantics or activation.</pre></td></tr><tr><td><pre>kernel</pre></td><td><pre>*</pre></td><td><pre>Offline files cannot prove syscall, ioctl, /proc, /sys or kernel feature behavior.</pre></td></tr><tr><td><pre>linking</pre></td><td><pre>*</pre></td><td><pre>Loader cache, namespaces, interposition, dlopen paths, weak-symbol behavior and full versioned symbol resolution require target execution.</pre></td></tr><tr><td><pre>network</pre></td><td><pre>*</pre></td><td><pre>Network configuration/certificate inventory does not prove DNS/DHCP/TLS/IPv6 behavior.</pre></td></tr><tr><td><pre>packages</pre></td><td><pre>*</pre></td><td><pre>RPM database unavailable</pre></td></tr><tr><td><pre>performance</pre></td><td><pre>*</pre></td><td><pre>Boot/load time, memory/CPU usage, throughput and stability benchmarks are not built in. Optional binary-size budget only.</pre></td></tr><tr><td><pre>runtime</pre></td><td><pre>*</pre></td><td><pre>Built-in probes cover a representative subset. UTF-8 locales, futex/epoll, hardware and target-specific Tizen APIs need configured probes.</pre></td></tr><tr><td><pre>runtime</pre></td><td><pre>*</pre></td><td><pre>Runtime semantics require an explicitly authorized isolated environment.</pre></td></tr><tr><td><pre>security</pre></td><td><pre>*</pre></td><td><pre>Offline metadata cannot prove effective ACL/LSM/capability enforcement or access permissions.</pre></td></tr><tr><td><pre>services</pre></td><td><pre>*</pre></td><td><pre>Unit files do not prove successful boot or service activation.</pre></td></tr><tr><td><pre>abi</pre></td><td><pre>*</pre></td><td><pre>Function/data type layouts, calling convention, padding and member offsets require usable debug info and libabigail; symbol equality alone is not ABI proof.</pre></td></tr><tr><td><pre>api</pre></td><td><pre>*</pre></td><td><pre>Lexical declarations do not resolve conditional compilation, overloads or typedef-equivalent signatures. Use SDK compile probes for semantic confirmation.</pre></td></tr><tr><td><pre>commands</pre></td><td><pre>*</pre></td><td><pre>Command presence does not prove options, stdout/stderr or exit-code semantics.</pre></td></tr><tr><td><pre>compiler_runtime</pre></td><td><pre>*</pre></td><td><pre>Runtime-library inventory and ELF exports do not prove C++ ABI, builtin, sanitizer, atomic or OpenMP behavior.</pre></td></tr><tr><td><pre>headers</pre></td><td><pre>*</pre></td><td><pre>Header compilation needs explicit compilers and matching SDK sysroots; lexical API collection is not a compile pass.</pre></td></tr><tr><td><pre>ipc</pre></td><td><pre>*</pre></td><td><pre>Offline D-Bus XML does not prove bus accessibility, Unix socket/RPC semantics or activation.</pre></td></tr><tr><td><pre>kernel</pre></td><td><pre>*</pre></td><td><pre>Offline files cannot prove syscall, ioctl, /proc, /sys or kernel feature behavior.</pre></td></tr><tr><td><pre>linking</pre></td><td><pre>*</pre></td><td><pre>Loader cache, namespaces, interposition, dlopen paths, weak-symbol behavior and full versioned symbol resolution require target execution.</pre></td></tr><tr><td><pre>network</pre></td><td><pre>*</pre></td><td><pre>Network configuration/certificate inventory does not prove DNS/DHCP/TLS/IPv6 behavior.</pre></td></tr><tr><td><pre>packages</pre></td><td><pre>*</pre></td><td><pre>RPM database unavailable</pre></td></tr><tr><td><pre>performance</pre></td><td><pre>*</pre></td><td><pre>Boot/load time, memory/CPU usage, throughput and stability benchmarks are not built in. Optional binary-size budget only.</pre></td></tr><tr><td><pre>runtime</pre></td><td><pre>*</pre></td><td><pre>Built-in probes cover a representative subset. UTF-8 locales, futex/epoll, hardware and target-specific Tizen APIs need configured probes.</pre></td></tr><tr><td><pre>runtime</pre></td><td><pre>*</pre></td><td><pre>Runtime semantics require an explicitly authorized isolated environment.</pre></td></tr><tr><td><pre>security</pre></td><td><pre>*</pre></td><td><pre>Offline metadata cannot prove effective ACL/LSM/capability enforcement or access permissions.</pre></td></tr><tr><td><pre>services</pre></td><td><pre>*</pre></td><td><pre>Unit files do not prove successful boot or service activation.</pre></td></tr></tbody></table><p>Excluded dimensions: None recorded</p><h2>Requested work</h2><ul><li>path inventory: COMPLETE — Complete observable input paths; virtual filesystem exclusions are recorded separately.</li><li>collectors: COMPLETE — Every applicable requested non-package collector needs a successful execution receipt.</li><li>export inventory: COMPLETE — Applicable dynamic-export inventories must be complete.</li><li>lexical headers: COMPLETE — Requested lexical declarations need a complete header inventory.</li><li>installed package inventory: NOT_REQUESTED — Installed inventory is requested when a package database is observed; absent databases remain UNKNOWN observations.</li><li>loader resolution: NOT_REQUESTED — Requires an explicitly configured matching environment or provider; unrequested checks retain UNKNOWN compatibility observations.</li><li>dwarf layout: NOT_REQUESTED — Requires an explicitly configured matching environment or provider; unrequested checks retain UNKNOWN compatibility observations.</li><li>sdk headers: NOT_REQUESTED — Requires an explicitly configured matching environment or provider; unrequested checks retain UNKNOWN compatibility observations.</li><li>runtime: NOT_REQUESTED — Requires an explicitly configured matching environment or provider; unrequested checks retain UNKNOWN compatibility observations.</li><li>performance: NOT_REQUESTED — Requires an explicitly configured matching environment or provider; unrequested checks retain UNKNOWN compatibility observations.</li></ul></main>
+  reason: Missing, multiple, or incomplete installed RPM ownership</pre></td></tr></tbody></table></details><h2>Missing interfaces</h2><p>Total: 5; shown: 5; hidden: 0.</p><table><thead><tr><th>ID</th><th>Component</th><th>Interface</th><th>Reason / impact</th></tr></thead><tbody><tr><td><pre>TC-68c29f5339011c9b</pre></td><td><pre>/usr/lib/libsynthetic.so.1</pre></td><td><pre>public_removed:default lookup</pre></td><td><pre>Review the observable contract before attributing this difference to a compiler.</pre></td></tr><tr><td><pre>TC-fc4c7b4be270b4fa</pre></td><td><pre>/usr/lib/libsynthetic.so.1</pre></td><td><pre>public_removed@@TIZEN_SYNTH_1.0</pre></td><td><pre>Previously linkable symbol or default symbol version is absent.</pre></td></tr><tr><td><pre>TC-2476f21c6d4db91e</pre></td><td><pre>/usr/include/synthetic.h</pre></td><td><pre>public_removed</pre></td><td><pre>Declaration changed; literal include closure can establish only identical plain C prototype availability. Other contexts require SDK compilation.</pre></td></tr><tr><td><pre>TC-aff180d4c943f709</pre></td><td><pre>/usr/bin/synthetic</pre></td><td><pre>commands availability</pre></td><td><pre>Review the observable contract before attributing this difference to a compiler.</pre></td></tr><tr><td><pre>TC-e390114c17758d69</pre></td><td><pre>/usr/bin/synthetic</pre></td><td><pre>filesystem availability</pre></td><td><pre>Review the observable contract before attributing this difference to a compiler.</pre></td></tr></tbody></table><h2>Normalized differences</h2><p>Total: 2; shown: 2; hidden: 0.</p><table><thead><tr><th>ID</th><th>Component</th><th>Interface</th><th>Reason / impact</th></tr></thead><tbody><tr><td><pre>TC-ab9c7147bf034591</pre></td><td><pre>/usr/lib/libsynthetic.so.1</pre></td><td><pre>public_added@@TIZEN_SYNTH_1.0</pre></td><td><pre>Additional exported interface; existing exports are compared separately.</pre></td></tr><tr><td><pre>TC-c15ac2f6746b1bb7</pre></td><td><pre>/usr/lib/libsynthetic.so.1</pre></td><td><pre>target ABI metadata</pre></td><td><pre>Review the observable contract before attributing this difference to a compiler.</pre></td></tr></tbody></table><h2>Normalization policy</h2><ul><li>ELF build IDs, debug paths, .comment and binary hashes are evidence, not interface comparisons.</li><li>Filesystem timestamps are omitted; permissions, UID/GID, link targets are retained.</li><li>RPM release-only changes are informational; version and capability changes need semantic verification.</li><li>Header comments and token-separating whitespace are normalized; macro values and conditionals are retained.</li></ul><h2>Limitations</h2><table><thead><tr><th>Dimension</th><th>Component</th><th>Reason</th></tr></thead><tbody><tr><td><pre>abi</pre></td><td><pre>*</pre></td><td><pre>Function/data type layouts, calling convention, padding and member offsets require usable debug info and libabigail; symbol equality alone is not ABI proof.</pre></td></tr><tr><td><pre>api</pre></td><td><pre>*</pre></td><td><pre>Lexical declarations do not resolve conditional compilation, overloads or typedef-equivalent signatures. Use SDK compile probes for semantic confirmation.</pre></td></tr><tr><td><pre>commands</pre></td><td><pre>*</pre></td><td><pre>Command presence does not prove options, stdout/stderr or exit-code semantics.</pre></td></tr><tr><td><pre>compiler_runtime</pre></td><td><pre>*</pre></td><td><pre>Runtime-library inventory and ELF exports do not prove C++ ABI, builtin, sanitizer, atomic or OpenMP behavior.</pre></td></tr><tr><td><pre>headers</pre></td><td><pre>*</pre></td><td><pre>Header compilation needs explicit compilers and matching SDK sysroots; lexical API collection is not a compile pass.</pre></td></tr><tr><td><pre>ipc</pre></td><td><pre>*</pre></td><td><pre>Offline D-Bus XML does not prove bus accessibility, Unix socket/RPC semantics or activation.</pre></td></tr><tr><td><pre>kernel</pre></td><td><pre>*</pre></td><td><pre>Offline files cannot prove syscall, ioctl, /proc, /sys or kernel feature behavior.</pre></td></tr><tr><td><pre>linking</pre></td><td><pre>*</pre></td><td><pre>Loader cache, namespaces, interposition, dlopen paths, weak-symbol behavior and full versioned symbol resolution require target execution.</pre></td></tr><tr><td><pre>network</pre></td><td><pre>*</pre></td><td><pre>Network configuration/certificate inventory does not prove DNS/DHCP/TLS/IPv6 behavior.</pre></td></tr><tr><td><pre>packages</pre></td><td><pre>*</pre></td><td><pre>RPM database unavailable</pre></td></tr><tr><td><pre>performance</pre></td><td><pre>*</pre></td><td><pre>Boot/load time, memory/CPU usage, throughput and stability benchmarks are not built in. Optional binary-size budget only.</pre></td></tr><tr><td><pre>runtime</pre></td><td><pre>*</pre></td><td><pre>Built-in probes cover a representative subset. UTF-8 locales, futex/epoll, hardware and target-specific Tizen APIs need configured probes.</pre></td></tr><tr><td><pre>runtime</pre></td><td><pre>*</pre></td><td><pre>Runtime semantics require an explicitly authorized isolated environment.</pre></td></tr><tr><td><pre>security</pre></td><td><pre>*</pre></td><td><pre>Offline metadata cannot prove effective ACL/LSM/capability enforcement or access permissions.</pre></td></tr><tr><td><pre>services</pre></td><td><pre>*</pre></td><td><pre>Unit files do not prove successful boot or service activation.</pre></td></tr><tr><td><pre>abi</pre></td><td><pre>*</pre></td><td><pre>Function/data type layouts, calling convention, padding and member offsets require usable debug info and libabigail; symbol equality alone is not ABI proof.</pre></td></tr><tr><td><pre>api</pre></td><td><pre>*</pre></td><td><pre>Lexical declarations do not resolve conditional compilation, overloads or typedef-equivalent signatures. Use SDK compile probes for semantic confirmation.</pre></td></tr><tr><td><pre>commands</pre></td><td><pre>*</pre></td><td><pre>Command presence does not prove options, stdout/stderr or exit-code semantics.</pre></td></tr><tr><td><pre>compiler_runtime</pre></td><td><pre>*</pre></td><td><pre>Runtime-library inventory and ELF exports do not prove C++ ABI, builtin, sanitizer, atomic or OpenMP behavior.</pre></td></tr><tr><td><pre>headers</pre></td><td><pre>*</pre></td><td><pre>Header compilation needs explicit compilers and matching SDK sysroots; lexical API collection is not a compile pass.</pre></td></tr><tr><td><pre>ipc</pre></td><td><pre>*</pre></td><td><pre>Offline D-Bus XML does not prove bus accessibility, Unix socket/RPC semantics or activation.</pre></td></tr><tr><td><pre>kernel</pre></td><td><pre>*</pre></td><td><pre>Offline files cannot prove syscall, ioctl, /proc, /sys or kernel feature behavior.</pre></td></tr><tr><td><pre>linking</pre></td><td><pre>*</pre></td><td><pre>Loader cache, namespaces, interposition, dlopen paths, weak-symbol behavior and full versioned symbol resolution require target execution.</pre></td></tr><tr><td><pre>network</pre></td><td><pre>*</pre></td><td><pre>Network configuration/certificate inventory does not prove DNS/DHCP/TLS/IPv6 behavior.</pre></td></tr><tr><td><pre>packages</pre></td><td><pre>*</pre></td><td><pre>RPM database unavailable</pre></td></tr><tr><td><pre>performance</pre></td><td><pre>*</pre></td><td><pre>Boot/load time, memory/CPU usage, throughput and stability benchmarks are not built in. Optional binary-size budget only.</pre></td></tr><tr><td><pre>runtime</pre></td><td><pre>*</pre></td><td><pre>Built-in probes cover a representative subset. UTF-8 locales, futex/epoll, hardware and target-specific Tizen APIs need configured probes.</pre></td></tr><tr><td><pre>runtime</pre></td><td><pre>*</pre></td><td><pre>Runtime semantics require an explicitly authorized isolated environment.</pre></td></tr><tr><td><pre>security</pre></td><td><pre>*</pre></td><td><pre>Offline metadata cannot prove effective ACL/LSM/capability enforcement or access permissions.</pre></td></tr><tr><td><pre>services</pre></td><td><pre>*</pre></td><td><pre>Unit files do not prove successful boot or service activation.</pre></td></tr></tbody></table><p>Excluded dimensions: None recorded</p><h2>Requested work</h2><ul><li>path inventory: COMPLETE — Complete observable input paths; virtual filesystem exclusions are recorded separately.</li><li>collectors: COMPLETE — Every applicable requested non-package collector needs a successful execution receipt.</li><li>export inventory: COMPLETE — Applicable dynamic-export inventories must be complete.</li><li>elf structure: NOT_REQUESTED — Independently collected detail; absent legacy fields do not grant verification credit.</li><li>relocation inventory: NOT_REQUESTED — Independently collected detail; absent legacy fields do not grant verification credit.</li><li>lexical headers: NOT_REQUESTED — Requested lexical declarations need a complete header inventory.</li><li>installed package inventory: NOT_REQUESTED — Installed inventory is requested when a package database is observed; absent databases remain UNKNOWN observations.</li><li>loader resolution: NOT_REQUESTED — Requires an explicitly configured matching environment or provider; unrequested checks retain UNKNOWN compatibility observations.</li><li>dwarf layout: NOT_REQUESTED — Requires an explicitly configured matching environment or provider; unrequested checks retain UNKNOWN compatibility observations.</li><li>sdk headers: NOT_REQUESTED — Requires an explicitly configured matching environment or provider; unrequested checks retain UNKNOWN compatibility observations.</li><li>runtime: NOT_REQUESTED — Requires an explicitly configured matching environment or provider; unrequested checks retain UNKNOWN compatibility observations.</li><li>performance: NOT_REQUESTED — Requires an explicitly configured matching environment or provider; unrequested checks retain UNKNOWN compatibility observations.</li></ul><section id="replacement-probes"><h2>Replacement probes</h2><p>Static observations; not confirmed-risk or Runtime acceptance.</p><ul><li>section_presence: PARTIAL — <a href="section-presence.csv">detail</a></li><li>elf_kind: PARTIAL — <a href="elf-kind-changes.csv">detail</a></li><li>hardening: PARTIAL — <a href="hardening-changes.csv">detail</a></li><li>arm_unwind: PARTIAL — <a href="arm-unwind-coverage.csv">detail</a></li><li>cxx_boundary: NOT_APPLICABLE — <a href="cxx-runtime-boundaries.csv">detail</a></li><li>unwinder: NOT_APPLICABLE — <a href="unwinder-providers.csv">detail</a></li><li>time64_lfs: NOT_APPLICABLE — <a href="time64-lfs-modes.csv">detail</a></li><li>build_flags: NOT_EXECUTED — <a href="build-flags-diff.csv">detail</a></li><li>glibc_components: NOT_EXECUTED — <a href="glibc-dynamic-components.csv">detail</a></li><li>kernel_compiler: PARTIAL — <a href="kernel-compiler-changes.csv">detail</a></li></ul></section></main>
 <script>document.getElementById('filter').addEventListener('input',function(){const q=this.value.toLowerCase();document.querySelectorAll('.finding').forEach(x=>x.hidden=!x.textContent.toLowerCase().includes(q));});document.getElementById('package-filter')?.addEventListener('input',function(){const q=this.value.toLowerCase();document.querySelectorAll('.package').forEach(x=>x.hidden=!x.textContent.toLowerCase().includes(q));});</script></html>

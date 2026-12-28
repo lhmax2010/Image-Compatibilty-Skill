@@ -1,0 +1,2 @@
+component,status,reason,baseline,candidate,regressed
+/usr/lib/libsynthetic.so.1,NOT_VERIFIED,HARDENING_EVIDENCE_UNAVAILABLE,UNKNOWN,UNKNOWN,UNKNOWN

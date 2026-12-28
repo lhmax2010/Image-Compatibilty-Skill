@@ -1,0 +1,3 @@
+status,reason_code,component,finding_id,record
+UNKNOWN,RPM_HEADERS_UNAVAILABLE,UNKNOWN,UNKNOWN,"{""reason_code"":""RPM_HEADERS_UNAVAILABLE"",""side"":""baseline"",""status"":""UNKNOWN""}"
+UNKNOWN,RPM_HEADERS_UNAVAILABLE,UNKNOWN,UNKNOWN,"{""reason_code"":""RPM_HEADERS_UNAVAILABLE"",""side"":""candidate"",""status"":""UNKNOWN""}"

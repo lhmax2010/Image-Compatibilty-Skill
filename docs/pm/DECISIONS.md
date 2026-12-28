@@ -1494,3 +1494,7 @@ Optional decoder identity remains in the function-evidence cache key: host ELF, 
 ### WP-22 current documentation and preserved history
 
 Current root/installed quick starts and production readiness derive their exact identifier from Skill VERSION through sync_current_docs.py; stale versions fail documentation tests. Historical root reviews and inputs move intact in scope to docs/history with an index, preserving their context and rewriting navigation. Dead raw-log links now point to the existing retirement/backup record, not invented evidence; obsolete checksum links are removed. A current sealing template requires commit, Python/tools, both suite modes, every named skip and archive digest. Relative navigation is checked across tracked Markdown; generated HQ-layout links are tied to the demo producer rather than mistaken for repository files. No archive is rebuilt.
+
+### WP-22 synthetic example semantics
+
+The current engine regenerates the synthetic report from its preserved fabricated manifests/evidence without target execution. Semantic expectations cover objective, execution, overall coverage, compatibility, CI, each Finding reason/status population and partial-reason inventory; a second replay must match. Two regression tests pass. Optional decoder/demangler discovery is disabled for the semantic contract; raw timing, paths and host versions are not golden fields. Original synthetic bytes remain in history and the workspace-local backup.

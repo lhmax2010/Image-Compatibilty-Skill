@@ -1,0 +1,3 @@
+status,reason_code,component,finding_id,record
+UNKNOWN,SYMBOL_VIEW_COVERAGE_GAP,/usr/lib/libsynthetic.so.1,UNKNOWN,"{""component"":""/usr/lib/libsynthetic.so.1"",""inventory_status"":""NOT_EXECUTED"",""reason_code"":""SYMBOL_VIEW_COVERAGE_GAP"",""side"":""baseline"",""source_reasons"":[""SYMTAB_NOT_OBSERVED""],""status"":""UNKNOWN"",""table"":"".symtab""}"
+UNKNOWN,SYMBOL_VIEW_COVERAGE_GAP,/usr/lib/libsynthetic.so.1,UNKNOWN,"{""component"":""/usr/lib/libsynthetic.so.1"",""inventory_status"":""NOT_EXECUTED"",""reason_code"":""SYMBOL_VIEW_COVERAGE_GAP"",""side"":""candidate"",""source_reasons"":[""SYMTAB_NOT_OBSERVED""],""status"":""UNKNOWN"",""table"":"".symtab""}"

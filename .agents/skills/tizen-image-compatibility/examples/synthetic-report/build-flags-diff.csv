@@ -1,0 +1,2 @@
+component,package,status,reason,baseline,candidate,changed_options
+/usr/lib/libsynthetic.so.1,UNKNOWN,NOT_EXECUTED,DEBUG_PRODUCER_NOT_RECORDED,"{""reason"":""DEBUG_PRODUCER_NOT_RECORDED"",""status"":""NOT_EXECUTED""}","{""reason"":""DEBUG_PRODUCER_NOT_RECORDED"",""status"":""NOT_EXECUTED""}",{}
