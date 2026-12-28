@@ -1446,3 +1446,7 @@ Existing bounded SONAME/ABI traversal supplies conditional available-set process
 ### WP-21 exception/unwind provider conflicts
 
 Multiple distinct objects exposing unwind/exception functions from disjoint attributed runtime families generate UNKNOWN/HIGH per conditional process closure. Providers outside the dependency closure do not count; incomplete providers keep the check unverified. Three synthetic tests pass; actual symbol selection remains unproven.
+
+### WP-21 time/large-file API-mode hints
+
+Only 32-bit observed API imports provide mode hints; absent or mixed APIs never prove a macro setting. Differing legacy/wide hints on a consumed dependency edge produce UNKNOWN/MEDIUM. Three synthetic tests cover wide, legacy, mixed, absent and non-32-bit evidence. Layout and actual interoperability remain unverified.

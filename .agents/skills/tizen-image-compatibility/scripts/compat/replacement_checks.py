@@ -38,7 +38,8 @@ def specs():
     from .replacement_unwind import UNWIND_PROBE
     from .replacement_cxx import CXX_PROBE
     from .replacement_unwinder import UNWINDER_PROBE
-    return [SECTION_PROBE,KIND_PROBE,HARDENING_PROBE,UNWIND_PROBE,CXX_PROBE,UNWINDER_PROBE]
+    from .replacement_modes import MODE_PROBE
+    return [SECTION_PROBE,KIND_PROBE,HARDENING_PROBE,UNWIND_PROBE,CXX_PROBE,UNWINDER_PROBE,MODE_PROBE]
 
 
 def run(a,b,config,output,repository=None):
