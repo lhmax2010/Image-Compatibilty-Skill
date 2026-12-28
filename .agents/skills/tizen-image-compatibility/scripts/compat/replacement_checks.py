@@ -45,7 +45,8 @@ def specs():
 
 def global_specs():
     from .replacement_glibc import GLIBC_PROBE
-    return [GLIBC_PROBE]
+    from .replacement_kernel import KERNEL_PROBE
+    return [GLIBC_PROBE,KERNEL_PROBE]
 
 def run(a,b,config,output,repository=None):
     from .replacement_closure import Context

@@ -1458,3 +1458,7 @@ NSS declarations, bounded conversion-module configuration, locale data and exter
 ### WP-21 producer-derived option comparisons
 
 Per-object option CSVs use explicit recorded debug producers. Absent switches are unknown, multiple translation-unit options stay partial, and no producer evidence makes the pair NOT_EXECUTED. No Finding or macro default is inferred from missing options. Three synthetic tests pass.
+
+### WP-21 kernel compiler/CFI observations
+
+Three explicit image kernel-config keys are compared. A candidate CFI declaration plus a module attributed to another compiler by its comment produces UNKNOWN/HIGH. Missing or multiple kernel configs and missing/mixed module attribution remain unverified. Three synthetic tests pass; no running-kernel or module-loading claim is made.

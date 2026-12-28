@@ -15,3 +15,4 @@ All rows are PARTIAL static observations, never product or Runtime certification
 | 9 time/large-file modes | replacement_modes.py | test_wp21_modes.ModeTests (3) | Imported API hints, not macro/type-layout proof; mixed or absent APIs unknown. |
 | 10 glibc components | replacement_glibc.py, collect.py | test_wp21_glibc.GlibcComponentTests (4) | File presence only; built-in NSS services, conversion includes/binary caches and dynamic search unverified; old missing text not inferred. |
 | 11 build flags | replacement_flags.py | test_wp21_flags.FlagTests (3) | Debug producers may omit switches; absent options not defaults; missing producer evidence NOT_EXECUTED. |
+| 12 kernel compiler | replacement_kernel.py | test_wp21_kernel.KernelCompilerTests (3) | Image config is not running-kernel identity; ambiguous configs and missing module comments unverified. |

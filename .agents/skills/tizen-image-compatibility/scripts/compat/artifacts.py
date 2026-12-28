@@ -35,7 +35,7 @@ OBSERVATION_ARTIFACTS = frozenset(('external-referrals.csv','waiver-observations
     'dependency-edge-changes.csv','dependency-missing.csv','dependency-impact.csv',
     'rpm-contract-declarations.csv','rpm-contract-differences.csv','nonelf-change-observations.csv',
     'static-toolchain-edges.csv','static-toolchain-matrix.csv'))
-PLAIN_REPORT_ARTIFACTS |= OBSERVATION_ARTIFACTS | {'triage.csv','section-presence.csv','section-presence-summary.csv','elf-kind-changes.csv','hardening-changes.csv','arm-unwind-coverage.csv','cxx-runtime-boundaries.csv','unwinder-providers.csv','time64-lfs-modes.csv','glibc-dynamic-components.csv','build-flags-diff.csv'}
+PLAIN_REPORT_ARTIFACTS |= OBSERVATION_ARTIFACTS | {'triage.csv','section-presence.csv','section-presence-summary.csv','elf-kind-changes.csv','hardening-changes.csv','arm-unwind-coverage.csv','cxx-runtime-boundaries.csv','unwinder-providers.csv','time64-lfs-modes.csv','glibc-dynamic-components.csv','build-flags-diff.csv','kernel-compiler-changes.csv'}
 INTEGRITY_FILE = 'artifact-integrity.json.gz'
 DETAIL_NAME = re.compile(r'(structure|relocations|functions|symbols)/[a-f0-9]{64}\.json\.gz\Z')
 
