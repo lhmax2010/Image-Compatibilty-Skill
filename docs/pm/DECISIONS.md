@@ -1407,3 +1407,9 @@ Pack eligible large-report object detail and raw evidence into bounded indexed g
 
 - Body reads use one socket read at a time, checking the absolute deadline before and after each read. Socket waits are bounded by the remaining deadline; redirect hops and retries share the original transfer deadline. An exhausted deadline is DOWNLOAD_TIMEOUT and is not retried.
 - Three host-only tests pass, including continuously trickled metadata and archive bodies. Existing snapshot transfer tests pass. The current slow-body limitation is removed; count, byte, checksum, resume and redirect boundaries are retained.
+
+### WP-20 local acceptance
+
+- Both source modes pass 1152 tests with zero failures/errors (15 and 27 named skips). Saved SR replay retains 114043 core records, 573 incompatible Findings, 91 confirmed risks, all 70 original CSV bytes and both manifests.
+- Final report files decrease from 30767 to 4504 (85.3609%); bytes from 2350642842 to 2341820164. Whole-report evidence/CRC and all twenty JSON/CSV columns reconcile. Object-ID reading passes. Codegen collection remains unexecuted under manifest reuse; inherited pair counts do not prove the new ordering was run on native inputs.
+- Privacy/publication checks retain the original rules and whitelist. Both kits remain byte-identical. VERSION remains 1.12.0-dev; no package, push, device contact or target execution.

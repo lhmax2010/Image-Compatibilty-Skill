@@ -1,0 +1,88 @@
+{
+  "status": "PASS",
+  "scope": "MANIFEST_REUSE",
+  "stage_wall_seconds": [
+    {
+      "stage": "TOOL_DISCOVERY",
+      "wall_seconds": 0.08996430900879204
+    },
+    {
+      "stage": "INPUT_PREPARATION",
+      "wall_seconds": 0.00040602002991363406
+    },
+    {
+      "stage": "REUSE_INTEGRITY",
+      "wall_seconds": 143.525754570961
+    },
+    {
+      "stage": "MANIFEST_CHECKPOINT",
+      "wall_seconds": 13.742614374030381
+    },
+    {
+      "stage": "COMPARISON",
+      "wall_seconds": 23.30258325696923
+    },
+    {
+      "stage": "COVERAGE",
+      "wall_seconds": 6.8350955990026705
+    },
+    {
+      "stage": "REPORT",
+      "wall_seconds": 262.4568251000019
+    },
+    {
+      "stage": "COMPLETE",
+      "wall_seconds": 0.6113595039932989
+    }
+  ],
+  "wall_seconds": 450.712694316986,
+  "report_bytes": 2341820164,
+  "report_files": 4504,
+  "allocated_bytes": 2351136768,
+  "top_five_subdirectories": [
+    {
+      "directory": "evidence-shards",
+      "bytes": 212731688,
+      "files": 104,
+      "allocated_bytes": 212951040,
+      "byte_share": 0.09084031783065645
+    },
+    {
+      "directory": "report-pages",
+      "bytes": 132579464,
+      "files": 4315,
+      "allocated_bytes": 141447168,
+      "byte_share": 0.05661385363321178
+    },
+    {
+      "directory": "functions",
+      "bytes": 18430146,
+      "files": 2,
+      "allocated_bytes": 18436096,
+      "byte_share": 0.007870009099469007
+    }
+  ],
+  "codegen": {
+    "fresh_collection_executed": false,
+    "counts_source": "SAVED_MANIFEST_PAIR_SCHEDULING",
+    "comparison_wall_seconds": 7.668083315016702,
+    "pair_counts": {
+      "compared": 2244,
+      "deferred": 728,
+      "deferred_by_reason": {
+        "ANALYSIS_STAGE_TIMEOUT": 728,
+        "CODEGEN_BYTES_UNDECODED": 1,
+        "CODEGEN_DECODE_FAILED": 1,
+        "TOOL_TIMEOUT": 1,
+        "UNATTRIBUTED_BYTES": 1
+      },
+      "partial_compared": 2244,
+      "same_content": 65,
+      "unpaired": 8
+    }
+  },
+  "incompatible": 573,
+  "confirmed_risk": 91,
+  "device_contacts": 0,
+  "target_executions": 0
+}

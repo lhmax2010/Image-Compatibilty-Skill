@@ -6,6 +6,10 @@ Previous delivery: Formal **v1.11.0** local delivery, not product compatibility 
 
 Compare baseline requirements with candidate evidence on Linux. Use the complete Skill directory as an offline CLI or Agent Skill.
 
+## Local development: result triage and storage
+
+The first report section is a collapsed top-twenty library triage; `triage.csv` adds distinct importer and review-group counts without changing compatibility grading. Object evidence uses verified lossless shards, with `report.evidence_storage: files` for the legacy layout and `report_evidence.py` for object-ID reads. Repository acquisition uses `download.workers` (default 4, maximum 16) after both metadata preflights, with absolute body deadlines. See [storage and acquisition controls](.agents/skills/tizen-image-compatibility/references/report_storage.md) and the [local measurements](docs/pm/work-packages/WP-20/REPORT.md).
+
 ## 1.11.0 release scope
 
 ### Inputs and evidence scope

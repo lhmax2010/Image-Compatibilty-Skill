@@ -1,0 +1,63 @@
+{
+  "status": "PASS",
+  "measurement_head": "a3ad99f6c1a1db1a1854f9b93fc197157a9cb79b",
+  "version": "1.12.0-dev",
+  "baseline_incompatible": 573,
+  "candidate_incompatible": 573,
+  "confirmed_risk": 91,
+  "findings": 114043,
+  "old_csv_count": 70,
+  "old_csv_changed": 0,
+  "new_csv_count": 1,
+  "core_changed": 0,
+  "manifests_unchanged": {
+    "baseline-manifest.json.gz": true,
+    "candidate-manifest.json.gz": true
+  },
+  "independent_integrity": {
+    "gzip": 134,
+    "plain": 25,
+    "packed_member": 26369
+  },
+  "json_csv_columns": 20,
+  "json_csv_all_columns_equal": true,
+  "reader_and_triage": {
+    "status": "PASS",
+    "catalog_objects": 6082,
+    "object_reader_exit": 0,
+    "object_payload_json_valid": true,
+    "triage_rows": 752,
+    "triage_confirmed_risks": 91,
+    "triage_importer_descending": true,
+    "top_twenty_first_and_collapsed": true,
+    "csv_scope": "NEW_TRIAGE_ONLY",
+    "target_executions": 0
+  },
+  "tests": {
+    "baseline": 1128,
+    "added": 24,
+    "normal": {
+      "run": 1152,
+      "pass": 1137,
+      "skip": 15,
+      "fail": 0,
+      "error": 0
+    },
+    "restricted_optional_tools": {
+      "run": 1152,
+      "pass": 1125,
+      "skip": 27,
+      "fail": 0,
+      "error": 0
+    }
+  },
+  "kits": {
+    "wp16_validate.sh": "6e680e422aab1b9c18044810378571a5ff7286b078d01cdeb5eefb6a2d46f4dd",
+    "wp15_vd_validate.sh": "289133a2aba87f0fba8766f7d3b612f03b50c76cc3d49ce8b61db9ff3095322c"
+  },
+  "limits_increased": false,
+  "devices": 0,
+  "target_executions": 0,
+  "pushes": 0,
+  "new_install_archives": 0
+}
