@@ -3,9 +3,9 @@ name: tizen-image-compatibility
 description: Compare two local Tizen root filesystems, flashing images, RPM repositories or existing manifests for ELF exports, ABI changes and package risks. Summarize evidence and verification gaps without running image binaries.
 ---
 
-# Tizen Image Compatibility v1.11.0-dev
+# Tizen Image Compatibility v1.11.0
 
-Local development after the preserved rc1 candidate; no package or push in this task. Not product compatibility certification. B1 and the six PARTIAL A-group local implementations are accepted. PM-confirmed rc3 VDFS `xattr_restore: suppress` extraction on both sides is Available for content only: EXTRACTED_WITH_METADATA_LOSS, exact NON_DIRECTORY_PATHS listing matches, security metadata NOT_RESTORED. Assembled-image archives, HTTP repositories and sanitizer identification await rc1 native validation. SR original TAR/EXT4 is NOT_EXECUTED because matching originals are unavailable; no download is authorized for this validation. Use the operator-declared VD layout in the user guide. Historical rc3 packages remain unchanged; no Runtime compatibility is established.
+Formal 1.11.0 local static delivery, not product compatibility certification. Supported inputs include trusted EXT4/EROFS/VDFS images, operator-declared multi-partition assembly, local RPMs and explicitly allowlisted HTTP repositories or snapshot roots. Multiple architectures require rpm_repository.discovery_arch. HTTP checksums do not authenticate sources; absent public keys mean no signature check, and continuous slow sends can exceed the total-time check. VDFS content-only extraction loses security metadata. VD layout is OPERATOR_DECLARED; SYSTEM_ROOT_SELECTED is separate. The 114-item matrix has 105 implementation mappings, including PARTIAL/OPTIONAL scope; nine C/D items are NOT_EXECUTED for missing inputs/devices. Original SR TAR/EXT remains NOT_EXECUTED. This delivery does not execute device or sanitizer programs. See the user guide for the complete release scope and limits; scripts, tests and kits are frozen.
 
 Resolve scripts relative to this file. The baseline is the existing build and the candidate is the proposed build. Ask only for missing input locations or the direction if unclear.
 

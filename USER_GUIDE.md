@@ -2,13 +2,45 @@
 
 Current release family: 1.11.0. See VERSION in the Skill for the exact release identifier.
 
-## 1.11.0-rc1 candidate scope
+## 1.11.0 scope
 
-The candidate includes input/report improvements, six PARTIAL A-group inventories and nine PARTIAL B-group observation views. Nineteen additional CSV families are linked in summary.md and counted separately in run-summary.json. They do not alter original Findings, compatibility or exit-code gates. Optional writer exceptions mark only that item FAILED with a reason code and exception class; owned partial tables and registrations are discarded, while other writers and the original report continue. Read the individual status; no Runtime compatibility follows.
+### Inputs and evidence scope
 
-This is a release candidate, not product compatibility certification. PM-confirmed native rc3 extraction of both VDFS `/opt` partitions succeeded as EXTRACTED_WITH_METADATA_LOSS with complete listing matches using NON_DIRECTORY_PATHS. Explicit `xattr_restore: suppress` content extraction is Available for that validated route, no longer Preview. Xattrs, SMACK, ACL, file capabilities and original ownership remain unavailable or NOT_RESTORED; security and Runtime conclusions are not established.
+Supported input paths are Rootfs directories, image containers (trusted EXT4, EROFS, VDFS and explicitly declared multi-partition assembly), local RPM files/collections/repositories, and explicitly allowlisted HTTP RPM repository or snapshot-root URLs. A snapshot root with multiple architectures needs `rpm_repository.discovery_arch`; more than one remaining repository still requires an exact root. Trusted local extraction tools and the matching bootstrap are prerequisites, not bundled vendor tools. An implemented input path is distinct from native validation of every format/build.
 
-The assembled-image archive route, explicitly allowlisted HTTP repositories and sanitizer identification await rc1 native validation. SR original flashing TAR and its EXT4 route remain NOT_EXECUTED because the matching original packages are unavailable; no download is authorized for this candidate. Fixture tests and saved-manifest replay are separate evidence, not native TAR/EXT4 validation.
+### Requirements matrix
+
+Of 114 requirements, 105 have implementation mappings: 99 are PARTIAL and six OPTIONAL. This is implementation coverage, not 105 complete acceptance claims. The six A-group and nine B-group requirements remain PARTIAL; the nineteen additional observation CSV families do not alter original Finding or CI grading. The remaining nine C/D-group requirements are NOT_EXECUTED for this release, with the specific prerequisites below. Historical implementation backlog labels are retained separately in the detailed matrix.
+
+| Requirement | Group | Release validation | Missing prerequisite |
+|---|---|---|---|
+| `C01-04` | C | NOT_EXECUTED | Complete compiler/linker options require matching build logs or producer records; full optimization, macro and feature configuration is not supplied. |
+| `C02-05` | C | NOT_EXECUTED | Matching build logs and build manifests identifying failed/excluded subpackages and mixed or prebuilt origins are not supplied. |
+| `C03-06` | C | NOT_EXECUTED | A complete same-build installed file inventory and generated-file ownership ledger are needed for authoritative Rootfs-to-package reconciliation. |
+| `C05-05` | C | NOT_EXECUTED | Matching linker maps and symbol/debug attribution are needed to explain section changes, padding and residual bytes completely. |
+| `C07-06` | C | NOT_EXECUTED | Identity-matched debug packages or unstripped objects are not supplied for internal-symbol restoration across the native inputs. |
+| `C08-01` | C | NOT_EXECUTED | An owner-authoritative public API/ABI contract, version script and external-consumer scope are not supplied; current image consumers cannot define the whole public contract. |
+| `C11-06` | C | NOT_EXECUTED | Matching linker maps and complete build/disassembly evidence are needed to attribute ARM/Thumb thunk, ICF and section-GC changes. |
+| `C14-06` | D | NOT_EXECUTED | Matched native/reference environments, SDK/probe identities, authorized devices and trusted cleanup evidence are missing for real four-quadrant execution. |
+| `C15-05` | D | NOT_EXECUTED | Paired authorized device environments, identical inputs and agreed behavior/tolerance oracles are missing for differential execution. |
+
+### Included corrections
+
+- An installed RPM query returning no rows is EMPTY / RPM_DATABASE_EMPTY, not a verified zero-package image; provide a matching repository when needed.
+- Automatically chosen system-root provenance is SYSTEM_ROOT_SELECTED; only explicit layout entries are OPERATOR_DECLARED, with their layout-file digest.
+- Repository URL components accept an original literal colon after the first character. Both URLs and both metadata inventories are admitted before any RPM download. Failed runs publish concrete reason codes and final receipts.
+- Bounded snapshot-root discovery recognizes standard repository layouts. Directory links may remove one dot-slash prefix and percent-decode once; unsafe or double-encoded names stay rejected and equivalent spellings are deduplicated. Explicit input URLs still require original literal spellings.
+- Review fixes S1–S8 confine image links; compare unrounded coverage; preserve child resource/CI failures; reject contradictory complete-export manifests; report missing raw-TAR end markers; prevent HTTPS downgrade before transport; retain candidate-only ELF collection gaps; and align statically blocked plan inputs with run admission. Reports and replay retain their existing Finding semantics.
+
+### Limits and security boundary
+
+- HTTP_UNVERIFIED uses repository-provided SHA-256 checksums for integrity, not source authentication. Owner-reported HTTP use is intranet-only; local acceptance uses loopback, not public servers. RPM signatures are checked only when a signed RPM and trusted public keys are provided. With no public key, signature checking is not performed.
+- The existing total-download time check can be exceeded by a server continuously sending data slowly. It is not a hard wall-clock deadline. Existing count, byte, checksum and redirect boundaries remain enforced; no timeout fix is included in this frozen release.
+- VDFS suppression is content-only and loses metadata: xattrs, SMACK, ACL and file capabilities are NOT_RESTORED, with unavailable ownership/mode evidence explicit. Native content extraction passed on both sides with exact listing matching; it proves neither restored security metadata nor Runtime compatibility.
+- VD partition mappings are OPERATOR_DECLARED, not proven from the image. The reviewed example is `{"do_not_use.img":"/opt","prd_t.img":"/prd"}`. The selected system root is recorded separately. Failed required partitions still block complete assembly.
+- This delivery does not run programs on a device or execute sanitizer binaries. Sanitizer classification is a static observation; relevant size comparisons are not directly comparable. Product Runtime compatibility remains unverified.
+- Original SR flashing TAR and native EXT4-path validation are NOT_EXECUTED because matching original packages are unavailable. Synthetic extraction tests and saved-manifest replay do not replace that missing native test.
+- Manifest reuse does not rerun DWARF ABI analysis: old per-object DWARF UNKNOWNs are not carried, and the dimension is DIMENSION_NOT_EXECUTED. Fresh collection is unaffected.
 
 ### VD operator-declared partition layout
 
@@ -20,7 +52,7 @@ The operator confirmed that the system startup scripts mount `prd_t.img` read-on
 
 Pass `--partition-layout vd-layout.json --preparation-config vdfs-suppress-preparation.json` to the native validator. Save the preparation JSON from the content-only suppression example as that preparation-config file; match its program paths to the actual trusted bootstrap. The `formats` object replaces the complete default map. The tool records this layout as OPERATOR_DECLARED with the layout-file SHA256: it is an operator declaration, not a mount mapping independently proven from the image. Analysis copies content without mounting or changing the product. A missing optional partition is NOT_PROVIDED; a provided but failed required partition still blocks complete assembly.
 
-The complete [v1.11.0-rc1 User Guide](.agents/skills/tizen-image-compatibility/references/USER_GUIDE.md) ships inside the Skill directory at `references/USER_GUIDE.md`. It covers project and user Cline installations, CLI configuration, report browsing and querying, Impact, History, optional SDK builds, SDB authorization, exact binding and expected-test reconciliation.
+The complete [v1.11.0 User Guide](.agents/skills/tizen-image-compatibility/references/USER_GUIDE.md) ships inside the Skill directory at `references/USER_GUIDE.md`. It covers project and user Cline installations, CLI configuration, report browsing and querying, Impact, History, optional SDK builds, SDB authorization, exact binding and expected-test reconciliation.
 
 Use the [Quick Start](QUICK_START.md) for an independent CLI install or follow the [Cline installation steps](.agents/skills/tizen-image-compatibility/references/USER_GUIDE.md#install-for-cline-or-use-the-cli).
 
@@ -183,7 +215,7 @@ These results permit static analysis of extracted **content only**. They do not 
 
 Only opted-in VDFS suppressed EXTRACTION retains CAP_DAC_OVERRIDE in the existing user namespace, following cap-drop ALL with cap-add CAP_DAC_OVERRIDE. There is no UID override or mapping change. Version probes, listings and non-suppressed calls still drop all capabilities. A bounded reviewed host probe must demonstrate CapEff 2, no other capability bits, NoNewPrivs 1, creation below its own 0644 directory, read-only-write denial with EROFS and VERIFIED process cleanup; otherwise EXTRACTOR_CAPABILITY_UNAVAILABLE refuses extraction. The receipt records retained_capabilities and the capability_admission observation. After cleanup, only that newly created probe directory is restored to 0700 for host canary readback.
 
-VDFS preserves_mode remains false. This capability permits content extraction in private directories; it does not establish original file modes, ownership, security labels or Runtime compatibility. Live host scans cannot traverse some extracted directories and record EXTRACTOR_ENTRY_UNREADABLE instead of measuring hidden content. Hidden descendants are outside live byte/entry totals; final private owner-access normalization and a full inventory enforce the original limits before acceptance. Disk reserve, clean exit, complete matched listing, immutable inputs, output limits and cleanup remain required. The PM-confirmed native rc3 suppression route passed extraction and exact listing matching on both sides. Assembled-image archives still await rc1 native validation; security and Runtime fidelity remain unverified.
+VDFS preserves_mode remains false. This capability permits content extraction in private directories; it does not establish original file modes, ownership, security labels or Runtime compatibility. Live host scans cannot traverse some extracted directories and record EXTRACTOR_ENTRY_UNREADABLE instead of measuring hidden content. Hidden descendants are outside live byte/entry totals; final private owner-access normalization and a full inventory enforce the original limits before acceptance. Disk reserve, clean exit, complete matched listing, immutable inputs, output limits and cleanup remain required. The PM-confirmed native rc3 suppression route passed extraction and exact listing matching on both sides. Assembly is supported with explicit operator layout; original SR TAR/EXT native validation remains NOT_EXECUTED, and security/Runtime fidelity remains unverified.
 
 ## Unsupported EROFS feature recovery
 
