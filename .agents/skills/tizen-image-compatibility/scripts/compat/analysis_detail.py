@@ -156,6 +156,11 @@ def restore_details(manifest,source,tools):
             folder=tools.output/family
             if folder.is_symlink():raise ValueError('Invalid analysis detail directory')
             folder.mkdir(exist_ok=True)
+            from .evidence_shards import stored,raw_stream
+            if stored(source,ref):
+                with raw_stream(source/ref) as stream,atomic_output(folder/filename) as out:shutil.copyfileobj(stream,out,1024*1024)
+                tools.artifact_integrity[ref]=verify_gzip(folder/filename,payload_sha256=filename.removesuffix('.json.gz'))
+                continue
             fd=os.open(source/family,os.O_RDONLY|os.O_DIRECTORY|os.O_NOFOLLOW)
             try:
                 filefd=os.open(filename,os.O_RDONLY|os.O_NOFOLLOW|os.O_NONBLOCK,dir_fd=fd)
@@ -185,7 +190,8 @@ def read_detail(root,ref,*,limit=128*1024**2):
     if not isinstance(ref,str) or not DETAIL_NAME.fullmatch(ref):raise ValueError('Invalid analysis detail reference')
     path=root/ref
     if path.parent.is_symlink() or path.is_symlink():raise ValueError('Invalid analysis detail path')
-    with gzip.open(path,'rb') as stream:payload=stream.read(limit+1)
+    from .report_io import open_payload
+    with open_payload(path) as stream:payload=stream.read(limit+1)
     if len(payload)>limit:raise ValueError('ANALYSIS_DETAIL_BUDGET_EXCEEDED')
     if digest(payload)!=path.name.removesuffix('.json.gz'):raise ArtifactIntegrityError(path.parent.name,'payload hash mismatch')
     try:value=json.loads(payload)
@@ -252,6 +258,7 @@ def cache_details(obj,cache,tools,*,restore=False):
 
 def detail_files(root):
     """Fixed content-addressed families only, shared by budgeting and immutability."""
+    seen=set()
     for family in ('structure','relocations','functions','symbols'):
         folder=root/family
         if folder.is_symlink():raise ArtifactIntegrityError(family,'invalid detail directory')
@@ -259,4 +266,9 @@ def detail_files(root):
             for path in sorted(folder.iterdir()):
                 if not DETAIL_NAME.fullmatch(family+'/'+path.name):continue
                 if path.is_symlink() or not path.is_file():raise ArtifactIntegrityError(family,'invalid detail file')
-                yield path
+                seen.add(path.relative_to(root).as_posix());yield path
+
+    if (root/'evidence-shards').is_dir():
+        from .evidence_shards import storage_ledger
+        for name in sorted(storage_ledger(root)[0]):
+            if DETAIL_NAME.fullmatch(name) and name not in seen:yield root/name

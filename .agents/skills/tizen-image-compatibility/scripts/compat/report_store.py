@@ -122,7 +122,8 @@ class Store:
     def evidence_exists(self, ref):
         if ref not in self.evidence_cache:
             try:
-                self.evidence_cache[ref] = evidence_path(self.source, ref).is_file()
+                from .report_io import artifact_exists
+                self.evidence_cache[ref] = artifact_exists(evidence_path(self.source, ref))
             except (ValueError, OSError, RuntimeError):
                 self.evidence_cache[ref] = False
         return self.evidence_cache[ref]

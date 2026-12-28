@@ -37,7 +37,8 @@ def evidence_path(source, ref):
         path = candidate.resolve()
         if not path.is_relative_to(root) or candidate.is_symlink():
             raise ValueError('Evidence reference escapes evidence subtree')
-        if path.is_file():
+        from .evidence_shards import stored
+        if path.is_file() or stored(source,candidate.relative_to(source).as_posix()):
             return path
     return relative.resolve()
 
@@ -45,7 +46,8 @@ def evidence_path(source, ref):
 @contextmanager
 def open_payload(path):
     if path.suffix == '.gz':
-        with gzip_errors(path), gzip.open(path, 'rb') as stream:
+        from .evidence_shards import raw_stream
+        with gzip_errors(path),raw_stream(path) as raw,gzip.GzipFile(fileobj=raw,mode='rb') as stream:
             yield stream
     else:
         with path.open('rb') as stream:
@@ -69,9 +71,27 @@ def write_json(path, value):
     Path(path).write_text(json.dumps(value, ensure_ascii=False, indent=2) + '\n')
 
 
+def artifact_exists(path):
+    path=Path(path)
+    if path.is_file() and not path.is_symlink() and not path.parent.is_symlink():return True
+    from .evidence_shards import eligible,packed_bytes
+    name=path.parent.name+'/'+path.name
+    if not eligible(name):return False
+    try:packed_bytes(path.parent.parent,name);return True
+    except (OSError,ValueError):return False
+
+
+def artifact_size(path):
+    path=Path(path)
+    if path.exists():return path.stat().st_size
+    from .evidence_shards import raw_stream
+    with raw_stream(path) as stream:return stream.getbuffer().nbytes
+
+
 def hash_file(path, check=lambda: None):
     h = hashlib.sha256()
-    with open(path, 'rb') as stream:
+    from .evidence_shards import raw_stream
+    with raw_stream(Path(path)) as stream:
         for block in iter(lambda: stream.read(1024 * 1024), b''):
             h.update(block)
             check()

@@ -214,6 +214,11 @@ def generate(output: Path, a: dict[str, Any], b: dict[str, Any], results: dict[s
     if 'observations_by_reason' in results:
         image_rows.append(('Non-risk observations',', '.join(k+'='+str(v) for k,v in sorted(results['observations_by_reason'].items()))+'; excluded from findings and compatibility gates.'))
     artifacts = tools.artifact_integrity if tools is not None else None
+    if artifacts is not None:
+        if hasattr(artifacts,'root'):artifacts.packing=report.get('evidence_storage','packed')
+        from .evidence_shards import catalog
+        catalog(output,a,b,artifacts)
+        results['evidence_storage']={'mode':report.get('evidence_storage','packed'),'catalog':'object-evidence.json.gz','reader':'report_evidence.py'}
     resource_detail = results.pop('_resource_detail',{})
     runtime_rows = results.pop('_runtime_rows',())
     observation_rows=results.pop('_observation_rows',())
@@ -505,6 +510,7 @@ def generate(output: Path, a: dict[str, Any], b: dict[str, Any], results: dict[s
         from .report_triage import confirmed
         lines[:0]=['**Confirmed risks with observed baseline importers: '+str(sum(1 for _ in confirmed(results['findings'])))+'** — see confirmed-risk.csv. Observed imports do not prove runtime binding.','']
         if sanitizer_banner:lines[2:2]=['**'+sanitizer_banner+'**','']
+        if results.get('evidence_storage'):lines[:0]=['Object evidence: `python report_evidence.py --report REPORT --list-objects`; then `--object-id ID --kind structure` (or `--ref` from a CSV). Legacy storage: `report.evidence_storage: files`. Logical CSV references are unchanged.','']
         lines[:0]=triage_markdown(triage_rows)
         (output / 'summary.md').write_text('\n'.join(lines) + '\n')
     if report['html'] and paged:
@@ -639,6 +645,7 @@ def generate(output: Path, a: dict[str, Any], b: dict[str, Any], results: dict[s
         if handoff.get('checks'):
             content += '<h2>Requested work</h2><ul>'+''.join('<li>'+html_text(name.replace('_',' ')+': '+row['status']+' — '+row['reason'])+'</li>'
                 for name,row in handoff['checks'].items())+'</ul>'
+        if results.get('evidence_storage'):content='<p>Object evidence: <code>python report_evidence.py --report REPORT --list-objects</code>; use <code>--object-id ID --kind structure</code> or a CSV logical <code>--ref</code>. <a href="object-evidence.json.gz">Object ID catalog</a>. Legacy per-file mode: <code>report.evidence_storage: files</code>.</p>'+content
         content=triage_html(triage_rows)+content
         page=template.replace('{{CONTENT}}', content)
         if len(page.encode())>report_paging.INDEX_LIMIT:

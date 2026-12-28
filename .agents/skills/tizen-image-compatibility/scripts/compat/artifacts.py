@@ -25,7 +25,7 @@ STRUCTURE_CSV = ('structure-sections.csv.gz','structure-segments.csv.gz','struct
                  'structure-rootfs-files.csv.gz','structure-loader-cache.csv.gz','structure-loader-config.csv.gz')
 STRUCTURE_CSV+=('structure-functions.csv.gz','structure-function-ranges.csv.gz','structure-isa-observations.csv.gz')
 ANALYSIS_EXPORTS=('functions/baseline.csv.gz','functions/candidate.csv.gz','codegen-diff.csv.gz','verification-plans.csv.gz')
-FIXED_ARTIFACTS = ('baseline-manifest.json.gz', 'candidate-manifest.json.gz', 'coverage-details.json.gz')
+FIXED_ARTIFACTS = ('baseline-manifest.json.gz', 'candidate-manifest.json.gz', 'coverage-details.json.gz','object-evidence.json.gz')
 PLAIN_REPORT_ARTIFACTS = frozenset(('resource-summary.csv','resource-objects.csv','resource-packages.csv',
                                    'resource-partitions.csv','compiler-runtime.csv','observations.csv'))
 OBSERVATION_ARTIFACTS = frozenset(('external-referrals.csv','waiver-observations.csv',
@@ -51,18 +51,28 @@ def _publish_integrity(root, records):
         raise ArtifactIntegrityError('artifact_integrity','batch output mismatch')
     if isinstance(records, ArtifactBatch) and records.published is not None:
         return dict(records.published)
-    payload = json.dumps({'schema':'tizen-artifact-integrity/1','records':records},
-                         sort_keys=True,separators=(',',':')).encode()
+    removal=[]
     if isinstance(records, ArtifactBatch):
+        if getattr(records,'packing','files')=='packed':
+            from .evidence_shards import prepare
+            removal=prepare(root,records)
         measurement = flush_artifacts(root, records)
         records.flush_metrics.append(measurement)
+        if removal:
+            from .evidence_shards import finish
+            finish(root,removal)
+    schema='tizen-artifact-integrity/2' if any(row.get('storage') for row in records.values()) else 'tizen-artifact-integrity/1'
+    payload = json.dumps({'schema':schema,'records':records},
+                         sort_keys=True,separators=(',',':')).encode()
     record = write_gzip(root/INTEGRITY_FILE, lambda stream: stream.write(payload))
     verified = sum(r.get('crc_ok') is True or ('bytes' in r and bool(r.get('sha256')))
                    for r in records.values())
     failed = len(records)-verified
     result = dict(file=INTEGRITY_FILE,sha256=record['sha256'],files=len(records),verified=verified,
                 failed=failed,total_bytes=sum(r.get('compressed_bytes',r.get('bytes',0)) or 0
-                                             for r in records.values()),status='FAILED' if failed else 'VERIFIED')
+                                             for r in records.values() if not r.get('storage')),status='FAILED' if failed else 'VERIFIED')
+    if any(r.get('storage') for r in records.values()):
+        result.update(packed_members=sum(bool(r.get('storage')) for r in records.values()),physical_files=sum(not r.get('storage') for r in records.values()),storage='BLOCKED_GZIP')
     if isinstance(records, ArtifactBatch):
         records.published = dict(result)
     return result
@@ -213,7 +223,16 @@ def flush_artifacts(root, records):
         if (current.st_dev,current.st_ino) != (opened.st_dev,opened.st_ino):
             raise ArtifactIntegrityError('artifact_integrity','batch output changed')
         device = os.fstat(descriptors[()]).st_dev
-        for relative in records:
+        seen=set()
+        for relative,record in records.items():
+            if record.get('storage'):
+                from .evidence_shards import SHARD_NAME,eligible,STORAGE_KEYS
+                storage=record['storage']
+                if not eligible(relative) or not isinstance(storage,dict) or set(storage)!=STORAGE_KEYS or not SHARD_NAME.fullmatch(storage['file']):
+                    raise ArtifactIntegrityError('evidence_shards','invalid physical storage')
+                relative=storage['file']
+            if relative in seen:continue
+            seen.add(relative)
             parts = relative.split('/')
             if any(p in ('', '.', '..') for p in parts):
                 raise ArtifactIntegrityError('artifact_integrity','invalid artifact path')
@@ -273,7 +292,7 @@ def load_integrity(root, recorded):
     try:
         with gzip.open(root/INTEGRITY_FILE,'rt',encoding='utf-8') as stream:
             data=json.load(stream)
-        if data.get('schema')!='tizen-artifact-integrity/1' or not isinstance(data.get('records'),dict):
+        if data.get('schema') not in ('tizen-artifact-integrity/1','tizen-artifact-integrity/2') or not isinstance(data.get('records'),dict):
             raise ValueError('invalid ledger')
         return data['records']
     except (OSError,ValueError) as exc:
@@ -281,6 +300,7 @@ def load_integrity(root, recorded):
 
 
 def artifact_kind(path):
+    if path.parent.name=='evidence-shards':return 'evidence_shards'
     if DETAIL_NAME.fullmatch(path.parent.name+'/'+path.name):return path.parent.name
     if path.name in STRUCTURE_CSV:return path.name.removesuffix('.csv.gz').replace('-','_')
     if path.parent.name+'/'+path.name in ANALYSIS_EXPORTS:return 'functions_'+path.name.removesuffix('.csv.gz')
@@ -350,8 +370,9 @@ def verify_gzip(path, *, expected=None, payload_sha256=None, payload_bytes=None)
     kind = artifact_kind(path)
     record = dict(kind=kind, sha256=None, compressed_bytes=None, uncompressed_bytes=None, crc_ok=False)
     try:
-        with path.open('rb') as stream:
-            record['compressed_bytes'] = os.fstat(stream.fileno()).st_size
+        from .evidence_shards import raw_stream
+        with raw_stream(path) as stream:
+            record['compressed_bytes'] = os.fstat(stream.fileno()).st_size if not isinstance(stream,io.BytesIO) else stream.getbuffer().nbytes
             raw = HashingReader(stream)
             payload = hashlib.sha256() if payload_sha256 is not None else None
             decoded = 0
@@ -364,7 +385,7 @@ def verify_gzip(path, *, expected=None, payload_sha256=None, payload_bytes=None)
             if raw.size == 0:
                 record['crc_ok'] = False
                 raise ArtifactIntegrityError(kind, 'missing gzip member', record)
-            if raw.size != record['compressed_bytes'] or os.fstat(stream.fileno()).st_size != raw.size:
+            if raw.size != record['compressed_bytes'] or (os.fstat(stream.fileno()).st_size if not isinstance(stream,io.BytesIO) else stream.getbuffer().nbytes) != raw.size:
                 raise ArtifactIntegrityError(kind, 'compressed length mismatch', record)
     except (OSError, EOFError, zlib.error) as exc:
         raise ArtifactIntegrityError(kind, type(exc).__name__, record) from exc
@@ -465,7 +486,8 @@ def reuse_integrity(manifests):
         recorded = load_integrity(root, recorded)
 
         def recognized(name):
-            return DETAIL_NAME.fullmatch(name) or name in ANALYSIS_EXPORTS or name in FIXED_ARTIFACTS or name in STRUCTURE_CSV or name in PLAIN_REPORT_ARTIFACTS or (name.startswith('evidence/') and name.endswith('.gz')
+            from .evidence_shards import SHARD_NAME
+            return SHARD_NAME.fullmatch(name) or DETAIL_NAME.fullmatch(name) or name in ANALYSIS_EXPORTS or name in FIXED_ARTIFACTS or name in STRUCTURE_CSV or name in PLAIN_REPORT_ARTIFACTS or (name.startswith('evidence/') and name.endswith('.gz')
                                                and EVIDENCE_NAME.fullmatch(name.removeprefix('evidence/')))
 
         paths = {root / name for name in recorded if recognized(name)}
@@ -484,7 +506,7 @@ def reuse_integrity(manifests):
             relative = path.relative_to(root).as_posix()
             expected = recorded.get(relative)
             if (expected is not None and not isinstance(expected, dict)) or (
-                    path.parent.name in ('evidence','structure','relocations','functions','symbols')
+                    path.parent.name in ('evidence','structure','relocations','functions','symbols','evidence-shards')
                     and (path.is_symlink() or path.parent.is_symlink())):
                 raise ArtifactIntegrityError(artifact_kind(path), 'invalid artifact record or path')
             payload_sha = (path.name.removesuffix('.txt.gz') if relative.startswith('evidence/') else

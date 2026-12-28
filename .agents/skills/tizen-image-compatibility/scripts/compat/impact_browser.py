@@ -107,7 +107,8 @@ class ImpactBrowser:
             start = max(0, int(after or '0'))
             for ref in refs[start:start + limit]:
                 try:
-                    available = isinstance(ref, str) and len(ref) <= 4096 and evidence_path(self.source.original, ref).is_file()
+                    from .report_io import artifact_exists
+                    available = isinstance(ref, str) and len(ref) <= 4096 and artifact_exists(evidence_path(self.source.original, ref))
                 except (ValueError, OSError, RuntimeError):
                     available = False
                 result['evidence'].append({'reference': str(ref)[:4096], 'available': bool(available)})

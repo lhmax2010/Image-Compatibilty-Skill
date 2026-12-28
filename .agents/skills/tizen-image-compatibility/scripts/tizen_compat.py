@@ -195,11 +195,12 @@ def main(argv: list[str] | None = None) -> int:
                     restore_details(manifest,manifest_path.parent,tools)
                     original = manifest_path.parent / 'evidence'
                     if original.is_dir() and not original.is_symlink():
-                        for item in original.iterdir():
+                        from compat.evidence_shards import evidence_files,stored
+                        for item in evidence_files(manifest_path.parent):
                             name = item.name.removesuffix('.gz')
                             if (len(name) == 68 and name.endswith('.txt')
                                     and all(c in '0123456789abcdef' for c in name[:-4])
-                                    and item.is_file() and not item.is_symlink()):
+                                    and (item.is_file() or stored(manifest_path.parent,'evidence/'+item.name)) and not item.is_symlink()):
                                 with open_payload(item) as stream:
                                     tools.store_evidence(stream, name[:-4])
                     receipt = manifest['image'].get('extraction_manifest')

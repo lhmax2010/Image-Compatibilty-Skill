@@ -73,7 +73,7 @@ DEFAULTS: dict[str, Any] = {
     'resource': {'ci_gate': False, 'min_delta_bytes': 4096, 'top_n': 20, 'budgets': {}},
     'report': {'html': True, 'json': True, 'markdown': True, 'csv': True, 'symbol_differences': 'changes',
                'compress_manifests': True, 'include_satisfied_requirements': False,
-               'inline_finding_text': False, 'requirement_rows': 'changes', 'high_risk_findings':5},
+               'inline_finding_text': False, 'requirement_rows': 'changes', 'high_risk_findings':5, 'evidence_storage':'packed'},
     'ci': {'fail_on': 'HIGH', 'strict': False, 'minimum_coverage': {}, 'fail_on_collector_failure': True},
     'severity_overrides': {},
 }
@@ -239,6 +239,7 @@ def validate_config(c: dict[str, Any]) -> None:
         raise InputError('Invalid scope.test_paths regular expression') from exc
     require(all(type(c['report'][key]) is bool for key in ('compress_manifests', 'include_satisfied_requirements', 'inline_finding_text')),
             'Report compression and satisfied requirement settings must be boolean')
+    require(c['report']['evidence_storage'] in ('packed','files'), 'report.evidence_storage must be packed or files')
     require(type(c['report']['high_risk_findings']) is int and 1<=c['report']['high_risk_findings']<=200, 'report.high_risk_findings must be 1..200')
     require(c['report']['requirement_rows'] in ('changes', 'all'), 'report.requirement_rows must be changes or all')
     for key in ('max_tar_long_header_bytes','max_tar_pax_header_bytes'):

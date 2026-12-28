@@ -248,7 +248,7 @@ def indexed_input_bytes(source,inputs):
 
 def source_artifacts(source):
     from .analysis_detail import detail_files
-    return [p for p in source.iterdir() if p.is_file()]+list(detail_files(source))
+    return [p for p in source.iterdir() if p.is_file()]+list(detail_files(source))+list((source/'evidence-shards').glob('part-*.gz'))
 
 def build(source, output, guard_factory=ResourceGuard):
     source, output = Path(source).resolve(), Path(output).resolve()
@@ -261,6 +261,7 @@ def build(source, output, guard_factory=ResourceGuard):
             raise ValueError('Required source report missing: ' + path.name)
     output.mkdir(parents=True, exist_ok=False)
     started = time.monotonic()
+    from .report_io import artifact_size
     # A prior real report allocated 6.58 GiB for a report of this general scale.
     # Budget twice the indexed input bytes plus 1 GiB for indexes/journals, and
     # enforce an additional 1 GiB free-space reserve throughout the build.
@@ -275,7 +276,7 @@ def build(source, output, guard_factory=ResourceGuard):
     try:
         guard.check(force=True)
         store = Store(output, source, guard.check)
-        source_files = {str(p.relative_to(source)): {'bytes': p.stat().st_size, 'sha256': hash_file(p, guard.check)}
+        source_files = {str(p.relative_to(source)): {'bytes': artifact_size(p), 'sha256': hash_file(p, guard.check)}
                         for p in source_artifacts(source)}
         write_json(output / 'source-before.json', source_files)
         stages = []
@@ -304,7 +305,7 @@ def build(source, output, guard_factory=ResourceGuard):
         write_json(output / 'overview.json', data)
         assets(output, data)
         stage = 'source immutability'
-        after = {str(p.relative_to(source)): {'bytes': p.stat().st_size, 'sha256': hash_file(p, guard.check)}
+        after = {str(p.relative_to(source)): {'bytes': artifact_size(p), 'sha256': hash_file(p, guard.check)}
                  for p in source_artifacts(source)}
         write_json(output / 'source-after.json', after)
         if source_files != after or any(source_files[n]['sha256'] != sha for n, sha in store.source_hashes.items()):

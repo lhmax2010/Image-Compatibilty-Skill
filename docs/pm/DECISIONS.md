@@ -1387,3 +1387,8 @@ Unmodified c1b8691 saved-input SR replay measured before any production edit: 41
 ## WP-20 existing-result library triage
 
 Add triage.csv from the existing confirmed-importer risk predicate and full baseline importer sets, deduplicating consumers across symbols and review group IDs across rows. Do not infer Runtime binding or mutate Findings. Preserve unknown package ownership and incomplete importer inventories explicitly. Sort by distinct affected importers, then confirmed count and stable package/path; show twenty libraries first in Markdown and both HTML modes with closed details. Keep the original confirmed headline and CSVs; the former first-line-only assertion is updated for the explicitly requested new first section.
+
+
+## WP-20 lossless blocked evidence storage
+
+Pack eligible large-report object detail and raw evidence into bounded indexed gzip blocks, retaining every original compressed byte and logical CSV reference. Shard and member SHA/length/CRC verification and filesystem durability precede original-file removal and schema-2 ledger publication; failures remain incomplete. Keep schema-1/per-file reads and report.evidence_storage=files, bounded random access, object-ID/ref retrieval, virtual-source integrity checks and unchanged enhanced-index input budgeting. Do not pack manifests, CSVs or navigation pages. Small reports and oversized individual members retain per-file storage. Existing ArtifactBatch durability regressions and new packed/read/reuse/corruption/failure tests pass; the real SR file/byte target remains for final measured acceptance.
