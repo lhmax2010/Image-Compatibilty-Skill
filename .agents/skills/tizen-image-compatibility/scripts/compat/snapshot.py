@@ -120,8 +120,9 @@ class Client:
             stream.write(json.dumps(row)+'\n')
 
     @contextmanager
-    def request(self, url, method='GET', headers=None, *, allow_redirects=True):
+    def request(self, url, method='GET', headers=None, *, allow_redirects=True, deadline=None):
         url = self.url(url)
+        deadline=time.monotonic()+self.config['timeout_seconds'] if deadline is None else deadline
         for hop in range(6):
             row = dict(url=url, transport='HTTP_UNVERIFIED' if urlsplit(url).scheme=='http' else 'HTTPS_VERIFIED', method=method, status=None, bytes=0, seconds=0,
                        started_at=datetime.now(timezone.utc).isoformat(),
@@ -130,9 +131,12 @@ class Client:
             reply = None
             try:
                 try:
-                    reply = self.opener.open(Request(url,method=method,headers=headers or {}),timeout=self.config['timeout_seconds'])
+                    left=deadline-time.monotonic()
+                    if left<=0:raise SnapshotError('DOWNLOAD_TIMEOUT','Request absolute deadline exceeded')
+                    reply = self.opener.open(Request(url,method=method,headers=headers or {}),timeout=min(self.config['timeout_seconds'],left))
                 except HTTPError as exc:
                     reply = exc
+                if time.monotonic()>=deadline:raise SnapshotError('DOWNLOAD_TIMEOUT','Request absolute deadline exceeded')
                 row['status'] = reply.code
                 if reply.code in (301,302,303,307,308):
                     if not allow_redirects:
@@ -159,10 +163,11 @@ class Client:
                 self.record(row)
 
     def metadata(self, url, *, allow_redirects=True):
-        with self.request(url,allow_redirects=allow_redirects) as (reply,row):
+        deadline=time.monotonic()+self.config['timeout_seconds']
+        with self.request(url,allow_redirects=allow_redirects,deadline=deadline) as (reply,row):
             chunks = []
             remaining = self.config['max_metadata_bytes']
-            while block := reply.read(min(CHUNK,remaining+1)):
+            while block := self.read_body(reply,min(CHUNK,remaining+1),deadline):
                 row['bytes'] += len(block)
                 remaining -= len(block)
                 if remaining < 0:
@@ -172,6 +177,22 @@ class Client:
             if length and (not length.isdecimal() or int(length)!=row['bytes']):
                 raise SnapshotError('HTTP_ERROR','Metadata Content-Length mismatch')
             return b''.join(chunks)
+
+    def read_body(self,reply,size,deadline):
+        """A single socket read, bounded by the absolute response deadline.
+
+        HTTPResponse.read(n) may consume an unbounded sequence of short reads.
+        read1 returns available bytes so a trickle cannot reset the total clock.
+        """
+        left=deadline-time.monotonic()
+        if left<=0:raise SnapshotError('DOWNLOAD_TIMEOUT','Request absolute deadline exceeded')
+        sock=getattr(getattr(getattr(reply,'fp',None),'raw',None),'_sock',None)
+        if sock is not None:sock.settimeout(min(self.config['timeout_seconds'],left))
+        try:block=getattr(reply,'read1',reply.read)(size)
+        except TimeoutError as exc:
+            raise SnapshotError('DOWNLOAD_TIMEOUT','Request body read timed out') from exc
+        if time.monotonic()>=deadline:raise SnapshotError('DOWNLOAD_TIMEOUT','Request absolute deadline exceeded')
+        return block
 
     def head(self, url):
         with self.request(url,'HEAD') as (reply,row):
@@ -384,7 +405,7 @@ def download(client,entry,cache):
         if partial.is_symlink() or receipt.is_symlink():
             raise InputError('Invalid snapshot partial path')
         mismatches = 0
-        started = time.monotonic()
+        started = time.monotonic();deadline=started+client.config['download_timeout_seconds']
         for attempt in range(client.config['retries']+2):
             try:
                 offset,validator = 0,None
@@ -396,7 +417,7 @@ def download(client,entry,cache):
                 if offset>=entry['bytes']:
                     offset=0
                 headers = {'Range':f'bytes={offset}-','If-Range':validator} if offset else {}
-                with client.request(entry['archive_url'],headers=headers) as (reply,row):
+                with client.request(entry['archive_url'],headers=headers,deadline=deadline) as (reply,row):
                     current = reply.headers.get('ETag') or reply.headers.get('Last-Modified')
                     if reply.code==206:
                         match = re.fullmatch(r'bytes (\d+)-(\d+)/(\d+)',reply.headers.get('Content-Range',''))
@@ -415,16 +436,16 @@ def download(client,entry,cache):
                     total=offset
                     with partial.open('ab' if offset else 'wb') as dest:
                         while total<entry['bytes']:
-                            if time.monotonic()-started>client.config['download_timeout_seconds']:
-                                raise SnapshotError('HTTP_ERROR','Download wall-clock limit exceeded')
+                            if time.monotonic()>=deadline:
+                                raise SnapshotError('DOWNLOAD_TIMEOUT','Download wall-clock limit exceeded')
                             allowance = CHUNK if client.budget is None else min(CHUNK,client.budget-client.downloaded)
                             if allowance<=0:
                                 raise SnapshotError('DOWNLOAD_BUDGET','Download byte limit exceeded')
                             wanted=min(allowance,entry['bytes']-total)
                             if client.shared_budget is not None:
                                 with client.shared_budget.reserve(wanted) as (size,used):
-                                    block=reply.read(size);used[0]=len(block)
-                            else:block=reply.read(wanted)
+                                    block=client.read_body(reply,size,deadline);used[0]=len(block)
+                            else:block=client.read_body(reply,wanted,deadline)
                             if not block:
                                 break
                             row['bytes'] += len(block)
@@ -437,7 +458,7 @@ def download(client,entry,cache):
                             dest.write(block)
                     if total!=entry['bytes']:
                         raise SnapshotError('INTERRUPTED_TRANSFER','Archive transfer ended early')
-                    if reply.read(1):
+                    if client.read_body(reply,1,deadline):
                         row['bytes']+=1;client.downloaded+=1
                         raise SnapshotError('DOWNLOAD_SIZE_MISMATCH','Archive body exceeds planned size')
                 if hash_file(partial)!=entry['sha256']:
@@ -451,7 +472,7 @@ def download(client,entry,cache):
                 receipt.unlink(missing_ok=True)
                 return target,'DOWNLOADED'
             except (OSError,ValueError,RuntimeError,HTTPException) as exc:
-                if getattr(exc,'code',None) in ('CHECKSUM_MISMATCH','DOWNLOAD_BUDGET'):
+                if getattr(exc,'code',None) in ('CHECKSUM_MISMATCH','DOWNLOAD_BUDGET','DOWNLOAD_TIMEOUT'):
                     raise
                 if attempt>=client.config['retries']+1:
                     raise SnapshotError(getattr(exc,'code','HTTP_ERROR'),str(exc)) from exc

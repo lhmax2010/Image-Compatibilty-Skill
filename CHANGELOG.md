@@ -298,3 +298,10 @@ Harden requested-work completion, external integrity ledgers, batch failure isol
 - Build enhanced indexes when the installed RPM total is unknown. Preserve the unknown total while reconciling every observed assessment.
 
 Prior project and independent review evidence remains in [docs](docs/).
+
+## 1.12.0-dev
+
+- Add collapsed library triage from existing risk, importer and review evidence; retain existing compatibility decisions.
+- Store object evidence in lossless verified shards with an object-ID reader and an explicit legacy file mode.
+- Prioritize observed risks and reviews within the existing decoder budget; skip identical content.
+- Share a bounded repository download pool after both metadata preflights and enforce absolute response-body deadlines against trickled transfers.

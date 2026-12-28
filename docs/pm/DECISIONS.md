@@ -1402,3 +1402,8 @@ Pack eligible large-report object detail and raw evidence into bounded indexed g
 
 - One bounded shared pool serves both admitted repositories after both metadata preflights. `download.workers` defaults to 4 and is capped at 16; request journals, verification observations, signature checks, receipts and progress remain ordered.
 - Retry traffic uses shared per-side byte accounting. Workers cannot publish completion receipts; one failed archive fails the acquisition. Four loopback-only regressions pass, including cross-side concurrency and zero package requests after metadata failure.
+
+### WP-20 absolute transfer deadlines
+
+- Body reads use one socket read at a time, checking the absolute deadline before and after each read. Socket waits are bounded by the remaining deadline; redirect hops and retries share the original transfer deadline. An exhausted deadline is DOWNLOAD_TIMEOUT and is not retried.
+- Three host-only tests pass, including continuously trickled metadata and archive bodies. Existing snapshot transfer tests pass. The current slow-body limitation is removed; count, byte, checksum, resume and redirect boundaries are retained.
