@@ -52,16 +52,18 @@ def runtime_requirements(obj):
             'unwind_sections': obj.get('unwind_sections', [])}
 
 
-def compare_elf(a: dict[str, Any], b: dict[str, Any], *, importers=None, dynamic_weak=False, review=None, package_for=None, test_scope=None, policy=None) -> list[dict[str, Any]]:
+def compare_elf(a: dict[str, Any], b: dict[str, Any], *, importers=None, dynamic_weak=False, review=None, package_for=None, test_scope=None, policy=None, pairing=None) -> list[dict[str, Any]]:
     if importers is None:
         importers = Importers(a['elf_objects'], b['elf_objects'])
     findings = []
     old, new = index(a['elf_objects']), index(b['elf_objects'])
+    from .elf_pairing import peers
+    paired = peers(a,b,pairing)
     for path, obj in old.items():
         scoped = test_scope is not None and test_scope.register(path,obj.get('package_path') or path)
         if scoped and test_scope.mode == 'exclude':
             continue
-        other = new.get(path)
+        other = paired.get(path)
         if obj.get('elf_runtime_role') == 'DEBUG_ONLY':
             findings.append(finding('abi',path,'dynamic export applicability',None,None,'NOT_APPLICABLE','INFO',
                                     evidence=obj.get('evidence',[]),
@@ -69,10 +71,6 @@ def compare_elf(a: dict[str, Any], b: dict[str, Any], *, importers=None, dynamic
             continue
         if other and other.get('elf_runtime_role') == 'DEBUG_ONLY':
             other = None
-        if not other and obj.get('soname'):
-            matches = [x for x in new.values() if x.get('soname') == obj['soname'] and x.get('elf_runtime_role') != 'DEBUG_ONLY']
-            if len(matches) == 1:
-                other = matches[0]
         if other is None:
             findings.append(finding('abi', path, 'ELF availability', path, None, 'UNKNOWN', 'HIGH',
                 impact='The baseline binary/library path is missing; aliases or replacement implementations need verification.'))
@@ -301,7 +299,7 @@ def compare_packages(a: dict[str, Any], b: dict[str, Any]) -> list[dict[str, Any
 
 
 def compare_static(a: dict[str, Any], b: dict[str, Any], config: dict[str, Any], *, linking_details=None, review=None,
-                   test_scope=None) -> list[dict[str, Any]]:
+                   test_scope=None, pairing=None) -> list[dict[str, Any]]:
     test_scope = test_scope or TestScope(config)
     if 'repository' in a and 'repository' in b:
         from .repository import compare_repository
@@ -320,7 +318,7 @@ def compare_static(a: dict[str, Any], b: dict[str, Any], config: dict[str, Any],
         return owners.records[matches[0]]['name'] if len(matches) == 1 else ''
 
     out = compare_elf(a, b, review=review, package_for=package_for, test_scope=test_scope, policy=config['policy'],
-                      dynamic_weak=candidate.get('ld_dynamic_weak') is True) + compare_api(a, b) + compare_packages(a, b)
+                      dynamic_weak=candidate.get('ld_dynamic_weak') is True, pairing=pairing) + compare_api(a, b) + compare_packages(a, b)
     if not config['analysis']['ignore_build_ids']:
         other = index(b['elf_objects'])
         for obj in a['elf_objects']:

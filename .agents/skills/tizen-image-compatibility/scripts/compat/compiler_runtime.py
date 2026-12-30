@@ -50,7 +50,7 @@ def available_scopes(objects, complete):
     return scopes
 
 
-def runtime_summary(a,b,config,repository,test_scope):
+def runtime_summary(a,b,config,repository,test_scope,*,pairing=None):
     if 'compiler_runtime' not in config['analysis']['modes']:
         return {},[],[]
     objects = [{o['path']:o for o in m['elf_objects'] if runtime_object(o)
@@ -97,7 +97,7 @@ def runtime_summary(a,b,config,repository,test_scope):
 
     findings, transition_rows = [],[]
     transitions = Counter()
-    for component,left,right in paired_objects(a,b,repository):
+    for component,left,right in paired_objects(a,b,repository,pairing=pairing):
         old = left['path'] if left else None
         new = right['path'] if right else None
         if old in direct[0] and new in direct[1] and left.get('complete') and right.get('complete'):

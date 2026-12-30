@@ -1526,3 +1526,7 @@ Both final full-suite modes run 1235 tests, zero failures/errors, with 16/28 nam
 ## WP-23 shared provider ABI identity
 
 Use one runtime ABI key across provider resolution, loader checks and fallback pairing; ARM requires known nonconflicting EABI and floating-point PCS. Unknown identity remains uncertainty, including when an identically named known provider exists. Explicit path comparisons remain diagnostic comparisons. Local development only; VERSION unchanged.
+
+## WP-23 unified image ELF pairing
+
+Share the deterministic path-first, unique-SONAME-plus-ABI image plan across comparison, coverage and resource aggregation. Ambiguity is recorded without pairing. Publish an auditable pairing CSV in generated reports. Preserve repository elf_pairs ownership and safe-pair semantics.

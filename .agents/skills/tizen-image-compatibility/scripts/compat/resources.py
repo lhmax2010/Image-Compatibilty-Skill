@@ -47,7 +47,7 @@ def scope_of(obj, package, test_scope):
     return 'test' if test_scope.matches(path) else 'runtime'
 
 
-def paired_objects(a,b,repository):
+def paired_objects(a,b,repository,*,pairing=None):
     sides = [{obj['path']:obj for obj in m['elf_objects']} for m in (a,b)]
     used = [set(),set()]
     if repository:
@@ -65,8 +65,9 @@ def paired_objects(a,b,repository):
             for path in sorted(objects.keys() - used[index]):
                 yield path,objects[path] if index==0 else None,objects[path] if index==1 else None
     else:
-        for path in sorted(sides[0].keys() | sides[1].keys()):
-            yield path,sides[0].get(path),sides[1].get(path)
+        from .elf_pairing import image_pairs
+        for row in image_pairs(a,b) if pairing is None else pairing:
+            yield row['component'],sides[0].get(row['baseline_object']),sides[1].get(row['candidate_object'])
 
 
 def package_sources(manifest):
@@ -185,7 +186,7 @@ def partition_rows(directory):
                'baseline':left[0],'candidate':right[0],'delta':growth(left[0],right[0])[0]}
 
 
-def resource_report(a,b,config,repository,test_scope):
+def resource_report(a,b,config,repository,test_scope,*,pairing=None):
     if 'performance' not in config['analysis']['modes']:
         return {'gate':'NOT_CONFIGURED'},{}
     budgets = configured_budgets(config)
@@ -206,7 +207,7 @@ def resource_report(a,b,config,repository,test_scope):
         if delta is not None and delta > 0 and delta >= minimum and (pct is None or pct > budgets[budget]):
             hits.append({'budget':budget,'subject':subject,'delta_bytes':delta,'growth_percent':pct})
 
-    for path,left,right in paired_objects(a,b,repository):
+    for path,left,right in paired_objects(a,b,repository,pairing=pairing):
         data = [measurement(o) for o in (left,right)]
         locations, package_keys, directories = [],[],[]
         object_owners = []

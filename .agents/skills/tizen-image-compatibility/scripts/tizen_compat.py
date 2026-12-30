@@ -250,7 +250,7 @@ def main(argv: list[str] | None = None) -> int:
                 if fallback_reason:
                     for manifest in (a,b):
                         manifest['image']['fallback_reason'] = fallback_reason
-            repo = linking_details = None
+            repo = linking_details = pairing = None
             repo_inputs = [manifest.get('repository') for manifest in (a,b)]
             if any(manifest['image'].get('format') == 'rpm-collection' and not manifest.get('repository') for manifest in (a,b)):
                 raise InputError('Legacy RPM manifests lack repository scope; compare the original archives again')
@@ -269,10 +269,12 @@ def main(argv: list[str] | None = None) -> int:
                 from compat.repository import compare_repository
                 repo,findings = compare_repository(a,b,config,output,review=review,test_scope=test_scope)
             else:
+                from compat.elf_pairing import image_pairs
+                pairing=image_pairs(a,b)
                 if 'linking' in config['analysis']['modes']:
                     from compat.linking_details import LinkingDetails
                     linking_details = resources.enter_context(LinkingDetails(workspace / 'linking-details.sqlite'))
-                findings = compare_static(a, b, config, linking_details=linking_details, review=review, test_scope=test_scope)
+                findings = compare_static(a, b, config, linking_details=linking_details, review=review, test_scope=test_scope, pairing=pairing)
                 from compat.requirements import image_requirements
                 image_reqs, examples = image_requirements(a,b,config,output,test_scope)
                 findings.extend(examples)
@@ -316,7 +318,7 @@ def main(argv: list[str] | None = None) -> int:
                 modules, observations = compare_modules(a,b)
                 findings.extend(observations)
             from compat.compiler_runtime import runtime_summary
-            runtime, runtime_rows, runtime_findings = runtime_summary(a,b,config,repo,test_scope)
+            runtime, runtime_rows, runtime_findings = runtime_summary(a,b,config,repo,test_scope,pairing=pairing)
             from compat.structured_compare import compare_structured,reconcile_repository
             new_observations=compare_structured(a,b,config,output,repository=repo,test_scope=test_scope)
             from compat.build_evidence import compare_build
@@ -345,7 +347,7 @@ def main(argv: list[str] | None = None) -> int:
             a['cross_matrix'] = b['cross_matrix'] = matrix
             stage = 'coverage'
             tools.progress.stage('COVERAGE')
-            result = build_results(a, b, findings, tests, matrix, config, repository=repo, linking_details=linking_details, test_scope=test_scope)
+            result = build_results(a, b, findings, tests, matrix, config, repository=repo, linking_details=linking_details, test_scope=test_scope,pairing=pairing)
             if modules is not None:
                 result['kernel_modules'] = modules
             if image_reqs is not None:

@@ -272,7 +272,7 @@ def assess_obligation(name, checks, findings=()):
     return [obligation(name, checks, findings)]
 
 
-def coverage_report(a, b, findings, tests, matrix, config, *, linking_details=None, test_scope=None):
+def coverage_report(a, b, findings, tests, matrix, config, *, linking_details=None, test_scope=None, pairing=None):
     grouped = defaultdict(list); root_findings = defaultdict(list)
     for f in findings:
         if f.get('scope') == 'TEST':
@@ -282,6 +282,8 @@ def coverage_report(a, b, findings, tests, matrix, config, *, linking_details=No
             for root in f.get('_root_paths', (f.get('root_consumer', f['component']),)):
                 root_findings[root].append(f)
     right = {key: {o.get('path', o.get('name')): o for o in b.get(key, [])} for key in set(SECTIONS.values())}
+    from .elf_pairing import peers
+    elf_peers = peers(a,b,pairing)
     output = {}
     scoped_only = set()
     for dim in DIMENSIONS:
@@ -301,7 +303,8 @@ def coverage_report(a, b, findings, tests, matrix, config, *, linking_details=No
                 skipped_test = True
                 continue
             fs = grouped[(dim, path)]
-            peer = right.get(SECTIONS.get(dim), {}).get(obj.get('path', obj.get('name')))
+            peer = (elf_peers.get(path) if SECTIONS.get(dim)=='elf_objects' else
+                    right.get(SECTIONS.get(dim), {}).get(obj.get('path', obj.get('name'))))
             units.extend(guarded_units(path, fs, assess_object, dim, path, obj, peer, fs,
                                        root_findings, linking_details))
         if dim=='elf':

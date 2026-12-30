@@ -9,6 +9,7 @@ import tempfile
 from pathlib import Path
 from typing import Any
 from .coverage import coverage_report,gap_reasons,coverage_reason
+from .elf_pairing import summarize as summarize_pairing
 from .elf import INFORMATIONAL_INVENTORY,export_inventory_incomplete
 from .resources import resource_report, write_resource_csvs
 from .artifacts import record_report_artifact
@@ -82,7 +83,7 @@ def collector_execution(a, b, config, *, repository=None):
 
 def build_results(a: dict[str, Any], b: dict[str, Any], findings: list[dict[str, Any]],
                   tests: list[dict[str, Any]], matrix: list[dict[str, Any]], config: dict[str, Any], *,
-                  repository=None, linking_details=None, test_scope=None) -> dict[str, Any]:
+                  repository=None, linking_details=None, test_scope=None, pairing=None) -> dict[str, Any]:
     test_scope = test_scope or TestScope(config)
     if len({f['id'] for f in findings}) != len(findings):
         raise ValueError('Duplicate finding IDs: finalize findings before report aggregation')
@@ -99,9 +100,12 @@ def build_results(a: dict[str, Any], b: dict[str, Any], findings: list[dict[str,
             names = {p[side+'_object']:p['component'] for p in repository['elf_pairs'] if p[side+'_object']}
             views.append(manifest | {'elf_objects':[obj | {'path':names.get(obj['path'],obj['path'])}
                                                      for obj in manifest['elf_objects']]})
+    if not repository and pairing is None:
+        from .elf_pairing import image_pairs
+        pairing=image_pairs(a,b)
     scope_counts, scope_objects = test_scope.summary(findings)
     coverage, gate = coverage_report(*views, findings, tests, matrix, config, linking_details=linking_details,
-                                     test_scope=test_scope)
+                                     test_scope=test_scope, pairing=pairing)
     unknown_reasons={f['id']:coverage_reason(f) for f in findings if f['status']=='UNKNOWN' and f.get('scope')!='TEST'}
     for dimension,info in coverage.items():info['partial_reasons']=gap_reasons(dimension,info,unknown_reasons)
     del unknown_reasons
@@ -113,7 +117,7 @@ def build_results(a: dict[str, Any], b: dict[str, Any], findings: list[dict[str,
     gate['execution_status'] = execution_gate
     coverage['filesystem']['inventory_exclusions'] = {side:m.get('filesystem_exclusions',{})
         for side,m in zip(('baseline','candidate'),(a,b))}
-    resources, resource_detail = resource_report(a,b,config,repository,test_scope)
+    resources, resource_detail = resource_report(a,b,config,repository,test_scope,pairing=pairing)
     gate['resource_status'] = resources['gate']
     if execution_gate == 'FAIL' or (config['resource']['ci_gate'] and resources['gate'] == 'FAIL'):
         gate['status'] = 'FAIL'
@@ -128,6 +132,7 @@ def build_results(a: dict[str, Any], b: dict[str, Any], findings: list[dict[str,
     profile = repository if repository is not None else comparison_profile(a['elf_objects'], b['elf_objects'])
     identical = [f for f in findings if f.get('reason_code') == 'BYTE_IDENTICAL_OBJECT']
     return {'package_inventory': package_inventory, 'package_results': package_results,
+        **({'_elf_pairing':pairing,'elf_pairing':summarize_pairing(pairing)} if not repository else {}),
         **{key: profile[key] for key in ('comparison_validity', 'confounders', 'build_profile')},
         'resource':resources,'_resource_detail':resource_detail,
         'package_field_changes':field_summary(a,b,repository,findings),
@@ -227,6 +232,12 @@ def generate(output: Path, a: dict[str, Any], b: dict[str, Any], results: dict[s
     resource_detail = results.pop('_resource_detail',{})
     runtime_rows = results.pop('_runtime_rows',())
     observation_rows=results.pop('_observation_rows',())
+    pairing=results.pop('_elf_pairing',None)
+    if report['csv'] and pairing is not None:
+        from .elf_pairing import write as write_pairing, FILE as PAIRING_FILE
+        write_pairing(output,a,b,pairing)
+        results['elf_pairing_file']=PAIRING_FILE
+        if artifacts is not None:artifacts[PAIRING_FILE]=record_report_artifact(output/PAIRING_FILE)
     if report['csv'] and runtime_rows:
         write_runtime_csv(output,runtime_rows)
         results['compiler_runtime_file'] = COMPILER_RUNTIME_FILE
