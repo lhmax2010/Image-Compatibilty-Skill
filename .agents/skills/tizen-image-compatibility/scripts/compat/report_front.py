@@ -61,6 +61,8 @@ def markdown(results,output):
     s=results.get('run_summary',{});findings=results.get('findings',[])
     count=sum(f['status']=='INCOMPATIBLE' for f in findings);observed=sum(1 for _ in confirmed(findings))
     lines=['# Analysis conclusions','']+['- **'+k+':** '+markdown_text(v) for k,v in state_rows(results)]
+    from .replacement_assessment import make,markdown as assessment_markdown
+    lines+=assessment_markdown(s.get('replacement_assessment') or make(results,s))
     lines+=['','## Confirmed incompatibilities','',str(count)+' INCOMPATIBLE Findings; '+str(observed)+' with observed baseline importers. Static evidence does not prove Runtime binding.',
             '[All incompatible Findings](findings-incompatible.csv) · [Importer-evidenced risks](confirmed-risk.csv)','']
     for f in preview(results):lines+=['- '+markdown_text(brief(f['component']))+' / '+markdown_text(brief(f.get('reason_code','UNKNOWN')))+' — [evidence]('+evidence(f,output)+')']
@@ -77,6 +79,8 @@ def html_front(results,output):
     esc=lambda v:html.escape(str(v));s=results.get('run_summary',{});findings=results.get('findings',[])
     count=sum(f['status']=='INCOMPATIBLE' for f in findings);observed=sum(1 for _ in confirmed(findings))
     body='<section id="analysis-conclusions"><h2>Analysis conclusions</h2><ul>'+''.join('<li><strong>'+esc(k)+':</strong> '+esc(v)+'</li>' for k,v in state_rows(results))+'</ul></section>'
+    from .replacement_assessment import make,html as assessment_html
+    body+=assessment_html(s.get('replacement_assessment') or make(results,s))
     body+='<section id="confirmed-incompatibilities"><h2>Confirmed incompatibilities</h2><p>'+str(count)+' INCOMPATIBLE Findings; '+str(observed)+' with observed baseline importers. Static evidence does not prove Runtime binding.</p><p><a href="findings-incompatible.csv">All incompatible Findings</a> · <a href="confirmed-risk.csv">Importer-evidenced risks</a></p><ul>'
     for f in preview(results):body+='<li>'+esc(brief(f['component']))+' / '+esc(brief(f.get('reason_code','UNKNOWN')))+' — <a href="'+esc(evidence(f,output))+'">evidence</a></li>'
     body+='</ul></section>'+triage_html(results.get('triage',{}).get('top',[]))
@@ -112,16 +116,25 @@ def compact_summary(summary,output):
     value['finding_counts']={k:summary.get('finding_counts',{}).get(k,0) for k in ('IDENTICAL','COMPATIBLE','INCOMPATIBLE','UNKNOWN','NOT_APPLICABLE')}
     value['view']='COMPACT; use --full for complete evidence'
     value['statistics']={side:{k:v for k,v in summary.get('statistics',{}).get(side,{}).items() if k in ('exports','export_coverage_percent','export_objects_applicable','export_inventories_complete')} for side in ('baseline','candidate')}
-    value['major_gaps']=[{'status':kind,'check':wire(check,40),'reason':wire(code,65),'count':n} for kind,check,code,n in gaps(summary)[:6]]
+    value['major_gaps']=[{'status':kind,'check':wire(check,30),'reason':wire(code,50),'count':n} for kind,check,code,n in gaps(summary)[:3]]
     value['errors']=[{k:wire(v,65) for k,v in row.items() if k in ('reason_code','reason','side')} for row in summary.get('errors',[])[:3]]
     value['high_risk_findings']=[{k:wire(row.get(k,''),40) for k in ('id','component','interface','reason_code')} for row in summary.get('high_risk_findings',[])[:5]]
     value['next_step']=wire(summary.get('next_step','Read the full report.'),140)
     value['report']=wire(str(output/'index.html'),180)
-    encoded=json.dumps(value,ensure_ascii=False,indent=2)
-    if len(encoded.encode())>4096:encoded=json.dumps(value,ensure_ascii=False,separators=(',',':'))
-    if len(encoded.encode())>4096:
+    a=summary.get('replacement_assessment',{});u=a.get('cannot_determine',{});p=a.get('checked_without_issues',{});f=a.get('proven_failures',{});refs=a.get('reference_observations',{})
+    from .replacement_assessment import DISCLAIMER
+    value['replacement_assessment']={'proven_failures':{'count':f.get('count',0),'confirmed_risks':f.get('confirmed_risks',0),'examples':[x['id'] for x in f.get('examples',[])[:5]]},
+        'cannot_determine':{'unknown_findings':u.get('unknown_findings',0),'required_check_gaps':u.get('required_check_gaps',0),'examples':[
+            [wire(k,60),v['unknown_findings'],v['required_check_gaps'],wire(v['needed'],65)] for k,v in list(u.get('by_reason',{}).items())[:5]]},
+        'checked_without_issues':{k:p.get(k,0) for k in ('COMPATIBLE','IDENTICAL')}|{'examples':p.get('checks',[])[:5]},
+        'reference_observations':{'count':refs.get('count',0),'examples':list(refs.get('by_reason',{}).items())[:5],'full_reason_counts':'run-summary.json'},'disclaimers':list(DISCLAIMER)}
+    encoded=json.dumps(value,ensure_ascii=False,separators=(',',':'))
+    if len(encoded.encode())>3584:
         for row in value['high_risk_findings']:
-            for key in row:row[key]=brief(row[key],20)
+            for key in row:row[key]=wire(row[key],20)
+        encoded=json.dumps(value,ensure_ascii=False,separators=(',',':'))
+    if len(encoded.encode())>3584:
+        value['major_gaps']=value['major_gaps'][:1];value.pop('statistics',None)
         encoded=json.dumps(value,ensure_ascii=False,separators=(',',':'))
     if len(encoded.encode())>4096:raise ValueError('COMPACT_SUMMARY_BUDGET_EXCEEDED')
     return encoded

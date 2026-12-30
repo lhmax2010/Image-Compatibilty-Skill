@@ -1538,3 +1538,7 @@ Record public defined C++ and unwinder signatures in non-runtime ELF as possible
 ## WP-23 local static acceptance
 
 Both modes pass 1258 tests with zero failures/errors (16 and 28 skip events); 23 methods added. Saved SR replay retains all 117891 original Findings across every decoded field, with 573 INCOMPATIBLE and 91 confirmed risks unchanged. Compact table references are reindexed; serialized CSV bytes are not claimed identical. Added UNKNOWN records: 90 (EMBEDDED_CXX_RUNTIME_CHANGED=83, RELRO_REDUCED=3, BUILD_ID_REMOVED=4). Independent integrity and JSON/CSV reconciliation pass. VERSION stays 1.12.0-dev; both kits unchanged; no push, package, device contact or target execution.
+
+## WP-25 lightweight static replacement assessment
+
+Preserve the PM comparison-goal design byte-for-byte as deferred design; do not implement goal configuration or new acceptance policy. Group existing static failures, incomplete evidence and complete issue-free obligations for presentation only. Required-gap occurrences can overlap UNKNOWN Findings and must not be summed into a single total. Reference observations remain separate and collapsed. Runtime and external contracts remain unverified.

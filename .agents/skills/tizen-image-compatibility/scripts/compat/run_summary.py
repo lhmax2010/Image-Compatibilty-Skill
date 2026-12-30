@@ -433,6 +433,8 @@ def make_summary(a, b, result, config, objective=None, reused=False):
     summary['coverage']={'status':coverage,'partial_reasons':reasons}
     if 'evidence_storage' in result:summary['evidence_storage']=result['evidence_storage']
     if 'triage' in result:summary['triage']={'file':'triage.csv','libraries':result['triage']['libraries']}
+    from .replacement_assessment import make as assessment
+    summary['replacement_assessment']=assessment(result,summary)
     return summary
 
 
