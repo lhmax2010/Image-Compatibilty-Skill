@@ -427,16 +427,20 @@ def main(argv: list[str] | None = None) -> int:
             return 1 if fail else 0
     except (InputError, tarfile.TarError) as exc:
         failure = ('FAILED', exc)
-        print(f'Input error: {exc}', file=sys.stderr)
+        print('Input error: '+type(exc).__name__+'; inspect the failure summary.', file=sys.stderr)
         return 2
     except ValueError as exc:
         failure = ('FAILED', exc)
         internal = stage != 'input_validation'
-        print(f'{"Internal" if internal else "Input"} error: {exc}', file=sys.stderr)
+        print(f'{"Internal" if internal else "Input"} error: '+type(exc).__name__+'; inspect the failure summary.', file=sys.stderr)
         return 3 if internal else 2
     except (OSError, InfrastructureError, ArtifactIntegrityError) as exc:
         failure = ('FAILED', exc)
-        print(f'Infrastructure error: {exc}', file=sys.stderr)
+        print('Infrastructure error: '+type(exc).__name__+'; inspect the failure summary.', file=sys.stderr)
+        return 3
+    except Exception as exc:
+        failure=('FAILED',exc)
+        print('Analysis exception: '+type(exc).__name__,file=sys.stderr)
         return 3
     except KeyboardInterrupt:
         failure = ('INTERRUPTED', 'Analysis interrupted by operator.')
@@ -450,6 +454,9 @@ def main(argv: list[str] | None = None) -> int:
             phase, reason = failure or ('FAILED', 'Analysis ended without a completion receipt.')
             try:
                 receipt = blocked_summary(args.objective, phase, reason)
+                if isinstance(reason,BaseException):
+                    from compat.exception_locations import log as log_exception
+                    log_exception(output,receipt['errors'][0],stage)
                 reusable = bool(checkpoint_manifests) and not isinstance(reason, ArtifactIntegrityError)
                 receipt.update(failed_stage=stage, manifests_reusable=reusable,
                                artifact_integrity=tools.artifact_integrity if tools else {})

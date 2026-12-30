@@ -356,6 +356,8 @@ def dispatch(args,parser):
         failure=blocked_summary(locals().get('data',{}).get('objective'),'FAILED',exc)
         if args.command=='run' and getattr(args,'workflow_output',None) is not None:
             save(args.workflow_output,failure)
+            from compat.exception_locations import log
+            log(args.workflow_output,failure['errors'][0],args.command)
         print(json.dumps(failure,ensure_ascii=False),file=sys.stderr)
         return 2
 

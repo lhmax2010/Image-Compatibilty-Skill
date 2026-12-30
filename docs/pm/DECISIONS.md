@@ -1542,3 +1542,7 @@ Both modes pass 1258 tests with zero failures/errors (16 and 28 skip events); 23
 ## WP-25 lightweight static replacement assessment
 
 Preserve the PM comparison-goal design byte-for-byte as deferred design; do not implement goal configuration or new acceptance policy. Group existing static failures, incomplete evidence and complete issue-free obligations for presentation only. Required-gap occurrences can overlap UNKNOWN Findings and must not be summed into a single total. Reference observations remain separate and collapsed. Runtime and external contracts remain unverified.
+
+## WP-25 exception code locations
+
+Preserve existing failure reason codes and exception classes while recording bounded traceback code positions in failure summaries, native-validator receipts and owned run.log files. Skill files use script-relative paths; standard-library files use basenames and other external paths are masked. Do not record source lines, locals or exception messages. A previously uncaught internal exception in the legacy engine now returns the existing incomplete/failure code with an independent receipt rather than losing the traceback at the workflow boundary.

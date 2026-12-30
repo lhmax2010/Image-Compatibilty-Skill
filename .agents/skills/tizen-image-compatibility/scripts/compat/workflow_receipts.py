@@ -64,7 +64,11 @@ def managed(output,command,work):
             if summary.get('schema')!=SCHEMA:raise ValueError('Unexpected summary schema')
         except (OSError,ValueError,InputError):
             summary=blocked_summary(None,'FAILED','Workflow did not produce a usable summary.')
-        if failure:summary=blocked_summary(summary.get('requested_objective'),'INTERRUPTED' if code==130 else 'FAILED',failure)
+        if failure:
+            summary=blocked_summary(summary.get('requested_objective'),'INTERRUPTED' if code==130 else 'FAILED',failure)
+            if isinstance(failure,BaseException):
+                from .exception_locations import log
+                log(output,summary['errors'][0],command)
         if summary.get('execution_status')=='RUNNING':
             summary=blocked_summary(summary.get('requested_objective'),'FAILED',
                 'COMPLETION_RECEIPT_MISSING: Workflow returned without a final summary.')

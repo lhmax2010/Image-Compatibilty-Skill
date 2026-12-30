@@ -504,7 +504,10 @@ def confirm_outputs(output, summary):
 def blocked_summary(objective, phase, reason):
     message = str(reason)
     error = {'reason': message[:600]}
-    if isinstance(reason,BaseException):error['exception_class']=type(reason).__name__
+    if isinstance(reason,BaseException):
+        from .exception_locations import frames
+        error.update(exception_class=type(reason).__name__,frames=frames(reason),
+                     reason='Analysis stopped; inspect reason_code and code locations.')
     from .observation import valid_reason_code
     code=getattr(reason,'code',None)
     if isinstance(code,str) and valid_reason_code(code):error['reason_code']=code

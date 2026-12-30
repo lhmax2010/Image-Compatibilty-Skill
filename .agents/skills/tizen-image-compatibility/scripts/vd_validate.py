@@ -439,19 +439,23 @@ def main(argv=None):
         print(json.dumps({'validation_failure':detail}),file=sys.stderr)
         print('validation_interrupted',file=sys.stderr)
     except Exception as exc:
+        from compat.exception_locations import frames,log as log_exception
         logs=args.work/'logs' if args else None
         if logs and logs.is_dir() and not logs.is_symlink() and logs.resolve().is_relative_to(args.work):
-            import traceback
             try:
-                with (logs/('validation-error-'+uuid4().hex+'.log')).open('x') as stream:stream.write(traceback.format_exc()[:128*1024])
+                with (logs/('validation-error-'+uuid4().hex+'.log')).open('x') as stream:
+                    stream.write(json.dumps({'exception_class':type(exc).__name__,'frames':frames(exc)})+'\n')
             except OSError:pass
         reason=getattr(exc,'code',exc.args[0] if exc.args else '')
         if isinstance(exc,json.JSONDecodeError) and args and args._stage=='CONFIGURATION':reason='CONFIGURATION_INVALID'
         if not isinstance(reason,str) or not re.fullmatch('[A-Z][A-Z0-9_]+',reason):reason='VALIDATION_INCOMPLETE'
-        from compat.trusted_extractor import stderr_preview
         detail={'stage':args._stage if args else 'ADMISSION','exception_class':type(exc).__name__,
-            'reason_code':reason,'message':stderr_preview(str(exc),args.work if args else None)}
-        if args:args._failure=detail
+            'reason_code':reason,'message':'Exception message omitted (<redacted-path>); inspect code locations.', 'frames':frames(exc)}
+        if args:
+            args._failure=detail
+            from compat.run_summary import blocked_summary,save
+            summary=blocked_summary(None,'FAILED',exc);summary['errors']=[detail]
+            save(args.work,summary);log_exception(args.work,detail,args._stage)
         print(json.dumps({'validation_failure':detail},sort_keys=True),file=sys.stderr)
         print('validation_blocked '+reason+' '+type(exc).__name__,file=sys.stderr)
     finally:
