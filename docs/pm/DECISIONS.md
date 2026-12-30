@@ -1534,3 +1534,7 @@ Share the deterministic path-first, unique-SONAME-plus-ABI image plan across com
 ## WP-23 embedded C++ runtime definitions
 
 Record public defined C++ and unwinder signatures in non-runtime ELF as possible static embedding observations, including internal symbol inventories. Exclude runtime SONAME identities, never infer from package names, and treat family/presence changes as UNKNOWN without modifying old Findings or confirmed risk. Missing or stripped symbols do not prove absence.
+
+## WP-23 local static acceptance
+
+Both modes pass 1258 tests with zero failures/errors (16 and 28 skip events); 23 methods added. Saved SR replay retains all 117891 original Findings across every decoded field, with 573 INCOMPATIBLE and 91 confirmed risks unchanged. Compact table references are reindexed; serialized CSV bytes are not claimed identical. Added UNKNOWN records: 90 (EMBEDDED_CXX_RUNTIME_CHANGED=83, RELRO_REDUCED=3, BUILD_ID_REMOVED=4). Independent integrity and JSON/CSV reconciliation pass. VERSION stays 1.12.0-dev; both kits unchanged; no push, package, device contact or target execution.
