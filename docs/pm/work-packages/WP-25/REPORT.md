@@ -46,3 +46,7 @@ See ID_AUDIT.md. Seven relevant function ASTs are unchanged between 1.11.0 and t
 The PM reports the successful native assembled retry as 5569 incompatible / 352 confirmed risks, 5417 / 5407 ELF and 99.96% coverage, with empty budget-reason counters. These are PM observations, not local acceptance data. Still needed: run10 code locations, and per-field differences or hashes for the two native run8/run9 records.
 
 Both kits are unchanged. Compileall, diff, current-document/link, publication and unchanged privacy checks pass. Only counts and synthetic fixture content are committed; raw diagnostics, inputs, source identities and full reports remain local.
+
+## Item 6 follow-up
+
+The first-screen reconciliation above records the earlier baseline, not the current presentation. See [readability acceptance](READABILITY_REPORT.md), [complete count-only before/after sections](READABILITY_BEFORE_AFTER.md) and [measured validation](READABILITY_VALIDATION.json) for the supplemental change. Original Finding data and prior evidence are preserved; the runtime-only gap exclusions affect presentation only.
