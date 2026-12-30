@@ -1546,3 +1546,7 @@ Preserve the PM comparison-goal design byte-for-byte as deferred design; do not 
 ## WP-25 exception code locations
 
 Preserve existing failure reason codes and exception classes while recording bounded traceback code positions in failure summaries, native-validator receipts and owned run.log files. Skill files use script-relative paths; standard-library files use basenames and other external paths are masked. Do not record source lines, locals or exception messages. A previously uncaught internal exception in the legacy engine now returns the existing incomplete/failure code with an independent receipt rather than losing the traceback at the workflow boundary.
+
+## WP-25 prelink observation deduplication
+
+Retain at most one prelink observation per ELF in performance, preserving the existing performance record and removing its security duplicate. If both directions occur, retain the original removal observation; the section CSV still retains both directions. Count all intentionally removed records by reason during replay. No other Finding may change after decoding.

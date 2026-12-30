@@ -46,7 +46,11 @@ def presence(pair,totals):
         emit('DT_HASH_REMOVED',{'.hash'},'LOW' if '.gnu.hash' in right else 'MEDIUM')
     for names,reason,mapping in ((removed,'PRELINK_REMOVED',left),(added,'PRELINK_ADDED',right)):
         hits={n for n in names if any(category(s)=='PRELINK' for s in mapping[n])}
-        for dimension in ('performance','security'):emit(reason,hits,'INFO',dimension)
+        if hits:
+            # One observation per ELF. If both directions occur, retain the
+            # existing removal record; the CSV still preserves both directions.
+            emit(reason,hits,'INFO','performance')
+            break
     emit('UNWIND_TABLE_REMOVED',removed&{'.ARM.exidx','.eh_frame'})
     imports={s.get('name','').split('@')[0] for s in (pair.old or {}).get('imports',[])}
     candidates={n for n in removed if re.fullmatch(r'[A-Za-z_][A-Za-z0-9_]*',n) and any(s.get('flags',0)&2 for s in left[n])}

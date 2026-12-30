@@ -15,7 +15,7 @@ class SectionPresenceTests(ReplacementFixture):
         names=('.gnu.liblist','.gnu.libstr','.gnu.conflict','.gnu.prelink_undo','.dynbss','.sdynbss','set_demo','unreferenced')
         left=self.object(sections=[self.section(n) for n in names],imports=[{'name':'__start_set_demo'}]);right=self.object()
         rows,findings=presence(self.pair(left,right),Counter())
-        self.assertEqual(sum(f['reason_code']=='PRELINK_REMOVED' for f in findings),2)
+        self.assertEqual(sum(f['reason_code']=='PRELINK_REMOVED' for f in findings),1)
         self.assertEqual(sum(f['reason_code']=='LINKER_SET_SECTION_REMOVED' for f in findings),1)
         self.assertEqual(category({'name':'other','type':'GNU_LIBLIST'}),'PRELINK')
         self.assertEqual(category(self.section('private_custom',flags=0)),'LINKER_LAYOUT')
