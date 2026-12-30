@@ -1,6 +1,6 @@
 """Read-only grouping of existing results; not a goal or acceptance policy."""
 from collections import Counter,defaultdict
-from .report_triage import confirmed
+from .report_triage import confirmed,confirmed_symbol_groups
 from .assessment_reasons import needed,RUNTIME_ONLY_CODES
 
 DISCLAIMER=('Runtime behavior not verified.','Only consumers observed in the images were checked; external contracts were not checked.')
@@ -14,16 +14,29 @@ def reason_rows(value,field,limit=5):
 
 
 def risk_examples(value):
-    # Old saved summaries can have ID-only previews; never present them as names.
-    rows=[row for row in value.get('proven_failures',{}).get('examples',())
-          if row.get('library') and row.get('symbol')]
-    return sorted(rows,key=lambda row:(-row.get('baseline_importer_count',0),row['library'],row['symbol'],row.get('finding_id','')))[:5]
+    # Legacy previews contain only five provider rows, not the full population.
+    # Do not use them to infer symbol/file totals or a consumer union.
+    rows=value.get('proven_failures',{}).get('symbol_groups',{}).get('examples',())
+    return sorted(rows,key=lambda row:(-(row['baseline_importer_count'] if row['baseline_importer_count'] is not None else -1),-row['provider_files'],row['symbol']))[:5]
 
 
-def make(result,summary):
-    def group():return {'unknown_findings':0,'required_check_gaps':0,'examples':[],'checks':set()}
+def risk_text(row,symbol=None):
+    action='removed from' if set(row.get('reasons',{'EXPORT_REMOVED':1}))=={'EXPORT_REMOVED'} else 'incompatible changes in'
+    consumers=str(row['baseline_importer_count'])+' in-image consumers' if row['baseline_importer_count'] is not None else 'consumer union not recorded'
+    return (row['symbol'] if symbol is None else symbol)+' — '+action+' '+str(row['provider_files'])+' file exports; '+consumers
+
+
+def gap_count_text(row):
+    count=row.get('affected_required_checks')
+    parts=[str(count)+' affected required-check instances'] if count is not None else [str(row['affected_check_groups'])+' affected named check groups'] if 'affected_check_groups' in row else ['Check counts not recorded']
+    if row.get('deduplicated_object_paths') is not None:parts.append(str(row['deduplicated_object_paths'])+' distinct inventory object paths')
+    return '; '.join(parts)
+
+
+def make(result,summary,manifests=()):
+    def group():return {'unknown_findings':0,'required_check_gaps':0,'examples':[],'checks':set(),'gap_checks':set()}
     groups=defaultdict(group);runtime=defaultdict(group)
-    reference=Counter(result.get('observations_by_reason',{}));excluded=Counter();unconsumed=Counter()
+    reference=Counter(result.get('observations_by_reason',{}));excluded=Counter();unconsumed=Counter();reference_ids=set()
     confirmed_findings=list(confirmed(result.get('findings',())))
     for row in result.get('findings',()):
         code=row.get('reason_code') or 'UNSPECIFIED'
@@ -33,7 +46,7 @@ def make(result,summary):
             if code in RUNTIME_ONLY_CODES:
                 runtime[code]['unknown_findings']+=1
             elif row.get('analysis_origin')=='replacement_probes_v1' or row.get('severity') in ('INFO','LOW'):
-                reference[code]+=1;excluded[row['dimension'],code]+=1
+                reference[code]+=1;excluded[row['dimension'],code]+=1;reference_ids.add(row['id'])
             else:
                 info=groups[code];info['unknown_findings']+=1;info['checks'].add('coverage.'+row['dimension'])
                 if len(info['examples'])<5:info['examples'].append(row['id'])
@@ -45,26 +58,24 @@ def make(result,summary):
                     continue
                 count=max(0,n-excluded[check,code]) if kind=='coverage' else n
                 if count:
-                    info=groups[code];info['required_check_gaps']+=count;info['checks'].add(kind+'.'+check)
+                    info=groups[code];info['required_check_gaps']+=count;info['checks'].add(kind+'.'+check);info['gap_checks'].add(kind+'.'+check)
     checked=[];passed=Counter()
     for dimension,coverage in result.get('coverage',{}).items():
         counts=Counter(unit['status'] for unit in coverage.get('units',())
                        if unit.get('verification')=='COMPLETE' and unit.get('status') in ('COMPATIBLE','IDENTICAL'))
         passed.update(counts)
         if counts:checked.append({'check':dimension,**{k:counts[k] for k in ('COMPATIBLE','IDENTICAL')}})
-    examples=result.get('triage',{}).get('confirmed_examples')
-    if examples is None:
-        examples=[{'finding_id':row['id'],'reason_code':row.get('reason_code'),
-                   'library':row['component'],'symbol':str((row.get('baseline') or {}).get('name') or row['interface'])
-                   if isinstance(row.get('baseline'),dict) else row['interface'],
-                   'baseline_importer_count':row['removal_context']['observed_importers']['baseline']}
-                  for row in confirmed_findings]
+    symbol_groups=result.get('triage',{}).get('confirmed_symbol_groups')
+    if symbol_groups is None:symbol_groups=confirmed_symbol_groups(confirmed_findings,*manifests) if len(manifests)==2 else confirmed_symbol_groups(confirmed_findings)
+    from .assessment_counts import gap_counts
+    counts=gap_counts(result,summary,manifests,excluded,reference_ids)
     def materialize(rows):
-        return {code:row|{'checks':sorted(row['checks']),'needed':needed(code,row['checks'])}
+        return {code:row|{'checks':sorted(row['checks']),'gap_checks':sorted(row['gap_checks']),
+                         'affected_check_groups':len(row['gap_checks']),'needed':needed(code,row['checks'])}|counts.get(code,{})
                 for code,row in sorted(rows.items(),key=lambda item:(-max(item[1]['unknown_findings'],item[1]['required_check_gaps']),item[0]))}
-    value={'scope':'PRESENTATION_OF_EXISTING_STATIC_RESULTS','presentation_revision':2,
+    value={'scope':'PRESENTATION_OF_EXISTING_STATIC_RESULTS','presentation_revision':3,
         'proven_failures':{'count':sum(row['status']=='INCOMPATIBLE' for row in result.get('findings',())),
-            'confirmed_risks':len(confirmed_findings),'examples':examples,
+            'confirmed_risks':len(confirmed_findings),'symbol_groups':symbol_groups,
             'without_observed_consumers_by_reason':dict(sorted(unconsumed.items(),key=lambda item:(-item[1],item[0])))},
         'cannot_determine':{'unknown_findings':sum(v['unknown_findings'] for v in groups.values()),
             'required_check_gaps':sum(v['required_check_gaps'] for v in groups.values()),
@@ -85,13 +96,14 @@ def markdown(value):
     from .report_text import markdown_text as esc
     f=value['proven_failures'];u=value['cannot_determine'];p=value['checked_without_issues'];r=value['reference_observations']
     lines=['','## Replacement assessment (static)','',f"- **Proven failures:** {f['count']} INCOMPATIBLE; {f['confirmed_risks']} importer-evidenced confirmed risks."]
-    # Escape/bound each name separately so a long symbol cannot hide its count.
-    lines += ['  - '+esc(row['library'])+' / '+esc(row['symbol'])+f" ({row['baseline_importer_count']} affected in-image consumers)" for row in risk_examples(value)]
+    grouped=f.get('symbol_groups')
+    if grouped:lines += [f"  - Confirmed-risk symbols: {grouped['symbols']} across {grouped['provider_files']} distinct provider files; file/consumer counts are per-symbol, not additive."]
+    lines += ['  - '+risk_text(row,esc(row['symbol'])) for row in risk_examples(value)]
     unconsumed=f.get('without_observed_consumers_by_reason',{})
     if unconsumed:lines += ['  - Without observed in-image consumers (counts only): '+ '; '.join(esc(k)+' '+str(n) for k,n in unconsumed.items())+'.']
     lines += ['- **Cannot determine:**','','  Unfinished static checks (largest reasons first):','']
     for code,row in reason_rows(value,'required_check_gaps'):
-        lines += ['  - '+esc(code)+' — checks: '+esc(', '.join(row.get('checks',[]) or ['not recorded']))+'. '+esc(needed(code,row.get('checks',())))]
+        lines += ['  - '+esc(code)+' — '+gap_count_text(row)+'. Checks: '+esc(', '.join(row.get('gap_checks',row.get('checks',[])) or ['not recorded']))+'. '+esc(needed(code,row.get('checks',())))]
     lines += ['',f"  Evidence-requiring UNKNOWN Findings: {u['unknown_findings']} (largest reasons first).",'']
     for code,row in reason_rows(value,'unknown_findings'):
         lines += ['  - '+esc(code)+': '+str(row['unknown_findings'])+' — '+esc(needed(code,row.get('checks',())))]
@@ -110,11 +122,13 @@ def html(value):
     ul=lambda rows:'<ul>'+''.join('<li>'+esc(row)+'</li>' for row in rows)+'</ul>' if rows else ''
     body='<section id="replacement-assessment"><h2>Replacement assessment (static)</h2><h3>Proven failures</h3>'
     body+='<p>'+str(f['count'])+' INCOMPATIBLE; '+str(f['confirmed_risks'])+' importer-evidenced confirmed risks.</p>'
-    body+=ul([bounded_text(row['library'])+' / '+bounded_text(row['symbol'])+f" ({row['baseline_importer_count']} affected in-image consumers)" for row in risk_examples(value)])
+    grouped=f.get('symbol_groups')
+    if grouped:body+='<p>Confirmed-risk symbols: '+str(grouped['symbols'])+' across '+str(grouped['provider_files'])+' distinct provider files; file/consumer counts are per-symbol, not additive.</p>'
+    body+=ul([risk_text(row,bounded_text(row['symbol'])) for row in risk_examples(value)])
     unconsumed=f.get('without_observed_consumers_by_reason',{})
     if unconsumed:body+='<p>Without observed in-image consumers (counts only): '+esc('; '.join(k+' '+str(n) for k,n in unconsumed.items()))+'.</p>'
     body+='<h3>Cannot determine</h3><p>Unfinished static checks (largest reasons first):</p>'
-    body+=ul([code+' — checks: '+', '.join(row.get('checks',[]) or ['not recorded'])+'. '+needed(code,row.get('checks',())) for code,row in reason_rows(value,'required_check_gaps')])
+    body+=ul([code+' — '+gap_count_text(row)+'. Checks: '+', '.join(row.get('gap_checks',row.get('checks',[])) or ['not recorded'])+'. '+needed(code,row.get('checks',())) for code,row in reason_rows(value,'required_check_gaps')])
     body+='<p>Evidence-requiring UNKNOWN Findings: '+str(u['unknown_findings'])+' (largest reasons first).</p>'
     body+=ul([code+': '+str(row['unknown_findings'])+' — '+needed(code,row.get('checks',())) for code,row in reason_rows(value,'unknown_findings')])
     body+='<h3>Checked without issues</h3><p>'+str(p['COMPATIBLE'])+' COMPATIBLE / '+str(p['IDENTICAL'])+' IDENTICAL complete obligations.</p>'

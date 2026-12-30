@@ -282,11 +282,12 @@ def generate(output: Path, a: dict[str, Any], b: dict[str, Any], results: dict[s
     waivers.apply(results,config['waivers']['entries'])
     # The first-screen examples and confirmed-risk CSV share the existing
     # symbol/importer projection; no provider or compatibility check is added.
-    from .report_triage import confirmed_rows
+    from .report_triage import confirmed_rows,confirmed_symbol_groups
     confirmed_risks=list(confirmed_rows(results['findings'],a,b))
     results['triage']['confirmed_examples']=[{k:row[k] for k in
         ('finding_id','reason_code','library','symbol','baseline_importer_count')}
         for row in sorted(confirmed_risks,key=lambda row:(-row['baseline_importer_count'],row['library'],row['symbol'],row['finding_id']))[:5]]
+    results['triage']['confirmed_symbol_groups']=confirmed_symbol_groups(results['findings'],a,b)
     if report['csv']:
         csv_rows(output/'sanitizer-symbols.csv',('side','component','direction','kind','symbol'),sanitizer_report.rows((a,b)))
         csv_rows(output/'dt-needed-changes.csv',('id','component','status','reason_code','needed_added','needed_removed'),

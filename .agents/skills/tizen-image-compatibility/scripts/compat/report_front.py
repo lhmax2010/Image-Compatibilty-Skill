@@ -125,17 +125,17 @@ def compact_summary(summary,output):
     value['next_step']=wire(summary.get('next_step','Read the full report.'),100)
     value['report']=wire(str(output/'index.html'),150)
     a=summary.get('replacement_assessment',{});u=a.get('cannot_determine',{});p=a.get('checked_without_issues',{});f=a.get('proven_failures',{});refs=a.get('reference_observations',{})
-    from .replacement_assessment import DISCLAIMER,reason_rows,risk_examples
+    from .replacement_assessment import DISCLAIMER,reason_rows,risk_examples,risk_text,gap_count_text
     from .assessment_reasons import needed,RUNTIME_ONLY_CODES
     examples=risk_examples(a)
     def risks(library_bytes,symbol_bytes):
-        return [wire(row['library'],library_bytes)+' / '+wire(row['symbol'],symbol_bytes)+
-                ' ('+str(row['baseline_importer_count'])+' affected in-image consumers)' for row in examples]
+        return [risk_text(row,wire(row['symbol'],symbol_bytes)) for row in examples]
     static_rows=reason_rows(a,'required_check_gaps',3);unknown_rows=reason_rows(a,'unknown_findings',3)
     assessment={'proven_failures':{'count':f.get('count',0),'confirmed_risks':f.get('confirmed_risks',0),
+            **{k:f['symbol_groups'][k] for k in ('symbols','provider_files') if k in f.get('symbol_groups',{})},
             'examples':risks(48,96),'without_observed_consumers_by_reason':dict(list(f.get('without_observed_consumers_by_reason',{}).items())[:5])},
         'cannot_determine':{
-            'unfinished_static_checks':[wire(code,60)+' / '+wire(', '.join(row.get('checks',[]) or ['not recorded']),40)+': '+wire(needed(code,row.get('checks',())),96) for code,row in static_rows],
+            'unfinished_static_checks':[wire(code,60)+' / '+gap_count_text(row)+': '+wire(needed(code,row.get('checks',())),96) for code,row in static_rows],
             'unknown_findings':u.get('unknown_findings',0),
             'unknown_by_reason':[wire(code,60)+': '+str(row['unknown_findings'])+'; '+wire(needed(code,row.get('checks',())),96) for code,row in unknown_rows]},
         'checked_without_issues':{k:p.get(k,0) for k in ('COMPATIBLE','IDENTICAL')}|{'examples':[

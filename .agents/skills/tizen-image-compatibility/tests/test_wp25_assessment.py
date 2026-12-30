@@ -52,7 +52,8 @@ class AssessmentTests(Environment):
 
     def test_examples_are_at_most_five_and_compact_view_stays_small(self):
         result,summary=self.sample();result['findings']*=30
-        value=make(result,summary);self.assertEqual(len(value['proven_failures']['examples']),5)
+        value=make(result,summary);self.assertEqual(len(value['proven_failures']['examples']),1)
+        self.assertEqual(value['proven_failures']['examples'][0]['provider_files'],1)
         summary.update(replacement_assessment=value,high_risk_findings=[{'id':'fixture','component':'x'*1000,'interface':'y'*1000}]*20)
         data=compact_summary(summary,Path('synthetic-output'));self.assertLessEqual(len(data.encode()),3584)
         self.assertEqual(len(json.loads(data)['high_risk_findings']),5)

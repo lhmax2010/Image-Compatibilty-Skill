@@ -20,6 +20,35 @@ def confirmed_rows(findings,a,b):
                'example_importers':sorted(paths)[:5]}
 
 
+def confirmed_symbol_groups(findings,a=None,b=None):
+    """Presentation only: full importer-set unions, never CSV example lists."""
+    from collections import Counter
+    index=Importers(a['elf_objects'],b['elf_objects']).sides['baseline'] if a is not None and b is not None else None
+    groups={};providers=set()
+    for f in confirmed(findings):
+        symbol=f.get('baseline')
+        symbol=symbol if isinstance(symbol,dict) else {'name':str(symbol or f['interface'])}
+        name=symbol.get('name',f['interface'])
+        group=groups.setdefault(name,{'providers':set(),'consumers':set(),'counts':set(),'complete':index is not None,'reasons':Counter()})
+        group['providers'].add(f['component']);providers.add(f['component'])
+        count=f['removal_context']['observed_importers']['baseline'];group['counts'].add(count)
+        group['reasons'][f.get('reason_code','UNSPECIFIED')]+=1
+        if index is not None:
+            key=identity(symbol);paths=set(index.get(key,()))
+            if key[1] is not None and '@@' in name:paths.update(index.get((key[0],None),()))
+            paths.discard(f['component']);group['consumers'].update(paths)
+            if len(paths)!=count:group['complete']=False
+    rows=[]
+    for name,g in groups.items():
+        count=len(g['consumers']) if g['complete'] else next(iter(g['counts'])) if index is None and len(g['providers'])==1 and len(g['counts'])==1 else None
+        rows.append({'symbol':name,'provider_files':len(g['providers']),'baseline_importer_count':count,
+            'consumer_count_basis':'UNION_OF_OBSERVED_BASELINE_IMPORTER_PATHS' if g['complete'] else 'SINGLE_PROVIDER_STORED_COUNT' if count is not None else 'NOT_RECORDED',
+            'reasons':dict(sorted(g['reasons'].items()))})
+    rows.sort(key=lambda row:(-(row['baseline_importer_count'] if row['baseline_importer_count'] is not None else -1),-row['provider_files'],row['symbol']))
+    return {'symbols':len(rows),'provider_files':len(providers),'grouping':'EXACT_SYMBOL_TEXT_INCLUDING_VERSION',
+        'count_scope':'Files and observed consumer paths are distinct within each symbol; not additive across symbols.', 'examples':rows[:5]}
+
+
 TRIAGE_COLUMNS=('library','package','confirmed_risks','affected_importers','review_groups','main_reasons','importer_coverage','alternative_provider','alternative_risks','alternative_importer_associations','provider_scope')
 
 
