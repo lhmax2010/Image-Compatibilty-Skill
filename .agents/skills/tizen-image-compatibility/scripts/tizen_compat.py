@@ -319,6 +319,9 @@ def main(argv: list[str] | None = None) -> int:
                 findings.extend(observations)
             from compat.compiler_runtime import runtime_summary
             runtime, runtime_rows, runtime_findings = runtime_summary(a,b,config,repo,test_scope,pairing=pairing)
+            from compat.embedded_runtime import compare as embedded_runtime
+            embedded, embedded_rows, embedded_findings=embedded_runtime(a,b,config,output,repo,pairing,test_scope)
+            runtime_findings.extend(embedded_findings)
             from compat.structured_compare import compare_structured,reconcile_repository
             new_observations=compare_structured(a,b,config,output,repository=repo,test_scope=test_scope)
             from compat.build_evidence import compare_build
@@ -375,6 +378,8 @@ def main(argv: list[str] | None = None) -> int:
             save_block(output/'plan-exchange.json',result['plan_exchange'])
             result['review'] = review.summary(findings)
             result['compiler_runtime_summary'] = runtime
+            result['embedded_runtime_summary']=embedded
+            result['_embedded_runtime_rows']=embedded_rows
             result['_runtime_rows'] = runtime_rows
             result['scope'] = repo['scope'] if repo else 'RUNTIME_ROOTFS'
             from compat.image_verdicts import boot_parts

@@ -1530,3 +1530,7 @@ Use one runtime ABI key across provider resolution, loader checks and fallback p
 ## WP-23 unified image ELF pairing
 
 Share the deterministic path-first, unique-SONAME-plus-ABI image plan across comparison, coverage and resource aggregation. Ambiguity is recorded without pairing. Publish an auditable pairing CSV in generated reports. Preserve repository elf_pairs ownership and safe-pair semantics.
+
+## WP-23 embedded C++ runtime definitions
+
+Record public defined C++ and unwinder signatures in non-runtime ELF as possible static embedding observations, including internal symbol inventories. Exclude runtime SONAME identities, never infer from package names, and treat family/presence changes as UNKNOWN without modifying old Findings or confirmed risk. Missing or stripped symbols do not prove absence.

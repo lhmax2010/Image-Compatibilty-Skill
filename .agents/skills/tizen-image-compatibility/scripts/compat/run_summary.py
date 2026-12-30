@@ -280,6 +280,7 @@ def make_summary(a, b, result, config, objective=None, reused=False):
     paths.update({name:name for name in result.get('manifest_files', {}).values()})
     paths.update({name:name for name in result.get('resource_files', ())})
     if filename:=result.get('elf_pairing_file'):paths[filename]=filename
+    if filename:=result.get('embedded_runtime_file'):paths[filename]=filename
     paths.update({name:name for name in result.get('structure_files',{})})
     if config['report']['csv'] and result.get('observations') is not None:paths['observations.csv']='observations.csv'
     if filename := result.get('compiler_runtime_file'):
@@ -349,6 +350,7 @@ def make_summary(a, b, result, config, objective=None, reused=False):
             'package_field_changes':result.get('package_field_changes',{}),
             'compiler_runtime_summary':result.get('compiler_runtime_summary',{}),
             'elf_pairing':result.get('elf_pairing',{}),
+            'embedded_runtime_summary':result.get('embedded_runtime_summary',{}),
             'statistics':stats, 'finding_counts':result['summary']['by_status'], 'errors':errors,
             'linking_summary':result.get('linking_summary', {}),
             'linking_detail_counts':result.get('linking_detail_counts', {}),

@@ -231,6 +231,12 @@ def generate(output: Path, a: dict[str, Any], b: dict[str, Any], results: dict[s
         results['evidence_storage']={'mode':report.get('evidence_storage','packed'),'catalog':'object-evidence.json.gz','reader':'report_evidence.py'}
     resource_detail = results.pop('_resource_detail',{})
     runtime_rows = results.pop('_runtime_rows',())
+    embedded_rows=results.pop('_embedded_runtime_rows',())
+    if report['csv'] and embedded_rows:
+        from .embedded_runtime import write as write_embedded, FILE as EMBEDDED_FILE
+        write_embedded(output,embedded_rows)
+        results['embedded_runtime_file']=EMBEDDED_FILE
+        if artifacts is not None:artifacts[EMBEDDED_FILE]=record_report_artifact(output/EMBEDDED_FILE)
     observation_rows=results.pop('_observation_rows',())
     pairing=results.pop('_elf_pairing',None)
     if report['csv'] and pairing is not None:

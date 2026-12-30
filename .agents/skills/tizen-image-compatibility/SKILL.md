@@ -90,3 +90,5 @@ Replacement-scenario jobs can declare `changes` as a list of `libc`, `cxx_runtim
 For the job schema, per-probe CSVs and evidence prerequisites, see [replacement-scenario probes](references/replacement_probes.md). Zero observations from a NOT_EXECUTED or unverified probe never establishes a clean result.
 
 Workflow command help includes a description and example for doctor, plan, run, batch, status and summary. The default summary is bounded JSON (at most 4 KiB): conclusions, Finding counts, major gaps, five risk previews, next step and report path. Use `summary --output reports/job --full` for the complete run-summary contract. The report front presents conclusions, incompatible evidence, collapsed library triage, evidence gaps and next steps in that order. Overall analysis coverage and observed export-inventory coverage have separate labels; neither certifies Runtime.
+
+Read [provider ABI identity and embedded runtime observations](references/provider_identity.md) for the shared image pairing audit and static-definition coverage limits.

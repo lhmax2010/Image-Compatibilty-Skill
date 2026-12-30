@@ -69,6 +69,8 @@ def markdown(results,output):
     gs=gaps(s)
     lines += ['- '+markdown_text(brief(kind+' / '+check+' / '+code,220))+': '+str(n) for kind,check,code,n in gs] or ['No reported gaps in the supplied summary; this is not product certification.']
     lines+=['','Full scope and reason counts: [run-summary.json](run-summary.json).','','## Next steps','',markdown_text(s.get('next_step') or 'Review the original evidence and unverified scope before making a replacement decision.'),'','## Detailed analysis','']
+    for field,label in (('elf_pairing_file','Auditable ELF pairing'),('embedded_runtime_file','Embedded runtime definition observations')):
+        if results.get(field):lines += ['['+label+']('+results[field]+')','']
     return lines
 
 def html_front(results,output):
@@ -81,7 +83,10 @@ def html_front(results,output):
     gs=gaps(s);body+='<section id="evidence-gaps"><h2>Unexecuted checks and evidence gaps</h2><ul>'
     body+=''.join('<li>'+esc(brief(kind+' / '+check+' / '+code,220))+': '+str(n)+'</li>' for kind,check,code,n in gs)
     body+='</ul><p><a href="run-summary.json">Full scope and reason counts</a></p></section>'
-    return body+'<section id="next-steps"><h2>Next steps</h2><p>'+esc(s.get('next_step') or 'Review original evidence and unverified scope before replacement.')+'</p></section>'
+    body+='<section id="next-steps"><h2>Next steps</h2><p>'+esc(s.get('next_step') or 'Review original evidence and unverified scope before replacement.')+'</p></section>'
+    for field,label in (('elf_pairing_file','Auditable ELF pairing'),('embedded_runtime_file','Embedded runtime definition observations')):
+        if results.get(field):body+='<p><a href="'+esc(results[field])+'">'+label+'</a></p>'
+    return body
 
 def table_visible(rows):
     if not rows:return False

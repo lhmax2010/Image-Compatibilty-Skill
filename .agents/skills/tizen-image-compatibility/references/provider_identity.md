@@ -1,0 +1,9 @@
+# ABI identity, comparison pairing and embedded runtimes
+
+Provider available-set checks and loader checks use the same ELF identity: class, machine and byte order; ARM additionally requires known nonconflicting EABI and floating-point PCS. Instruction-set and FP-instruction availability are separate evidence. Missing float or EABI cannot establish satisfaction. An unknown-ABI same-SONAME object remains uncertainty even beside another known provider.
+
+Image ELF comparison pairs by path first, then by unique SONAME plus the complete shared ABI on both sides. Ambiguous fallback is not paired. Comparison, coverage and resource deltas share this plan, recorded in `elf-pairing.csv` and linked from the report and summary. A same-path pair is a comparison location, not an assertion of ABI agreement. Repository `elf_pairs` keep their package ownership and safe-pair rules.
+
+`embedded-runtime.csv` records public defined runtime symbols from dynamic exports and available internal symbol inventories. Runtime-library SONAME identities are excluded from application observations. C++ ABI helpers and generic unwinder definitions do not identify a unique implementation family; qualified standard-library definitions are family hints. User signatures merely containing standard types do not count as implementation definitions. Package names are not used.
+
+These definitions may be statically embedded runtime code, template instantiations or interposed implementations. Hidden, stripped or uncollected internal symbols may be unavailable. NOT_OBSERVED never proves absence. Changes in observed family/presence emit UNKNOWN `EMBEDDED_CXX_RUNTIME_CHANGED` or `EMBEDDED_UNWINDER_CHANGED`, never confirmed risk or a Runtime compatibility result. Unpaired and runtime-library objects remain documented without a fabricated empty comparison.
