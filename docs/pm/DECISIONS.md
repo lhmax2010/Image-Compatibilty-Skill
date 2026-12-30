@@ -1550,3 +1550,7 @@ Preserve existing failure reason codes and exception classes while recording bou
 ## WP-25 prelink observation deduplication
 
 Retain at most one prelink observation per ELF in performance, preserving the existing performance record and removing its security duplicate. If both directions occur, retain the original removal observation; the section CSV still retains both directions. Count all intentionally removed records by reason during replay. No other Finding may change after decoding.
+
+## WP-25 native feedback and local acceptance
+
+PM reports a successful assembled retry with 5569 INCOMPATIBLE, 352 confirmed risks, 5417/5407 ELF and 99.96% export coverage, without exhausted budgets; the first TypeError remains unexplained and two historical IDs changed without changing their reason totals. Local source suites pass 1278 tests in both modes (zero failures/errors; 16/28 skip events); SR replay preserves all 117981 decoded Findings, 573/91 and all 84 CSVs. Local cache/interleaving/budget/path-complete diagnostics did not reproduce TypeError. ID preimages/call sites are unchanged historically; the two native causes remain NOT_VERIFIED pending field-level evidence. No speculative grading, ID algorithm or runtime fix was made; VERSION stays 1.12.0-dev and this is local-only development.

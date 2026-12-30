@@ -26,7 +26,7 @@ Optional engine configuration:
 }
 ```
 
-`changes` is a list of distinct categories: `libc`, `cxx_runtime`, `compiler`, `linker`, `opt_level`, `kernel_compiler`. The CLI equivalent is `tizen_compat.py --reuse PRIOR_REPORT --changes compiler,linker --output NEW_REPORT`. With no declaration the existing triage remains first. With a declaration, related check outcomes and explicitly unverified checks precede it. Unconfigured display labels are baseline/candidate; legacy CSV column keys are retained.
+`changes` is a list of distinct categories: `libc`, `cxx_runtime`, `compiler`, `linker`, `opt_level`, `kernel_compiler`. The CLI equivalent is `tizen_compat.py --reuse PRIOR_REPORT --changes compiler,linker --output NEW_REPORT`. The fixed conclusions and lightweight static replacement assessment come first. Declared changes focus the detailed check outcomes and unverified checks later in the report. Unconfigured display labels are baseline/candidate; legacy CSV column keys are retained.
 
 ## Evidence boundaries
 
@@ -43,3 +43,11 @@ Read `run-summary.json.replacement_checks` for the counts, check states and focu
 ## Triage provider observations
 
 triage.csv annotates alternative_provider as POSSIBLE only when every observed baseline-importer association for every confirmed risk in that library has a matching-type, symbol/version-compatible export in another candidate object reachable in the bounded observed DT_NEEDED name graph. Default lookups require a default/unversioned alternative. This graph may over-approximate ambiguous or missing search-path/namespace choices, and the original baseline consumer contract is retained. It is not actual loading or verified satisfaction; absent evidence is NOT_OBSERVED_OR_UNVERIFIED. Mixed coverage is PARTIAL. Uncovered confirmed-risk libraries rank first, all-association possible-alternative libraries next, and review-only libraries last; ordering within each group retains the original importer/risk sort. No Finding or confirmed-risk count is downgraded.
+
+## Lightweight static assessment and diagnostics
+
+Proven failures counts existing INCOMPATIBLE Findings and separately names importer-evidenced confirmed risks. Cannot determine reports unresolved required-check gap occurrences and evidence-requiring MEDIUM-or-higher UNKNOWN Findings by reason. These populations overlap and cannot be added. Replacement-probe observations and LOW/INFO UNKNOWNs remain collapsed Reference observations. Checked without issues counts COMPLETE coverage obligations with COMPATIBLE/IDENTICAL outcomes, not all informational Findings. Examples are limited to five per group; full reason counts are in run-summary.json. This is presentation only, not the deferred comparison-goal policy. Runtime behavior and external contracts remain unverified.
+
+PRELINK_REMOVED/PRELINK_ADDED produce at most one performance observation per ELF. The former security duplicate is omitted. If both directions occur, the removal observation is retained and the section CSV still records both directions. Other Findings keep their decoded identities and content.
+
+Failure summaries expose relative skill-script paths, line numbers and function names under errors[].frames. Standard-library paths are reduced to basenames and other external paths are masked. The owned run.log contains the same code positions. Public reason codes remain visible, while input-dependent exception messages, source lines and locals are omitted. Native-validator work receipts carry the same frames.

@@ -1,0 +1,890 @@
+{
+  "status": "LOCAL_FEATURE_GATES_PASS_NATIVE_TYPEERROR_NOT_REPRODUCED_NATIVE_ID_CAUSE_NOT_VERIFIED",
+  "version": "1.12.0-dev",
+  "implementation_source": "ce495b302312599bec488b8fca803f953a43053d",
+  "design_sha256": "6dcba45184700a8043544943c67dd5583f73c04c8794872cb80a457ecf9f7026",
+  "new_methods": 20,
+  "new_methods_by_item": {
+    "assessment": 6,
+    "frames": 8,
+    "prelink": 2,
+    "id_preimages": 4
+  },
+  "source_modes": [
+    {
+      "mode": "normal",
+      "run": 1278,
+      "failures": 0,
+      "errors": 0,
+      "skip_events": 16,
+      "wall_seconds": 126.317,
+      "skips": [
+        {
+          "id": "test_correctness.ExplicitToolIntegrationTests.test_real_abidiff_embedded_and_split_layout_break.test_real_abidiff_embedded_and_split_layout_break",
+          "subtest": "",
+          "reason": "Set COMPAT_TEST_ABIDIFF to run real libabigail integration"
+        },
+        {
+          "id": "test_correctness.ExplicitToolIntegrationTests.test_real_clang_ast_and_arm.test_real_clang_ast_and_arm",
+          "subtest": "",
+          "reason": "Set COMPAT_TEST_CLANG to run real Clang semantic/ARM integration"
+        },
+        {
+          "id": "test_rc7_root_launch.RootLaunchTests.test_real_native_static_helper_sets_kernel_boundary_without_target_execution.test_real_native_static_helper_sets_kernel_boundary_without_target_execution",
+          "subtest": "",
+          "reason": "Non-root host cannot remove supplementary groups; synthetic identity cases cover admission"
+        },
+        {
+          "id": "test_release_review.ReleaseReviewTests.test_explicit_probes_exact_matrix_ids_with_simulated_receipts.test_explicit_probes_exact_matrix_ids_with_simulated_receipts",
+          "subtest": "",
+          "reason": "Needs real GCC/Clang compile tools"
+        },
+        {
+          "id": "test_release_review.ReleaseReviewTests.test_real_arm_v6_v7_and_vfp_fixtures.test_real_arm_v6_v7_and_vfp_fixtures",
+          "subtest": "",
+          "reason": "Needs actual Clang ARM compiler"
+        },
+        {
+          "id": "test_rpm_payload.ErofsTests.test_real_erofs_images_extract_and_collect_elf.test_real_erofs_images_extract_and_collect_elf",
+          "subtest": "",
+          "reason": "Standard EROFS extraction requires local mkfs.erofs and fsck.erofs"
+        },
+        {
+          "id": "test_v12.TargetAbiTests.test_real_hard_softfp_and_soft_pcs.test_real_hard_softfp_and_soft_pcs",
+          "subtest": "",
+          "reason": "Needs real Clang"
+        },
+        {
+          "id": "test_wp1.WorkPackageTests.test_negative_llvm_marker_and_relocation_failure.test_negative_llvm_marker_and_relocation_failure",
+          "subtest": "",
+          "reason": "BLOCKED: missing llvm-readelf (WP1_LLVM_READELF)"
+        },
+        {
+          "id": "test_wp1.WorkPackageTests.test_t01_t03_and_cli_clang_x86.test_t01_t03_and_cli_clang_x86",
+          "subtest": "",
+          "reason": "BLOCKED: missing clang (WP1_CLANG)"
+        },
+        {
+          "id": "test_wp1.WorkPackageTests.test_t01_t03_and_cli_sr_arm.test_t01_t03_and_cli_sr_arm",
+          "subtest": "(family='GCC')",
+          "reason": "BLOCKED: missing SR ARM GCC fixture wrapper (WP1_ARM_GCC)"
+        },
+        {
+          "id": "test_wp1.WorkPackageTests.test_t01_t03_and_cli_sr_arm.test_t01_t03_and_cli_sr_arm",
+          "subtest": "(family='CLANG')",
+          "reason": "BLOCKED: missing SR ARM CLANG fixture wrapper (WP1_ARM_CLANG)"
+        },
+        {
+          "id": "test_wp17_functions.FunctionObservationTests.test_real_arm_thumb_assembly_when_tools_available.test_real_arm_thumb_assembly_when_tools_available",
+          "subtest": "",
+          "reason": "Optional real ARM/Thumb fixture requires Clang and llvm-objdump; text-shaped controls still run"
+        },
+        {
+          "id": "test_wp2.RepositoryFixtures.test_t06_package_split_sr_arm.test_t06_package_split_sr_arm",
+          "subtest": "",
+          "reason": "BLOCKED: missing SR ARMv7 GCC fixture wrapper"
+        },
+        {
+          "id": "test_wp2.RepositoryFixtures.test_t08_clang_asan_confound_and_plain_control.test_t08_clang_asan_confound_and_plain_control",
+          "subtest": "",
+          "reason": "BLOCKED: missing Clang"
+        },
+        {
+          "id": "test_wp22_environment.AlternateHostTests.test_old_erofs_on_path_has_named_capability_rejection.test_old_erofs_on_path_has_named_capability_rejection",
+          "subtest": "",
+          "reason": "EROFS_INTEGRATION_PREREQUISITES_UNAVAILABLE"
+        },
+        {
+          "id": "test_wp3.WP3Tests.test_t08r_real_asan_and_minority_case.test_t08r_real_asan_and_minority_case",
+          "subtest": "",
+          "reason": "clang unavailable"
+        }
+      ]
+    },
+    {
+      "mode": "restricted_optional_tools",
+      "run": 1278,
+      "failures": 0,
+      "errors": 0,
+      "skip_events": 28,
+      "wall_seconds": 117.003,
+      "skips": [
+        {
+          "id": "test_correctness.ExplicitToolIntegrationTests.test_real_abidiff_embedded_and_split_layout_break.test_real_abidiff_embedded_and_split_layout_break",
+          "subtest": "",
+          "reason": "Set COMPAT_TEST_ABIDIFF to run real libabigail integration"
+        },
+        {
+          "id": "test_correctness.ExplicitToolIntegrationTests.test_real_clang_ast_and_arm.test_real_clang_ast_and_arm",
+          "subtest": "",
+          "reason": "Set COMPAT_TEST_CLANG to run real Clang semantic/ARM integration"
+        },
+        {
+          "id": "test_native_validation.NativeKitTests.test_extractor_failure_log_has_sanitized_stderr_stage_and_receipt.test_extractor_failure_log_has_sanitized_stderr_stage_and_receipt",
+          "subtest": "",
+          "reason": "Host-only kit integration needs GCC, bubblewrap and readelf"
+        },
+        {
+          "id": "test_native_validation.NativeKitTests.test_outside_and_symlink_work_are_refused_before_any_output.test_outside_and_symlink_work_are_refused_before_any_output",
+          "subtest": "",
+          "reason": "Host-only kit integration needs GCC, bubblewrap and readelf"
+        },
+        {
+          "id": "test_native_validation.NativeKitTests.test_real_host_extractor_kit_two_scopes_and_hash_checked_resume.test_real_host_extractor_kit_two_scopes_and_hash_checked_resume",
+          "subtest": "",
+          "reason": "Host-only kit integration needs GCC, bubblewrap and readelf"
+        },
+        {
+          "id": "test_native_validation.NativeKitTests.test_real_host_vdfs_metadata_loss_preserves_listing_and_scope.test_real_host_vdfs_metadata_loss_preserves_listing_and_scope",
+          "subtest": "",
+          "reason": "Host-only kit integration needs GCC, bubblewrap and readelf"
+        },
+        {
+          "id": "test_native_validation.NativeKitTests.test_two_partition_bootstrap_without_tmp_and_unavailable_reference.test_two_partition_bootstrap_without_tmp_and_unavailable_reference",
+          "subtest": "",
+          "reason": "Host-only kit integration needs GCC, bubblewrap and readelf"
+        },
+        {
+          "id": "test_rc7_root_launch.RootLaunchTests.test_real_native_static_helper_sets_kernel_boundary_without_target_execution.test_real_native_static_helper_sets_kernel_boundary_without_target_execution",
+          "subtest": "",
+          "reason": "Non-root host cannot remove supplementary groups; synthetic identity cases cover admission"
+        },
+        {
+          "id": "test_release_review.ReleaseReviewTests.test_explicit_probes_exact_matrix_ids_with_simulated_receipts.test_explicit_probes_exact_matrix_ids_with_simulated_receipts",
+          "subtest": "",
+          "reason": "Needs real GCC/Clang compile tools"
+        },
+        {
+          "id": "test_release_review.ReleaseReviewTests.test_real_arm_v6_v7_and_vfp_fixtures.test_real_arm_v6_v7_and_vfp_fixtures",
+          "subtest": "",
+          "reason": "Needs actual Clang ARM compiler"
+        },
+        {
+          "id": "test_rpm_payload.ErofsTests.test_confined_extractor_command_and_evidence_with_host_tool_fixture.test_confined_extractor_command_and_evidence_with_host_tool_fixture",
+          "subtest": "",
+          "reason": "Requires bwrap and tar for command fixture"
+        },
+        {
+          "id": "test_rpm_payload.ErofsTests.test_real_erofs_images_extract_and_collect_elf.test_real_erofs_images_extract_and_collect_elf",
+          "subtest": "",
+          "reason": "Standard EROFS extraction requires local mkfs.erofs and fsck.erofs"
+        },
+        {
+          "id": "test_v12.TargetAbiTests.test_real_hard_softfp_and_soft_pcs.test_real_hard_softfp_and_soft_pcs",
+          "subtest": "",
+          "reason": "Needs real Clang"
+        },
+        {
+          "id": "test_vdfs_suppress.RealSuppressTests.test_live_guard_records_0644_gap_and_final_scan_enforces_limits.test_live_guard_records_0644_gap_and_final_scan_enforces_limits",
+          "subtest": "",
+          "reason": "B6_HOST_GCC_OR_BWRAP_UNAVAILABLE"
+        },
+        {
+          "id": "test_vdfs_suppress.RealSuppressTests.test_native_entrypoints_assembly_resume_views_collection_and_summary.test_native_entrypoints_assembly_resume_views_collection_and_summary",
+          "subtest": "",
+          "reason": "B6_HOST_GCC_OR_BWRAP_UNAVAILABLE"
+        },
+        {
+          "id": "test_vdfs_suppress.RealSuppressTests.test_real_bwrap_failure_without_suppression_and_success_with_it.test_real_bwrap_failure_without_suppression_and_success_with_it",
+          "subtest": "",
+          "reason": "B6_HOST_GCC_OR_BWRAP_UNAVAILABLE"
+        },
+        {
+          "id": "test_vdfs_suppress.RealSuppressTests.test_real_retained_capability_still_cannot_write_read_only_mount.test_real_retained_capability_still_cannot_write_read_only_mount",
+          "subtest": "",
+          "reason": "B6_HOST_GCC_OR_BWRAP_UNAVAILABLE"
+        },
+        {
+          "id": "test_wp1.WorkPackageTests.test_negative_llvm_marker_and_relocation_failure.test_negative_llvm_marker_and_relocation_failure",
+          "subtest": "",
+          "reason": "BLOCKED: missing llvm-readelf (WP1_LLVM_READELF)"
+        },
+        {
+          "id": "test_wp1.WorkPackageTests.test_t01_t03_and_cli_clang_x86.test_t01_t03_and_cli_clang_x86",
+          "subtest": "",
+          "reason": "BLOCKED: missing clang (WP1_CLANG)"
+        },
+        {
+          "id": "test_wp1.WorkPackageTests.test_t01_t03_and_cli_sr_arm.test_t01_t03_and_cli_sr_arm",
+          "subtest": "(family='GCC')",
+          "reason": "BLOCKED: missing SR ARM GCC fixture wrapper (WP1_ARM_GCC)"
+        },
+        {
+          "id": "test_wp1.WorkPackageTests.test_t01_t03_and_cli_sr_arm.test_t01_t03_and_cli_sr_arm",
+          "subtest": "(family='CLANG')",
+          "reason": "BLOCKED: missing SR ARM CLANG fixture wrapper (WP1_ARM_CLANG)"
+        },
+        {
+          "id": "test_wp17_functions.FunctionObservationTests.test_real_arm_thumb_assembly_when_tools_available.test_real_arm_thumb_assembly_when_tools_available",
+          "subtest": "",
+          "reason": "Optional real ARM/Thumb fixture requires Clang and llvm-objdump; text-shaped controls still run"
+        },
+        {
+          "id": "test_wp18_inputs.RealExtTests.test_real_ext_listing_mismatch_and_limits_fail_closed.test_real_ext_listing_mismatch_and_limits_fail_closed",
+          "subtest": "",
+          "reason": "WP18_EXT_HOST_TOOLS_UNAVAILABLE"
+        },
+        {
+          "id": "test_wp18_inputs.RealExtTests.test_real_ext_prepare_inventory_and_immutable_input.test_real_ext_prepare_inventory_and_immutable_input",
+          "subtest": "",
+          "reason": "WP18_EXT_HOST_TOOLS_UNAVAILABLE"
+        },
+        {
+          "id": "test_wp2.RepositoryFixtures.test_t06_package_split_sr_arm.test_t06_package_split_sr_arm",
+          "subtest": "",
+          "reason": "BLOCKED: missing SR ARMv7 GCC fixture wrapper"
+        },
+        {
+          "id": "test_wp2.RepositoryFixtures.test_t08_clang_asan_confound_and_plain_control.test_t08_clang_asan_confound_and_plain_control",
+          "subtest": "",
+          "reason": "BLOCKED: missing Clang"
+        },
+        {
+          "id": "test_wp22_environment.AlternateHostTests.test_old_erofs_on_path_has_named_capability_rejection.test_old_erofs_on_path_has_named_capability_rejection",
+          "subtest": "",
+          "reason": "EROFS_INTEGRATION_PREREQUISITES_UNAVAILABLE"
+        },
+        {
+          "id": "test_wp3.WP3Tests.test_t08r_real_asan_and_minority_case.test_t08r_real_asan_and_minority_case",
+          "subtest": "",
+          "reason": "clang unavailable"
+        }
+      ]
+    }
+  ],
+  "source_sandbox": {
+    "source_readonly": true,
+    "source_unchanged": true,
+    "files": 1097,
+    "analysis_durability_unchanged": true,
+    "test_tmpfs_bytes": 4294967296
+  },
+  "sr_replay": {
+    "status": "PASS",
+    "old_findings": 117981,
+    "current_findings": 117981,
+    "lost_ids": 0,
+    "added_ids": 0,
+    "old_csv_fields_changed": 0,
+    "columns": 20,
+    "incompatible": 573,
+    "confirmed_risk": 91,
+    "prelink_removed_by_reason": {},
+    "sr_prelink_input_population": 0,
+    "csv_files_unchanged": 84,
+    "changed_csv_files": [],
+    "manifests_byte_identical": true,
+    "assessment": {
+      "proven_failures": 573,
+      "confirmed_risks": 91,
+      "cannot_determine_unknown_findings": 13325,
+      "overlapping_required_gap_occurrences": 51900,
+      "checked_without_issues": {
+        "COMPATIBLE": 5223,
+        "IDENTICAL": 65
+      },
+      "reference_observations": 76959
+    },
+    "compact_bytes_with_newline": 3533,
+    "first_screen_order_verified": true
+  },
+  "decoded_reconciliation": {
+    "status": "PASS",
+    "old": 117981,
+    "lost": 0,
+    "changed": 0,
+    "changed_fields": {},
+    "changed_reasons": {},
+    "new": 0,
+    "new_reasons": {},
+    "new_dimensions": {},
+    "comparison": "ALL_DECODED_FINDING_FIELDS_INCLUDING_TEXT_EVIDENCE_REVIEW_AND_SYMBOL_REFERENCES",
+    "compact_table_ids_are_report_local": true
+  },
+  "independent_artifact_checks": {
+    "plain": 38,
+    "gzip": 134,
+    "packed_member": 26369
+  },
+  "collector_diagnostics": [
+    {
+      "condition": "cold",
+      "status": "COMPLETED",
+      "sample_objects": 32,
+      "collector_calls": 30,
+      "cache_hits": 2,
+      "path_inventory": [
+        false,
+        false
+      ],
+      "budget_reasons": {},
+      "wall_seconds": 1.2275374000018928
+    },
+    {
+      "condition": "hot",
+      "status": "COMPLETED",
+      "sample_objects": 32,
+      "collector_calls": 0,
+      "cache_hits": 32,
+      "path_inventory": [
+        false,
+        false
+      ],
+      "budget_reasons": {},
+      "wall_seconds": 0.3067971879936522
+    },
+    {
+      "condition": "interleaved-cold",
+      "status": "COMPLETED",
+      "sample_objects": 32,
+      "collector_calls": 30,
+      "cache_hits": 2,
+      "path_inventory": [
+        false,
+        false
+      ],
+      "budget_reasons": {},
+      "wall_seconds": 1.0699944210064132
+    },
+    {
+      "condition": "interleaved-hot",
+      "status": "COMPLETED",
+      "sample_objects": 32,
+      "collector_calls": 0,
+      "cache_hits": 32,
+      "path_inventory": [
+        false,
+        false
+      ],
+      "budget_reasons": {},
+      "wall_seconds": 0.147149687007186
+    },
+    {
+      "condition": "tiny-cold",
+      "status": "COMPLETED",
+      "sample_objects": 32,
+      "collector_calls": 30,
+      "cache_hits": 2,
+      "path_inventory": [
+        false,
+        false
+      ],
+      "budget_reasons": {
+        "additional_analysis": {
+          "ANALYSIS_STAGE_TIMEOUT": 3
+        },
+        "loader_profile": {
+          "ANALYSIS_STAGE_TIMEOUT": 1
+        }
+      },
+      "wall_seconds": 1.0583137609937694
+    },
+    {
+      "condition": "tiny-hot",
+      "status": "COMPLETED",
+      "sample_objects": 32,
+      "collector_calls": 3,
+      "cache_hits": 29,
+      "path_inventory": [
+        false,
+        false
+      ],
+      "budget_reasons": {},
+      "wall_seconds": 0.5122385849972488
+    }
+  ],
+  "process_diagnostics": [
+    {
+      "condition": "process-cold-baseline",
+      "status": "COMPLETED",
+      "objects": 16,
+      "collector_calls": 15,
+      "cache_hits": 1,
+      "workers": 1,
+      "wall_seconds": 0.564852609008085
+    },
+    {
+      "condition": "process-cold-candidate",
+      "status": "COMPLETED",
+      "objects": 16,
+      "collector_calls": 15,
+      "cache_hits": 1,
+      "workers": 1,
+      "wall_seconds": 0.5875995849928586
+    },
+    {
+      "condition": "process-hot-baseline",
+      "status": "COMPLETED",
+      "objects": 16,
+      "collector_calls": 0,
+      "cache_hits": 16,
+      "workers": 1,
+      "wall_seconds": 0.09785548500076402
+    },
+    {
+      "condition": "process-hot-candidate",
+      "status": "COMPLETED",
+      "objects": 16,
+      "collector_calls": 0,
+      "cache_hits": 16,
+      "workers": 1,
+      "wall_seconds": 0.09482491700327955
+    }
+  ],
+  "codegen_diagnostics": [
+    {
+      "condition": "codegen-cold",
+      "status": "COMPLETED",
+      "sample_objects": 32,
+      "collector_calls": 30,
+      "cache_hits": 2,
+      "path_inventory": [
+        false,
+        false
+      ],
+      "budget_reasons": {},
+      "wall_seconds": 3.710935655006324,
+      "codegen_pairs": {
+        "same_content": 0,
+        "compared": 16,
+        "partial_compared": 16,
+        "deferred": 0,
+        "unpaired": 0,
+        "deferred_by_reason": {}
+      }
+    },
+    {
+      "condition": "codegen-hot",
+      "status": "COMPLETED",
+      "sample_objects": 32,
+      "collector_calls": 0,
+      "cache_hits": 32,
+      "path_inventory": [
+        false,
+        false
+      ],
+      "budget_reasons": {},
+      "wall_seconds": 1.7663623870030278,
+      "codegen_pairs": {
+        "same_content": 0,
+        "compared": 16,
+        "partial_compared": 16,
+        "deferred": 0,
+        "unpaired": 0,
+        "deferred_by_reason": {}
+      }
+    },
+    {
+      "condition": "codegen-tiny",
+      "status": "COMPLETED",
+      "sample_objects": 32,
+      "collector_calls": 30,
+      "cache_hits": 2,
+      "path_inventory": [
+        false,
+        false
+      ],
+      "budget_reasons": {
+        "additional_analysis": {
+          "ANALYSIS_STAGE_TIMEOUT": 2
+        },
+        "loader_profile": {
+          "ANALYSIS_STAGE_TIMEOUT": 1
+        },
+        "codegen": {
+          "ANALYSIS_STAGE_TIMEOUT": 2
+        }
+      },
+      "wall_seconds": 2.071462624997366,
+      "codegen_pairs": {
+        "same_content": 0,
+        "compared": 12,
+        "partial_compared": 12,
+        "deferred": 4,
+        "unpaired": 0,
+        "deferred_by_reason": {
+          "ANALYSIS_STAGE_TIMEOUT": 4,
+          "CODEGEN_BYTES_UNDECODED": 2,
+          "UNATTRIBUTED_BYTES": 2
+        }
+      }
+    }
+  ],
+  "full_sr_branch_diagnostics": [
+    {
+      "condition": "original-incomplete-cold",
+      "status": "COMPLETED",
+      "objects_by_side": [
+        3041,
+        3041
+      ],
+      "diagnostic_inventory_override": false,
+      "scope": "BRANCH_DIAGNOSTIC_ONLY_NOT_IMAGE_COMPLETENESS_PROOF",
+      "closure_counts": {
+        "baseline": {
+          "objects": 3039,
+          "verified": 0,
+          "incomplete": 3039,
+          "scope": "IMAGE_AVAILABLE_SET"
+        },
+        "candidate": {
+          "objects": 3039,
+          "verified": 0,
+          "incomplete": 3039,
+          "scope": "IMAGE_AVAILABLE_SET"
+        }
+      },
+      "probe_status_counts": {
+        "section_presence": {
+          "COMPLETE": 3039,
+          "NOT_VERIFIED": 2
+        },
+        "elf_kind": {
+          "COMPLETE": 3035,
+          "NOT_VERIFIED": 6
+        },
+        "hardening": {
+          "PARTIAL": 2094,
+          "COMPLETE": 945,
+          "NOT_VERIFIED": 2
+        },
+        "arm_unwind": {
+          "NOT_VERIFIED": 3041
+        },
+        "cxx_boundary": {
+          "NOT_APPLICABLE": 4170,
+          "NOT_VERIFIED": 1912
+        },
+        "unwinder": {
+          "NOT_APPLICABLE": 4170,
+          "NOT_VERIFIED": 1912
+        },
+        "time64_lfs": {
+          "NOT_APPLICABLE": 4170,
+          "NOT_VERIFIED": 1912
+        },
+        "build_flags": {
+          "NOT_EXECUTED": 3041
+        },
+        "glibc_components": {
+          "OBSERVED": 6,
+          "NOT_VERIFIED": 1,
+          "NOT_EXECUTED": 1,
+          "PRE_EXISTING": 12
+        },
+        "kernel_compiler": {
+          "NOT_VERIFIED": 3
+        }
+      },
+      "wall_seconds": 7.293853330003913
+    },
+    {
+      "condition": "original-incomplete-warm",
+      "status": "COMPLETED",
+      "objects_by_side": [
+        3041,
+        3041
+      ],
+      "diagnostic_inventory_override": false,
+      "scope": "BRANCH_DIAGNOSTIC_ONLY_NOT_IMAGE_COMPLETENESS_PROOF",
+      "closure_counts": {
+        "baseline": {
+          "objects": 3039,
+          "verified": 0,
+          "incomplete": 3039,
+          "scope": "IMAGE_AVAILABLE_SET"
+        },
+        "candidate": {
+          "objects": 3039,
+          "verified": 0,
+          "incomplete": 3039,
+          "scope": "IMAGE_AVAILABLE_SET"
+        }
+      },
+      "probe_status_counts": {
+        "section_presence": {
+          "COMPLETE": 3039,
+          "NOT_VERIFIED": 2
+        },
+        "elf_kind": {
+          "COMPLETE": 3035,
+          "NOT_VERIFIED": 6
+        },
+        "hardening": {
+          "PARTIAL": 2094,
+          "COMPLETE": 945,
+          "NOT_VERIFIED": 2
+        },
+        "arm_unwind": {
+          "NOT_VERIFIED": 3041
+        },
+        "cxx_boundary": {
+          "NOT_APPLICABLE": 4170,
+          "NOT_VERIFIED": 1912
+        },
+        "unwinder": {
+          "NOT_APPLICABLE": 4170,
+          "NOT_VERIFIED": 1912
+        },
+        "time64_lfs": {
+          "NOT_APPLICABLE": 4170,
+          "NOT_VERIFIED": 1912
+        },
+        "build_flags": {
+          "NOT_EXECUTED": 3041
+        },
+        "glibc_components": {
+          "OBSERVED": 6,
+          "NOT_VERIFIED": 1,
+          "NOT_EXECUTED": 1,
+          "PRE_EXISTING": 12
+        },
+        "kernel_compiler": {
+          "NOT_VERIFIED": 3
+        }
+      },
+      "wall_seconds": 6.9551030800066656
+    },
+    {
+      "condition": "complete-cold",
+      "status": "COMPLETED",
+      "objects_by_side": [
+        3041,
+        3041
+      ],
+      "diagnostic_inventory_override": true,
+      "scope": "BRANCH_DIAGNOSTIC_ONLY_NOT_IMAGE_COMPLETENESS_PROOF",
+      "closure_counts": {
+        "baseline": {
+          "objects": 3039,
+          "verified": 2918,
+          "incomplete": 121,
+          "scope": "IMAGE_AVAILABLE_SET"
+        },
+        "candidate": {
+          "objects": 3039,
+          "verified": 2918,
+          "incomplete": 121,
+          "scope": "IMAGE_AVAILABLE_SET"
+        }
+      },
+      "probe_status_counts": {
+        "section_presence": {
+          "COMPLETE": 3039,
+          "NOT_VERIFIED": 2
+        },
+        "elf_kind": {
+          "COMPLETE": 3035,
+          "NOT_VERIFIED": 6
+        },
+        "hardening": {
+          "PARTIAL": 2094,
+          "COMPLETE": 945,
+          "NOT_VERIFIED": 2
+        },
+        "arm_unwind": {
+          "NOT_VERIFIED": 3041
+        },
+        "cxx_boundary": {
+          "NOT_APPLICABLE": 4170,
+          "COMPLETE": 1860,
+          "NOT_VERIFIED": 52
+        },
+        "unwinder": {
+          "NOT_APPLICABLE": 4170,
+          "COMPLETE": 1860,
+          "NOT_VERIFIED": 52
+        },
+        "time64_lfs": {
+          "NOT_APPLICABLE": 4170,
+          "PARTIAL": 1860,
+          "NOT_VERIFIED": 52
+        },
+        "build_flags": {
+          "NOT_EXECUTED": 3041
+        },
+        "glibc_components": {
+          "OBSERVED": 6,
+          "MISSING": 1,
+          "NOT_EXECUTED": 1,
+          "PRE_EXISTING": 12
+        },
+        "kernel_compiler": {
+          "NOT_VERIFIED": 3
+        }
+      },
+      "wall_seconds": 59.83489340999222
+    },
+    {
+      "condition": "complete-warm",
+      "status": "COMPLETED",
+      "objects_by_side": [
+        3041,
+        3041
+      ],
+      "diagnostic_inventory_override": true,
+      "scope": "BRANCH_DIAGNOSTIC_ONLY_NOT_IMAGE_COMPLETENESS_PROOF",
+      "closure_counts": {
+        "baseline": {
+          "objects": 3039,
+          "verified": 2918,
+          "incomplete": 121,
+          "scope": "IMAGE_AVAILABLE_SET"
+        },
+        "candidate": {
+          "objects": 3039,
+          "verified": 2918,
+          "incomplete": 121,
+          "scope": "IMAGE_AVAILABLE_SET"
+        }
+      },
+      "probe_status_counts": {
+        "section_presence": {
+          "COMPLETE": 3039,
+          "NOT_VERIFIED": 2
+        },
+        "elf_kind": {
+          "COMPLETE": 3035,
+          "NOT_VERIFIED": 6
+        },
+        "hardening": {
+          "PARTIAL": 2094,
+          "COMPLETE": 945,
+          "NOT_VERIFIED": 2
+        },
+        "arm_unwind": {
+          "NOT_VERIFIED": 3041
+        },
+        "cxx_boundary": {
+          "NOT_APPLICABLE": 4170,
+          "COMPLETE": 1860,
+          "NOT_VERIFIED": 52
+        },
+        "unwinder": {
+          "NOT_APPLICABLE": 4170,
+          "COMPLETE": 1860,
+          "NOT_VERIFIED": 52
+        },
+        "time64_lfs": {
+          "NOT_APPLICABLE": 4170,
+          "PARTIAL": 1860,
+          "NOT_VERIFIED": 52
+        },
+        "build_flags": {
+          "NOT_EXECUTED": 3041
+        },
+        "glibc_components": {
+          "OBSERVED": 6,
+          "MISSING": 1,
+          "NOT_EXECUTED": 1,
+          "PRE_EXISTING": 12
+        },
+        "kernel_compiler": {
+          "NOT_VERIFIED": 3
+        }
+      },
+      "wall_seconds": 60.09823474100267
+    }
+  ],
+  "diagnostic_scope": "32 objects for actual ELF-cache tests; full 3041-per-side saved manifests for conditional closure/probe checks; never actual assembled admission proof.",
+  "id_cache_reconciliation": {
+    "cold_findings": 129,
+    "hot_findings": 129,
+    "lost_ids": 0,
+    "new_ids": 0,
+    "decoded_field_differences": 0
+  },
+  "historical_id_audit": {
+    "status": "HISTORICAL_ID_PATH_UNCHANGED",
+    "functions": [
+      {
+        "path": "compat/core.py",
+        "function": "finding",
+        "unchanged_1_11_to_run9": true,
+        "ast_sha256": "3622e3f3a85116ee4b2433eda86d5ce8343d31efd4bd99a6b29b6ce65606d71a"
+      },
+      {
+        "path": "compat/core.py",
+        "function": "canonical",
+        "unchanged_1_11_to_run9": true,
+        "ast_sha256": "25f054c0c6df5e970bd58c8370d37f0b266a780bb30f9d67fc31e759a4c374d5"
+      },
+      {
+        "path": "compat/core.py",
+        "function": "digest",
+        "unchanged_1_11_to_run9": true,
+        "ast_sha256": "e25cd8005d66be7a206df89aef3a52ece646ea48de863b9d448d09faecd80a1c"
+      },
+      {
+        "path": "compat/compare.py",
+        "function": "compare_elf",
+        "unchanged_1_11_to_run9": true,
+        "ast_sha256": "5d5ee9abc437bda389f6605f6523a63d7f178beff9a9a7a58dcee8df64dae367"
+      },
+      {
+        "path": "compat/compare.py",
+        "function": "finalize",
+        "unchanged_1_11_to_run9": true,
+        "ast_sha256": "86deda1ce6df93b7a4f160c7c01a8fdb09bbf16367402cb5636f657a4af50de8"
+      },
+      {
+        "path": "compat/requirements.py",
+        "function": "check_available_set",
+        "unchanged_1_11_to_run9": true,
+        "ast_sha256": "8c3054a2392647f953795624a4062367ed91997adec5005fa484004ac85b28a6"
+      },
+      {
+        "path": "compat/requirements.py",
+        "function": "image_requirements",
+        "unchanged_1_11_to_run9": true,
+        "ast_sha256": "ed5b76066ea4603343bf6d4fffe23cc8b63fa5cc0b05f79e76ecee54029461b0"
+      }
+    ],
+    "native_two_record_root_cause": "NOT_VERIFIED_WITHOUT_DECODED_PREIMAGE_FIELDS",
+    "wp23_pairing_was_after_run9": true
+  },
+  "static_alias_scan": {
+    "files": 38,
+    "membership_expressions": 401,
+    "alias_suspects": []
+  },
+  "expanded_alias_scan": {
+    "files": 163,
+    "membership_expressions": 1348,
+    "callable_alias_suspects": []
+  },
+  "pm_reported_native_rerun": {
+    "source": "PM_REPORTED_NOT_LOCALLY_REPRODUCED",
+    "incompatible": 5569,
+    "confirmed_risk": 352,
+    "elf_objects": [
+      5417,
+      5407
+    ],
+    "export_coverage_percent": 99.96,
+    "budget_exhaustion_reported": false,
+    "changed_ids": 2
+  },
+  "pending_external_evidence": [
+    "Native TypeError traceback locations from run10",
+    "Two run8/run9 decoded Finding preimage field names and per-field hashes"
+  ],
+  "kits_sha256": {
+    "wp16_validate.sh": "6e680e422aab1b9c18044810378571a5ff7286b078d01cdeb5eefb6a2d46f4dd",
+    "wp15_vd_validate.sh": "289133a2aba87f0fba8766f7d3b612f03b50c76cc3d49ce8b61db9ff3095322c"
+  },
+  "no_push": true,
+  "no_package": true,
+  "no_device_contact": true,
+  "no_target_execution": true,
+  "no_external_download": true,
+  "failed_attempts_retained": {
+    "initial_redaction_compatibility_suite": {
+      "failures": 9,
+      "errors": 1,
+      "run": 1276
+    },
+    "initial_branch_diagnostic": "Wrong local evidence root; corrected both aliases without bypassing integrity checks.",
+    "initial_replay": "Intentionally interrupted own superseded attempt; output retained."
+  }
+}
