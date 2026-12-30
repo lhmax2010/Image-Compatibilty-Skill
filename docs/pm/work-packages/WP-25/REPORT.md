@@ -50,3 +50,7 @@ Both kits are unchanged. Compileall, diff, current-document/link, publication an
 ## Item 6 follow-up
 
 The first-screen reconciliation above records the earlier baseline, not the current presentation. See [readability acceptance](READABILITY_REPORT.md), [complete count-only before/after sections](READABILITY_BEFORE_AFTER.md) and [measured validation](READABILITY_VALIDATION.json) for the supplemental change. Original Finding data and prior evidence are preserved; the runtime-only gap exclusions affect presentation only.
+
+## Item 7 follow-up
+
+The confirmed preview now groups exact symbols and unions observed consumer sets across providers. See [symbol-group acceptance](SYMBOL_GROUPING_REPORT.md), [validation](SYMBOL_GROUPING_VALIDATION.json) and the appended section in [the count-only snapshots](READABILITY_BEFORE_AFTER.md). Earlier records remain historical acceptance of their own source.

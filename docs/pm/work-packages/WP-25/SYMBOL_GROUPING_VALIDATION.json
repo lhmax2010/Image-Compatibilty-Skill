@@ -1,0 +1,397 @@
+{
+  "status": "PASS",
+  "baseline": "b2cea620edc01d596eb1f587ec8159e1ceb6be37",
+  "implementation_commit": "1b446d23c09d3e032eeb4d3ed69184b9a685e537",
+  "version": "1.12.0-dev",
+  "new_test_methods": 10,
+  "source_modes": [
+    {
+      "mode": "normal",
+      "run": 1297,
+      "failures": 0,
+      "errors": 0,
+      "skip_events": 16,
+      "wall_seconds": 135.82,
+      "skips": [
+        {
+          "test": "test_real_abidiff_embedded_and_split_layout_break (test_correctness.ExplicitToolIntegrationTests.test_real_abidiff_embedded_and_split_layout_break)",
+          "reason": "Set COMPAT_TEST_ABIDIFF to run real libabigail integration"
+        },
+        {
+          "test": "test_real_clang_ast_and_arm (test_correctness.ExplicitToolIntegrationTests.test_real_clang_ast_and_arm)",
+          "reason": "Set COMPAT_TEST_CLANG to run real Clang semantic/ARM integration"
+        },
+        {
+          "test": "test_real_native_static_helper_sets_kernel_boundary_without_target_execution (test_rc7_root_launch.RootLaunchTests.test_real_native_static_helper_sets_kernel_boundary_without_target_execution)",
+          "reason": "Non-root host cannot remove supplementary groups; synthetic identity cases cover admission"
+        },
+        {
+          "test": "test_explicit_probes_exact_matrix_ids_with_simulated_receipts (test_release_review.ReleaseReviewTests.test_explicit_probes_exact_matrix_ids_with_simulated_receipts)",
+          "reason": "Needs real GCC/Clang compile tools"
+        },
+        {
+          "test": "test_real_arm_v6_v7_and_vfp_fixtures (test_release_review.ReleaseReviewTests.test_real_arm_v6_v7_and_vfp_fixtures)",
+          "reason": "Needs actual Clang ARM compiler"
+        },
+        {
+          "test": "test_real_erofs_images_extract_and_collect_elf (test_rpm_payload.ErofsTests.test_real_erofs_images_extract_and_collect_elf)",
+          "reason": "Standard EROFS extraction requires local mkfs.erofs and fsck.erofs"
+        },
+        {
+          "test": "test_real_hard_softfp_and_soft_pcs (test_v12.TargetAbiTests.test_real_hard_softfp_and_soft_pcs)",
+          "reason": "Needs real Clang"
+        },
+        {
+          "test": "test_negative_llvm_marker_and_relocation_failure (test_wp1.WorkPackageTests.test_negative_llvm_marker_and_relocation_failure)",
+          "reason": "BLOCKED: missing llvm-readelf (WP1_LLVM_READELF)"
+        },
+        {
+          "test": "test_t01_t03_and_cli_clang_x86 (test_wp1.WorkPackageTests.test_t01_t03_and_cli_clang_x86)",
+          "reason": "BLOCKED: missing clang (WP1_CLANG)"
+        },
+        {
+          "test": "test_t01_t03_and_cli_sr_arm (test_wp1.WorkPackageTests.test_t01_t03_and_cli_sr_arm) (family='GCC')",
+          "reason": "BLOCKED: missing SR ARM GCC fixture wrapper (WP1_ARM_GCC)"
+        },
+        {
+          "test": "test_t01_t03_and_cli_sr_arm (test_wp1.WorkPackageTests.test_t01_t03_and_cli_sr_arm) (family='CLANG')",
+          "reason": "BLOCKED: missing SR ARM CLANG fixture wrapper (WP1_ARM_CLANG)"
+        },
+        {
+          "test": "test_real_arm_thumb_assembly_when_tools_available (test_wp17_functions.FunctionObservationTests.test_real_arm_thumb_assembly_when_tools_available)",
+          "reason": "Optional real ARM/Thumb fixture requires Clang and llvm-objdump; text-shaped controls still run"
+        },
+        {
+          "test": "test_t06_package_split_sr_arm (test_wp2.RepositoryFixtures.test_t06_package_split_sr_arm)",
+          "reason": "BLOCKED: missing SR ARMv7 GCC fixture wrapper"
+        },
+        {
+          "test": "test_t08_clang_asan_confound_and_plain_control (test_wp2.RepositoryFixtures.test_t08_clang_asan_confound_and_plain_control)",
+          "reason": "BLOCKED: missing Clang"
+        },
+        {
+          "test": "test_old_erofs_on_path_has_named_capability_rejection (test_wp22_environment.AlternateHostTests.test_old_erofs_on_path_has_named_capability_rejection)",
+          "reason": "EROFS_INTEGRATION_PREREQUISITES_UNAVAILABLE"
+        },
+        {
+          "test": "test_t08r_real_asan_and_minority_case (test_wp3.WP3Tests.test_t08r_real_asan_and_minority_case)",
+          "reason": "clang unavailable"
+        }
+      ]
+    },
+    {
+      "mode": "restricted_bwrap_and_llvm_demanglers_absent",
+      "run": 1297,
+      "failures": 0,
+      "errors": 0,
+      "skip_events": 28,
+      "wall_seconds": 137.862,
+      "skips": [
+        {
+          "test": "test_real_abidiff_embedded_and_split_layout_break (test_correctness.ExplicitToolIntegrationTests.test_real_abidiff_embedded_and_split_layout_break)",
+          "reason": "Set COMPAT_TEST_ABIDIFF to run real libabigail integration"
+        },
+        {
+          "test": "test_real_clang_ast_and_arm (test_correctness.ExplicitToolIntegrationTests.test_real_clang_ast_and_arm)",
+          "reason": "Set COMPAT_TEST_CLANG to run real Clang semantic/ARM integration"
+        },
+        {
+          "test": "test_extractor_failure_log_has_sanitized_stderr_stage_and_receipt (test_native_validation.NativeKitTests.test_extractor_failure_log_has_sanitized_stderr_stage_and_receipt)",
+          "reason": "Host-only kit integration needs GCC, bubblewrap and readelf"
+        },
+        {
+          "test": "test_outside_and_symlink_work_are_refused_before_any_output (test_native_validation.NativeKitTests.test_outside_and_symlink_work_are_refused_before_any_output)",
+          "reason": "Host-only kit integration needs GCC, bubblewrap and readelf"
+        },
+        {
+          "test": "test_real_host_extractor_kit_two_scopes_and_hash_checked_resume (test_native_validation.NativeKitTests.test_real_host_extractor_kit_two_scopes_and_hash_checked_resume)",
+          "reason": "Host-only kit integration needs GCC, bubblewrap and readelf"
+        },
+        {
+          "test": "test_real_host_vdfs_metadata_loss_preserves_listing_and_scope (test_native_validation.NativeKitTests.test_real_host_vdfs_metadata_loss_preserves_listing_and_scope)",
+          "reason": "Host-only kit integration needs GCC, bubblewrap and readelf"
+        },
+        {
+          "test": "test_two_partition_bootstrap_without_tmp_and_unavailable_reference (test_native_validation.NativeKitTests.test_two_partition_bootstrap_without_tmp_and_unavailable_reference)",
+          "reason": "Host-only kit integration needs GCC, bubblewrap and readelf"
+        },
+        {
+          "test": "test_real_native_static_helper_sets_kernel_boundary_without_target_execution (test_rc7_root_launch.RootLaunchTests.test_real_native_static_helper_sets_kernel_boundary_without_target_execution)",
+          "reason": "Non-root host cannot remove supplementary groups; synthetic identity cases cover admission"
+        },
+        {
+          "test": "test_explicit_probes_exact_matrix_ids_with_simulated_receipts (test_release_review.ReleaseReviewTests.test_explicit_probes_exact_matrix_ids_with_simulated_receipts)",
+          "reason": "Needs real GCC/Clang compile tools"
+        },
+        {
+          "test": "test_real_arm_v6_v7_and_vfp_fixtures (test_release_review.ReleaseReviewTests.test_real_arm_v6_v7_and_vfp_fixtures)",
+          "reason": "Needs actual Clang ARM compiler"
+        },
+        {
+          "test": "test_confined_extractor_command_and_evidence_with_host_tool_fixture (test_rpm_payload.ErofsTests.test_confined_extractor_command_and_evidence_with_host_tool_fixture)",
+          "reason": "Requires bwrap and tar for command fixture"
+        },
+        {
+          "test": "test_real_erofs_images_extract_and_collect_elf (test_rpm_payload.ErofsTests.test_real_erofs_images_extract_and_collect_elf)",
+          "reason": "Standard EROFS extraction requires local mkfs.erofs and fsck.erofs"
+        },
+        {
+          "test": "test_real_hard_softfp_and_soft_pcs (test_v12.TargetAbiTests.test_real_hard_softfp_and_soft_pcs)",
+          "reason": "Needs real Clang"
+        },
+        {
+          "test": "test_live_guard_records_0644_gap_and_final_scan_enforces_limits (test_vdfs_suppress.RealSuppressTests.test_live_guard_records_0644_gap_and_final_scan_enforces_limits)",
+          "reason": "B6_HOST_GCC_OR_BWRAP_UNAVAILABLE"
+        },
+        {
+          "test": "test_native_entrypoints_assembly_resume_views_collection_and_summary (test_vdfs_suppress.RealSuppressTests.test_native_entrypoints_assembly_resume_views_collection_and_summary)",
+          "reason": "B6_HOST_GCC_OR_BWRAP_UNAVAILABLE"
+        },
+        {
+          "test": "test_real_bwrap_failure_without_suppression_and_success_with_it (test_vdfs_suppress.RealSuppressTests.test_real_bwrap_failure_without_suppression_and_success_with_it)",
+          "reason": "B6_HOST_GCC_OR_BWRAP_UNAVAILABLE"
+        },
+        {
+          "test": "test_real_retained_capability_still_cannot_write_read_only_mount (test_vdfs_suppress.RealSuppressTests.test_real_retained_capability_still_cannot_write_read_only_mount)",
+          "reason": "B6_HOST_GCC_OR_BWRAP_UNAVAILABLE"
+        },
+        {
+          "test": "test_negative_llvm_marker_and_relocation_failure (test_wp1.WorkPackageTests.test_negative_llvm_marker_and_relocation_failure)",
+          "reason": "BLOCKED: missing llvm-readelf (WP1_LLVM_READELF)"
+        },
+        {
+          "test": "test_t01_t03_and_cli_clang_x86 (test_wp1.WorkPackageTests.test_t01_t03_and_cli_clang_x86)",
+          "reason": "BLOCKED: missing clang (WP1_CLANG)"
+        },
+        {
+          "test": "test_t01_t03_and_cli_sr_arm (test_wp1.WorkPackageTests.test_t01_t03_and_cli_sr_arm) (family='GCC')",
+          "reason": "BLOCKED: missing SR ARM GCC fixture wrapper (WP1_ARM_GCC)"
+        },
+        {
+          "test": "test_t01_t03_and_cli_sr_arm (test_wp1.WorkPackageTests.test_t01_t03_and_cli_sr_arm) (family='CLANG')",
+          "reason": "BLOCKED: missing SR ARM CLANG fixture wrapper (WP1_ARM_CLANG)"
+        },
+        {
+          "test": "test_real_arm_thumb_assembly_when_tools_available (test_wp17_functions.FunctionObservationTests.test_real_arm_thumb_assembly_when_tools_available)",
+          "reason": "Optional real ARM/Thumb fixture requires Clang and llvm-objdump; text-shaped controls still run"
+        },
+        {
+          "test": "test_real_ext_listing_mismatch_and_limits_fail_closed (test_wp18_inputs.RealExtTests.test_real_ext_listing_mismatch_and_limits_fail_closed)",
+          "reason": "WP18_EXT_HOST_TOOLS_UNAVAILABLE"
+        },
+        {
+          "test": "test_real_ext_prepare_inventory_and_immutable_input (test_wp18_inputs.RealExtTests.test_real_ext_prepare_inventory_and_immutable_input)",
+          "reason": "WP18_EXT_HOST_TOOLS_UNAVAILABLE"
+        },
+        {
+          "test": "test_t06_package_split_sr_arm (test_wp2.RepositoryFixtures.test_t06_package_split_sr_arm)",
+          "reason": "BLOCKED: missing SR ARMv7 GCC fixture wrapper"
+        },
+        {
+          "test": "test_t08_clang_asan_confound_and_plain_control (test_wp2.RepositoryFixtures.test_t08_clang_asan_confound_and_plain_control)",
+          "reason": "BLOCKED: missing Clang"
+        },
+        {
+          "test": "test_old_erofs_on_path_has_named_capability_rejection (test_wp22_environment.AlternateHostTests.test_old_erofs_on_path_has_named_capability_rejection)",
+          "reason": "EROFS_INTEGRATION_PREREQUISITES_UNAVAILABLE"
+        },
+        {
+          "test": "test_t08r_real_asan_and_minority_case (test_wp3.WP3Tests.test_t08r_real_asan_and_minority_case)",
+          "reason": "clang unavailable"
+        }
+      ]
+    }
+  ],
+  "source_readonly_identity": {
+    "source_readonly": true,
+    "source_unchanged": true,
+    "files": 1106,
+    "analysis_durability_unchanged": true,
+    "test_tmpfs_bytes": 4294967296
+  },
+  "native_saved_input_replay": {
+    "status": "PASS",
+    "stages": [
+      {
+        "stage": "native-replay",
+        "exit": 0,
+        "wall_seconds": 426.9361268799985,
+        "peak_tree_rss_bytes": 3357237248
+      },
+      {
+        "stage": "native-independent",
+        "exit": 0,
+        "wall_seconds": 18.00720076500147,
+        "peak_tree_rss_bytes": 126955520
+      }
+    ],
+    "source_unchanged": true
+  },
+  "decoded_finding_comparison": {
+    "status": "PASS",
+    "old": 117981,
+    "lost": 0,
+    "changed": 0,
+    "changed_fields": {},
+    "changed_reasons": {},
+    "new": 0,
+    "new_reasons": {},
+    "new_dimensions": {},
+    "comparison": "ALL_DECODED_FINDING_FIELDS_INCLUDING_TEXT_EVIDENCE_REVIEW_AND_SYMBOL_REFERENCES",
+    "compact_table_ids_are_report_local": true
+  },
+  "independent_artifact_and_json_csv_check": {
+    "status": "PASS",
+    "findings": 117981,
+    "status_counts": {
+      "INCOMPATIBLE": 573,
+      "UNKNOWN": 56324,
+      "IDENTICAL": 436,
+      "COMPATIBLE": 60646,
+      "NOT_APPLICABLE": 2
+    },
+    "incompatible_by_reason": {
+      "EXPORT_REMOVED": 572,
+      "DATA_SIZE_INCREASED": 1
+    },
+    "json_csv_core_equal": true,
+    "json_csv_all_columns_equal": true,
+    "csv_columns": 20,
+    "unique_ids": true,
+    "core_set_sha256": "e548daf6f836aa85e5a44d2329f248691dc25de9a794824afa938c6e43aac291",
+    "new_findings_by_reason": {},
+    "artifact_checks": {
+      "plain": 38,
+      "gzip": 134,
+      "packed_member": 26369
+    },
+    "artifact_scope": "ALL_LEDGER_ARTIFACTS_AND_ALL_FINDINGS_CSV_COLUMNS",
+    "results_sha256": "d7a082fc0aaca44665a64aa92ec1456bd89c80798fcf9e39f033a9076c8f20e1"
+  },
+  "symbol_and_csv_reconciliation": {
+    "status": "PASS",
+    "baseline": "b2cea620edc01d596eb1f587ec8159e1ceb6be37",
+    "findings": 117981,
+    "incompatible": 573,
+    "confirmed_risk_records": 91,
+    "symbols": 8,
+    "distinct_provider_files": 52,
+    "displayed_symbols": 5,
+    "top_five": [
+      {
+        "provider_files": 49,
+        "distinct_consumers": 173
+      },
+      {
+        "provider_files": 12,
+        "distinct_consumers": 13
+      },
+      {
+        "provider_files": 1,
+        "distinct_consumers": 3
+      },
+      {
+        "provider_files": 6,
+        "distinct_consumers": 2
+      },
+      {
+        "provider_files": 1,
+        "distinct_consumers": 2
+      }
+    ],
+    "consumer_sets_equal_across_providers_for_each_sr_symbol": true,
+    "consumer_set_audit": "Full baseline imports/copy-relocation paths, per-provider self exclusion, union by exact exported symbol; no CSV example-list truncation.",
+    "csv_files_byte_identical": 84,
+    "manifests_byte_identical": true,
+    "original_states_checks_execution_coverage_exit_equal": true,
+    "analysis_exit": 1,
+    "static_top_reason_counts": {
+      "FILESYSTEM_EVIDENCE_MISSING": {
+        "affected_named_check_groups": 1,
+        "affected_required_check_instances": 17494,
+        "distinct_inventory_object_paths": 17494
+      },
+      "GNU_UNIQUE_DROPPED": {
+        "affected_named_check_groups": 1,
+        "affected_required_check_instances": 4288,
+        "distinct_inventory_object_paths": 293
+      },
+      "CONTRACT_UNVERIFIED": {
+        "affected_named_check_groups": 4,
+        "affected_required_check_instances": null,
+        "distinct_inventory_object_paths": null
+      },
+      "DWARF_EVIDENCE_MISSING": {
+        "affected_named_check_groups": 1,
+        "affected_required_check_instances": 3023,
+        "distinct_inventory_object_paths": 3023
+      },
+      "COMMANDS_EVIDENCE_MISSING": {
+        "affected_named_check_groups": 1,
+        "affected_required_check_instances": 990,
+        "distinct_inventory_object_paths": 990
+      }
+    },
+    "check_instance_identity": [
+      "coverage_dimension",
+      "obligation_interface",
+      "required_check_id"
+    ],
+    "object_count_unit": "Distinct literal paths observed in either rootfs inventory; not per-side, per-symbol, inode or unique-content counts. Omitted for incomplete or ambiguous attribution.",
+    "snapshot_equals_actual_markdown_before_only_identifying_symbol_fields_replaced": true,
+    "markdown_assessment_bytes": 4024,
+    "markdown_assessment_with_reference_body_collapsed_bytes": 3240,
+    "collapsed_reference_measurement": "Replace the complete details block with [Collapsed reference counts]; preserve every other byte.",
+    "unknown_static_findings": 13325,
+    "static_gap_occurrences_internal_only": 31130,
+    "no_new_reason_codes": true,
+    "device_contacts": 0,
+    "target_executions": 0
+  },
+  "independent_check_and_object_count_audit": {
+    "status": "PASS",
+    "method": "Independent streaming check-id predicates and inventory path sets; no production assessment-count helper used.",
+    "counts": {
+      "COMMANDS_EVIDENCE_MISSING": {
+        "affected_required_check_instances": 990,
+        "distinct_inventory_object_paths": 990
+      },
+      "DWARF_EVIDENCE_MISSING": {
+        "affected_required_check_instances": 3023,
+        "distinct_inventory_object_paths": 3023
+      },
+      "FILESYSTEM_EVIDENCE_MISSING": {
+        "affected_required_check_instances": 17494,
+        "distinct_inventory_object_paths": 17494
+      },
+      "GNU_UNIQUE_DROPPED": {
+        "affected_required_check_instances": 4288,
+        "distinct_inventory_object_paths": 293
+      }
+    }
+  },
+  "final_cli": {
+    "status": "PASS",
+    "bytes_with_newline": 3514,
+    "limit_bytes": 3584,
+    "full_equals_saved_summary": true,
+    "named_distinct_symbol_groups": 5,
+    "symbols": 8,
+    "provider_files": 52,
+    "statistics_retained": true
+  },
+  "push": false,
+  "package": false,
+  "device_contacts": 0,
+  "target_executions": 0,
+  "kits_sha256": {
+    "wp16_validate.sh": "6e680e422aab1b9c18044810378571a5ff7286b078d01cdeb5eefb6a2d46f4dd",
+    "wp15_vd_validate.sh": "289133a2aba87f0fba8766f7d3b612f03b50c76cc3d49ce8b61db9ff3095322c"
+  },
+  "kits_byte_identical": true,
+  "previous_snapshot_prefix": {
+    "append_only": true,
+    "bytes": 5966,
+    "sha256": "955f5bb5798bee970c7da772c8a3ab094fb292487d56b6b35c956ac67f737dad"
+  }
+}
