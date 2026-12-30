@@ -1,0 +1,9 @@
+# Finding ID audit
+
+Finding IDs are the first sixteen hex digits of SHA-256 over canonical JSON of the initial Finding. For both requested reasons the preimage includes dimension, component, interface, baseline, candidate, status, severity, confidence, evidence, detection_method, potential_impact, recommended_action and the explicit reason_code. The output prefix is TC-. Canonical JSON sorts mapping keys; list ordering remains meaningful.
+
+BYTE_IDENTICAL_OBJECT uses both collected object digests, the baseline component and the sorted union of collected Evidence references. The advisory incomplete_inventory field is added after ID generation. CONSUMER_INVENTORY_INCOMPLETE uses the component and the inventory interface, INCOMPLETE/INCOMPLETE values and consumer Evidence. Consumer path/package annotations are added later; changing those annotations alone does not change this initial ID. Test-scope transformations have their own existing identity rules.
+
+The ASTs of finding/canonical/digest, compare_elf/finalize, check_available_set/image_requirements are identical between the 1.11.0 source and run9's baseline. WP-23 unified pairing is later than the reported run9 baseline, so it cannot cause those historical changes. Synthetic tests demonstrate that changed Evidence references can change either ID while leaving verdict/reason counts unchanged, and that component changes can also change IDs. This is a demonstrated mechanism, not proof of the two native records' cause.
+
+The two native run8/run9 decoded records are not present locally. Their actual differing preimage fields remain NOT_VERIFIED; anonymized per-field hashes have been requested. No global ID formula was changed and no collection nondeterminism is claimed proven. The full saved-SR replay independently checks retained decoded records, rather than comparing report-local compact-table reference numbers.
