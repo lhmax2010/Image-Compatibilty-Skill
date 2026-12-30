@@ -16,7 +16,7 @@ from .preparation import MANIFEST, _stamp, has_regular_file, is_tar_container, l
 
 
 def unsupported_image_message(source):
-    return (f'Unsupported image format: {source}. For EXT4 use an isolated guest or read-only userspace extractor; '
+    return ('Unsupported image format. For EXT4 use an isolated guest or read-only userspace extractor; '
             'for OCI export a merged rootfs. Supply the extracted directory or a rootfs TAR. No privileged mount is performed.')
 
 

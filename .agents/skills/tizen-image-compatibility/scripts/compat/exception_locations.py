@@ -5,6 +5,16 @@ from pathlib import Path
 SCRIPTS=Path(__file__).resolve().parent.parent
 STDLIB=Path(sysconfig.get_path('stdlib')).resolve()
 
+def console(exc):
+    """Keep public codes/categories, without printing input-dependent messages."""
+    from .run_summary import blocked_summary
+    error=blocked_summary(None,'FAILED',exc)['errors'][0]
+    value=error['reason_code']
+    if error.get('artifact_kind'):value+=': '+error['artifact_kind']
+    if type(exc).__name__=='InputError' and str(exc).startswith('Invalid manifest'):
+        value+=': Invalid manifest'
+    return value+' ('+type(exc).__name__+')'
+
 def frames(exc):
     rows=[];tb=exc.__traceback__
     while tb is not None:

@@ -13,6 +13,21 @@ def injected():
     return namespace['synthetic_failure']
 
 class FrameTests(Environment):
+    def test_public_code_is_visible_without_input_dependent_cause(self):
+        from compat.exception_locations import console
+        from compat.artifacts import ArtifactIntegrityError
+        exc=ArtifactIntegrityError('baseline_manifest','sensitive-fixture-name /secret/input')
+        value=console(exc)
+        self.assertIn('ARTIFACT_INTEGRITY_FAILED: baseline_manifest',value)
+        self.assertNotIn('sensitive-fixture-name',value);self.assertNotIn('/secret',value)
+
+    def test_shared_unsupported_input_hint_does_not_include_source_identity(self):
+        from compat.images import unsupported_image_message
+        text=unsupported_image_message('/secret/sensitive-fixture-name')
+        self.assertIn('Unsupported image format',text);self.assertNotIn('/secret',text)
+        value=blocked_summary(None,'FAILED',__import__('compat.core',fromlist=['InputError']).InputError(text))
+        self.assertEqual(value['errors'][0]['reason'],text)
+
     def test_type_error_frames_include_skill_location_and_no_message(self):
         try:injected()()
         except TypeError as exc:value=blocked_summary(None,'FAILED',exc)

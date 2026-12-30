@@ -517,6 +517,11 @@ def blocked_summary(objective, phase, reason):
         error.update(reason_code='TOOL_TIMEOUT', tool=message.partition(': ')[2])
     if isinstance(reason, ArtifactIntegrityError):
         error.update(reason_code=reason.reason_code, artifact_kind=reason.kind)
+        if 'recorded integrity mismatch' in message:
+            error['reason']='Artifact recorded integrity mismatch; source content is not trusted.'
+    if type(reason).__name__=='InputError':
+        from .images import unsupported_image_message
+        if message==unsupported_image_message(None):error['reason']=message
     prefix=message.partition(':')[0]
     fallback='ANALYSIS_BLOCKED'
     if isinstance(reason,BaseException):

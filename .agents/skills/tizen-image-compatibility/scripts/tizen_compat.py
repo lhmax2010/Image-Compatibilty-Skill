@@ -427,16 +427,19 @@ def main(argv: list[str] | None = None) -> int:
             return 1 if fail else 0
     except (InputError, tarfile.TarError) as exc:
         failure = ('FAILED', exc)
-        print('Input error: '+type(exc).__name__+'; inspect the failure summary.', file=sys.stderr)
+        from compat.exception_locations import console
+        print('Input error: '+console(exc), file=sys.stderr)
         return 2
     except ValueError as exc:
         failure = ('FAILED', exc)
         internal = stage != 'input_validation'
-        print(f'{"Internal" if internal else "Input"} error: '+type(exc).__name__+'; inspect the failure summary.', file=sys.stderr)
+        from compat.exception_locations import console
+        print(f'{"Internal" if internal else "Input"} error: '+console(exc), file=sys.stderr)
         return 3 if internal else 2
     except (OSError, InfrastructureError, ArtifactIntegrityError) as exc:
         failure = ('FAILED', exc)
-        print('Infrastructure error: '+type(exc).__name__+'; inspect the failure summary.', file=sys.stderr)
+        from compat.exception_locations import console
+        print('Infrastructure error: '+console(exc), file=sys.stderr)
         return 3
     except Exception as exc:
         failure=('FAILED',exc)
