@@ -227,7 +227,10 @@ def run(data, workflow_id=None):
             build(output,index)
             stage = {'status':'COMPLETE','output':str(index)}
         except Exception as exc:
-            stage = {'status':'FAILED','reason':str(exc)[:600]}
+            from compat.exception_locations import frames,log
+            stage = {'status':'FAILED','reason':'Optional index failed; inspect code locations.',
+                     'reason_code':'OPTIONAL_INDEX_FAILED','exception_class':type(exc).__name__,'frames':frames(exc)}
+            log(output,stage,'optional_index')
         except KeyboardInterrupt:
             stage = {'status':'INTERRUPTED','reason':'Optional index interrupted by operator.'}
         summary['optional_stages'] = {'enhanced_index': stage}
