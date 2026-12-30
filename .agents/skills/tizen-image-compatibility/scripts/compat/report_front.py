@@ -110,31 +110,51 @@ def clean_markdown(lines):
     return '\n'.join(out).rstrip()+'\n'
 
 def compact_summary(summary,output):
-    """Valid JSON, bounded to 4 KiB; --full remains the complete contract."""
-    def wire(value,size=70):return text(value,200).encode('utf8')[:size].decode('utf8','ignore')
+    """Human-oriented JSON, bounded to about 3.5 KiB; --full is unchanged."""
+    def wire(value,size=70):
+        data=text(value,200).encode('utf8')
+        return data.decode() if len(data)<=size else data[:max(0,size-3)].decode('utf8','ignore')+'...'
     value={k:wire(summary.get(k)) if summary.get(k) is not None else None for k in ('schema','report_status','requested_objective','objective_completion','compatibility_status','execution_status','coverage_status','ci_gate_status')}
     value['finding_counts']={k:summary.get('finding_counts',{}).get(k,0) for k in ('IDENTICAL','COMPATIBLE','INCOMPATIBLE','UNKNOWN','NOT_APPLICABLE')}
-    value['view']='COMPACT; use --full for complete evidence'
-    value['statistics']={side:{k:v for k,v in summary.get('statistics',{}).get(side,{}).items() if k in ('exports','export_coverage_percent','export_objects_applicable','export_inventories_complete')} for side in ('baseline','candidate')}
-    value['major_gaps']=[{'status':kind,'check':wire(check,30),'reason':wire(code,50),'count':n} for kind,check,code,n in gaps(summary)[:3]]
-    value['errors']=[{k:wire(v,65) for k,v in row.items() if k in ('reason_code','reason','side')} for row in summary.get('errors',[])[:3]]
-    value['high_risk_findings']=[{k:wire(row.get(k,''),40) for k in ('id','component','interface','reason_code')} for row in summary.get('high_risk_findings',[])[:5]]
-    value['next_step']=wire(summary.get('next_step','Read the full report.'),140)
-    value['report']=wire(str(output/'index.html'),180)
+    value['view']='COMPACT; --full has complete evidence and reason counts'
+    value['errors']=[{k:wire(v,65) for k,v in row.items() if k in ('reason_code','reason','side')} for row in summary.get('errors',[])[:2]]
+    value['high_risk_findings']=[{k:wire(row.get(k,''),30) for k in ('id','reason_code')} for row in summary.get('high_risk_findings',[])[:5]]
+    value['next_step']=wire(summary.get('next_step','Read the full report.'),100)
+    value['report']=wire(str(output/'index.html'),150)
     a=summary.get('replacement_assessment',{});u=a.get('cannot_determine',{});p=a.get('checked_without_issues',{});f=a.get('proven_failures',{});refs=a.get('reference_observations',{})
-    from .replacement_assessment import DISCLAIMER
-    value['replacement_assessment']={'proven_failures':{'count':f.get('count',0),'confirmed_risks':f.get('confirmed_risks',0),'examples':[x['id'] for x in f.get('examples',[])[:5]]},
-        'cannot_determine':{'unknown_findings':u.get('unknown_findings',0),'required_check_gaps':u.get('required_check_gaps',0),'examples':[
-            [wire(k,60),v['unknown_findings'],v['required_check_gaps'],wire(v['needed'],65)] for k,v in list(u.get('by_reason',{}).items())[:5]]},
-        'checked_without_issues':{k:p.get(k,0) for k in ('COMPATIBLE','IDENTICAL')}|{'examples':p.get('checks',[])[:5]},
-        'reference_observations':{'count':refs.get('count',0),'examples':list(refs.get('by_reason',{}).items())[:5],'full_reason_counts':'run-summary.json'},'disclaimers':list(DISCLAIMER)}
-    encoded=json.dumps(value,ensure_ascii=False,separators=(',',':'))
+    from .replacement_assessment import DISCLAIMER,reason_rows,risk_examples
+    from .assessment_reasons import needed,RUNTIME_ONLY_CODES
+    examples=risk_examples(a)
+    def risks(library_bytes,symbol_bytes):
+        return [wire(row['library'],library_bytes)+' / '+wire(row['symbol'],symbol_bytes)+
+                ' ('+str(row['baseline_importer_count'])+' affected in-image consumers)' for row in examples]
+    static_rows=reason_rows(a,'required_check_gaps',3);unknown_rows=reason_rows(a,'unknown_findings',3)
+    assessment={'proven_failures':{'count':f.get('count',0),'confirmed_risks':f.get('confirmed_risks',0),
+            'examples':risks(48,96),'without_observed_consumers_by_reason':dict(list(f.get('without_observed_consumers_by_reason',{}).items())[:5])},
+        'cannot_determine':{
+            'unfinished_static_checks':[wire(code,60)+' / '+wire(', '.join(row.get('checks',[]) or ['not recorded']),40)+': '+wire(needed(code,row.get('checks',())),96) for code,row in static_rows],
+            'unknown_findings':u.get('unknown_findings',0),
+            'unknown_by_reason':[wire(code,60)+': '+str(row['unknown_findings'])+'; '+wire(needed(code,row.get('checks',())),96) for code,row in unknown_rows]},
+        'checked_without_issues':{k:p.get(k,0) for k in ('COMPATIBLE','IDENTICAL')}|{'examples':[
+            row['check']+': '+str(row['COMPATIBLE'])+' COMPATIBLE / '+str(row['IDENTICAL'])+' IDENTICAL' for row in p.get('checks',[])[:3]]},
+        'reference_observations':{'count':refs.get('count',0),'full_reason_counts':'run-summary.json'},
+        'full_risk_names':'confirmed-risk.csv','disclaimers':list(DISCLAIMER)}
+    value['replacement_assessment']=assessment
+    # Legacy failure summaries have no assessment; keep their actual blocker.
+    if not a:
+        value['major_gaps']=[{'status':kind,'check':wire(check,30),'reason':wire(code,50),'count':n}
+                             for kind,check,code,n in gaps(summary)[:3] if code not in RUNTIME_ONLY_CODES]
+    def encode():return json.dumps(value,ensure_ascii=False,separators=(',',':'))
+    encoded=encode()
     if len(encoded.encode())>3584:
-        for row in value['high_risk_findings']:
-            for key in row:row[key]=wire(row[key],20)
-        encoded=json.dumps(value,ensure_ascii=False,separators=(',',':'))
+        value['high_risk_findings']=[{'id':row['id']} for row in value['high_risk_findings']]
+        assessment['proven_failures']['examples']=risks(32,64)
+        encoded=encode()
     if len(encoded.encode())>3584:
-        value['major_gaps']=value['major_gaps'][:1];value.pop('statistics',None)
-        encoded=json.dumps(value,ensure_ascii=False,separators=(',',':'))
-    if len(encoded.encode())>4096:raise ValueError('COMPACT_SUMMARY_BUDGET_EXCEEDED')
+        assessment['cannot_determine']['unfinished_static_checks']=assessment['cannot_determine']['unfinished_static_checks'][:2]
+        assessment['cannot_determine']['unknown_by_reason']=assessment['cannot_determine']['unknown_by_reason'][:2]
+        assessment['checked_without_issues']['examples']=assessment['checked_without_issues']['examples'][:2]
+        value['report']=wire(value['report'],100);value['next_step']=wire(value['next_step'],65)
+        encoded=encode()
+    if len(encoded.encode())>3584:raise ValueError('COMPACT_SUMMARY_BUDGET_EXCEEDED')
     return encoded

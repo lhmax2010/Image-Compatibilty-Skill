@@ -280,12 +280,18 @@ def generate(output: Path, a: dict[str, Any], b: dict[str, Any], results: dict[s
         csv_rows(output/'function-risk-observations.csv',('component','function','feature','instructions','reason_code','status','severity','limitation'),results['functions']['function_observations']['risk_candidates'])
     from . import waivers
     waivers.apply(results,config['waivers']['entries'])
+    # The first-screen examples and confirmed-risk CSV share the existing
+    # symbol/importer projection; no provider or compatibility check is added.
+    from .report_triage import confirmed_rows
+    confirmed_risks=list(confirmed_rows(results['findings'],a,b))
+    results['triage']['confirmed_examples']=[{k:row[k] for k in
+        ('finding_id','reason_code','library','symbol','baseline_importer_count')}
+        for row in sorted(confirmed_risks,key=lambda row:(-row['baseline_importer_count'],row['library'],row['symbol'],row['finding_id']))[:5]]
     if report['csv']:
-        from .report_triage import confirmed_rows
         csv_rows(output/'sanitizer-symbols.csv',('side','component','direction','kind','symbol'),sanitizer_report.rows((a,b)))
         csv_rows(output/'dt-needed-changes.csv',('id','component','status','reason_code','needed_added','needed_removed'),
                  (f for f in results['findings'] if f.get('interface')=='DT_NEEDED'))
-        csv_rows(output/'confirmed-risk.csv',('finding_id','reason_code','symbol','library','baseline_importer_count','example_importers'),confirmed_rows(results['findings'],a,b))
+        csv_rows(output/'confirmed-risk.csv',('finding_id','reason_code','symbol','library','baseline_importer_count','example_importers'),confirmed_risks)
         waivers.write(output,results)
     from . import package_attribution
     package_attribution.enrich(results,a,b)
