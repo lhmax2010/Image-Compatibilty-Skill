@@ -86,6 +86,13 @@ class ReadabilityTests(Environment):
         risks=json.loads(raw)['replacement_assessment']['proven_failures']['examples']
         self.assertEqual(len(risks),5);self.assertTrue(risks[0].endswith('(4 affected in-image consumers)'))
 
+    def test_compact_keeps_empty_export_statistics_without_claiming_coverage(self):
+        result,summary=self.sample();summary['replacement_assessment']=make(result,summary)
+        summary['statistics']={side:{'exports':0,'export_coverage_percent':None,'export_objects_applicable':0,
+            'export_inventories_complete':0} for side in ('baseline','candidate')}
+        short=json.loads(compact_summary(summary,Path('out')))
+        self.assertEqual(short['statistics'],summary['statistics'])
+
 
 class TriageProjectionTests(ReplayFixture):
     sample=report_tests.TriageTests.sample

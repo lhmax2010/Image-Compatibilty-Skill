@@ -116,6 +116,9 @@ def compact_summary(summary,output):
         return data.decode() if len(data)<=size else data[:max(0,size-3)].decode('utf8','ignore')+'...'
     value={k:wire(summary.get(k)) if summary.get(k) is not None else None for k in ('schema','report_status','requested_objective','objective_completion','compatibility_status','execution_status','coverage_status','ci_gate_status')}
     value['finding_counts']={k:summary.get('finding_counts',{}).get(k,0) for k in ('IDENTICAL','COMPATIBLE','INCOMPATIBLE','UNKNOWN','NOT_APPLICABLE')}
+    value['statistics']={side:{k:v for k,v in summary.get('statistics',{}).get(side,{}).items()
+        if k in ('exports','export_coverage_percent','export_objects_applicable','export_inventories_complete')}
+        for side in ('baseline','candidate')}
     value['view']='COMPACT; --full has complete evidence and reason counts'
     value['errors']=[{k:wire(v,65) for k,v in row.items() if k in ('reason_code','reason','side')} for row in summary.get('errors',[])[:2]]
     value['high_risk_findings']=[{k:wire(row.get(k,''),30) for k in ('id','reason_code')} for row in summary.get('high_risk_findings',[])[:5]]
