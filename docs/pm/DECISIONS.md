@@ -1522,3 +1522,7 @@ The final synthetic snapshot is regenerated after provider annotations. Reposito
 ### WP-22 local acceptance with pending native diagnostic
 
 Both final full-suite modes run 1235 tests, zero failures/errors, with 16/28 named skip events including subtests. All 117891 SR Finding rows match across twenty CSV columns, 573 incompatible and 91 confirmed risks; only triage.csv changes among 82 prior CSVs. The unobserved/unverified alternative-provider risk library now ranks first (three importers); nineteen remaining top-20 entries are POSSIBLE, never verified binding. Summary output is 3026 bytes, and --full equals the saved summary. Twelve host-only demos and sixteen clean Markdown files plus anchor checks pass. Publication/privacy guards pass without allowlist changes; scripts and kits match the native-replay source. The exact native non-ARM tool failure cause is still NOT_VERIFIED pending PM evidence. All attempts and backups remain local; no package, push, download, device contact or target execution.
+
+## WP-23 shared provider ABI identity
+
+Use one runtime ABI key across provider resolution, loader checks and fallback pairing; ARM requires known nonconflicting EABI and floating-point PCS. Unknown identity remains uncertainty, including when an identically named known provider exists. Explicit path comparisons remain diagnostic comparisons. Local development only; VERSION unchanged.

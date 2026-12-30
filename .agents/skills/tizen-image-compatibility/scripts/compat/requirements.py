@@ -31,9 +31,17 @@ class Providers:
         self.default_by_provider = defaultdict(Counter)
         self.edges = defaultdict(set)
         self.closures = {}
+        self.unknown_closures = {}
+        self.unknown_abis = defaultdict(set)
+        self.unknown_cache = {}
         seen = set()
         for obj in objects:
-            if not runtime_object(obj) or not obj.get('complete') or not obj.get('soname') or not all(abi_key(obj)):
+            if not runtime_object(obj) or not obj.get('soname'):
+                continue
+            if not all(abi_key(obj)):
+                self.unknown_abis[obj['soname']].add(abi_key(obj))
+                continue
+            if not obj.get('complete'):
                 continue
             key = (abi_key(obj), obj['soname'])
             unique = (key, obj.get('sha256') or obj['path'])
@@ -68,6 +76,13 @@ class Providers:
             self.default_by_provider[key].update({s['base_name'] for s in identities
                                                   if not s['version'] or s['default_version']})
 
+    def uncertain_abi(self, abi, name):
+        key = abi, name
+        if key not in self.unknown_cache:
+            self.unknown_cache[key] = any(all(a == b or not a or not b for a,b in zip(abi,other))
+                                          for other in self.unknown_abis.get(name,()))
+        return self.unknown_cache[key]
+
     def closure_names(self, abi, needed):
         """Traverse observed SONAME edges with the same depth bound for each analysis."""
         seen = set()
@@ -92,19 +107,24 @@ class Providers:
             for name in seen:
                 bucket = abi, name
                 total = self.total[bucket]
-                incomplete |= self.complete[bucket] != total or total == 0
+                incomplete |= self.complete[bucket] != total or total == 0 or self.uncertain_abi(abi,name)
                 providers.append((self.default_by_provider[bucket], total))
             self.closures[key] = providers, incomplete
+            self.unknown_closures[key] = any(self.uncertain_abi(abi,name) for name in seen)
         return self.closures[key]
 
     def evaluate(self, abi, needed, requirement):
         kind, soname, version, name, criterion = requirement
+        if not all(abi) or (soname and self.uncertain_abi(abi,soname)):
+            return 'INCOMPLETE'
         bucket = abi, soname
         total = self.total[bucket]
         if kind == 'DT_NEEDED':
             return 'SATISFIED' if total else 'MISSING'
         if kind == 'UNVERSIONED_IMPORT':
             providers, incomplete = self.closure(abi, needed)
+            if self.unknown_closures[abi,tuple(sorted(set(needed)))]:
+                return 'INCOMPLETE'
             partial = False
             for symbols, total in providers:
                 present = symbols.get(name, 0)
@@ -144,7 +164,8 @@ def identical_provider(left, right, abi, needed, requirement):
             continue
         key = (abi,name)
         before, after = left.hashes.get(key), right.hashes.get(key)
-        if depth > DEPTH_LIMIT or not before or before != after or None in before:
+        if (left.uncertain_abi(abi,name) or right.uncertain_abi(abi,name)
+                or depth > DEPTH_LIMIT or not before or before != after or None in before):
             return False
         checked.add(name)
         if kind == 'UNVERSIONED_IMPORT':

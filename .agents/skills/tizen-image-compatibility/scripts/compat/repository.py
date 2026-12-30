@@ -9,7 +9,7 @@ from .profile import comparison_profile, runtime_object
 from .observation import Importers, incomplete_exports
 from .report_io import csv_rows
 from .report_symbols import size_difference
-from .repository_pairing import reconcile
+from .repository_pairing import reconcile, abi_key
 from .rpm_payload import FIELDS
 from .package_fields import compare_fields
 
@@ -65,8 +65,8 @@ def object_pairs(left,right):
     old,new = ({k:v for k,v in side.items() if k not in same} for side in (left,right))
     # A SONAME fallback requires a one-to-one complete ABI identity inside this package pair.
     def signature(o):
-        if o.get('soname') and o.get('complete') and o.get('elf_runtime_role') != 'DEBUG_ONLY':
-            return tuple(o.get(k) for k in ('soname','machine','class','endianness'))
+        if o.get('soname') and o.get('complete') and o.get('elf_runtime_role') != 'DEBUG_ONLY' and all(abi_key(o)):
+            return (o['soname'], *abi_key(o))
         return None
     signatures = [defaultdict(list),defaultdict(list)]
     for group, by in zip((left,right),signatures):

@@ -793,15 +793,23 @@ def arm_abi(obj: dict[str, Any]) -> dict[str, Any]:
             'fp_arch': attrs.get('Tag_FP_arch')}
 
 
+def abi_key(obj):
+    """Shared runtime ABI identity. None components never prove a match.
+
+    ARM EABI and floating-point PCS are separate from CPU/FP instructions.
+    Conflicting metadata is unusable, even when both objects conflict alike.
+    Non-ARM keys retain their original three components.
+    """
+    key = tuple(obj.get(k) for k in ('class', 'machine', 'endianness'))
+    if obj.get('machine') == 'ARM':
+        arm = obj.get('arm_abi') or arm_abi(obj)
+        return key + (arm.get('eabi'), None if arm.get('conflict') else arm.get('float'))
+    return key
+
+
 def target_abi_matches(left: dict[str, Any], right: dict[str, Any]) -> bool:
-    if not all(left.get(k) is not None and left.get(k) == right.get(k) for k in ('class', 'endianness', 'machine')):
-        return False
-    if left.get('machine') == 'ARM':
-        a, b = left.get('arm_abi') or arm_abi(left), right.get('arm_abi') or arm_abi(right)
-        if a.get('conflict') or b.get('conflict'):
-            return False
-        return all(a.get(k) is not None and a.get(k) == b.get(k) for k in ('eabi', 'float'))
-    return True
+    a, b = abi_key(left), abi_key(right)
+    return all(a) and all(b) and a == b
 
 
 def abi_relation(left, right):

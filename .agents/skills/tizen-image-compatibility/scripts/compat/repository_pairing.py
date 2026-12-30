@@ -2,10 +2,7 @@
 from collections import Counter, defaultdict
 
 from .profile import runtime_object
-
-
-def abi_key(obj):
-    return tuple(obj.get(key) for key in ('class', 'machine', 'endianness'))
+from .elf import abi_key
 
 
 def indices(objects):
@@ -14,8 +11,8 @@ def indices(objects):
         if not runtime_object(obj) or not obj.get('complete'):
             continue
         abi = abi_key(obj)
-        if all(abi[:2]):
-            by_path[(obj['package_path'], *abi[:2])].append(obj['path'])
+        if all(abi):
+            by_path[(obj['package_path'], *abi)].append(obj['path'])
         if obj.get('soname') and all(abi):
             by_soname[(obj['soname'], *abi)].append(obj['path'])
     return by_path, by_soname
@@ -30,7 +27,7 @@ def reconcile(pairs, dictionaries):
     pending = {pair['baseline_object']: pair for pair in pairs if pair['baseline_object'] and not pair['candidate_object']}
     consumed, ambiguous = set(), {}
     for matching, catalog, key_for in (
-            ('CROSS_PACKAGE_PATH', by_path, lambda o: (o['package_path'], *abi_key(o)[:2])),
+            ('CROSS_PACKAGE_PATH', by_path, lambda o: (o['package_path'], *abi_key(o))),
             ('CROSS_PACKAGE_SONAME', by_soname, lambda o: (o.get('soname'), *abi_key(o)))):
         proposals = {}
         for path, pair in pending.items():
